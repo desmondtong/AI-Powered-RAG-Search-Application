@@ -9,6 +9,7 @@ import { identityKey } from "./anchors";
 import { buildOfflineCorpusIndex } from "./corpusIndex";
 import type { RagEvalFixture } from "./fixtureSchema";
 import { scoreFixture } from "./metrics";
+import { ModelCallRecorder, readGitProvenance, recordingModelClient, type GitProvenance } from "./provenance";
 import { buildRagEvalReport, type FixtureRunResult, type RagEvalReport } from "./report";
 import type { CorpusIndex, FixtureCorpus, FixtureObservation, RagEvalMode, SourceSelectionProbe } from "./types";
 import { RAG_EVAL_RUNNER_VERSION } from "./versions";
@@ -30,6 +31,9 @@ export interface RunRagEvalInput {
   /** Clock for report timestamps. */
   clock: () => number;
   runId: string;
+  /** Defaults to the current checkout. Tests inject a fixed value. */
+  git?: GitProvenance;
+  decisionRun?: boolean;
 }
 
 function errorSummary(error: unknown) {
@@ -84,8 +88,10 @@ export async function runRagEval(input: RunRagEvalInput): Promise<RagEvalReport>
   const startedAt = input.clock();
   const corpora = [...input.index.fixtures].sort((left, right) => left.fixture.fixture_id.localeCompare(right.fixture.fixture_id));
   const results: FixtureRunResult[] = [];
+  const recorder = new ModelCallRecorder();
   for (const corpus of corpora) {
-    const dependencies = input.dependenciesFor(corpus);
+    const supplied = input.dependenciesFor(corpus);
+    const dependencies = supplied.client ? { ...supplied, client: recordingModelClient(supplied.client, recorder) } : supplied;
     if (input.mode === "offline" && (!dependencies.client || !dependencies.search || !dependencies.labelLookup)) {
       throw new RagEvalConfigurationError(
         `${corpus.fixture.fixture_id}: deterministic evaluation requires an injected model client, search and label lookup; it never falls back to live services.`,
@@ -94,15 +100,24 @@ export async function runRagEval(input: RunRagEvalInput): Promise<RagEvalReport>
     const observation = await observeFixture(corpus, dependencies);
     results.push({ corpus, observation, score: scoreFixture(corpus, input.index, observation, input.mode) });
   }
-  return buildRagEvalReport({ mode: input.mode, runId: input.runId, startedAt, finishedAt: input.clock(), index: input.index, results });
+  return buildRagEvalReport({
+    mode: input.mode,
+    runId: input.runId,
+    startedAt,
+    finishedAt: input.clock(),
+    index: input.index,
+    results,
+    provenance: { git: input.git ?? readGitProvenance(), decision_run: input.decisionRun ?? false, models: recorder.snapshot() },
+  });
 }
 
 /** Deterministic run over synthesized exports with scripted model and search. No network, keys, Supabase, or Storage. */
-export async function runOfflineRagEval(fixtures: RagEvalFixture[], options: { runId?: string } = {}) {
+export async function runOfflineRagEval(fixtures: RagEvalFixture[], options: { runId?: string; git?: GitProvenance } = {}) {
   const index = buildOfflineCorpusIndex(fixtures);
   return runRagEval({
     mode: "offline",
     index,
+    git: options.git,
     clock: () => OFFLINE_CLOCK_MS,
     runId: options.runId ?? offlineRunId(index),
     dependenciesFor: (corpus) =>

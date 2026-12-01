@@ -1,6 +1,7 @@
 import { identityKey } from "./anchors";
 import { RAG_EVAL_COUNT_METRICS, RAG_EVAL_METRICS, type RagEvalMetric } from "./fixtureSchema";
 import { OFFLINE_HARNESS_METRICS, type FixtureScore } from "./metrics";
+import type { RunProvenance } from "./provenance";
 import {
   FINDING_CATEGORIES,
   type CorpusIndex,
@@ -89,6 +90,8 @@ export interface RagEvalReport {
     report_schema: string;
     jd_fit: { model: string; requirement_prompt: string; report_prompt: string; validation: string } | null;
   };
+  /** Exact code and models behind the run, so later runs can be compared and reproduced. */
+  provenance: RunProvenance;
   harness_check_note: string | null;
   status: "pass" | "fail";
   fixtures: FixtureReport[];
@@ -195,6 +198,7 @@ export interface BuildReportInput {
   finishedAt: number;
   index: CorpusIndex;
   results: FixtureRunResult[];
+  provenance: RunProvenance;
 }
 
 export function buildRagEvalReport(input: BuildReportInput): RagEvalReport {
@@ -235,6 +239,7 @@ export function buildRagEvalReport(input: BuildReportInput): RagEvalReport {
           }
         : null,
     },
+    provenance: input.provenance,
     harness_check_note:
       input.mode === "offline"
         ? "Offline extraction and retrieval metrics are harness checks over scripted inputs. They prove the scorer, not model or ranking quality."
@@ -252,6 +257,16 @@ function formatMetric(name: RagEvalMetric, result: { value: number | null; harne
   return result.harness_check ? `${value}*` : value;
 }
 
+/** One Markdown bullet naming the commit, dirty flag, decision flag and every model with its reported versions. */
+export function renderProvenanceLine(provenance: RunProvenance) {
+  const commit = provenance.git.commit ? provenance.git.commit.slice(0, 12) : "unknown";
+  const dirty = provenance.git.dirty === null ? "" : provenance.git.dirty ? " (uncommitted changes)" : " (clean)";
+  const models = provenance.models.length > 0
+    ? provenance.models.map((entry) => `${entry.configured} -> ${entry.reported.join(", ") || "not reported"} (${entry.calls} calls)`).join("; ")
+    : "none called";
+  return `- Provenance: commit ${commit}${dirty}${provenance.decision_run ? ", decision run" : ""}; models: ${models}`;
+}
+
 /** Compact human-readable rendering of a report. */
 export function renderRagEvalMarkdown(report: RagEvalReport) {
   const lines: string[] = [];
@@ -264,6 +279,7 @@ export function renderRagEvalMarkdown(report: RagEvalReport) {
     const jd = report.versions.jd_fit;
     lines.push(`- JD-fit: model ${jd.model}, prompts ${jd.requirement_prompt} and ${jd.report_prompt}, validation ${jd.validation}`);
   }
+  lines.push(renderProvenanceLine(report.provenance));
   if (report.harness_check_note) {
     lines.push(`- \\* ${report.harness_check_note}`);
   }

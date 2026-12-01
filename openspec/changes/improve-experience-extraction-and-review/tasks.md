@@ -2,7 +2,7 @@
 
 ## 1. Branch and test project
 
-- [ ] 1.1 Create branch `improve-experience-extraction-and-review` from `main`, then run `git branch --show-current` and confirm the output
+- [x] 1.1 Create branch `improve-experience-extraction-and-review` from `main`, then run `git branch --show-current` and confirm the output
 - [ ] 1.2 Live evaluations use the single existing Supabase project, which the user decided on 2026-12-01 (design Risks). Before each live session:
   - check no other `rag-eval__` sources are active
   - keep `RAG_EVAL_ALLOW_RESET` unset
@@ -12,7 +12,7 @@
 
 ## 2. Evaluation harness and baseline
 
-- [ ] 2.1 Add provenance (commit hash, dirty flag, configured and provider-reported model per call) to every report, and refuse aliased models in `--decision` runs (design D14). Verify:
+- [x] 2.1 Add provenance (commit hash, dirty flag, configured and provider-reported model per call) to every report, and refuse aliased models in `--decision` runs (design D14). Verify:
   - `report.test.ts` asserts the fields
   - a guard test asserts a `-latest` model is refused in decision mode and only warned otherwise
 - [ ] 2.2 Write each run to `<root>/<run-id>/` with `report.json`, `report.md` and `raw/` (design D14). Verify: a test asserts the layout and that a run can be re-scored from `raw/` without model calls

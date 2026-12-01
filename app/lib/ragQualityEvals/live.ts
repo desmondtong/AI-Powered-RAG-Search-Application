@@ -1,11 +1,13 @@
 import { getExperienceRevisionExport, getExperienceSourceDetail, type ExperienceServiceClient } from "../experience/apiService";
 import type { StructuredExperienceExport } from "../experience/contracts";
+import { JD_FIT_MODEL } from "../jdFit/config";
 import { getJdFitModelClient, type JdFitModelClient } from "../jdFit/generation";
 import { approvedEvidenceSearch, type JdFitSearch } from "../jdFit/retrieval";
 import { RagEvalConfigurationError } from "./adapters";
 import { buildCorpusIndex, type FixtureCorpusInput } from "./corpusIndex";
 import { hashFixtureCorpusContent, type RagEvalFixture } from "./fixtureSchema";
 import type { CorpusManifest } from "./manifest";
+import { checkPinnedModels, type GitProvenance } from "./provenance";
 import type { RagEvalReport } from "./report";
 import { runRagEval, type FixtureRunDependencies } from "./runner";
 import type { CorpusIndex, FixtureCorpus } from "./types";
@@ -129,11 +131,31 @@ export interface RunLiveRagEvalInput {
   /** Per-fixture overrides, for tests that drive live mode with scripted dependencies. */
   dependenciesFor?: (corpus: FixtureCorpus) => Partial<FixtureRunDependencies>;
   clock?: () => number;
+  /** Refuse moving model aliases for JD-fit and for the parse model recorded in each seeded revision. */
+  decisionRun?: boolean;
+  /** Receives one warning per moving model alias in an ad hoc run. */
+  warn?: (message: string) => void;
+  git?: GitProvenance;
+}
+
+/** Every model this run depends on: JD-fit's, and the parse model recorded on each seeded revision. */
+export function liveRunModels(index: CorpusIndex, jdFitModel: string) {
+  const models = [{ setting: "JD_FIT_MODEL", model: jdFitModel }];
+  const parseModels = new Set<string>();
+  for (const revision of index.revisions.values()) {
+    const model = revision.export.configuration_versions.model;
+    if (typeof model === "string" && model) parseModels.add(model);
+  }
+  for (const model of [...parseModels].sort()) models.push({ setting: "seeded parse model (EXPERIENCE_STRUCTURED_MODEL at seed time)", model });
+  return models;
 }
 
 /** Live evaluation over the resident corpus. Real JD-fit by default; reads only. */
 export async function runLiveRagEval(input: RunLiveRagEvalInput): Promise<RagEvalReport> {
   const index = await preflightLiveCorpus({ manifest: input.manifest, fixtures: input.fixtures, projectRef: input.projectRef, port: input.port ?? defaultLiveReadPort() });
+  for (const warning of checkPinnedModels(liveRunModels(index, JD_FIT_MODEL), input.decisionRun ?? false)) {
+    input.warn?.(warning);
+  }
   const clock = input.clock ?? Date.now;
   const overrides = input.dependenciesFor;
   const client = overrides ? input.client : (input.client ?? getJdFitModelClient());
@@ -144,6 +166,8 @@ export async function runLiveRagEval(input: RunLiveRagEvalInput): Promise<RagEva
     index,
     clock,
     runId: `live-${new Date(startedAt).toISOString().replace(/[-:.]/g, "")}`,
+    git: input.git,
+    decisionRun: input.decisionRun,
     dependenciesFor: (corpus) => {
       const override = overrides?.(corpus) ?? {};
       return {

@@ -12,7 +12,13 @@ import { parseFlags, writeReportFiles } from "./output";
 async function main() {
   const flags = parseFlags(process.argv.slice(2));
   const projectRef = assertLiveProject(process.env);
-  const report = await runLiveRagEval({ fixtures: loadRagEvalFixtures(), manifest: fileManifestStore().read(), projectRef });
+  const report = await runLiveRagEval({
+    fixtures: loadRagEvalFixtures(),
+    manifest: fileManifestStore().read(),
+    projectRef,
+    decisionRun: flags.decision,
+    warn: (message) => process.stderr.write(`Warning: ${message}\n`),
+  });
   process.stdout.write(flags.json ? `${JSON.stringify(report, null, 2)}\n` : renderRagEvalMarkdown(report));
   if (!flags.noWrite) {
     const files = writeReportFiles(report);

@@ -125,8 +125,8 @@ The model may now cite a whole block by ID alone. `resolveQuoteReferences` maps 
 **Choice:**
 - Add `EXPERIENCE_STRUCTURED_THINKING_BUDGET`. When unset, no thinking configuration is sent, as today.
 - Record the model and budget in the generation checkpoint and in `model_version`.
-- Run the parse coverage evaluation (D9) for the current flash-lite configuration and at least one Flash configuration with thinking enabled.
-- Set the default in code and the README to the configuration with the fewest missed content blocks that stays within the deadline. Record the numbers in the README.
+- Choose the default through the D13 comparison: the configuration with the fewest missed content blocks and no flagged regression that stays within the deadline.
+- Set that default to an exact model version, not a `-latest` alias (D14), and record the comparison in the README.
 
 **Model IDs:** take current Gemini IDs from the provider documentation at implementation time, not from memory.
 
@@ -207,7 +207,82 @@ Existing indexed revisions keep their recorded versions. Nothing is indexed toda
 - it sets an `excluded` disposition for each remaining unassigned block, recorded in the log, instead of the acknowledgement
 - fixtures that expect evidence from a block assert it was not excluded
 
+### D13. Baseline first, then one switch at a time
+**Order of work:** the harness improvements (D9, D14, the repeat count and the comparison command) land before any pipeline change. The baseline is recorded on that commit, where the pipeline is still today's: prompt v2, the current model, no gap check, the v1 schema. Pipeline changes then land behind switches:
+
+| Switch | Setting | Removed after the decision? |
+|---|---|---|
+| Gap check | `EXPERIENCE_STRUCTURED_GAP_CHECK` (`on`/`off`) | No, kept as an operational kill switch |
+| Parse model | `EXPERIENCE_STRUCTURED_MODEL` (existing) | No |
+| Thinking | `EXPERIENCE_STRUCTURED_THINKING_BUDGET` (D7) | No |
+| Judge passage context (D10) | `JD_FIT_PASSAGE_CONTEXT` (`on`/`off`) | Yes, once the decision is recorded |
+
+**Configurations to compare.** Each is run against the same fixtures, with 3 repeats for live runs.
+
+Parse coverage evaluation, which isolates the parse stage:
+
+```
+ B   baseline commit         prompt v2, schema v1, current model, no gap check
+ C1  prompt v3 + schema v2   gap check off, same model as B
+ C2  C1 + gap check
+ C3  C2 + Flash with thinking (at least one budget)
+```
+
+Live JD-fit evaluation, covering the whole pipeline:
+
+```
+ B        baseline commit
+ P        best parse configuration from C1-C3, judge passage context off
+ P+J      P with judge passage context on
+```
+
+B against P shows what the parse changes did to retrieval and fit labels. P against P+J shows the effect of the judge context alone.
+
+The v2 prompt is not kept in code after the change. B is compared across commits, which D14's commit hash makes traceable. Live JD-fit runs reseed the corpus for each configuration, because the parse output decides what is indexed.
+
+**Pass criteria, fixed before any candidate run:**
+- Parse coverage: missed content blocks go down, and no expected content block ends up `excluded`.
+- Live JD-fit:
+  - `retrieval_recall` does not drop
+  - `ingestion_coverage` does not drop
+  - fit-label accuracy does not drop
+  - `unsupported_positive_claims` stays at 0
+- "Does not drop" means the candidate's median is at least the baseline's minimum, for each fixture.
+- Any regression the comparison report flags must be explained in the decision record or fixed.
+
+**Comparison command:** `eval:compare <baseline-run> <candidate-run>` reads two retained runs (D14). It writes a Markdown and JSON diff per metric and fixture, with min, median and max per side, and flags regressions. It refuses runs with different fixture or scorer versions.
+
+**Why not keep v2 and v3 prompts switchable:** the v3 prompt needs schema v2 enums. Keeping both doubles the code to maintain for a one-off measurement. The baseline commit already captures v2 exactly.
+
+### D14. Provenance, retention and pinned models
+**Provenance added to every report** (`versions.ts` and the report builders):
+- `git rev-parse HEAD`
+- a dirty-tree flag
+- for each model call, the configured name and the provider-reported model version (Gemini responses carry a `modelVersion` field)
+
+**Run directory:**
+- Each run writes `<root>/<run-id>/`, where the run ID is `YYYYMMDD-HHMM-<type>-<label>`.
+- It contains `report.json`, `report.md` and `raw/`, with one JSON per case holding the model responses, parsed draft, retrieved hits and JD-fit report.
+- The default root is the git-ignored `.rag-eval/runs/`.
+- Decision runs (B and C1–C3) are copied to `docs/evals/<run-id>/` and committed. All fixture text is synthetic. These runs are the history that later changes compare against.
+
+**Private runs:**
+- The parse coverage runner accepts `--private <dir>` to parse the user's own DOCX files.
+- It writes only under `.rag-eval/private/` and reports counts and block positions, never text.
+- The expected-role labels for private files also live there.
+- These runs are never committed, which matches the fixture rule that real documents are never committed.
+
+**Pinned models:**
+- Runs flagged `--decision` refuse model names ending in `-latest` or other known aliases.
+- That covers both the parse model and `JD_FIT_MODEL`, so recorded numbers stay reproducible.
+- Ad hoc runs only warn.
+
+**Older reports:** reports from before this change lack the commit and model provenance and used older fixtures. They are not comparable and are not imported. The baseline B replaces them.
+
 ## Risks / Trade-offs
+
+- **Live evaluation shares the Supabase project with the user's real files.** There is only one project today, and it has held seeded `rag-eval__` sources before. While seeded, the synthetic sources appear in real Fit Check results, and the real files act as extra distractors in live metrics. `reset` would delete the real files. → Run live and decision evaluations against a separate test project, which is task 2.1's prerequisite. Never run `reset` against the main project.
+- **Repeated live runs and four configurations cost Gemini calls and time.** → Only decision runs repeat, and the parse coverage eval needs no seeding.
 
 - **The stronger model or the gap check adds latency or cost.** → Both are measured by D9. The gap check is skipped when fewer than 15 seconds remain, and the default model is changed only with numbers recorded.
 - **The model over-uses `excluded` to satisfy "account for every block".** → The prompt reserves `excluded` for boilerplate and contact details. D9 counts expected content blocks that end up excluded as misses. Review shows excluded blocks muted but visible, with "Add to …".
@@ -219,7 +294,7 @@ Existing indexed revisions keep their recorded versions. Nothing is indexed toda
 
 ## Migration Plan
 
-1. Ship code with v1 and v2 readers. No database migration.
+1. Ship code with v1 and v2 readers. No database migration. The defaults are the configuration chosen by D13, pinned to exact model versions.
 2. Re-parse the 7 drafts through the existing parse endpoint, which creates a new draft revision.
 3. Review, rescue or exclude, approve, then index.
 

@@ -1,9 +1,33 @@
 # Tasks
 
-## 1. Branch and shared contracts
+## 1. Branch and test project
 
 - [ ] 1.1 Create branch `improve-experience-extraction-and-review` from `main`, then run `git branch --show-current` and confirm the output
-- [ ] 1.2 In `app/lib/experience/contracts.ts`:
+- [ ] 1.2 Confirm a separate Supabase test project for live and decision evaluations (design Risks), configured through its own env file. Verify: `RAG_EVAL_ALLOWED_PROJECT_REF` matches the test project, and the main project's ref is not used by any live command
+
+## 2. Evaluation harness and baseline
+
+- [ ] 2.1 Add provenance (commit hash, dirty flag, configured and provider-reported model per call) to every report, and refuse aliased models in `--decision` runs (design D14). Verify:
+  - `report.test.ts` asserts the fields
+  - a guard test asserts a `-latest` model is refused in decision mode and only warned otherwise
+- [ ] 2.2 Write each run to `<root>/<run-id>/` with `report.json`, `report.md` and `raw/` (design D14). Verify: a test asserts the layout and that a run can be re-scored from `raw/` without model calls
+- [ ] 2.3 Add a repeat count to live runs, with per-metric min, median and max. Verify: a `metrics.test.ts` case over three scripted results asserts the aggregates
+- [ ] 2.4 Add synthetic parse-coverage fixtures and the scorer, including drafts without dispositions (design D9). Verify: deterministic scorer tests pass in `npm run test:rag-eval`, and fixture text is synthetic
+- [ ] 2.5 Add the live `eval:parse-coverage` command, with `--private <dir>` writing only under `.rag-eval/private/` (design D9, D14). Verify:
+  - a read-only spy test shows no Supabase or Storage calls
+  - a test asserts private summaries contain no block text
+- [ ] 2.6 Add `eval:compare <baseline> <candidate>` with regression flags and a not-comparable refusal (design D13). Verify: tests cover an improvement with a flagged regression and mismatched fixture versions
+- [ ] 2.7 Document modes, run directories, decision runs, the private mode and comparison in `app/lib/ragQualityEvals/README.md`. Verify `readme.test.ts` passes
+- [ ] 2.8 Record baseline B on this commit, with the pipeline still unchanged:
+  1. Run the parse coverage eval and the live JD-fit eval in `--decision` mode with 3 repeats, using pinned models.
+  2. Copy both runs to `docs/evals/`.
+  3. Optionally run a private parse coverage over the user's files.
+
+  Verify: both run directories are committed, and the reports show the commit hash and pinned models
+
+## 3. Shared contracts
+
+- [ ] 3.1 In `app/lib/experience/contracts.ts`:
   - export the type, kind, attribution and status tuples
   - add `goal`, `scope`, `reflection` and `education`
   - add `EvidenceItem.skills` (default `[]`)
@@ -11,78 +35,85 @@
   - accept `"1"` on read with an in-memory upgrade (design D1)
 
   Verify: new `contracts.test.ts` cases for v1 upgrade, v2 round trip, disposition on a referenced block, and unknown disposition block ID pass in `npm run test:experience`
-- [ ] 1.3 Update `resolveQuoteReferences` so a reference without a quote resolves to the whole block (design D4). Verify: `contracts.test.ts` cases for a missing quote, a present unique quote and a repeated quote pass
-- [ ] 1.4 Update `buildCoverageReport` to report `structuralBlocks` and `excludedBlocks`, with `unreferencedBlocks` excluding disposed blocks (design D3). Verify: coverage tests pass
-- [ ] 1.5 Make `app/lib/experience/workspace/types.ts` and `app/lib/jdFit/contracts.ts` import the shared tuples instead of copying them (design D2). Verify:
+- [ ] 3.2 Update `resolveQuoteReferences` so a reference without a quote resolves to the whole block (design D4). Verify: `contracts.test.ts` cases for a missing quote, a present unique quote and a repeated quote pass
+- [ ] 3.3 Update `buildCoverageReport` to report `structuralBlocks` and `excludedBlocks`, with `unreferencedBlocks` excluding disposed blocks (design D3). Verify: coverage tests pass
+- [ ] 3.4 Make `app/lib/experience/workspace/types.ts` and `app/lib/jdFit/contracts.ts` import the shared tuples instead of copying them (design D2). Verify:
   - a new contract test asserts the JD-fit label schema accepts every ingestion type and kind
   - `npm run test:experience` and `npm run test:jd-fit` pass
-- [ ] 1.6 Update `app/lib/experience/README.md` (Schema, Source Spans, Evidence Values) for v2. Verify `planningDocs.test.ts` and `workflowDocs.test.ts` still pass
+- [ ] 3.5 Update `app/lib/experience/README.md` (Schema, Source Spans, Evidence Values) for v2. Verify `planningDocs.test.ts` and `workflowDocs.test.ts` still pass
 
-## 2. Parse prompt, skills and gap check
+## 4. Parse prompt, skills and gap check
 
-- [ ] 2.1 Rewrite the prompt and response schema as `experience-structured-extraction-v3` (design D4). Verify: updated `structuredGeneration.test.ts` asserts:
+- [ ] 4.1 Rewrite the prompt and response schema as `experience-structured-extraction-v3` (design D4). Verify: updated `structuredGeneration.test.ts` asserts:
   - the new rules
   - `description` on every property
   - an optional `quote`
   - the new enums
   - the worked example is synthetic
-- [ ] 2.2 Implement grounded skills filtering (design D5). Verify: tests cover a kept term, a dropped term with its warning, case and whitespace folding, deduplication and the length caps
-- [ ] 2.3 Map proposal `block_dispositions` into the canonical draft and validate them against the snapshot. Verify: tests cover an unknown block, a disposition on a referenced block, and a valid structural disposition
-- [ ] 2.4 Implement the bounded gap-check call and its checkpoint (design D6). Verify: tests with a scripted client cover:
+- [ ] 4.2 Implement grounded skills filtering (design D5). Verify: tests cover a kept term, a dropped term with its warning, case and whitespace folding, deduplication and the length caps
+- [ ] 4.3 Map proposal `block_dispositions` into the canonical draft and validate them against the snapshot. Verify: tests cover an unknown block, a disposition on a referenced block, and a valid structural disposition
+- [ ] 4.4 Implement the bounded gap-check call, its checkpoint and the `EXPERIENCE_STRUCTURED_GAP_CHECK` switch (design D6, D13). Verify: tests with a scripted client cover:
+  - the switch off
   - no call when nothing is unassigned
   - a successful merge
   - an invalid response discarded with a failed checkpoint
   - a skip when less than 15 seconds remain
-- [ ] 2.5 Add `EXPERIENCE_STRUCTURED_THINKING_BUDGET` and record the model and budget in checkpoints and `model_version` (design D7). Verify: a test asserts the thinking config is sent only when set, and the experience README table lists the variable
+- [ ] 4.5 Add `EXPERIENCE_STRUCTURED_THINKING_BUDGET` and record the model and budget in checkpoints and `model_version` (design D7). Verify: a test asserts the thinking config is sent only when set, and the experience README table lists both new variables
 
-## 3. Draft save and approval rules
+## 5. Draft save and approval rules
 
-- [ ] 3.1 Persist v2 drafts with the new coverage fields in `draftPersistence.ts`. Verify: `draftPersistence.test.ts` asserts `structuralBlocks`, `excludedBlocks` and the gap-check checkpoint are stored
-- [ ] 3.2 In `apiService.ts`, drop the unassigned acknowledgement check on save and replace it on approval with per-block `unassigned-block` field errors (design D8). Verify: `draftSave.test.ts`, `approval.test.ts` and `apiEndpoints.test.ts` cover:
+- [ ] 5.1 Persist v2 drafts with the new coverage fields in `draftPersistence.ts`. Verify: `draftPersistence.test.ts` asserts `structuralBlocks`, `excludedBlocks` and the gap-check checkpoint are stored
+- [ ] 5.2 In `apiService.ts`, drop the unassigned acknowledgement check on save and replace it on approval with per-block `unassigned-block` field errors (design D8). Verify: `draftSave.test.ts`, `approval.test.ts` and `apiEndpoints.test.ts` cover:
   - saving with unassigned blocks
   - approval rejected and naming each unassigned block
   - approval of a v1 draft ignoring its old acknowledgement
-- [ ] 3.3 Update the API contract docs and examples that mention `unassigned_blocks`. Verify `apiContractDocs.test.ts` passes
+- [ ] 5.3 Update corpus seeding to exclude remaining unassigned blocks instead of acknowledging them (design D12). Verify `corpus/commands.test.ts` passes
+- [ ] 5.4 Update the API contract docs and examples that mention `unassigned_blocks`. Verify `apiContractDocs.test.ts` passes
 
-## 4. Index headers
+## 6. Index headers
 
-- [ ] 4.1 Add organization, period and skills headers, skip disposed blocks, and bump `EXPERIENCE_EMBEDDING_CONTEXT_VERSION` and `EXPERIENCE_CHILD_PLANNING_VERSION` (design D11). Verify: `embeddingPreparation.test.ts`, `childPlanning.test.ts` and `indexPlanning.test.ts` assert:
+- [ ] 6.1 Add organization, period and skills headers, skip disposed blocks, and bump `EXPERIENCE_EMBEDDING_CONTEXT_VERSION` and `EXPERIENCE_CHILD_PLANNING_VERSION` (design D11). Verify: `embeddingPreparation.test.ts`, `childPlanning.test.ts` and `indexPlanning.test.ts` assert:
   - the new headers in `embedding_text`
   - an unchanged `child_text`
   - no child from a disposed block
 
-## 5. Fit Check context
+## 7. Fit Check context
 
-- [ ] 5.1 Extend the citation label index with organization, period label, attribution and activity status (design D10). Verify: `report.test.ts` or `retrieval.test.ts` cases cover the `education` and `reflection` labels and the failed-lookup null context
-- [ ] 5.2 Send the per-passage context in `buildReportPrompt` and bump the prompt to `jd-fit-report-v2` with the team, planned and goal rules. Verify:
-  - `report.test.ts` asserts the payload shape and the rules
+- [ ] 7.1 Extend the citation label index with organization, period label, attribution and activity status (design D10). Verify: `report.test.ts` or `retrieval.test.ts` cases cover the `education` and `reflection` labels and the failed-lookup null context
+- [ ] 7.2 Send the per-passage context in `buildReportPrompt` behind `JD_FIT_PASSAGE_CONTEXT`, and bump the prompt to `jd-fit-report-v2` with the team, planned and goal rules (design D10, D13). Verify:
+  - `report.test.ts` asserts the payload with the switch on and off, and the rules
   - `endToEnd.test.ts` passes with an unchanged citation shape
-- [ ] 5.3 Update the jd-fit `README.md` (Pipeline, Citation Semantics, Configured Limits). Verify `docs.test.ts` passes
+- [ ] 7.3 Update the jd-fit `README.md` (Pipeline, Citation Semantics, Configured Limits). Verify `docs.test.ts` passes
 
-## 6. Review UI
+## 8. Comparison runs and decision
 
-- [ ] 6.1 Add `addEvidenceFromBlock` and `setBlockDisposition` to `useDraftEditor` (design D8). Verify with workspace unit tests for:
+- [ ] 8.1 Run the parse coverage eval in `--decision` mode for C1, C2 and C3 (design D13), and compare each with B using `eval:compare`. Verify: the run and comparison directories are committed under `docs/evals/`
+- [ ] 8.2 Choose the parse configuration P against the pass criteria, then run the live JD-fit eval for P and P+J with 3 repeats each and compare with B. Verify: comparisons are committed, and every flagged regression is explained or fixed
+- [ ] 8.3 Write the decision record in `app/lib/experience/README.md`:
+  - the comparison table
+  - the chosen model pinned to an exact version
+  - thinking budget and gap-check defaults
+  - the judge-context outcome
+
+  Then set those defaults in code and remove the `JD_FIT_PASSAGE_CONTEXT` switch if context is kept. Verify:
+  - the README table matches the committed runs
+  - the defaults in `structuredGeneration.ts` and `jdFit/config.ts` match the record
+
+## 9. Review UI
+
+- [ ] 9.1 Add `addEvidenceFromBlock` and `setBlockDisposition` to `useDraftEditor` (design D8). Verify with workspace unit tests for:
   - the item shape
   - logical ID uniqueness
   - disposition removal on add
   - unsaved-change tracking
-- [ ] 6.2 In `DocumentPane`, show muted "structural" and "excluded" labels and inline "Add to …", "Exclude" and "Undo exclusion" actions, with an "Add to …" chooser (experience, kind, attribution, status) that follows the `SpanPopover` placement and dismissal rules. Verify: `npm run test:browser` covers rescue, exclude, undo and dismissal
-- [ ] 6.3 In `gate.ts`, `ApprovalGate.tsx` and `copy.ts`, replace the unassigned acknowledgement with one open item per unassigned block, each linking to its block, and retire `copy.ts:194`. Verify: gate unit tests and `npm run test:browser` show "Approve · N items left" falling as blocks are resolved
-- [ ] 6.4 In `ExperienceRail`, add the new kinds, an editable skills list and the education type label. Verify: `npm run test:browser` covers editing skills and choosing `reflection`
+- [ ] 9.2 In `DocumentPane`, show muted "structural" and "excluded" labels and inline "Add to …", "Exclude" and "Undo exclusion" actions, with an "Add to …" chooser (experience, kind, attribution, status) that follows the `SpanPopover` placement and dismissal rules. Verify: `npm run test:browser` covers rescue, exclude, undo and dismissal
+- [ ] 9.3 In `gate.ts`, `ApprovalGate.tsx` and `copy.ts`, replace the unassigned acknowledgement with one open item per unassigned block, each linking to its block, and retire `copy.ts:194`. Verify: gate unit tests and `npm run test:browser` show "Approve · N items left" falling as blocks are resolved
+- [ ] 9.4 In `ExperienceRail`, add the new kinds, an editable skills list and the education type label. Verify: `npm run test:browser` covers editing skills and choosing `reflection`
 
-## 7. Evaluations and model choice
+## 10. Integration and walkthrough
 
-- [ ] 7.1 Add synthetic parse-coverage fixtures and the scorer under `app/lib/ragQualityEvals/` (design D9). Verify: deterministic scorer tests pass in `npm run test:rag-eval`, and fixture text is synthetic
-- [ ] 7.2 Add the live `eval:parse-coverage` command, read-only apart from model calls. Verify:
-  - a read-only spy test shows no Supabase or Storage calls
-  - the `ragQualityEvals/README.md` section documents the command
-- [ ] 7.3 Update corpus seeding to exclude remaining unassigned blocks instead of acknowledging them (design D12). Verify `corpus/commands.test.ts` passes
-- [ ] 7.4 Run `eval:parse-coverage` for flash-lite (current) and at least one Flash configuration with thinking enabled. Use model IDs from current provider docs. Set the default from the results and record the comparison table in `app/lib/experience/README.md`. Verify: the README shows the numbers, and the default in `structuredGeneration.ts` matches
-
-## 8. Integration and walkthrough
-
-- [ ] 8.1 Run `npm run lint`, `npx tsc --noEmit`, `npm run test:experience`, `npm run test:jd-fit`, `npm run test:rag-eval`, `npm run build` and `npm run test:browser`. Verify all pass
-- [ ] 8.2 Do a browser walkthrough on a synthetic upload with `npm run dev`:
+- [ ] 10.1 Run `npm run lint`, `npx tsc --noEmit`, `npm run test:experience`, `npm run test:jd-fit`, `npm run test:rag-eval`, `npm run build` and `npm run test:browser`. Verify all pass
+- [ ] 10.2 Do a browser walkthrough on a synthetic upload with `npm run dev`:
   1. Upload, extract and parse.
   2. Check the structural blocks are muted.
   3. Rescue one block and exclude one.
@@ -90,7 +121,7 @@
   5. Run Fit Check and confirm the captions show the new kinds or type.
 
   Verify by recording the dev command, URL, steps, results and screenshots in the implementation summary
-- [ ] 8.3 Re-parse the `01` and `07` drafts against the dev environment and compare unassigned counts with the 2026-12-01 baseline (01: 12, 07: 10). Verify: the counts are recorded in the implementation summary, without copying document text
+- [ ] 10.3 Re-parse the `01` and `07` drafts and compare unassigned counts with the 2026-12-01 baseline (01: 12, 07: 10). Verify: the counts are recorded in the implementation summary, without copying document text
 
 ## Workflow follow-up
 

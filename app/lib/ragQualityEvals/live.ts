@@ -8,6 +8,7 @@ import { buildCorpusIndex, type FixtureCorpusInput } from "./corpusIndex";
 import { hashFixtureCorpusContent, type RagEvalFixture } from "./fixtureSchema";
 import type { CorpusManifest } from "./manifest";
 import type { RawRun } from "./artifacts";
+import type { RetryPolicy } from "./transient";
 import { checkPinnedModels, type GitProvenance } from "./provenance";
 import type { RagEvalReport } from "./report";
 import { runRagEval, type FixtureRunDependencies } from "./runner";
@@ -138,6 +139,7 @@ export interface RunLiveRagEvalInput {
   warn?: (message: string) => void;
   git?: GitProvenance;
   onRaw?: (raw: RawRun) => void;
+  retry?: RetryPolicy;
 }
 
 /** Every model this run depends on: JD-fit's, and the parse model recorded on each seeded revision. */
@@ -171,6 +173,7 @@ export async function runLiveRagEval(input: RunLiveRagEvalInput): Promise<RagEva
     git: input.git,
     decisionRun: input.decisionRun,
     onRaw: input.onRaw,
+    retry: input.retry,
     dependenciesFor: (corpus) => {
       const override = overrides?.(corpus) ?? {};
       return {

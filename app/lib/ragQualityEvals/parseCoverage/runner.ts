@@ -15,6 +15,7 @@ import { runDirectoryName, type RawModelCall } from "../artifacts";
 import { buildMinimalDocx } from "../docxWriter";
 import { ModelCallRecorder, checkPinnedModels, readGitProvenance, recordingModelClient, type GitProvenance, type RunProvenance } from "../provenance";
 import { summarizeRunSet, renderRunSetMarkdown, type MetricTable, type RunSetSummary } from "../runSets";
+import { DEFAULT_RETRY_POLICY, withTransientRetry, type RetryPolicy } from "../transient";
 import { RAG_EVAL_OUTPUT_DIR } from "../versions";
 import { PARSE_COVERAGE_FIXTURE_VERSION, loadParseCoverageFixtures, type ExpectedBlockRole, type ParseCoverageFixture } from "./fixtures";
 import {
@@ -66,6 +67,8 @@ export interface ParseCoverageCaseReport {
   gap_check: { attempted: boolean; status: string | null; resolved: number | null } | null;
   predates_dispositions: boolean | null;
   repair_attempted: boolean | null;
+  /** Attempts used, counting retries after transient provider errors such as 503. */
+  attempts: number;
 }
 
 export interface ParseCoverageReport {
@@ -96,6 +99,7 @@ export interface ParseCoverageDependencies {
   now: () => number;
   git: GitProvenance;
   configuration: ParseCoverageConfiguration;
+  retry?: RetryPolicy;
 }
 
 export function configurationFromEnv(env: Record<string, string | undefined> = process.env): ParseCoverageConfiguration {
@@ -223,8 +227,13 @@ export async function runParseCoverage(cases: ParseCoverageCase[], dependencies:
   const scores = [];
   for (const testCase of cases) {
     const calls: RawModelCall[] = [];
+    let attempts = 1;
     try {
-      const parsed = await parseCase(testCase, { ...dependencies, client }, calls);
+      const outcome = await withTransientRetry((attempt) => {
+        attempts = attempt;
+        return parseCase(testCase, { ...dependencies, client }, calls);
+      }, dependencies.retry ?? DEFAULT_RETRY_POLICY);
+      const parsed = outcome.value;
       const coverage = draftCoverage(parsed.snapshot, parsed.draftJson);
       const aligned = testCase.fixture ? alignBlocks(testCase.fixture, coverage) : alignRoles(testCase.roles ?? [], coverage);
       const score = scoreParseCoverage(aligned, coverage);
@@ -240,6 +249,7 @@ export async function runParseCoverage(cases: ParseCoverageCase[], dependencies:
         gap_check: score.gap_check,
         predates_dispositions: score.predates_dispositions,
         repair_attempted: parsed.repairAttempted,
+        attempts,
       });
       raw.push({ case_id: testCase.case_id, model_calls: calls, draft_json: parsed.draftJson, snapshot_blocks: parsed.snapshot.blocks, error: null });
     } catch (error) {
@@ -255,6 +265,7 @@ export async function runParseCoverage(cases: ParseCoverageCase[], dependencies:
         gap_check: null,
         predates_dispositions: null,
         repair_attempted: null,
+        attempts,
       });
       raw.push({ case_id: testCase.case_id, model_calls: calls, draft_json: null, snapshot_blocks: [], error: message });
     }

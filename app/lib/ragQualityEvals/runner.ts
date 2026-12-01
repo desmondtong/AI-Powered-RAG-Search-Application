@@ -13,6 +13,7 @@ import { scoreFixture } from "./metrics";
 import { ModelCallRecorder, readGitProvenance, recordingModelClient, type GitProvenance } from "./provenance";
 import { buildRagEvalReport, type FixtureRunResult, type RagEvalReport } from "./report";
 import type { CorpusIndex, FixtureCorpus, FixtureObservation, RagEvalMode, SourceSelectionProbe } from "./types";
+import { DEFAULT_RETRY_POLICY, withTransientRetry, type RetryPolicy } from "./transient";
 import { RAG_EVAL_RUNNER_VERSION } from "./versions";
 
 export interface FixtureRunDependencies {
@@ -37,6 +38,8 @@ export interface RunRagEvalInput {
   decisionRun?: boolean;
   /** Receives the raw outputs (corpus, observations, model answers) once the run finishes. */
   onRaw?: (raw: RawRun) => void;
+  /** Live runs retry a fixture after a transient provider error (503, 429); offline runs never retry. */
+  retry?: RetryPolicy;
 }
 
 function errorSummary(error: unknown) {
@@ -104,7 +107,10 @@ export async function runRagEval(input: RunRagEvalInput): Promise<RagEvalReport>
         `${corpus.fixture.fixture_id}: deterministic evaluation requires an injected model client, search and label lookup; it never falls back to live services.`,
       );
     }
-    const observation = await observeFixture(corpus, dependencies);
+    const observation =
+      input.mode === "live"
+        ? (await withTransientRetry(() => observeFixture(corpus, dependencies), input.retry ?? DEFAULT_RETRY_POLICY, (value) => value.error?.message ?? null)).value
+        : await observeFixture(corpus, dependencies);
     rawFixtures.push({ fixture_id: corpus.fixture.fixture_id, observation: JSON.parse(JSON.stringify(observation)), model_calls: modelCalls });
     results.push({ corpus, observation, score: scoreFixture(corpus, input.index, observation, input.mode) });
   }

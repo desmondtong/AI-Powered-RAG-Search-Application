@@ -156,16 +156,21 @@ describe("experience child planning", () => {
     assert.equal(sharedChildren[0].embedding_config.dimensions, 1536);
     assert.equal(childPlan.embedding_config.task_type, "RETRIEVAL_DOCUMENT");
     assert.equal(childPlan.embedding_config.dimensions, 1536);
-    assert.match(sharedChildren[0].embedding_text, /^Project: Project Atlas\nRole: Lead Engineer\nTechnologies mentioned: React, Supabase\nEvidence kinds: outcome, responsibility\n\nShared deployment detail$/);
+    assert.match(
+      sharedChildren[0].embedding_text,
+      /^Project: Project Atlas\nOrganization: ByteDance\nRole: Lead Engineer\nPeriod: 2024\nTechnologies mentioned: React, Supabase\nEvidence kinds: outcome, responsibility\n\nShared deployment detail$/,
+    );
     assert.equal(sharedChildren[0].child_text, "Shared deployment detail");
     assert.equal(sharedChildren[0].source_span.text, "Shared deployment detail");
     assert.doesNotMatch(sharedChildren[0].embedding_text, /Repeated reference/);
-    assert.doesNotMatch(sharedChildren[0].embedding_text, /ByteDance/);
-    assert.doesNotMatch(sharedChildren[0].embedding_text, /2024/);
+    // Organization and period are source-backed headers since embedding context v2; the citation text is unchanged.
+    assert.doesNotMatch(sharedChildren[0].child_text, /ByteDance|2024/);
     assert.deepEqual(sharedChildren[0].metadata.embedding_config, sharedChildren[0].embedding_config);
     assert.deepEqual(sharedChildren[0].metadata.contextual_headers, [
       "Project: Project Atlas",
+      "Organization: ByteDance",
       "Role: Lead Engineer",
+      "Period: 2024",
       "Technologies mentioned: React, Supabase",
       "Evidence kinds: outcome, responsibility",
     ]);
@@ -180,5 +185,71 @@ describe("experience child planning", () => {
       assert.equal(child.source_span.text, child.child_text);
       assert.equal(snapshot.blocks[0].text.slice(child.source_span.start, child.source_span.end), child.child_text);
     }
+  });
+});
+
+describe("embedding context v2 headers", () => {
+  function educationRevision() {
+    const snapshot = buildExperienceExtractionSnapshot({
+      sourceId: SOURCE_ID,
+      extractionSnapshotId: SNAPSHOT_ID,
+      originalFileName: "profile.docx",
+      originalFileType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      byteSha256: "byte-hash",
+      segments: [{ text: "Education\n\nBachelor of Computing, Example University, 2015 – 2019.\n\nFinal-year project: route planning in Python." }],
+    });
+    const [heading, degree, project] = snapshot.blocks;
+    const draft = buildStructuredExperienceDraft({
+      snapshot,
+      proposal: {
+        schema_version: "2",
+        experiences: [
+          {
+            type: "education",
+            title: { value: "Bachelor of Computing", source_refs: [{ block_id: degree.block_id, quote: "Bachelor of Computing" }] },
+            organization: { value: "Example University", source_refs: [{ block_id: degree.block_id, quote: "Example University" }] },
+            role: { value: null, source_refs: [] },
+            period: {
+              start: { value: "2015", source_refs: [{ block_id: degree.block_id, quote: "2015" }] },
+              end: { value: "2019", source_refs: [{ block_id: degree.block_id, quote: "2019" }] },
+              precision: "year",
+            },
+            technologies: { value: [], source_refs: [] },
+            context_refs: [],
+            evidence_items: [
+              { kind: "contribution", summary: "Built a route planner.", source_refs: [{ block_id: project.block_id }], skills: ["Python", "route planning"], attribution: "individual", activity_status: "completed" },
+            ],
+          },
+        ],
+        block_dispositions: [{ block_id: heading.block_id, disposition: "structural", reason: "section heading" }],
+      },
+      revisionId: REVISION_ID,
+      modelVersion: "gemini-test",
+      promptVersion: EXPERIENCE_STRUCTURED_PROMPT_VERSION,
+    });
+    return { snapshot, heading, revision: parseCanonicalExperienceRevision({ ...draft, revision: { ...draft.revision, status: "approved" } }) };
+  }
+
+  it("adds organization, period and skills to the embedding input while the citation text stays exact", () => {
+    const { snapshot, revision } = educationRevision();
+    const parentPlan = buildExperienceParentPlan({ snapshot, revision });
+    const [child] = buildExperienceChildPlan({ snapshot, revision, parentPlan }).children;
+    assert.deepEqual(child.metadata.contextual_headers, [
+      "Education: Bachelor of Computing",
+      "Organization: Example University",
+      "Period: 2015 – 2019",
+      "Evidence kind: contribution",
+      "Skills: Python, route planning",
+    ]);
+    assert.equal(child.child_text, "Final-year project: route planning in Python.");
+    assert.ok(child.embedding_text.endsWith("\n\nFinal-year project: route planning in Python."));
+  });
+
+  it("creates no child chunk from a block with a disposition", () => {
+    const { snapshot, revision, heading } = educationRevision();
+    const parentPlan = buildExperienceParentPlan({ snapshot, revision });
+    const children = buildExperienceChildPlan({ snapshot, revision, parentPlan }).children;
+    assert.equal(children.length, 1);
+    assert.ok(children.every((child) => child.source_span.block_id !== heading.block_id));
   });
 });

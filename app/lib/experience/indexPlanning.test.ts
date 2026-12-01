@@ -139,7 +139,7 @@ describe("experience index plan freeze", () => {
     assert.equal(first.preparation_config.embedding_task_type, "RETRIEVAL_DOCUMENT");
     assert.equal(first.preparation_config.embedding_dimensions, 1536);
     assert.equal(first.preparation_config.max_child_chunks_per_revision, 10);
-    assert.equal(first.preparation_config.chunking_version, "experience-parent-planning-v1+experience-child-planning-v1+experience-embedding-context-v1");
+    assert.equal(first.preparation_config.chunking_version, "experience-parent-planning-v1+experience-child-planning-v2+experience-embedding-context-v2");
     assert.deepEqual(first.parent_plan, second.parent_plan);
     assert.deepEqual(first.child_plan, second.child_plan);
   });

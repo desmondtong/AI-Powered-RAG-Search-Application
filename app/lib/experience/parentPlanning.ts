@@ -18,10 +18,10 @@ import {
 
 export const EXPERIENCE_PARENT_PLANNING_VERSION = "experience-parent-planning-v1";
 export const EXPERIENCE_PARENT_MAX_UTF16_UNITS = readPositiveInt("EXPERIENCE_PARENT_MAX_UTF16_UNITS", 12_000);
-export const EXPERIENCE_CHILD_PLANNING_VERSION = "experience-child-planning-v1";
+export const EXPERIENCE_CHILD_PLANNING_VERSION = "experience-child-planning-v2";
 export const EXPERIENCE_CHILD_TARGET_UTF16_UNITS = readPositiveInt("EXPERIENCE_CHILD_TARGET_UTF16_UNITS", 1_200);
 export const EXPERIENCE_CHILD_MAX_UTF16_UNITS = readPositiveInt("EXPERIENCE_CHILD_MAX_UTF16_UNITS", 1_600);
-export const EXPERIENCE_EMBEDDING_CONTEXT_VERSION = "experience-embedding-context-v1";
+export const EXPERIENCE_EMBEDDING_CONTEXT_VERSION = "experience-embedding-context-v2";
 export const EXPERIENCE_EMBEDDING_TASK_TYPE = "RETRIEVAL_DOCUMENT";
 export const EXPERIENCE_INDEX_PLAN_VERSION = "experience-index-plan-v1";
 export const EXPERIENCE_MAX_CHILD_CHUNKS_PER_REVISION = readPositiveInt("EXPERIENCE_MAX_CHILD_CHUNKS_PER_REVISION", 300);
@@ -524,16 +524,40 @@ function chunkingVersion() {
   return `${EXPERIENCE_PARENT_PLANNING_VERSION}+${EXPERIENCE_CHILD_PLANNING_VERSION}+${EXPERIENCE_EMBEDDING_CONTEXT_VERSION}`;
 }
 
+const EXPERIENCE_TYPE_HEADER: Record<Experience["type"], string> = {
+  project: "Project",
+  "general-experience": "Experience",
+  education: "Education",
+};
+
+/** `start – end`, or whichever end is stated, from the period's source-backed values. */
+function periodLabel(experience: Experience) {
+  const start = sourceBackedStringValue(experience.period.start);
+  const end = sourceBackedStringValue(experience.period.end);
+  if (start && end) return start === end ? start : `${start} – ${end}`;
+  return start ?? end;
+}
+
 function buildContextualHeaders(experience: Experience, evidenceItems: EvidenceItem[]) {
   const headers: string[] = [];
   const title = sourceBackedStringValue(experience.title);
   if (title) {
-    headers.push(`${experience.type === "project" ? "Project" : "Experience"}: ${title}`);
+    headers.push(`${EXPERIENCE_TYPE_HEADER[experience.type]}: ${title}`);
+  }
+
+  const organization = sourceBackedStringValue(experience.organization);
+  if (organization) {
+    headers.push(`Organization: ${organization}`);
   }
 
   const role = sourceBackedStringValue(experience.role);
   if (role) {
     headers.push(`Role: ${role}`);
+  }
+
+  const period = periodLabel(experience);
+  if (period) {
+    headers.push(`Period: ${period}`);
   }
 
   const technologies = sourceBackedStringArrayValue(experience.technologies);
@@ -546,6 +570,20 @@ function buildContextualHeaders(experience: Experience, evidenceItems: EvidenceI
     headers.push(`Evidence kind: ${evidenceKinds[0]}`);
   } else if (evidenceKinds.length > 1) {
     headers.push(`Evidence kinds: ${evidenceKinds.join(", ")}`);
+  }
+
+  const seen = new Set<string>();
+  const skills = evidenceItems
+    .flatMap((item) => item.skills ?? [])
+    .map(compactHeaderValue)
+    .filter((skill) => {
+      const key = skill.toLowerCase();
+      if (!skill || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  if (skills.length > 0) {
+    headers.push(`Skills: ${skills.join(", ")}`);
   }
   return headers;
 }

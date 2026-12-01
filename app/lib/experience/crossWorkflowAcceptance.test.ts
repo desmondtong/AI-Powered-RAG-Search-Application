@@ -827,7 +827,7 @@ function quote(snapshot: ExtractionSnapshot, text: string) {
 
 function docxProposal(snapshot: ExtractionSnapshot): StructuredExperienceModelProposal {
   return {
-    schema_version: "1",
+    schema_version: "2",
     warnings: [],
     experiences: [
       {
@@ -901,7 +901,7 @@ function docxProposal(snapshot: ExtractionSnapshot): StructuredExperienceModelPr
 
 function pdfProposal(snapshot: ExtractionSnapshot): StructuredExperienceModelProposal {
   return {
-    schema_version: "1",
+    schema_version: "2",
     warnings: [],
     experiences: [
       {

@@ -32,7 +32,7 @@ export async function runScenario(fixtureId: string, options: ScenarioOptions = 
   const observation = await observeFixture(corpus, { ...deps, search });
   options.tamper?.(observation);
   const score = scoreFixture(corpus, index, observation, "offline");
-  const report = buildRagEvalReport({ mode: "offline", runId: "scenario", startedAt: 0, finishedAt: 0, index, results: [{ corpus, observation, score }] });
+  const report = buildRagEvalReport({ mode: "offline", runId: "scenario", startedAt: 0, finishedAt: 0, index, results: [{ corpus, observation, score }], provenance: { git: { commit: null, dirty: null }, decision_run: false, models: [] } });
   return report.fixtures[0];
 }
 

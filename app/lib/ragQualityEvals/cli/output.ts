@@ -17,5 +17,6 @@ export function parseFlags(argv: string[]) {
   return {
     json: argv.includes("--json"),
     noWrite: argv.includes("--no-write"),
+    decision: argv.includes("--decision"),
   };
 }

@@ -118,7 +118,7 @@
 ## 10. Integration and walkthrough
 
 - [x] 10.1 Run `npm run lint`, `npx tsc --noEmit`, `npm run test:experience`, `npm run test:jd-fit`, `npm run test:rag-eval`, `npm run build` and `npm run test:browser`. Verify all pass
-- [ ] 10.2 Do a browser walkthrough on a synthetic upload with `npm run dev`:
+- [x] 10.2 Do a browser walkthrough on a synthetic upload with `npm run dev`:
   1. Upload, extract and parse.
   2. Check the structural blocks are muted.
   3. Rescue one block and exclude one.
@@ -126,7 +126,29 @@
   5. Run Fit Check and confirm the captions show the new kinds or type.
 
   Verify by recording the dev command, URL, steps, results and screenshots in the implementation summary
-- [ ] 10.3 Re-parse the `01` and `07` drafts and compare unassigned counts with the 2026-12-01 baseline (01: 12, 07: 10). Verify: the counts are recorded in the implementation summary, without copying document text
+- [x] 10.3 Re-parse the `01` and `07` drafts and compare unassigned counts with the 2026-12-01 baseline (01: 12, 07: 10). Verify: the counts are recorded in the implementation summary, without copying document text
+
+## Apply notes (2026-12-01)
+
+- **10.1:** `npm run lint`, `npx tsc --noEmit`, experience (318), JD-fit (89) and rag-eval (114) tests, `npm run build` and `npm run test:browser` (28 scenarios across `retryConflicts`, `shell` and the new `review` script) pass. In the cloud container the browser scripts were run with `PLAYWRIGHT_MODULE_PATH` pointing at the preinstalled Playwright, because the project pins a different version; CI is unaffected.
+- **10.2 browser walkthrough:** `next dev -p 3100` on the owner's Mac with the real APIs, URL `http://localhost:3100`, driven by Playwright (Chromium). Steps:
+  1. Uploaded a synthetic DOCX (8 paragraphs); extract and parse ran in the browser.
+  2. Review opened with the contact line already `excluded` and the gate ready.
+  3. "Undo exclusion" made it unassigned and the gate showed one item; "Exclude" restored it.
+  4. Removing the reflection item made its block unassigned. "Add to …" opened the chooser with the nearest experience suggested; Escape closed it and returned focus to "Add to … b7".
+  5. Adding it back as `reflection` / `individual` cleared the gate ("Save & approve"). Edited skills on one item. Save & approve, then Index now, both succeeded.
+  6. Fit Check on a two-requirement JD returned strong (contribution) and partial (reflection), with captions naming the kind.
+  7. Deleted the synthetic file through the overflow menu.
+
+  No page errors. Screenshots `01`–`10` are in the git-ignored `.rag-eval/walkthrough/` on the Mac. Afterwards Supabase held only the owner's 7 real drafts.
+- **10.3 re-parse** with the chosen defaults (`gemini-3.5-flash-lite`, prompt v5, schema 2, gap check on), no repair, counts only:
+
+| File | Unassigned before → after | Cited blocks | Coverage | Experiences | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| 01 | 12 → 0 | 52 of 53 | 0.70 → 0.99 | 2 projects | 20 → 32 (goal 2, reflection 2) |
+| 07 | 10 → 0 | 56 of 57 | 0.97 → 0.98 | 5 → 8 (5 general, 3 education) | 29 → 25 |
+
+  The one structural block in each file is block 1, the document title.
 
 ## Workflow follow-up
 

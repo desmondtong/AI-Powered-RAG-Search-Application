@@ -42,10 +42,16 @@ Structured parsing uses [structuredGeneration.ts](./structuredGeneration.ts), a 
 | Setting | Default |
 | --- | --- |
 | Model | `EXPERIENCE_STRUCTURED_MODEL`, else `GEMINI_GENERATION_MODEL`, else `gemini-flash-lite-latest` |
-| Prompt version | `experience-structured-extraction-v2` |
+| Prompt version | `experience-structured-extraction-v3` (gap check: `experience-gap-check-v1`) |
+| Thinking | `EXPERIENCE_STRUCTURED_THINKING_BUDGET`: a whole number sends `thinkingBudget` (tokens); `minimal`, `low`, `medium` or `high` sends `thinkingLevel`. Unset sends no thinking configuration. Recorded in `model_version` as `<model>+thinking-<label>` |
+| Gap check | `EXPERIENCE_STRUCTURED_GAP_CHECK`, on unless set to `off` |
 | Request timeout | `EXPERIENCE_STRUCTURED_TIMEOUT_MS`, default 120 seconds |
 | Max output tokens | `EXPERIENCE_STRUCTURED_MAX_OUTPUT_TOKENS`, default 16,384 |
 | Response MIME | `application/json` |
+
+The v3 prompt asks the model to account for every block: each block is cited by a field, a context reference or an evidence item, or listed in `block_dispositions` as `structural` or `excluded`. It defines every evidence kind, `context_refs`, the three experience types, and the rule that a sub-section stating its own organization or period is its own experience. Skill terms are kept only when they occur in the item's cited text; others are removed with a parsing warning. A disposition on a block that is also cited is dropped with a warning; one naming an unknown block invalidates the proposal.
+
+After a valid first proposal, one **gap check** call is made over the blocks still unassigned, when at least 15 seconds of the parse deadline remain. It may add evidence items to existing experiences or give those blocks a disposition; each suggestion is validated on its own and invalid ones are skipped. A failed or invalid gap check leaves the first proposal unchanged. Its outcome (`completed`, `failed` or `skipped`, with blocks attempted and resolved) is stored as a `gap-check` parsing checkpoint, and parsing warnings are stored as `parsing_warnings` on the draft JSON.
 
 Source blocks are passed to the model as JSON-delimited data. Source text can contain markdown, XML-looking tags, JSON, or prompt-like instructions; the prompt treats `source_blocks[].text` as inert data and asks for exact quotes copied from retained blocks. Named projects should become separate `project` experiences; role responsibilities without a named project should become `general-experience`. Unknown scalar facts stay `null`, unknown collections stay empty arrays, team outcomes remain team-attributed, planned work remains planned, and qualified metrics such as "about 30%" remain qualified.
 

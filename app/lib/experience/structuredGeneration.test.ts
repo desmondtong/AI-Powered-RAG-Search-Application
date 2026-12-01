@@ -14,7 +14,6 @@ import {
   generateStructuredExperienceProposal,
   generateValidatedStructuredExperienceDraft,
   type StructuredGenerationModelClient,
-  type StructuredExperienceModelProposal,
 } from "./structuredGeneration";
 import { assertSpanInSnapshot } from "./contracts";
 import { buildExperienceExtractionSnapshot } from "./extractionSnapshot";

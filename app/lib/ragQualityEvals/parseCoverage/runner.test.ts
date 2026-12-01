@@ -22,6 +22,10 @@ function scriptedClient(calls: { count: number }): StructuredGenerationModelClie
     models: {
       generateContent: async (request) => {
         calls.count += 1;
+        if (request.contents.includes("BEGIN_GAP_CHECK_PAYLOAD_JSON")) {
+          // The gap check keeps the skipped block unassigned.
+          return { text: JSON.stringify({ additions: [], block_dispositions: [] }), candidates: [{ finishReason: "STOP" }], modelVersion: "scripted-model-001" } as never;
+        }
         const blocks = promptBlocks(request.contents);
         const cited = blocks.slice(0, -1);
         const proposal = {
@@ -71,16 +75,18 @@ describe("parse coverage evaluation runner", () => {
     const calls = { count: 0 };
     const { report, raw } = await withoutSupabase(() => runParseCoverage(syntheticCases(), dependencies(calls), { private: false, decisionRun: false }));
     assert.equal(report.status, "pass", JSON.stringify(report.cases.filter((entry) => entry.error)));
-    assert.equal(calls.count, loadParseCoverageFixtures().length);
+    // One parse call and one gap-check call per fixture, because each leaves its last block unassigned.
+    assert.equal(calls.count, loadParseCoverageFixtures().length * 2);
     for (const entry of report.cases) {
       const lastPosition = entry.blocks.length;
       assert.ok(entry.missed_positions.includes(lastPosition), `${entry.case_id} misses its skipped last block`);
-      assert.equal(entry.predates_dispositions, true);
+      assert.equal(entry.predates_dispositions, false);
+      assert.deepEqual(entry.gap_check, { attempted: true, status: "completed", resolved: 0 });
     }
     assert.equal(report.aggregate.missed_content, report.cases.length);
     assert.deepEqual(report.provenance.models, [{ configured: "scripted-model", reported: ["scripted-model-001"], calls: calls.count }]);
     assert.equal(raw.length, report.cases.length);
-    assert.ok(raw.every((entry) => entry.model_calls.length === 1 && entry.draft_json));
+    assert.ok(raw.every((entry) => entry.model_calls.length === 2 && entry.draft_json));
     assert.equal(parseCoverageMetricTable(report).evaluation, "parse-coverage");
   });
 

@@ -9,6 +9,7 @@ import {
   EXPERIENCE_STRUCTURED_PROMPT_VERSION,
   generateValidatedStructuredExperienceDraft,
   getStructuredClient,
+  parseThinkingSetting,
   type StructuredGenerationModelClient,
 } from "../../experience/structuredGeneration";
 import { runDirectoryName, type RawModelCall } from "../artifacts";
@@ -185,7 +186,14 @@ async function parseCase(testCase: ParseCoverageCase, dependencies: ParseCoverag
     },
   };
   const generated = await generateValidatedStructuredExperienceDraft(
-    { snapshot, revisionId: `parse-coverage-${testCase.case_id}-revision`, model: dependencies.configuration.model, now: dependencies.now },
+    {
+      snapshot,
+      revisionId: `parse-coverage-${testCase.case_id}-revision`,
+      model: dependencies.configuration.model,
+      thinking: parseThinkingSetting(dependencies.configuration.thinking_budget ?? undefined),
+      gapCheck: (dependencies.configuration.gap_check ?? "on").toLowerCase() !== "off",
+      now: dependencies.now,
+    },
     client,
   );
   const draftJson = buildExperienceDraftJson({
@@ -195,6 +203,8 @@ async function parseCase(testCase: ParseCoverageCase, dependencies: ParseCoverag
     draft: generated.draft,
     generation: generated.generation,
     repairAttempted: generated.repairAttempted,
+    gapCheck: generated.gapCheck,
+    parseWarnings: generated.warnings,
   });
   return { snapshot, draftJson, repairAttempted: generated.repairAttempted };
 }

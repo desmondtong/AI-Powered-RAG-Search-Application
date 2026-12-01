@@ -5,10 +5,10 @@ import {
   type CoverageReport,
   type ExtractionSnapshot,
 } from "./contracts";
-import type { StructuredExperienceGenerationResult } from "./structuredGeneration";
+import type { GapCheckOutcome, StructuredExperienceGenerationResult } from "./structuredGeneration";
 
-export type ExperienceParsingCheckpointStage = "structured-generation" | "repair" | "canonical-validation";
-export type ExperienceParsingCheckpointStatus = "completed" | "failed";
+export type ExperienceParsingCheckpointStage = "structured-generation" | "repair" | "canonical-validation" | "gap-check";
+export type ExperienceParsingCheckpointStatus = "completed" | "failed" | "skipped";
 
 export interface ExperienceParsingCheckpoint {
   stage: ExperienceParsingCheckpointStage;
@@ -21,6 +21,8 @@ export interface PersistedExperienceDraftJson {
   parsing_checkpoints: ExperienceParsingCheckpoint[];
   source_warnings: string[];
   omitted_block_coverage: CoverageReport;
+  /** Non-fatal adjustments made while parsing, such as removed skill terms. Absent on older drafts. */
+  parsing_warnings?: string[];
 }
 
 export interface PersistExperienceDraftInput {
@@ -31,6 +33,9 @@ export interface PersistExperienceDraftInput {
   generation: StructuredExperienceGenerationResult;
   repairAttempted: boolean;
   checkpoints?: ExperienceParsingCheckpoint[];
+  /** The bounded gap check's outcome, recorded as its own checkpoint when it ran or was skipped. */
+  gapCheck?: GapCheckOutcome | null;
+  parseWarnings?: string[];
 }
 
 export interface RecordExperienceParseFailureInput {
@@ -90,6 +95,7 @@ function getPersistenceClient(client?: ExperienceDraftPersistenceClient) {
 function defaultParsingCheckpoints(
   generation: StructuredExperienceGenerationResult,
   repairAttempted: boolean,
+  gapCheck: GapCheckOutcome | null,
 ): ExperienceParsingCheckpoint[] {
   const checkpoints: ExperienceParsingCheckpoint[] = [
     {
@@ -97,6 +103,7 @@ function defaultParsingCheckpoints(
       status: "completed",
       detail: {
         model_version: generation.provenance.model,
+        thinking: generation.provenance.thinking ?? null,
         prompt_version: generation.provenance.promptVersion,
         schema_version: generation.provenance.schemaVersion,
         finish_reason: generation.provenance.finishReason,
@@ -116,6 +123,14 @@ function defaultParsingCheckpoints(
     });
   }
 
+  if (gapCheck) {
+    checkpoints.push({
+      stage: "gap-check",
+      status: gapCheck.status,
+      detail: { attempted: gapCheck.attempted, resolved: gapCheck.resolved, reason: gapCheck.reason },
+    });
+  }
+
   checkpoints.push({
     stage: "canonical-validation",
     status: "completed",
@@ -131,9 +146,10 @@ export function buildExperienceDraftJson(input: PersistExperienceDraftInput): Pe
   return {
     canonical_revision: input.draft,
     parsing_checkpoints:
-      input.checkpoints ?? defaultParsingCheckpoints(input.generation, input.repairAttempted),
+      input.checkpoints ?? defaultParsingCheckpoints(input.generation, input.repairAttempted, input.gapCheck ?? null),
     source_warnings: input.snapshot.warnings,
     omitted_block_coverage: buildCoverageReport(input.snapshot, input.draft),
+    ...(input.parseWarnings && input.parseWarnings.length > 0 ? { parsing_warnings: input.parseWarnings } : {}),
   };
 }
 

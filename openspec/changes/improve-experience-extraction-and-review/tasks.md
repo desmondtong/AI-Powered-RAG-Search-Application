@@ -77,7 +77,7 @@
 
 ## 6. Index headers
 
-- [ ] 6.1 Add organization, period and skills headers, skip disposed blocks, and bump `EXPERIENCE_EMBEDDING_CONTEXT_VERSION` and `EXPERIENCE_CHILD_PLANNING_VERSION` (design D11). Verify: `embeddingPreparation.test.ts`, `childPlanning.test.ts` and `indexPlanning.test.ts` assert:
+- [x] 6.1 Add organization, period and skills headers, skip disposed blocks, and bump `EXPERIENCE_EMBEDDING_CONTEXT_VERSION` and `EXPERIENCE_CHILD_PLANNING_VERSION` (design D11). Verify: `embeddingPreparation.test.ts`, `childPlanning.test.ts` and `indexPlanning.test.ts` assert:
   - the new headers in `embedding_text`
   - an unchanged `child_text`
   - no child from a disposed block

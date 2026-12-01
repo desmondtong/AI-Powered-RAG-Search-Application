@@ -28,8 +28,8 @@ describe("experience planning documentation", () => {
       "EXPERIENCE_CHILD_MAX_UTF16_UNITS",
       "EXPERIENCE_MAX_CHILD_CHUNKS_PER_REVISION",
       "experience-parent-planning-v1",
-      "experience-child-planning-v1",
-      "experience-embedding-context-v1",
+      "experience-child-planning-v2",
+      "experience-embedding-context-v2",
       "experience-index-plan-v1",
       "RETRIEVAL_DOCUMENT",
       "1536 dimensions",
@@ -61,7 +61,7 @@ describe("experience planning documentation", () => {
     const blocks = new Map(snapshot.blocks.map((block) => [block.block_id, block]));
     assert.equal(frozen.expected_child_count, approved.experiences[0].evidence_items.length);
     assert.equal(frozen.expected_evidence_count, approved.experiences[0].evidence_items.length);
-    assert.equal(frozen.preparation_config.chunking_version, "experience-parent-planning-v1+experience-child-planning-v1+experience-embedding-context-v1");
+    assert.equal(frozen.preparation_config.chunking_version, "experience-parent-planning-v1+experience-child-planning-v2+experience-embedding-context-v2");
     assert.equal(frozen.preparation_config.embedding_task_type, "RETRIEVAL_DOCUMENT");
     assert.equal(frozen.preparation_config.embedding_dimensions, 1536);
 

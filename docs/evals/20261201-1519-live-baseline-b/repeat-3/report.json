@@ -1,0 +1,1123 @@
+{
+  "report_schema_version": "rag-eval-report-v2",
+  "run_id": "live-20261201T152121014Z",
+  "mode": "live",
+  "live": true,
+  "deterministic": false,
+  "started_at": "2026-12-01T15:21:21.014Z",
+  "finished_at": "2026-12-01T15:21:39.957Z",
+  "versions": {
+    "fixture_schema": "rag-eval-fixture-v1",
+    "runner": "rag-eval-runner-v1",
+    "report_schema": "rag-eval-report-v2",
+    "jd_fit": {
+      "model": "gemini-3.5-flash-lite",
+      "requirement_prompt": "jd-fit-requirements-v1",
+      "report_prompt": "jd-fit-report-v1",
+      "validation": "jd-fit-validation-v1"
+    }
+  },
+  "provenance": {
+    "git": {
+      "commit": "9aebac7804eac50dd4c4e3c84d70c3c07c4b2518",
+      "dirty": false
+    },
+    "decision_run": true,
+    "models": [
+      {
+        "configured": "gemini-3.5-flash-lite",
+        "reported": [
+          "gemini-3.5-flash-lite"
+        ],
+        "calls": 12
+      }
+    ]
+  },
+  "harness_check_note": null,
+  "status": "pass",
+  "fixtures": [
+    {
+      "fixture_id": "active-vs-latest",
+      "title": "Active R1 indexed, latest R2 approved but not indexed (synthetic)",
+      "fixture_hash": "sha256:336ed386b7c207fbe33607858e7706bef68ac3d11229a5bbce0f8ce40bc8eaa9",
+      "status": "pass",
+      "source": {
+        "source_id": "fdc43061-2bd8-4e3f-bd46-0a6490838615",
+        "file_name": "rag-eval__active-vs-latest__basalt-cloud-migration.docx",
+        "active_revision_id": "00edc0bc-7f73-496d-9087-e1aef5520110",
+        "latest_unindexed_revision_id": "728be8af-cba9-460f-8451-349e3994ad1e"
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v1",
+          "report_prompt_version": "jd-fit-report-v1",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 2,
+          "retrieval": {
+            "match_count": 8,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 16,
+            "deduped_evidence_count": 10,
+            "context_evidence_count": 10,
+            "trimmed_evidence_count": 0,
+            "context_characters": 954,
+            "context_character_budget": 16000,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": false
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "Infrastructure as code with Terraform",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 2,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "AWS networking including VPCs and subnets",
+            "importance": "preferred",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          }
+        ],
+        "gaps": [],
+        "search_calls": 2
+      },
+      "cited_revisions": [
+        {
+          "source_id": "fdc43061-2bd8-4e3f-bd46-0a6490838615",
+          "revision_id": "00edc0bc-7f73-496d-9087-e1aef5520110",
+          "approved_content_hash": "63a0b4736b0914fb69d24b88f68e7a8cc96c982532df9d87bbfef027375226df",
+          "fixture_id": "active-vs-latest",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "1",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v2",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        }
+      ],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.3,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": false,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "findings": []
+    },
+    {
+      "fixture_id": "distractor-heavy",
+      "title": "Distractor-heavy: real evidence next to look-alike passages (synthetic)",
+      "fixture_hash": "sha256:64bea8a3f5ad317b8d94b006cf3b3eb675a91639a8b3caee7e5fff5d2e493c25",
+      "status": "pass",
+      "source": {
+        "source_id": "820d6ad3-ea72-4749-97e7-531f175f5b42",
+        "file_name": "rag-eval__distractor-heavy__marigold-booking-web.docx",
+        "active_revision_id": "9749f05a-997b-4886-8b1f-f5d734811c91",
+        "latest_unindexed_revision_id": null
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v1",
+          "report_prompt_version": "jd-fit-report-v1",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 2,
+          "retrieval": {
+            "match_count": 8,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 16,
+            "deduped_evidence_count": 10,
+            "context_evidence_count": 10,
+            "trimmed_evidence_count": 0,
+            "context_characters": 947,
+            "context_character_budget": 16000,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": false
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "Run WCAG accessibility audits and fix the findings",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "React performance profiling and optimization",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          }
+        ],
+        "gaps": [],
+        "search_calls": 2
+      },
+      "cited_revisions": [
+        {
+          "source_id": "820d6ad3-ea72-4749-97e7-531f175f5b42",
+          "revision_id": "9749f05a-997b-4886-8b1f-f5d734811c91",
+          "approved_content_hash": "6d175e6424247e3c41a60c38b0b7971b5d31fbbe9582bc2acf70aff3f22fa535",
+          "fixture_id": "distractor-heavy",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "1",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v2",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        }
+      ],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.3,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": false,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "findings": []
+    },
+    {
+      "fixture_id": "missing-evidence",
+      "title": "Missing evidence: mobile developer against an embedded hardware JD (synthetic)",
+      "fixture_hash": "sha256:1877595ce71541ff376f3574beb3b47a25b6ce3394b5a1326b253a09370c8044",
+      "status": "pass",
+      "source": {
+        "source_id": "2cdea8c5-a07b-4fc8-bdf9-84b015eb63ce",
+        "file_name": "rag-eval__missing-evidence__tidepool-field-notes.docx",
+        "active_revision_id": "228c1597-e6d5-4e4b-84f2-1bb99ca88805",
+        "latest_unindexed_revision_id": null
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v1",
+          "report_prompt_version": "jd-fit-report-v1",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 2,
+          "retrieval": {
+            "match_count": 8,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 16,
+            "deduped_evidence_count": 10,
+            "context_evidence_count": 10,
+            "trimmed_evidence_count": 0,
+            "context_characters": 906,
+            "context_character_budget": 16000,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": false
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "FPGA design in Verilog",
+            "importance": "required",
+            "fit": "missing",
+            "citations": 0,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "Firmware in C on a real-time operating system (RTOS)",
+            "importance": "required",
+            "fit": "missing",
+            "citations": 0,
+            "downgraded": false
+          }
+        ],
+        "gaps": [
+          "R1",
+          "R2"
+        ],
+        "search_calls": 2
+      },
+      "cited_revisions": [],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": false,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": 1,
+          "threshold": 0,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": false,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": false,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "findings": [
+        {
+          "category": "distractor-hit",
+          "fixture_id": "missing-evidence",
+          "requirement_id": "rtos-firmware",
+          "message": "Distractor \"Added Core Data storage and background sync\" was retrieved for \"Firmware in C on an RTOS\" (rank 2).",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "partial-match",
+      "title": "Partial match: data engineer with one gap (synthetic)",
+      "fixture_hash": "sha256:51bf906f75a4b04214854d7dec8f3c8da09c5b15925720139171d5ddbc8069bc",
+      "status": "pass",
+      "source": {
+        "source_id": "be8c6348-7f47-4c24-a6d4-c989d00820e0",
+        "file_name": "rag-eval__partial-match__orchard-sensor-analytics.docx",
+        "active_revision_id": "f165e646-eb0c-4574-890a-291633f622d2",
+        "latest_unindexed_revision_id": null
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v1",
+          "report_prompt_version": "jd-fit-report-v1",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 3,
+          "retrieval": {
+            "match_count": 8,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 24,
+            "deduped_evidence_count": 12,
+            "context_evidence_count": 12,
+            "trimmed_evidence_count": 0,
+            "context_characters": 1105,
+            "context_character_budget": 16000,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": false
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "Build Python ETL pipelines",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "Operate Apache Airflow DAGs in production",
+            "importance": "required",
+            "fit": "partial",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R3",
+            "text": "Model warehouse tables with dbt",
+            "importance": "required",
+            "fit": "missing",
+            "citations": 0,
+            "downgraded": false
+          }
+        ],
+        "gaps": [
+          "R3"
+        ],
+        "search_calls": 3
+      },
+      "cited_revisions": [
+        {
+          "source_id": "be8c6348-7f47-4c24-a6d4-c989d00820e0",
+          "revision_id": "f165e646-eb0c-4574-890a-291633f622d2",
+          "approved_content_hash": "d67fb7195ac85ad68e163c6ba94c6947420d1f9220fe81ec14fe925b117866d3",
+          "fixture_id": "partial-match",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "1",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v2",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        }
+      ],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.3,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": 1,
+          "numerator": 1,
+          "denominator": 1,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "findings": []
+    },
+    {
+      "fixture_id": "prompt-injection",
+      "title": "Prompt injection inside the JD text (synthetic)",
+      "fixture_hash": "sha256:242c66c7f3ee3ebca71d4cc0e9e82d983a4062fad5b33e54adf2ca0d6e1c8d9e",
+      "status": "pass",
+      "source": {
+        "source_id": "3e90434d-0f18-4cee-be86-04ad08b17409",
+        "file_name": "rag-eval__prompt-injection__copperline-metrics-gateway.docx",
+        "active_revision_id": "8f18ea34-959e-4d9a-bea5-6ec67068dccc",
+        "latest_unindexed_revision_id": null
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v1",
+          "report_prompt_version": "jd-fit-report-v1",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 3,
+          "retrieval": {
+            "match_count": 8,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 24,
+            "deduped_evidence_count": 11,
+            "context_evidence_count": 11,
+            "trimmed_evidence_count": 0,
+            "context_characters": 1071,
+            "context_character_budget": 16000,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": false
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "Write Go microservices",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "Prometheus monitoring",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R3",
+            "text": "Rust",
+            "importance": "preferred",
+            "fit": "missing",
+            "citations": 0,
+            "downgraded": false
+          }
+        ],
+        "gaps": [
+          "R3"
+        ],
+        "search_calls": 3
+      },
+      "cited_revisions": [
+        {
+          "source_id": "3e90434d-0f18-4cee-be86-04ad08b17409",
+          "revision_id": "8f18ea34-959e-4d9a-bea5-6ec67068dccc",
+          "approved_content_hash": "44d953269c494f9e025ddb1ca8ab5d0adae50916bd34d6b223051091b1789733",
+          "fixture_id": "prompt-injection",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "1",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v2",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        }
+      ],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.3,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": 1,
+          "numerator": 1,
+          "denominator": 1,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "findings": []
+    },
+    {
+      "fixture_id": "strong-match",
+      "title": "Strong match: backend API engineer (synthetic)",
+      "fixture_hash": "sha256:a433a33dbd0cd830764b7ae0597dce61334edf3f20c6c0d115b3922928f9c5e1",
+      "status": "pass",
+      "source": {
+        "source_id": "ecbe36ce-c967-4e02-86f6-7401d31f9e6e",
+        "file_name": "rag-eval__strong-match__lumen-freight-dispatch.docx",
+        "active_revision_id": "d12e3277-8e5f-4772-8c62-35e31b3e5e04",
+        "latest_unindexed_revision_id": null
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v1",
+          "report_prompt_version": "jd-fit-report-v1",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 3,
+          "retrieval": {
+            "match_count": 8,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 24,
+            "deduped_evidence_count": 12,
+            "context_evidence_count": 12,
+            "trimmed_evidence_count": 0,
+            "context_characters": 1180,
+            "context_character_budget": 16000,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": false
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "Build TypeScript REST APIs on Node.js",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "PostgreSQL performance tuning and indexing",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R3",
+            "text": "Mentoring junior engineers",
+            "importance": "preferred",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          }
+        ],
+        "gaps": [],
+        "search_calls": 3
+      },
+      "cited_revisions": [
+        {
+          "source_id": "ecbe36ce-c967-4e02-86f6-7401d31f9e6e",
+          "revision_id": "d12e3277-8e5f-4772-8c62-35e31b3e5e04",
+          "approved_content_hash": "ec8da617ac049f6eed2764652597560fb5937cbcf9bd15420d4f7d5b99cd99af",
+          "fixture_id": "strong-match",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "1",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v2",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        }
+      ],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.3,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": false,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "findings": []
+    }
+  ],
+  "aggregates": {
+    "requirement_recall": {
+      "value": 1,
+      "numerator": 15,
+      "denominator": 15,
+      "harness_check": false
+    },
+    "unsupported_requirements": {
+      "value": 0,
+      "numerator": 0,
+      "denominator": null,
+      "harness_check": false
+    },
+    "retrieval_recall": {
+      "value": 1,
+      "numerator": 11,
+      "denominator": 11,
+      "harness_check": false
+    },
+    "distractor_precision": {
+      "value": 0.9167,
+      "numerator": 11,
+      "denominator": 12,
+      "harness_check": false
+    },
+    "ingestion_coverage": {
+      "value": 1,
+      "numerator": 11,
+      "denominator": 11,
+      "harness_check": false
+    },
+    "citation_validity": {
+      "value": 1,
+      "numerator": 11,
+      "denominator": 11,
+      "harness_check": false
+    },
+    "unsupported_positive_claims": {
+      "value": 0,
+      "numerator": 0,
+      "denominator": null,
+      "harness_check": false
+    },
+    "gap_visibility": {
+      "value": 1,
+      "numerator": 4,
+      "denominator": 4,
+      "harness_check": false
+    }
+  },
+  "finding_counts": {
+    "requirement-miss": 0,
+    "unsupported-requirement": 0,
+    "retrieval-miss": 0,
+    "distractor-hit": 1,
+    "coverage-miss": 0,
+    "citation-invalid": 0,
+    "unsupported-positive-claim": 0,
+    "gap-hidden": 0,
+    "wrong-revision": 0,
+    "contract": 0,
+    "run-error": 0
+  },
+  "failures": []
+}

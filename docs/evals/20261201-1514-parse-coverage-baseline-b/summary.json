@@ -1,0 +1,437 @@
+{
+  "evaluation": "parse-coverage",
+  "run_id": "20261201-1514-parse-coverage-baseline-b",
+  "repeats": 3,
+  "status": "pass",
+  "comparability": {
+    "fixtures": "parse-coverage-fixtures-v1",
+    "scorer": "parse-coverage-scorer-v1"
+  },
+  "directions": {
+    "content_recall": "higher-is-better",
+    "missed_content": "lower-is-better",
+    "excluded_content": "lower-is-better",
+    "metadata_recall": "higher-is-better",
+    "structural_handled": "higher-is-better",
+    "unassigned_blocks": "lower-is-better",
+    "gap_check_used": "informational"
+  },
+  "configuration": {
+    "model": "gemini-3.5-flash-lite",
+    "thinking_budget": null,
+    "prompt_version": "experience-structured-extraction-v2",
+    "gap_check": null
+  },
+  "provenance": [
+    {
+      "git": {
+        "commit": "9aebac7804eac50dd4c4e3c84d70c3c07c4b2518",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 4
+        }
+      ]
+    },
+    {
+      "git": {
+        "commit": "9aebac7804eac50dd4c4e3c84d70c3c07c4b2518",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 4
+        }
+      ]
+    },
+    {
+      "git": {
+        "commit": "9aebac7804eac50dd4c4e3c84d70c3c07c4b2518",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 4
+        }
+      ]
+    }
+  ],
+  "fixtures": {
+    "goal-scope-reflection": {
+      "content_recall": {
+        "values": [
+          0.8889,
+          1,
+          0.8889
+        ],
+        "min": 0.8889,
+        "median": 0.8889,
+        "max": 1
+      },
+      "missed_content": {
+        "values": [
+          1,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      },
+      "excluded_content": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "metadata_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "structural_handled": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unassigned_blocks": {
+        "values": [
+          1,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      },
+      "gap_check_used": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      }
+    },
+    "label-prefixed-project": {
+      "content_recall": {
+        "values": [
+          0.8,
+          0.9,
+          0.8
+        ],
+        "min": 0.8,
+        "median": 0.8,
+        "max": 0.9
+      },
+      "missed_content": {
+        "values": [
+          2,
+          1,
+          2
+        ],
+        "min": 1,
+        "median": 2,
+        "max": 2
+      },
+      "excluded_content": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "metadata_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "structural_handled": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unassigned_blocks": {
+        "values": [
+          2,
+          1,
+          2
+        ],
+        "min": 1,
+        "median": 2,
+        "max": 2
+      },
+      "gap_check_used": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      }
+    },
+    "long-multi-project": {
+      "content_recall": {
+        "values": [
+          0.7869,
+          0.918,
+          0.7869
+        ],
+        "min": 0.7869,
+        "median": 0.7869,
+        "max": 0.918
+      },
+      "missed_content": {
+        "values": [
+          13,
+          5,
+          13
+        ],
+        "min": 5,
+        "median": 13,
+        "max": 13
+      },
+      "excluded_content": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "metadata_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "structural_handled": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unassigned_blocks": {
+        "values": [
+          13,
+          5,
+          13
+        ],
+        "min": 5,
+        "median": 13,
+        "max": 13
+      },
+      "gap_check_used": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      }
+    },
+    "profile-subsections": {
+      "content_recall": {
+        "values": [
+          0.875,
+          0.875,
+          0.875
+        ],
+        "min": 0.875,
+        "median": 0.875,
+        "max": 0.875
+      },
+      "missed_content": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "excluded_content": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "metadata_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "structural_handled": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unassigned_blocks": {
+        "values": [
+          3,
+          3,
+          2
+        ],
+        "min": 2,
+        "median": 3,
+        "max": 3
+      },
+      "gap_check_used": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      }
+    }
+  },
+  "aggregate": {
+    "content_recall": {
+      "values": [
+        0.8068,
+        0.9205,
+        0.8068
+      ],
+      "min": 0.8068,
+      "median": 0.8068,
+      "max": 0.9205
+    },
+    "missed_content": {
+      "values": [
+        17,
+        7,
+        17
+      ],
+      "min": 7,
+      "median": 17,
+      "max": 17
+    },
+    "excluded_content": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "metadata_recall": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "structural_handled": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "unassigned_blocks": {
+      "values": [
+        19,
+        9,
+        18
+      ],
+      "min": 9,
+      "median": 18,
+      "max": 19
+    },
+    "gap_check_used": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    }
+  }
+}

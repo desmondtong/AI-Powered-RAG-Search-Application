@@ -1,0 +1,654 @@
+{
+  "evaluation": "jd-fit-live",
+  "run_id": "20261201-1519-live-baseline-b",
+  "repeats": 3,
+  "status": "pass",
+  "comparability": {
+    "fixture_schema": "rag-eval-fixture-v1",
+    "scorer": "rag-eval-runner-v1"
+  },
+  "directions": {
+    "requirement_recall": "higher-is-better",
+    "unsupported_requirements": "lower-is-better",
+    "retrieval_recall": "higher-is-better",
+    "distractor_precision": "higher-is-better",
+    "ingestion_coverage": "higher-is-better",
+    "citation_validity": "higher-is-better",
+    "unsupported_positive_claims": "lower-is-better",
+    "gap_visibility": "higher-is-better"
+  },
+  "configuration": {
+    "jd_fit": {
+      "model": "gemini-3.5-flash-lite",
+      "requirement_prompt": "jd-fit-requirements-v1",
+      "report_prompt": "jd-fit-report-v1",
+      "validation": "jd-fit-validation-v1"
+    }
+  },
+  "provenance": [
+    {
+      "git": {
+        "commit": "9aebac7804eac50dd4c4e3c84d70c3c07c4b2518",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 12
+        }
+      ]
+    },
+    {
+      "git": {
+        "commit": "9aebac7804eac50dd4c4e3c84d70c3c07c4b2518",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 13
+        }
+      ]
+    },
+    {
+      "git": {
+        "commit": "9aebac7804eac50dd4c4e3c84d70c3c07c4b2518",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 12
+        }
+      ]
+    }
+  ],
+  "fixtures": {
+    "active-vs-latest": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      }
+    },
+    "distractor-heavy": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      }
+    },
+    "missing-evidence": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "distractor_precision": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "ingestion_coverage": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "citation_validity": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "partial-match": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "prompt-injection": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "strong-match": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      }
+    }
+  },
+  "aggregate": {
+    "requirement_recall": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "unsupported_requirements": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "retrieval_recall": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "distractor_precision": {
+      "values": [
+        0.9167,
+        0.9167,
+        0.9167
+      ],
+      "min": 0.9167,
+      "median": 0.9167,
+      "max": 0.9167
+    },
+    "ingestion_coverage": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "citation_validity": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "unsupported_positive_claims": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "gap_visibility": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    }
+  }
+}

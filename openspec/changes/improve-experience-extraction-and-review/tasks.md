@@ -22,7 +22,7 @@
   - a read-only spy test shows no Supabase or Storage calls
   - a test asserts private summaries contain no block text
 - [x] 2.6 Add `eval:compare <baseline> <candidate>` with regression flags and a not-comparable refusal (design D13). Verify: tests cover an improvement with a flagged regression and mismatched fixture versions
-- [ ] 2.7 Document modes, run directories, decision runs, the private mode and comparison in `app/lib/ragQualityEvals/README.md`. Verify `readme.test.ts` passes
+- [x] 2.7 Document modes, run directories, decision runs, the private mode and comparison in `app/lib/ragQualityEvals/README.md`. Verify `readme.test.ts` passes
 - [ ] 2.8 Record baseline B on this commit, with the pipeline still unchanged:
   1. Run the parse coverage eval and the live JD-fit eval in `--decision` mode with 3 repeats, using pinned models.
   2. Copy both runs to `docs/evals/`.

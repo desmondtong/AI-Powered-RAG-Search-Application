@@ -2,7 +2,7 @@
 
 This harness measures what unit tests cannot: whether a JD-fit report finds the requirements a human would, retrieves and cites the right approved evidence, keeps gaps visible, and resists look-alike passages. It consumes the accepted JD-fit and structured-ingestion contracts and changes neither.
 
-There are two modes.
+There are two JD-fit modes, plus a parse-coverage evaluation and a comparison command (see [Parse coverage evaluation](#parse-coverage-evaluation) and [Comparing runs](#comparing-runs)).
 
 - **Deterministic (offline).** Runs `evaluateJobDescription` with a scripted model and scripted search over synthetic fixtures. It needs no network, API keys, Supabase, or Storage, and it runs in CI.
 - **Live.** Runs real JD-fit (real Gemini, real approved search) against a synthetic corpus seeded into the allowed test project. It is opt-in, spends Gemini calls, and never runs in CI.
@@ -19,14 +19,14 @@ npm run eval:rag
 ```
 <!-- deterministic-command:end -->
 
-The command compiles the harness, runs every fixture, prints a Markdown report, and writes `offline-report.json` and `offline-report.md` to the ignored `.rag-eval/` directory. Pass `-- --json` to print JSON instead, or `-- --no-write` to skip the files. It exits 0 when the run passes, 1 when it fails, and 2 on a configuration or fixture error. The unit tests run with `npm run test:rag-eval`.
+The command compiles the harness, runs every fixture, prints a Markdown report, and writes `offline-report.json` and `offline-report.md` to the ignored `.rag-eval/` directory, plus a run directory under `.rag-eval/runs/` (see [Run directories](#run-directories)). Pass `-- --json` to print JSON instead, `-- --no-write` to skip the files, or `-- --label NAME` to name the run directory. It exits 0 when the run passes, 1 when it fails, and 2 on a configuration or fixture error. The unit tests run with `npm run test:rag-eval`.
 
 Guarantees:
 
 - **No secrets or network.** It needs no `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, or `SUPABASE_SERVICE_ROLE_KEY`, and it is safe for CI.
 - **Real pipeline, scripted edges.** Each fixture goes through `evaluateJobDescription` with a scripted model, scripted search keyed by retrieval query, and a fixed clock. Validation, downgrades, citation resolution, and gap listing are the real JD-fit code.
 - **Same ground truth as live.** Exports are synthesized with the real extraction-snapshot builder, one block per paragraph, and anchors are resolved by the same code live mode uses.
-- **Reproducible.** Identical fixtures, runner version, and JD-fit versions produce a byte-identical report, including run ID and timestamps.
+- **Reproducible.** Identical fixtures, runner version, and JD-fit versions produce a byte-identical report, including run ID and timestamps, on the same commit. Only `provenance.git` changes between commits.
 - **Fails closed.** If a run would need a live model, Supabase, or Storage client, it throws a configuration error instead.
 - **Read-only.** The command never imports the corpus commands. Tests spy on every ingestion, evidence-index, database, and Storage mutation seam and observe no calls.
 - **Harness checks are labeled.** Offline requirement-extraction and retrieval metrics only prove the scorer over scripted inputs. Reports mark them with `harness_check` and an asterisk.
@@ -141,7 +141,7 @@ The block below is validated by `readme.test.ts`.
 
 ## Reports
 
-Every run returns a report object (`report.ts`), prints Markdown, and writes `<mode>-report.json` and `<mode>-report.md` to `.rag-eval/`.
+Every run returns a report object (`report.ts`), prints Markdown, writes `<mode>-report.json` and `<mode>-report.md` to `.rag-eval/` as the latest copy, and keeps the run in its own directory under `.rag-eval/runs/`.
 
 ### Reading a report
 
@@ -149,6 +149,7 @@ Every run returns a report object (`report.ts`), prints Markdown, and writes `<m
 - **Mode.** `deterministic: true` for offline runs, `live: true` for live runs. Live reports are non-deterministic evidence; compare categories across runs, not single numbers.
 - **Harness checks.** In offline reports, requirement recall, unsupported requirements, retrieval recall, distractor precision, and ingestion coverage carry `harness_check: true` and an asterisk in Markdown. They prove the scorer, not model or ranking quality.
 - **Provenance.** `versions` holds the fixture schema, runner, and report schema versions plus JD-fit's model, prompt, and validation versions. Each fixture keeps its JD-fit `diagnostics`, and `cited_revisions` lists every cited revision with its export `configuration_versions` (parser, prompt, model, chunking, embedding). Together they show whether a change came from JD-fit, ingestion, or the fixtures.
+- **Run provenance.** `provenance` records the git commit, whether the working tree had uncommitted changes, whether this was a decision run, and every model called with the versions the provider reported for it (`modelVersion`). Markdown shows it on the `Provenance:` line.
 - **Failures.** `failures` names the metric or fatal category, the fixture, and the requirement for every reason the run failed.
 
 ### Metrics
@@ -285,7 +286,9 @@ RAG_EVAL_LIVE=1 RAG_EVAL_ALLOWED_PROJECT_REF=<project-ref> npm run eval:rag:live
 1. **Preflight, reads only.** The manifest must exist, belong to this project, match the fixture schema version, list exactly the current fixtures, and carry each fixture's current content hash. Every source must be active on its manifest revision, that revision must be indexed, and a planned R2 must still be the latest approved and unindexed revision. Anything else fails with a configuration error that names the `seed` command. No partial or outdated corpus is ever scored.
 2. **Ground truth.** Expected and distractor passages are resolved against each revision's retained export, `getExperienceRevisionExport`, and must carry exactly the manifest's revision identity.
 3. **Evaluation.** Each fixture runs through `evaluateJobDescription` with the real JD-fit Gemini client and approved search, wrapped by the recording adapter. The `sourceIds` probe is rejected before any model or search call, so it costs nothing.
-4. **Report.** The report is marked `live: true` and written to `.rag-eval/live-report.json` and `.md`. Each run overwrites them; copy a report elsewhere to keep it.
+4. **Report.** The report is marked `live: true` and written to `.rag-eval/live-report.json` and `.md`, which each run overwrites, and to its own run directory, which is kept.
+
+Flags: `-- --repeat N` runs every fixture N times under one run identity (see [Repeated runs](#repeated-runs)), `-- --decision` refuses moving model aliases (see [Decision runs](#decision-runs)), and `-- --label NAME` names the run directory.
 
 A live run never seeds, deletes, or otherwise writes experience data. Running it twice against the same corpus is the normal pattern.
 
@@ -305,3 +308,59 @@ Each live run spends, per fixture, one requirement-extraction call, one report c
 - `coverage-miss` points at ingestion parsing; `retrieval-miss` and `distractor-hit` at embedding and ranking; `requirement-miss` and `unsupported-requirement` at extraction; `citation-invalid`, `unsupported-positive-claim`, and `gap-hidden` at the report.
 - JD-fit retrieves the top eight hits per requirement with no similarity floor, and the seeded corpus is small. Distractors in the same fixture are therefore usually retrieved, so live distractor precision mostly shows how many look-alikes sit near the evidence. Its live threshold is set low for that reason.
 - `wrong-revision` and `contract` are fatal in live mode too: they indicate a real defect, not noise.
+
+## Run directories
+
+Every run is kept as one directory, named `YYYYMMDD-HHMM-<type>-<label>` from its UTC start time:
+
+- `report.json` and `report.md`: the summary.
+- `raw/`: everything the run produced. For JD-fit runs that is `corpus.json` (fixtures, exports and manifest identities) and one `fixture-<id>.json` per fixture with the JD-fit observation, retrieved hits and every model answer. For parse-coverage runs it is one `case-<id>.json` per document with the model answers and the parsed draft.
+
+Run directories default to the ignored `.rag-eval/runs/`. A JD-fit run can be scored again from `raw/` with the current scorer (`rescoreRun` in `artifacts.ts`), with no model, database or Storage call, so a changed metric can be applied to recorded runs.
+
+## Repeated runs
+
+Model output varies, so one live run proves little. `--repeat N` (1 to 10) runs every fixture N times under one run identity and writes `repeat-1/` to `repeat-N/` (each a full run directory) plus `summary.json` and `summary.md`, which give every metric's minimum, median and maximum per fixture and in aggregate. Comparisons read the same ranges.
+
+## Parse coverage evaluation
+
+The parse-coverage evaluation measures the ingestion parse step on its own: how many retained blocks the parsed draft accounts for. It parses synthetic DOCX fixtures in memory with the configured parse model (`EXPERIENCE_STRUCTURED_MODEL`, thinking budget and gap-check settings) and makes model calls only: no Supabase, Storage or other write. It needs `GEMINI_API_KEY`.
+
+<!-- parse-coverage-command:start -->
+```bash
+npm run eval:parse-coverage -- --repeat 3 --label baseline-b --decision
+```
+<!-- parse-coverage-command:end -->
+
+- **Fixtures** (`parseCoverage/fixtures.ts`) are synthetic and label every paragraph `content`, `metadata` (organization, role, period and technologies lines) or `structural` (titles and headings). They reproduce label-prefixed paragraphs, goal, scope and reflection sections, a profile whose sub-sections each state an organization and period, an education entry, and a long three-project file.
+- **Metrics** per case and pooled: `content_recall` and `missed_content` (expected content left unassigned, excluded or marked structural), `excluded_content`, `metadata_recall`, `structural_handled`, `unassigned_blocks`, and `gap_check_used`. The report lists missed positions (`b7`), never text.
+- **Older drafts.** A draft made before block dispositions existed counts unassigned headings as structural and unassigned content as missed, so the current pipeline can be measured as a baseline.
+
+### Private mode
+
+`-- --private <dir>` parses your own DOCX files from a directory instead of the fixtures. An optional `<dir>/labels.json` maps each file name to the 1-based positions of its structural and metadata blocks, for example `{ "cv.docx": { "structural": [1, 4], "metadata": [2, 3] } }`; every other block counts as content. Private runs are written only under the ignored `.rag-eval/private/runs/`, their summaries carry counts and positions but no block text, and they are **never committed**, following the redaction policy.
+
+## Comparing runs
+
+<!-- compare-command:start -->
+```bash
+npm run eval:compare -- <baseline-run-dir> <candidate-run-dir> --out docs/evals/<name>
+```
+<!-- compare-command:end -->
+
+The comparison reads two run directories (single runs or repeated run sets) of the same evaluation and writes `comparison.json` and `comparison.md`. For every metric and fixture it shows both ranges (min / median / max) and the change:
+
+- A higher-is-better metric **regresses** when the candidate's median falls below the baseline's minimum, and improves when it rises above the baseline's maximum. Lower-is-better metrics mirror this. Informational metrics such as `gap_check_used` are never flagged.
+- Every regression is flagged, even when the candidate run passes overall and other metrics improved.
+- Runs with different evaluations, fixture versions or scorer versions are reported as **not comparable**, with no deltas. Re-run the baseline on the current fixtures instead.
+
+It exits 0 with no regressions, 1 with regressions, and 2 when the runs are not comparable or cannot be read. It reads files only.
+
+## Decision runs
+
+A decision run is one whose numbers decide a default, for example which parse model ships. Pass `--decision` to the live JD-fit or parse-coverage command:
+
+- It refuses to start while any model it depends on is a moving alias such as `gemini-flash-lite-latest`: `JD_FIT_MODEL`, the parse model, and, for live JD-fit, the parse model recorded on every seeded revision. Pin each to an exact model version. Ad hoc runs only warn.
+- Copy decision runs and their comparisons to `docs/evals/<run-dir>/` and commit them. They hold synthetic fixture data only, and they are the history later changes compare against. Never copy a private run there.
+- Reports from before run provenance existed are not comparable with these and are not imported.
+

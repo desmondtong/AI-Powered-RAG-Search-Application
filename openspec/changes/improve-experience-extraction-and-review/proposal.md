@@ -30,7 +30,15 @@ The quote-matching repair path never ran, so the losses come from the schema, th
   - The fit judge receives each passage's approved labels: experience title, type, organization, period, evidence kinds, attribution and activity status.
   - The report prompt version is bumped.
 - **Index context.** Embedding headers add organization, period and skills. The chunking and embedding-context versions are bumped.
-- **Evaluation.** A synthetic parse-coverage evaluation reproduces the observed document patterns and reports accounted and missed content blocks for each prompt and model version.
+- **Evaluation first.** The harness gains the following before any pipeline change, so that before/after is measured rather than assumed:
+  - a synthetic parse-coverage evaluation reproducing the observed document patterns
+  - run provenance: commit hash and the exact model versions used
+  - repeated live runs
+  - retained run directories with raw outputs
+  - a baseline-against-candidate comparison report
+  - pinned models for decision runs
+
+  The current pipeline is recorded as a baseline first. Each change (prompt and schema, gap check, model, judge context) is then compared against it, with pass criteria fixed in advance.
 
 Out of scope:
 - Hybrid search and reranking (change `improve-approved-evidence-retrieval`).
@@ -66,10 +74,13 @@ Out of scope:
   - `app/lib/jdFit/contracts.ts` and `context.ts`, for the label enums.
   - `report.ts`, for the judge payload and prompt version.
   - The `README.md` for the jd-fit module.
-- **Evaluations:** `app/lib/ragQualityEvals/` (corpus, fixtures, a new coverage runner).
+- **Evaluations:** `app/lib/ragQualityEvals/` (versions and report provenance, run directories, repeats, fixtures, a new parse-coverage runner, a compare command, corpus seeding). Decision runs are committed under `docs/evals/`.
 - **Data:**
   - No migration.
   - Canonical revisions move to `schema_version "2"`. Readers keep accepting `"1"`, because approved JSON is immutable.
   - The 7 existing drafts must be re-parsed to benefit. They contain no approved or indexed revisions.
-- **Configuration:** new optional `EXPERIENCE_STRUCTURED_THINKING_BUDGET`, and the existing `EXPERIENCE_STRUCTURED_MODEL`, which may change its default.
+- **Configuration:**
+  - new optional `EXPERIENCE_STRUCTURED_THINKING_BUDGET`, `EXPERIENCE_STRUCTURED_GAP_CHECK` and `JD_FIT_PASSAGE_CONTEXT` (the last is temporary)
+  - `EXPERIENCE_STRUCTURED_MODEL` defaults to an exact model version chosen by the comparison
+  - live evaluations need a separate Supabase test project
 - **Tests:** `npm run test:browser` must pass, and a real browser walkthrough is required (changes touch `app/experience` and `app/lib/experience/workspace`).

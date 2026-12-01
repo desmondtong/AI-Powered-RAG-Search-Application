@@ -97,8 +97,10 @@ export class FakeIngestion {
         this.calls.push(`approve ${body.revision_id}@${body.expected_draft_version}`);
         const revision = this.revision(sourceId, body.revision_id);
         if (revision.status !== "draft" || revision.draft_version !== body.expected_draft_version) throw new Error("approval-version-conflict");
-        const acks = (revision.canonical.review_acknowledgements ?? {}) as { unassigned_blocks?: boolean };
-        if (this.unassignedBlocks.length > 0 && !acks.unassigned_blocks) throw new Error("unassigned-blocks-unacknowledged");
+        // Like the real approval: every unassigned block needs a disposition; the old acknowledgement does not count.
+        const disposed = new Set(((revision.canonical.block_dispositions ?? []) as Array<{ block_id: string }>).map((entry) => entry.block_id));
+        const remaining = this.unassignedBlocks.filter((blockId) => !disposed.has(blockId));
+        if (remaining.length > 0) throw new Error(`unassigned-block: ${remaining.join(", ")}`);
         revision.status = "approved";
         revision.hash = `sha256:${revision.id}:${JSON.stringify(revision.canonical).length}`;
         this.source(sourceId).status = "approved";

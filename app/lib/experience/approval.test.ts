@@ -204,6 +204,8 @@ function acknowledgedDraft(draftVersion: number) {
       ...draft.revision,
       draft_version: draftVersion,
     },
+    // The reviewer excluded the leftover block; the old acknowledgement flag no longer dismisses it.
+    block_dispositions: [{ block_id: "block-0002", disposition: "excluded", reason: "Reviewer excluded it." }],
     review_acknowledgements: {
       warnings: true,
       unassigned_blocks: true,
@@ -242,6 +244,37 @@ describe("experience approval", () => {
     const draftJson = client.revision.draft_json as { canonical_revision: CanonicalExperienceRevision };
     draftJson.canonical_revision.experiences[0].evidence_items[0].summary = "Mutated after approval.";
     assert.equal(approvedJson.experiences[0].evidence_items[0].summary, "Led API integration.");
+  });
+
+  it("rejects approval while a block is unassigned, naming it, even with the version 1 acknowledgement", async () => {
+    const client = new MockApprovalClient();
+    client.revision.draft_json.canonical_revision = parseCanonicalExperienceRevision({
+      ...acknowledgedDraft(2),
+      schema_version: "1",
+      block_dispositions: [],
+      review_acknowledgements: { warnings: true, unassigned_blocks: true },
+    });
+    await assert.rejects(
+      () => approveExperienceRevision(SOURCE_ID, { revision_id: REVISION_ID, expected_draft_version: 2 }, client as unknown as ExperienceServiceClient),
+      (error) => {
+        assert.ok(error instanceof ExperienceApiError);
+        const fieldErrors = error.details.field_errors as Array<{ path: string; code: string; message: string }>;
+        assert.deepEqual(
+          fieldErrors.filter((entry) => entry.code === "unassigned-block").map((entry) => entry.path),
+          ["blocks.block-0002"],
+        );
+        return true;
+      },
+    );
+    assert.equal(client.revision.status, "draft");
+  });
+
+  it("approves a fully resolved version 1 draft as schema version 2", async () => {
+    const client = new MockApprovalClient();
+    client.revision.draft_json.canonical_revision = parseCanonicalExperienceRevision({ ...acknowledgedDraft(2), schema_version: "1" });
+    const result = await approveExperienceRevision(SOURCE_ID, { revision_id: REVISION_ID, expected_draft_version: 2 }, client as unknown as ExperienceServiceClient);
+    assert.equal(client.revision.approved_json?.schema_version, "2");
+    assert.equal(result.approved_content_hash, hashCanonicalRevisionContent(client.revision.approved_json));
   });
 
   it("rejects stale approval versions and stale draft candidates", async () => {

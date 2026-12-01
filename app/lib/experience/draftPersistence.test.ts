@@ -273,4 +273,35 @@ describe("experience draft persistence", () => {
       ["structured-generation", "canonical-validation"],
     );
   });
+
+  it("stores structural and excluded blocks, the gap-check checkpoint and parsing warnings for a version 2 draft", async () => {
+    const snapshot = snapshotFixture();
+    const draft = { ...draftFixture("00000000-0000-4000-8000-000000000014"), block_dispositions: [{ block_id: "block-0002", disposition: "excluded" as const, reason: "contact details" }] };
+    const client = new MockDraftPersistenceClient();
+    const payload = await persistExperienceDraft(
+      {
+        sourceId: SOURCE_ID,
+        executionToken: EXECUTION_TOKEN,
+        snapshot,
+        draft,
+        generation: generationResult(),
+        repairAttempted: false,
+        gapCheck: { status: "completed", attempted: 1, resolved: 1, reason: null },
+        parseWarnings: ["Removed 1 skill term not found in their evidence."],
+      },
+      client,
+    );
+    assert.equal(payload.canonical_revision.schema_version, "2");
+    assert.deepEqual(payload.omitted_block_coverage.unreferencedBlocks, []);
+    assert.deepEqual(payload.omitted_block_coverage.excludedBlocks, ["block-0002"]);
+    assert.deepEqual(payload.omitted_block_coverage.structuralBlocks, []);
+    assert.deepEqual(
+      payload.parsing_checkpoints.map((checkpoint) => [checkpoint.stage, checkpoint.status]),
+      [["structured-generation", "completed"], ["gap-check", "completed"], ["canonical-validation", "completed"]],
+    );
+    assert.deepEqual(payload.parsing_checkpoints[1].detail, { attempted: 1, resolved: 1, reason: null });
+    assert.deepEqual(payload.parsing_warnings, ["Removed 1 skill term not found in their evidence."]);
+    const row = client.revisions.get(draft.revision.revision_id);
+    assert.deepEqual((row?.draft_json as typeof payload).omitted_block_coverage.excludedBlocks, ["block-0002"]);
+  });
 });

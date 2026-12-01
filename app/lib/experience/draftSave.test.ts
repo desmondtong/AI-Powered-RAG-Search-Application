@@ -312,6 +312,29 @@ describe("experience draft save", () => {
     );
   });
 
+  it("saves a draft that still has unassigned blocks, without the old acknowledgement, as schema version 2", async () => {
+    const client = new MockDraftSaveClient();
+    const draft = { ...acknowledgedDraft({ review_acknowledgements: { warnings: true, unassigned_blocks: false } }), schema_version: "1" };
+    const result = await saveExperienceDraft(SOURCE_ID, { revision_id: REVISION_ID, expected_draft_version: 1, draft }, client as unknown as ExperienceServiceClient);
+    assert.equal(result.draft_version, 2);
+    const savedJson = client.revision.draft_json as { canonical_revision: { schema_version: string }; omitted_block_coverage: { unreferencedBlocks: string[] } };
+    assert.equal(savedJson.canonical_revision.schema_version, "2");
+    assert.deepEqual(savedJson.omitted_block_coverage.unreferencedBlocks, ["block-0002"]);
+  });
+
+  it("rejects a block disposition on a cited block with a field error naming the block", async () => {
+    const client = new MockDraftSaveClient();
+    const draft = acknowledgedDraft({ block_dispositions: [{ block_id: "block-0001", disposition: "excluded", reason: "x" }] });
+    await assert.rejects(
+      () => saveExperienceDraft(SOURCE_ID, { revision_id: REVISION_ID, expected_draft_version: 1, draft }, client as unknown as ExperienceServiceClient),
+      (error) =>
+        error instanceof ExperienceApiError &&
+        (error.details.field_errors as Array<{ path: string; code: string }>).some(
+          (entry) => entry.path === "blocks.block-0001" && entry.code === "disposition-on-referenced-block",
+        ),
+    );
+  });
+
   it("rejects drafts with no usable evidence", async () => {
     const client = new MockDraftSaveClient();
     await assertDraftValidationError(() =>

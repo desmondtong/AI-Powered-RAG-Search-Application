@@ -139,13 +139,20 @@ describe("rag-eval corpus seed", () => {
     }
   });
 
-  it("acknowledges unassigned blocks with a saved draft before approving, using the saved version", async () => {
+  it("excludes unassigned blocks with a saved draft before approving, using the saved version", async () => {
     const { fake, context } = setup();
     fake.unassignedBlocks = ["block-0001"];
     context.fixtures = context.fixtures.filter((fixture) => fixture.fixture_id === "strong-match");
     const { manifest } = await seedCorpus(context);
     const r1 = manifest.fixtures[0].revisions[0].revision_id;
     assert.deepEqual(fake.calls.filter((call) => call.includes(r1)), [`getDraft ${r1}`, `saveDraft ${r1}@1`, `approve ${r1}@2`, `index ${r1}`, `index ${r1}`]);
+    const source = fake.sources.get(manifest.fixtures[0].source_id)!;
+    const canonical = source.revisions.find((revision) => revision.id === r1)!.canonical as {
+      block_dispositions: Array<{ block_id: string; disposition: string }>;
+      review_acknowledgements: { unassigned_blocks: boolean };
+    };
+    assert.deepEqual(canonical.block_dispositions.map((entry) => [entry.block_id, entry.disposition]), [["block-0001", "excluded"]]);
+    assert.equal(canonical.review_acknowledgements.unassigned_blocks, false, "the old blanket acknowledgement is not used");
   });
 
   it("approves R2 without indexing it for the active-vs-latest plan, and records both identities", async () => {

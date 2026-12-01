@@ -373,6 +373,116 @@ export function resolveQuoteReferences(snapshotInput: unknown, quoteInputs: unkn
   });
 }
 
+/** How a proposed quote was turned into a span. Every outcome is exact text read from the retained block. */
+export type QuoteResolution = "exact" | "first-of-several" | "normalized" | "whole-block" | "whole-block-fallback";
+
+export interface ResolvedQuoteReference {
+  span: SourceSpan;
+  resolution: QuoteResolution;
+  block_id: string;
+  quote: string | null;
+  /** How many times the quote occurs in the block (exact or normalised), when it was found. */
+  occurrences: number | null;
+}
+
+const QUOTE_CHARACTER_FOLDS: Array<[RegExp, string]> = [
+  [/[\u00a0\u2007\u202f]/, " "],
+  [/[\u2018\u2019\u201a\u201b\u2032]/, "'"],
+  [/[\u201c\u201d\u201e\u2033]/, '"'],
+  [/[\u2010-\u2015\u2212]/, "-"],
+];
+
+/** Folds typographic quotes, dashes and non-breaking spaces and collapses whitespace, keeping a map back to the original offsets. */
+function foldForQuoteMatch(text: string) {
+  let folded = "";
+  const map: number[] = [];
+  let previousWasSpace = false;
+  for (let index = 0; index < text.length; index += 1) {
+    let character = text[index];
+    for (const [pattern, replacement] of QUOTE_CHARACTER_FOLDS) {
+      if (pattern.test(character)) {
+        character = replacement;
+        break;
+      }
+    }
+    if (/\s/.test(character)) {
+      if (previousWasSpace) continue;
+      character = " ";
+      previousWasSpace = true;
+    } else {
+      previousWasSpace = false;
+    }
+    folded += character;
+    map.push(index);
+  }
+  return { folded, map };
+}
+
+function countOccurrences(haystack: string, needle: string) {
+  let count = 0;
+  for (let index = haystack.indexOf(needle); index >= 0; index = haystack.indexOf(needle, index + needle.length)) count += 1;
+  return count;
+}
+
+/**
+ * Resolves model-proposed quotes tolerantly (design D15). Ownership stays strict: another source, another snapshot or
+ * an unknown block throws. Within the named block, a quote is matched exactly; a quote that occurs more than once
+ * resolves to its first occurrence; a quote that only matches after folding quotes, dashes and whitespace resolves to
+ * the original text it matches; anything else cites the whole block. Every span is exact retained text.
+ */
+export function resolveQuoteReferencesTolerantly(snapshotInput: unknown, quoteInputs: unknown[]): ResolvedQuoteReference[] {
+  const snapshot = parseExtractionSnapshot(snapshotInput);
+  const blocks = new Map(snapshot.blocks.map((block) => [block.block_id, block]));
+  return quoteInputs.map((quoteInput) => {
+    const reference = ProposedSourceQuoteSchema.parse(quoteInput);
+    if (reference.source_id && reference.source_id !== snapshot.source_id) {
+      throw new Error(`Quote reference belongs to a different source: ${reference.block_id}`);
+    }
+    if (reference.extraction_snapshot_id && reference.extraction_snapshot_id !== snapshot.extraction_snapshot_id) {
+      throw new Error(`Quote reference belongs to a different extraction snapshot: ${reference.block_id}`);
+    }
+    const block = blocks.get(reference.block_id);
+    if (!block) {
+      throw new Error(`Unknown source block: ${reference.block_id}. Use a block_id from the source payload.`);
+    }
+    if (block.text.length === 0) {
+      throw new Error(`Cannot cite an empty source block: ${reference.block_id}`);
+    }
+    const whole = { block_id: block.block_id, start: 0, end: block.text.length };
+    if (reference.quote === undefined) {
+      return { span: whole, resolution: "whole-block", block_id: block.block_id, quote: null, occurrences: null };
+    }
+
+    const exact = block.text.indexOf(reference.quote);
+    if (exact >= 0) {
+      const occurrences = countOccurrences(block.text, reference.quote);
+      return {
+        span: { block_id: block.block_id, start: exact, end: exact + reference.quote.length },
+        resolution: occurrences > 1 ? "first-of-several" : "exact",
+        block_id: block.block_id,
+        quote: reference.quote,
+        occurrences,
+      };
+    }
+
+    const foldedBlock = foldForQuoteMatch(block.text);
+    const foldedQuote = foldForQuoteMatch(reference.quote).folded.trim();
+    const at = foldedQuote ? foldedBlock.folded.indexOf(foldedQuote) : -1;
+    if (at >= 0) {
+      const start = foldedBlock.map[at];
+      const end = foldedBlock.map[at + foldedQuote.length - 1] + 1;
+      return {
+        span: { block_id: block.block_id, start, end },
+        resolution: "normalized",
+        block_id: block.block_id,
+        quote: reference.quote,
+        occurrences: countOccurrences(foldedBlock.folded, foldedQuote),
+      };
+    }
+    return { span: whole, resolution: "whole-block-fallback", block_id: block.block_id, quote: reference.quote, occurrences: 0 };
+  });
+}
+
 export function assertSpanInSnapshot(snapshotInput: unknown, spanInput: unknown): string {
   const snapshot = parseExtractionSnapshot(snapshotInput);
   const span = SourceSpanSchema.parse(spanInput);

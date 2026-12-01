@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildCoverageReport } from "./contracts";
+import { buildCoverageReport, resolveQuoteReferencesTolerantly } from "./contracts";
 import { buildExperienceExtractionSnapshot } from "./extractionSnapshot";
 import {
   EXPERIENCE_STRUCTURED_PROMPT_VERSION,
@@ -80,8 +80,8 @@ function everyProperty(schema: unknown, path = "$", visit: (path: string, node: 
 }
 
 describe("structured extraction prompt and schema v3", () => {
-  it("is versioned v4 and states the coverage, disposition, kind, type, grouping and skills rules", () => {
-    assert.equal(EXPERIENCE_STRUCTURED_PROMPT_VERSION, "experience-structured-extraction-v4");
+  it("is versioned v5 and states the coverage, disposition, kind, type, grouping and skills rules", () => {
+    assert.equal(EXPERIENCE_STRUCTURED_PROMPT_VERSION, "experience-structured-extraction-v5");
     const prompt = buildStructuredExperiencePrompt({ sourceId: "s", extractionSnapshotId: "x", sourceBlocks: [{ block_id: "b1", text: "Hello" }] });
     for (const rule of [
       /Account for every block/,
@@ -92,6 +92,8 @@ describe("structured extraction prompt and schema v3", () => {
       /states its own organization or period is its own experience/,
       /context_refs: passages that explain the setting/,
       /summary or profile paragraph .* is content: cite it in context_refs .* Never mark it structural or excluded/,
+      /appear more than once in the block, quote a longer phrase that appears only once/,
+      /character for character, without dropping or rewording any words/,
       /goal: what the work set out to achieve/,
       /scope: what the system or work covered/,
       /reflection: what the author learned/,
@@ -302,5 +304,102 @@ describe("parse model thinking setting", () => {
     assert.equal(withThinking.draft.revision.model_version, structuredModelVersionLabel("m", thinking));
     assert.equal(withThinking.draft.revision.model_version, "m+thinking-budget-2048");
     assert.equal(withThinking.generation.provenance.thinking, "budget-2048");
+  });
+});
+
+
+describe("tolerant quote resolution (design D15)", () => {
+  function blockSnapshot(text: string) {
+    return buildExperienceExtractionSnapshot({
+      sourceId: "source-q",
+      extractionSnapshotId: "snapshot-q",
+      originalFileName: "q.docx",
+      originalFileType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      byteSha256: "byte-hash",
+      segments: [{ text }],
+    });
+  }
+  const TEXT = "Lumen Freight Dispatch Platform. Role: Backend Engineer at Lumen Freight, from 2022 \u2013 2024. \u201cZero\u00a0downtime\u201d   releases.";
+
+  it("matches exactly, takes the first of several occurrences, folds quotes, dashes and spaces, and falls back to the whole block", () => {
+    const snapshot = blockSnapshot(TEXT);
+    const id = snapshot.blocks[0].block_id;
+    const resolved = resolveQuoteReferencesTolerantly(snapshot, [
+      { block_id: id, quote: "Backend Engineer" },
+      { block_id: id, quote: "Lumen Freight" },
+      { block_id: id, quote: "2022 - 2024" },
+      { block_id: id, quote: '"Zero downtime" releases' },
+      { block_id: id, quote: "Lumen Freight (synthetic project). Role" },
+      { block_id: id },
+    ]);
+    assert.deepEqual(resolved.map((entry) => entry.resolution), ["exact", "first-of-several", "normalized", "normalized", "whole-block-fallback", "whole-block"]);
+    assert.deepEqual(resolved[1].span, { block_id: id, start: 0, end: "Lumen Freight".length });
+    assert.equal(resolved[1].occurrences, 2);
+    const text = snapshot.blocks[0].text;
+    assert.equal(text.slice(resolved[2].span.start, resolved[2].span.end), "2022 \u2013 2024");
+    assert.equal(text.slice(resolved[3].span.start, resolved[3].span.end), "\u201cZero\u00a0downtime\u201d   releases");
+    assert.deepEqual(resolved[4].span, { block_id: id, start: 0, end: text.length });
+  });
+
+  it("still rejects another source and unknown blocks, naming the field in the draft builder", () => {
+    const snapshot = blockSnapshot(TEXT);
+    assert.throws(() => resolveQuoteReferencesTolerantly(snapshot, [{ block_id: "block-9999", quote: "x" }]), /Unknown source block: block-9999/);
+    assert.throws(() => resolveQuoteReferencesTolerantly(snapshot, [{ source_id: "other", block_id: snapshot.blocks[0].block_id }]), /different source/);
+  });
+
+  it("turns the strong-match failure into a valid draft with warnings naming the fields", () => {
+    const snapshot = blockSnapshot(TEXT);
+    const id = snapshot.blocks[0].block_id;
+    const built = buildStructuredExperienceDraftWithWarnings({
+      snapshot,
+      revisionId: "r-q",
+      proposal: {
+        schema_version: EXPERIENCE_STRUCTURED_SCHEMA_VERSION,
+        experiences: [
+          {
+            type: "project",
+            title: { value: "Lumen Freight Dispatch Platform", source_refs: [{ block_id: id, quote: "Lumen Freight Dispatch Platform" }] },
+            organization: { value: "Lumen Freight", source_refs: [{ block_id: id, quote: "Lumen Freight" }] },
+            role: { value: null, source_refs: [] },
+            period: { start: { value: null, source_refs: [] }, end: { value: null, source_refs: [] }, precision: "unknown" },
+            technologies: { value: [], source_refs: [] },
+            context_refs: [{ block_id: id, quote: "Lumen Freight (synthetic project). Role" }],
+            evidence_items: [{ kind: "contribution", summary: "Shipped releases.", source_refs: [{ block_id: id }], skills: [], attribution: "individual", activity_status: "completed" }],
+          },
+        ],
+        block_dispositions: [],
+      },
+    });
+    assert.equal(built.draft.experiences[0].organization.source_refs[0].start, 0);
+    assert.match(built.warnings.join(" "), /first occurrence was cited: experiences\[0\]\.organization\.source_refs/);
+    assert.match(built.warnings.join(" "), /whole block was cited instead: experiences\[0\]\.context_refs/);
+  });
+
+  it("names the field of an unknown block so the repair call can fix it", () => {
+    const snapshot = blockSnapshot(TEXT);
+    assert.throws(
+      () =>
+        buildStructuredExperienceDraftWithWarnings({
+          snapshot,
+          revisionId: "r-q",
+          proposal: {
+            schema_version: EXPERIENCE_STRUCTURED_SCHEMA_VERSION,
+            experiences: [
+              {
+                type: "project",
+                title: { value: "X", source_refs: [{ block_id: "block-0042" }] },
+                organization: { value: null, source_refs: [] },
+                role: { value: null, source_refs: [] },
+                period: { start: { value: null, source_refs: [] }, end: { value: null, source_refs: [] }, precision: "unknown" },
+                technologies: { value: [], source_refs: [] },
+                context_refs: [],
+                evidence_items: [],
+              },
+            ],
+            block_dispositions: [],
+          },
+        }),
+      /experiences\[0\]\.title\.source_refs: Unknown source block: block-0042\. Use a block_id from the source payload\./,
+    );
   });
 });

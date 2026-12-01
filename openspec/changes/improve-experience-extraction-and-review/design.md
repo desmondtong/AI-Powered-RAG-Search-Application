@@ -280,6 +280,18 @@ The v2 prompt is not kept in code after the change. B is compared across commits
 
 **Older reports:** reports from before this change lack the commit and model provenance and used older fixtures. They are not comparable and are not imported. The baseline B replaces them.
 
+### D15. Tolerant quote resolution, prompt v5 and specific repair feedback
+Added during apply, after the live seed failed twice on the synthetic `strong-match` fixture. The model quoted "Lumen Freight" for the organization in a block that contains it twice (once in the project title), and paraphrased a context quote. Exact-and-unique matching rejected the whole draft, and the single repair repeated the mistakes.
+
+**Choice:** three layers.
+- **Code (`resolveQuoteReferencesTolerantly`).** Ownership stays strict (another source or snapshot, unknown block). Within the named block: exact match; for a repeated quote, its first occurrence; otherwise the original text that matches after folding typographic quotes, dashes, non-breaking spaces and whitespace runs; otherwise the whole block. Every span is exact retained text. Each non-exact outcome adds a parsing warning naming the field path, so the reviewer can narrow it. The strict `resolveQuoteReferences` stays for callers that need it.
+- **Prompt v5.** Quotes are copied character for character; when a phrase repeats in a block, quote a longer unique phrase or omit the quote.
+- **Repair feedback.** Reference errors carry their field path, and the repair request explains how to fix references.
+
+**Why not leave matching strict and rely on the prompt:** the prompt already asked for unique quotes, and the model ignored it in both attempts. Only code can guarantee the parse does not fail on a near-miss. **Why not ask for occurrence numbers or offsets:** language models count characters unreliably.
+
+**Trade-off:** a whole-block fallback can cite more text than the claim needs. It is still the author's own text, and the warning points the reviewer to it.
+
 ## Risks / Trade-offs
 
 - **Live evaluation shares the Supabase project with the user's real files.** The user decided on 2026-12-01 to accept this for a personal project rather than add a branch or second project. The effects:

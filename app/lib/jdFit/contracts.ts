@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { EVIDENCE_KINDS, EXPERIENCE_TYPES } from "../experience/valueLists";
 import { JD_FIT_MAX_RATIONALE_CHARACTERS } from "./config";
 
 export const JD_FIT_FIT_LABELS = ["strong", "partial", "weak", "missing"] as const;
@@ -76,12 +77,14 @@ export const JdFitSourceSpanSchema = z
   .strict()
   .refine((span) => span.end > span.start, { message: "Source span end must be after start." });
 
-/** Mirrors the ingestion experience types; kept local because JD-fit may not import ingestion contracts. */
-export const JD_FIT_EXPERIENCE_TYPES = ["project", "general-experience"] as const;
+/**
+ * The ingestion experience types and evidence kinds, imported from the shared value lists (pure data, no ingestion
+ * code) so a new type or kind can never be silently dropped from citation labels.
+ */
+export const JD_FIT_EXPERIENCE_TYPES = EXPERIENCE_TYPES;
 export type JdFitExperienceType = (typeof JD_FIT_EXPERIENCE_TYPES)[number];
 
-/** Mirrors the ingestion evidence kinds, in the same order. */
-export const JD_FIT_EVIDENCE_KINDS = ["background", "responsibility", "contribution", "challenge", "decision", "outcome"] as const;
+export const JD_FIT_EVIDENCE_KINDS = EVIDENCE_KINDS;
 export type JdFitEvidenceKind = (typeof JD_FIT_EVIDENCE_KINDS)[number];
 
 export const JdFitCitationSchema = z

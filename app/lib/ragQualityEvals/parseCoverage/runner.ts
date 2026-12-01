@@ -205,11 +205,13 @@ export function draftCoverage(snapshot: Pick<ExtractionSnapshot, "blocks">, draf
     structuralBlocks?: string[];
     excludedBlocks?: string[];
   };
+  // A version 1 draft cannot carry dispositions, whatever its coverage report lists.
+  const predatesDispositions = draftJson.canonical_revision.schema_version === "1";
   return {
     blocks: snapshot.blocks,
     unreferencedBlocks: coverage.unreferencedBlocks,
-    structuralBlocks: coverage.structuralBlocks,
-    excludedBlocks: coverage.excludedBlocks,
+    structuralBlocks: predatesDispositions ? undefined : coverage.structuralBlocks,
+    excludedBlocks: predatesDispositions ? undefined : coverage.excludedBlocks,
     checkpoints: draftJson.parsing_checkpoints as ParsedDraftCoverage["checkpoints"],
   };
 }

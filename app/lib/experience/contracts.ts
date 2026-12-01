@@ -1,19 +1,27 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { ACTIVITY_STATUSES, ATTRIBUTIONS, BLOCK_DISPOSITIONS, EVIDENCE_KINDS, EXPERIENCE_TYPES } from "./valueLists";
 
-export const STRUCTURED_EXPERIENCE_SCHEMA_VERSION = "1";
+/** Version every new or saved revision is written with. */
+export const STRUCTURED_EXPERIENCE_SCHEMA_VERSION = "2";
+/**
+ * Versions readers accept. Version 1 revisions (no skills, no block dispositions, six evidence kinds, two experience
+ * types) stay readable because approved JSON is immutable; they are never rewritten and keep their content hash.
+ */
+export const SUPPORTED_STRUCTURED_EXPERIENCE_SCHEMA_VERSIONS = ["1", "2"] as const;
+export type StructuredExperienceSchemaVersion = (typeof SUPPORTED_STRUCTURED_EXPERIENCE_SCHEMA_VERSIONS)[number];
 
-export const ExperienceTypeSchema = z.enum(["project", "general-experience"]);
-export const EvidenceKindSchema = z.enum([
-  "background",
-  "responsibility",
-  "contribution",
-  "challenge",
-  "decision",
-  "outcome",
-]);
-export const AttributionSchema = z.enum(["individual", "team", "unspecified"]);
-export const ActivityStatusSchema = z.enum(["completed", "ongoing", "planned", "unspecified"]);
+export { ACTIVITY_STATUSES, ATTRIBUTIONS, BLOCK_DISPOSITIONS, EVIDENCE_KINDS, EXPERIENCE_TYPES } from "./valueLists";
+
+/** Grounded skill terms per evidence item (design D5). */
+export const MAX_SKILLS_PER_EVIDENCE_ITEM = 12;
+export const MAX_SKILL_TERM_LENGTH = 60;
+
+export const ExperienceTypeSchema = z.enum(EXPERIENCE_TYPES);
+export const EvidenceKindSchema = z.enum(EVIDENCE_KINDS);
+export const AttributionSchema = z.enum(ATTRIBUTIONS);
+export const ActivityStatusSchema = z.enum(ACTIVITY_STATUSES);
+export const BlockDispositionKindSchema = z.enum(BLOCK_DISPOSITIONS);
 export const RevisionStatusSchema = z.enum(["draft", "approved", "indexing", "indexed", "failed"]);
 export const SourceWorkflowStatusSchema = z.enum([
   "uploaded",
@@ -53,7 +61,8 @@ export const ProposedSourceQuoteSchema = z.object({
   source_id: NonEmptyStringSchema.optional(),
   extraction_snapshot_id: NonEmptyStringSchema.optional(),
   block_id: NonEmptyStringSchema,
-  quote: NonEmptyStringSchema,
+  /** Omitted to cite the whole block. */
+  quote: NonEmptyStringSchema.optional(),
 });
 
 export const SourceBlockLocatorSchema = z.object({
@@ -143,8 +152,17 @@ export const EvidenceItemSchema = z.object({
   kind: EvidenceKindSchema,
   summary: NonEmptyStringSchema,
   source_refs: z.array(SourceSpanSchema).min(1),
+  /** Short skill, tool or technique terms that occur in the item's referenced text. */
+  skills: z.array(NonEmptyStringSchema.max(MAX_SKILL_TERM_LENGTH)).max(MAX_SKILLS_PER_EVIDENCE_ITEM).default([]),
   attribution: AttributionSchema,
   activity_status: ActivityStatusSchema,
+});
+
+/** A block deliberately left out of evidence: a title, heading or repeated label (`structural`) or `excluded` content. */
+export const BlockDispositionSchema = z.object({
+  block_id: NonEmptyStringSchema,
+  disposition: BlockDispositionKindSchema,
+  reason: z.string().default(""),
 });
 
 export const ExperienceSchema = z.object({
@@ -164,7 +182,7 @@ export const ExperienceSchema = z.object({
 });
 
 export const CanonicalExperienceRevisionSchema = z.object({
-  schema_version: z.literal(STRUCTURED_EXPERIENCE_SCHEMA_VERSION),
+  schema_version: z.enum(SUPPORTED_STRUCTURED_EXPERIENCE_SCHEMA_VERSIONS),
   source: z.object({
     source_id: NonEmptyStringSchema,
     original_file_name: NonEmptyStringSchema,
@@ -186,9 +204,23 @@ export const CanonicalExperienceRevisionSchema = z.object({
     prompt_version: NonEmptyStringSchema.nullable().default(null),
   }),
   experiences: z.array(ExperienceSchema).min(1).max(16),
+  /** Blocks deliberately left out of evidence. Empty on version 1 revisions. */
+  block_dispositions: z
+    .array(BlockDispositionSchema)
+    .default([])
+    .superRefine((dispositions, context) => {
+      const seen = new Set<string>();
+      dispositions.forEach((entry, index) => {
+        if (seen.has(entry.block_id)) {
+          context.addIssue({ code: "custom", message: `duplicate block disposition: ${entry.block_id}`, path: [index, "block_id"] });
+        }
+        seen.add(entry.block_id);
+      });
+    }),
   review_acknowledgements: z
     .object({
       warnings: z.boolean().default(false),
+      /** Version 1 only. Ignored from version 2, where each unassigned block must be rescued or excluded. */
       unassigned_blocks: z.boolean().default(false),
     })
     .default({ warnings: false, unassigned_blocks: false }),
@@ -220,7 +252,7 @@ export const StructuredExperienceExportSchema = z.object({
     )
     .default([]),
   configuration_versions: z.object({
-    schema: z.literal(STRUCTURED_EXPERIENCE_SCHEMA_VERSION),
+    schema: z.enum(SUPPORTED_STRUCTURED_EXPERIENCE_SCHEMA_VERSIONS),
     parser: NonEmptyStringSchema,
     prompt: NonEmptyStringSchema.nullable(),
     model: NonEmptyStringSchema.nullable(),
@@ -240,6 +272,8 @@ export type ProposedSourceQuote = z.infer<typeof ProposedSourceQuoteSchema>;
 export type SourceBlock = z.infer<typeof SourceBlockSchema>;
 export type ExtractionSnapshot = z.infer<typeof ExtractionSnapshotSchema>;
 export type EvidenceItem = z.infer<typeof EvidenceItemSchema>;
+export type BlockDisposition = z.infer<typeof BlockDispositionSchema>;
+export type BlockDispositionKind = z.infer<typeof BlockDispositionKindSchema>;
 export type Experience = z.infer<typeof ExperienceSchema>;
 export type CanonicalExperienceRevision = z.infer<typeof CanonicalExperienceRevisionSchema>;
 export type StructuredExperienceExport = z.infer<typeof StructuredExperienceExportSchema>;
@@ -248,7 +282,12 @@ export type ResolvedSourceReference = StructuredExperienceExport["resolved_sourc
 export interface CoverageReport {
   totalBlocks: number;
   referencedBlocks: number;
+  /** Blocks with neither a reference nor a disposition: the ones a reviewer must still decide about. */
   unreferencedBlocks: string[];
+  /** Unreferenced blocks disposed as structural (titles, headings, repeated labels). */
+  structuralBlocks: string[];
+  /** Unreferenced blocks deliberately excluded from evidence. */
+  excludedBlocks: string[];
   totalUtf16Units: number;
   referencedUtf16Units: number;
   coverageRatio: number;
@@ -260,6 +299,37 @@ export function parseCanonicalExperienceRevision(value: unknown): CanonicalExper
 
 export function parseExtractionSnapshot(value: unknown): ExtractionSnapshot {
   return ExtractionSnapshotSchema.parse(value);
+}
+
+/**
+ * Marks a revision as written by the current schema. Writers (new drafts, saved drafts) call this; readers never do,
+ * so approved version 1 JSON keeps its version and hash.
+ */
+export function upgradeCanonicalRevision(revisionInput: unknown): CanonicalExperienceRevision {
+  return { ...parseCanonicalExperienceRevision(revisionInput), schema_version: STRUCTURED_EXPERIENCE_SCHEMA_VERSION };
+}
+
+export interface BlockDispositionIssue {
+  block_id: string;
+  code: "disposition-unknown-block" | "disposition-on-referenced-block";
+  message: string;
+}
+
+/** Dispositions must name a retained block that nothing references. */
+export function findBlockDispositionIssues(snapshotInput: unknown, revisionInput: unknown): BlockDispositionIssue[] {
+  const snapshot = parseExtractionSnapshot(snapshotInput);
+  const revision = parseCanonicalExperienceRevision(revisionInput);
+  const known = new Set(snapshot.blocks.map((block) => block.block_id));
+  const referenced = new Set(collectRevisionSpans(revision).map((span) => span.block_id));
+  const issues: BlockDispositionIssue[] = [];
+  for (const entry of revision.block_dispositions) {
+    if (!known.has(entry.block_id)) {
+      issues.push({ block_id: entry.block_id, code: "disposition-unknown-block", message: `Block disposition names an unknown source block: ${entry.block_id}` });
+    } else if (referenced.has(entry.block_id)) {
+      issues.push({ block_id: entry.block_id, code: "disposition-on-referenced-block", message: `Block ${entry.block_id} is referenced and cannot also be ${entry.disposition}.` });
+    }
+  }
+  return issues;
 }
 
 export function resolveQuoteReferences(snapshotInput: unknown, quoteInputs: unknown[]): SourceSpan[] {
@@ -278,6 +348,13 @@ export function resolveQuoteReferences(snapshotInput: unknown, quoteInputs: unkn
     const block = blocks.get(reference.block_id);
     if (!block) {
       throw new Error(`Unknown source block: ${reference.block_id}`);
+    }
+
+    if (reference.quote === undefined) {
+      if (block.text.length === 0) {
+        throw new Error(`Cannot cite an empty source block: ${reference.block_id}`);
+      }
+      return { block_id: reference.block_id, start: 0, end: block.text.length };
     }
 
     const start = block.text.indexOf(reference.quote);
@@ -411,7 +488,8 @@ function mergeRanges(ranges: Array<[number, number]>): Array<[number, number]> {
 
 export function buildCoverageReport(snapshotInput: unknown, revisionInput: unknown): CoverageReport {
   const snapshot = parseExtractionSnapshot(snapshotInput);
-  const spans = collectRevisionSpans(revisionInput);
+  const revision = parseCanonicalExperienceRevision(revisionInput);
+  const spans = collectRevisionSpans(revision);
   const rangesByBlock = new Map<string, Array<[number, number]>>();
 
   for (const span of spans) {
@@ -426,12 +504,14 @@ export function buildCoverageReport(snapshotInput: unknown, revisionInput: unkno
     .flatMap(mergeRanges)
     .reduce((total, [start, end]) => total + end - start, 0);
 
+  const dispositions = new Map(revision.block_dispositions.map((entry) => [entry.block_id, entry.disposition]));
+  const unreferenced = snapshot.blocks.filter((block) => !rangesByBlock.has(block.block_id)).map((block) => block.block_id);
   return {
     totalBlocks: snapshot.blocks.length,
     referencedBlocks: rangesByBlock.size,
-    unreferencedBlocks: snapshot.blocks
-      .filter((block) => !rangesByBlock.has(block.block_id))
-      .map((block) => block.block_id),
+    unreferencedBlocks: unreferenced.filter((blockId) => !dispositions.has(blockId)),
+    structuralBlocks: unreferenced.filter((blockId) => dispositions.get(blockId) === "structural"),
+    excludedBlocks: unreferenced.filter((blockId) => dispositions.get(blockId) === "excluded"),
     totalUtf16Units,
     referencedUtf16Units,
     coverageRatio: totalUtf16Units === 0 ? 0 : referencedUtf16Units / totalUtf16Units,
@@ -467,11 +547,29 @@ export function hashCanonicalJson(value: unknown): string {
 }
 
 function revisionContentEnvelope(revision: CanonicalExperienceRevision) {
+  if (revision.schema_version === "1") {
+    // Version 1 content as it was hashed at approval: no skills and no block dispositions, so the hash never moves.
+    return {
+      schema_version: revision.schema_version,
+      source: revision.source,
+      extraction: revision.extraction,
+      experiences: revision.experiences.map((experience) => ({
+        ...experience,
+        evidence_items: experience.evidence_items.map((item) => {
+          const legacy: Partial<EvidenceItem> = { ...item };
+          delete legacy.skills;
+          return legacy;
+        }),
+      })),
+      review_acknowledgements: revision.review_acknowledgements,
+    };
+  }
   return {
     schema_version: revision.schema_version,
     source: revision.source,
     extraction: revision.extraction,
     experiences: revision.experiences,
+    block_dispositions: revision.block_dispositions,
     review_acknowledgements: revision.review_acknowledgements,
   };
 }

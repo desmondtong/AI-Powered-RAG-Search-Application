@@ -32,7 +32,7 @@
 
 ## 3. Shared contracts
 
-- [ ] 3.1 In `app/lib/experience/contracts.ts`:
+- [x] 3.1 In `app/lib/experience/contracts.ts`:
   - export the type, kind, attribution and status tuples
   - add `goal`, `scope`, `reflection` and `education`
   - add `EvidenceItem.skills` (default `[]`)
@@ -40,12 +40,12 @@
   - accept `"1"` on read with an in-memory upgrade (design D1)
 
   Verify: new `contracts.test.ts` cases for v1 upgrade, v2 round trip, disposition on a referenced block, and unknown disposition block ID pass in `npm run test:experience`
-- [ ] 3.2 Update `resolveQuoteReferences` so a reference without a quote resolves to the whole block (design D4). Verify: `contracts.test.ts` cases for a missing quote, a present unique quote and a repeated quote pass
-- [ ] 3.3 Update `buildCoverageReport` to report `structuralBlocks` and `excludedBlocks`, with `unreferencedBlocks` excluding disposed blocks (design D3). Verify: coverage tests pass
-- [ ] 3.4 Make `app/lib/experience/workspace/types.ts` and `app/lib/jdFit/contracts.ts` import the shared tuples instead of copying them (design D2). Verify:
+- [x] 3.2 Update `resolveQuoteReferences` so a reference without a quote resolves to the whole block (design D4). Verify: `contracts.test.ts` cases for a missing quote, a present unique quote and a repeated quote pass
+- [x] 3.3 Update `buildCoverageReport` to report `structuralBlocks` and `excludedBlocks`, with `unreferencedBlocks` excluding disposed blocks (design D3). Verify: coverage tests pass
+- [x] 3.4 Make `app/lib/experience/workspace/types.ts` and `app/lib/jdFit/contracts.ts` import the shared tuples instead of copying them (design D2). Verify:
   - a new contract test asserts the JD-fit label schema accepts every ingestion type and kind
   - `npm run test:experience` and `npm run test:jd-fit` pass
-- [ ] 3.5 Update `app/lib/experience/README.md` (Schema, Source Spans, Evidence Values) for v2. Verify `planningDocs.test.ts` and `workflowDocs.test.ts` still pass
+- [x] 3.5 Update `app/lib/experience/README.md` (Schema, Source Spans, Evidence Values) for v2. Verify `planningDocs.test.ts` and `workflowDocs.test.ts` still pass
 
 ## 4. Parse prompt, skills and gap check
 

@@ -67,13 +67,13 @@
 
 ## 5. Draft save and approval rules
 
-- [ ] 5.1 Persist v2 drafts with the new coverage fields in `draftPersistence.ts`. Verify: `draftPersistence.test.ts` asserts `structuralBlocks`, `excludedBlocks` and the gap-check checkpoint are stored
-- [ ] 5.2 In `apiService.ts`, drop the unassigned acknowledgement check on save and replace it on approval with per-block `unassigned-block` field errors (design D8). Verify: `draftSave.test.ts`, `approval.test.ts` and `apiEndpoints.test.ts` cover:
+- [x] 5.1 Persist v2 drafts with the new coverage fields in `draftPersistence.ts`. Verify: `draftPersistence.test.ts` asserts `structuralBlocks`, `excludedBlocks` and the gap-check checkpoint are stored
+- [x] 5.2 In `apiService.ts`, drop the unassigned acknowledgement check on save and replace it on approval with per-block `unassigned-block` field errors (design D8). Verify: `draftSave.test.ts`, `approval.test.ts` and `apiEndpoints.test.ts` cover:
   - saving with unassigned blocks
   - approval rejected and naming each unassigned block
   - approval of a v1 draft ignoring its old acknowledgement
-- [ ] 5.3 Update corpus seeding to exclude remaining unassigned blocks instead of acknowledging them (design D12). Verify `corpus/commands.test.ts` passes
-- [ ] 5.4 Update the API contract docs and examples that mention `unassigned_blocks`. Verify `apiContractDocs.test.ts` passes
+- [x] 5.3 Update corpus seeding to exclude remaining unassigned blocks instead of acknowledging them (design D12). Verify `corpus/commands.test.ts` passes
+- [x] 5.4 Update the API contract docs and examples that mention `unassigned_blocks`. Verify `apiContractDocs.test.ts` passes
 
 ## 6. Index headers
 

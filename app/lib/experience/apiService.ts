@@ -5,10 +5,14 @@ import { getSupabaseAdminClient } from "../supabaseServer";
 import { ExperienceApiError } from "./apiRoutes";
 import {
   buildCoverageReport,
+  findBlockDispositionIssues,
   hashCanonicalRevisionContent,
   parseCanonicalExperienceRevision,
   resolveRevisionSourceReferences,
   StructuredExperienceExportSchema,
+  upgradeCanonicalRevision,
+  type CanonicalExperienceRevision,
+  type ExtractionSnapshot,
 } from "./contracts";
 import {
   persistExperienceDraft,
@@ -675,6 +679,11 @@ export async function parseExperienceSource(sourceId: string, client?: Experienc
   }
 }
 
+/** A disposition must name a retained block that nothing cites. */
+function blockDispositionFieldErrors(snapshot: ExtractionSnapshot, draft: CanonicalExperienceRevision): DraftFieldError[] {
+  return findBlockDispositionIssues(snapshot, draft).map((issue) => fieldError(`blocks.${issue.block_id}`, issue.code, issue.message));
+}
+
 export async function saveExperienceDraft(sourceId: string, body: unknown, client?: ExperienceServiceClient) {
   const supabase = getClient(client);
   let request: z.infer<typeof SaveExperienceDraftRequestSchema>;
@@ -747,15 +756,13 @@ export async function saveExperienceDraft(sourceId: string, body: unknown, clien
     }
 
     try {
-      const coverage = buildCoverageReport(snapshot, draft);
+      // Validates every span against the retained snapshot. Unassigned blocks may be saved while review is in
+      // progress; approval requires each one to be resolved.
+      buildCoverageReport(snapshot, draft);
       if (snapshot.warnings.length > 0 && !draft.review_acknowledgements.warnings) {
         fieldErrors.push(fieldError("review_acknowledgements.warnings", "warnings-unacknowledged", "Extraction warnings must be acknowledged before saving."));
       }
-      if (coverage.unreferencedBlocks.length > 0 && !draft.review_acknowledgements.unassigned_blocks) {
-        fieldErrors.push(
-          fieldError("review_acknowledgements.unassigned_blocks", "unassigned-blocks-unacknowledged", "Unassigned source blocks must be acknowledged before saving."),
-        );
-      }
+      fieldErrors.push(...blockDispositionFieldErrors(snapshot, draft));
     } catch (error) {
       fieldErrors.push(fieldError("experiences", "invalid-source-selection", safeMessage(error, "Draft source references are invalid.")));
     }
@@ -765,7 +772,8 @@ export async function saveExperienceDraft(sourceId: string, body: unknown, clien
     throwDraftValidation(fieldErrors);
   }
 
-  const persistedDraft = parseCanonicalExperienceRevision({
+  // Saving writes the current schema version; a version 1 draft is upgraded here, never an approved revision.
+  const persistedDraft = upgradeCanonicalRevision({
     ...draft,
     revision: {
       ...draft.revision,
@@ -907,11 +915,13 @@ export async function approveExperienceRevision(sourceId: string, body: unknown,
       if (snapshot.warnings.length > 0 && !draft.review_acknowledgements.warnings) {
         fieldErrors.push(fieldError("review_acknowledgements.warnings", "warnings-unacknowledged", "Extraction warnings must be acknowledged before approval."));
       }
-      if (coverage.unreferencedBlocks.length > 0 && !draft.review_acknowledgements.unassigned_blocks) {
+      // Every block must be cited or carry a disposition. The version 1 acknowledgement no longer dismisses them.
+      for (const blockId of coverage.unreferencedBlocks) {
         fieldErrors.push(
-          fieldError("review_acknowledgements.unassigned_blocks", "unassigned-blocks-unacknowledged", "Unassigned source blocks must be acknowledged before approval."),
+          fieldError(`blocks.${blockId}`, "unassigned-block", `Block ${blockId} is unassigned. Add it to an experience or exclude it before approval.`),
         );
       }
+      fieldErrors.push(...blockDispositionFieldErrors(snapshot, draft));
     } catch (error) {
       fieldErrors.push(fieldError("experiences", "invalid-source-selection", safeMessage(error, "Draft source references are invalid.")));
     }
@@ -921,9 +931,11 @@ export async function approveExperienceRevision(sourceId: string, body: unknown,
     throwDraftValidation(fieldErrors);
   }
 
-  const approvedContentHash = hashCanonicalRevisionContent(draft);
+  // Approval writes the current schema version too, so a version 1 draft is approved as version 2.
+  const current = upgradeCanonicalRevision(draft);
+  const approvedContentHash = hashCanonicalRevisionContent(current);
   const approvedRevision = parseCanonicalExperienceRevision({
-    ...draft,
+    ...current,
     revision: {
       ...draft.revision,
       status: "approved",

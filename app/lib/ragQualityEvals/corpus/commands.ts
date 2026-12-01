@@ -129,7 +129,11 @@ async function indexUntilPublished(port: IngestionPort, sourceId: string, revisi
   throw new Error(`Revision ${revisionId} was not indexed after ${maxCalls} index calls.`);
 }
 
-/** Approves the parsed draft, saving review acknowledgements first only when approval would otherwise refuse it. */
+/**
+ * Approves the parsed draft. When approval would otherwise refuse it, saves the draft first as a reviewer would:
+ * acknowledging extraction warnings, and excluding each block the parse left unassigned (approval no longer accepts a
+ * blanket acknowledgement). An expected passage in an excluded block then shows up as an ingestion-coverage miss.
+ */
 async function approveParsedDraft(
   port: IngestionPort,
   sourceId: string,
@@ -138,23 +142,30 @@ async function approveParsedDraft(
   log?: (line: string) => void,
 ) {
   let version = parsed.draft_version;
-  const needsAck = parsed.omitted_block_coverage.unreferencedBlocks.length > 0 || warnings.length > 0;
-  if (needsAck) {
+  const unassigned = parsed.omitted_block_coverage.unreferencedBlocks;
+  if (unassigned.length > 0 || warnings.length > 0) {
     const draft = await port.getDraft(sourceId, parsed.revision_id);
-    const canonical = draft.canonical_revision as { review_acknowledgements?: Record<string, boolean> };
+    const canonical = draft.canonical_revision as {
+      review_acknowledgements?: Record<string, boolean>;
+      block_dispositions?: Array<{ block_id: string; disposition: string; reason?: string }>;
+    };
     const saved = await port.saveDraft(sourceId, {
       revision_id: parsed.revision_id,
       expected_draft_version: version,
       draft: {
         ...canonical,
+        block_dispositions: [
+          ...(canonical.block_dispositions ?? []),
+          ...unassigned.map((blockId) => ({ block_id: blockId, disposition: "excluded", reason: "Left unassigned by the parse; excluded by corpus seeding." })),
+        ],
         review_acknowledgements: {
           warnings: warnings.length > 0 || Boolean(canonical.review_acknowledgements?.warnings),
-          unassigned_blocks: parsed.omitted_block_coverage.unreferencedBlocks.length > 0 || Boolean(canonical.review_acknowledgements?.unassigned_blocks),
+          unassigned_blocks: Boolean(canonical.review_acknowledgements?.unassigned_blocks),
         },
       },
     });
     version = saved.draft_version;
-    log?.(`  acknowledged ${parsed.omitted_block_coverage.unreferencedBlocks.length} unassigned block(s) and ${warnings.length} warning(s) before approval`);
+    log?.(`  excluded ${unassigned.length} unassigned block(s)${unassigned.length > 0 ? ` (${unassigned.join(", ")})` : ""} and acknowledged ${warnings.length} warning(s) before approval`);
   }
   return port.approve(sourceId, { revision_id: parsed.revision_id, expected_draft_version: version });
 }

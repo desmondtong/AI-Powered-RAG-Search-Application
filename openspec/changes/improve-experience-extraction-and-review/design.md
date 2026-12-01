@@ -172,7 +172,7 @@ The model may now cite a whole block by ID alone. `resolveQuoteReferences` maps 
 - goal, scope and reflection sections
 - a profile with three sub-sections, each with its own organization and period
 - an education entry
-- a long two-project file of about 12k characters
+- a long three-project file of about 10k characters
 
 ### D10. Fit Check gets approved context
 **Label index:** extend `buildCitationLabelIndex` and `RevisionLabelIndex` to also capture:

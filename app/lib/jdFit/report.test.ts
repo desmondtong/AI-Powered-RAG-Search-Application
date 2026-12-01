@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { JD_FIT_REPORT_PROMPT_VERSION } from "./config";
+import { JD_FIT_PASSAGE_CONTEXT, JD_FIT_REPORT_PROMPT_VERSION } from "./config";
 import type { ApprovedRevisionContentRow } from "../experience/approvedSearch";
 import { buildEvidenceContext } from "./context";
 import { JdFitAssessmentSchema, JdFitError, type JdFitRequirement } from "./contracts";
 import { JdFitDeadline, type JdFitModelResponse } from "./generation";
 import { evaluateJobDescription } from "./evaluate";
-import { generateFitReport } from "./report";
+import { buildReportPrompt, generateFitReport } from "./report";
 import { resolveCitationLabels, type JdFitLabelLookup } from "./retrieval";
 import { ScriptedModelClient, jsonResponse, makeHit } from "./testFixtures";
 import { NOT_ASSESSED_RATIONALE, REMOVED_CLAIM_RATIONALE, applySafeDowngrades, findReportIssues } from "./validation";
@@ -299,5 +299,99 @@ describe("JD-fit citation context labels", () => {
     const citation = await citationFor(makeHit({ chunkRowId: "c1", text: "Built TypeScript REST APIs." }), lookup);
     assert.equal(citation.experience_title, null);
     assert.deepEqual(citation.evidence_kinds, []);
+  });
+});
+
+function richExperience(type: string) {
+  return {
+    logical_id: "exp-atlas",
+    type,
+    title: { value: "Bachelor of Computing", source_refs: [{ block_id: "b1", start: 0, end: 5 }] },
+    organization: { value: "Example University", source_refs: [{ block_id: "b1", start: 0, end: 5 }] },
+    period: {
+      start: { value: "2015", source_refs: [{ block_id: "b1", start: 0, end: 4 }] },
+      end: { value: "2019", source_refs: [{ block_id: "b1", start: 0, end: 4 }] },
+      precision: "year",
+    },
+    evidence_items: [{ logical_id: "exp-atlas:ev-1", kind: "reflection", summary: "Learned it.", source_refs: [], attribution: "team", activity_status: "planned" }],
+  };
+}
+
+describe("JD-fit passage context for the fit judge", () => {
+  it("labels citations of the newer type and kinds, and resolves organization, period, attribution and status", async () => {
+    const lookup: JdFitLabelLookup = async () => [approvedRow(R1, [richExperience("education")])];
+    const citation = await citationFor(makeHit({ chunkRowId: "c1", text: "Learned planning." }), lookup);
+    assert.equal(citation.experience_type, "education");
+    assert.deepEqual(citation.evidence_kinds, ["reflection"]);
+    assert.equal(citation.experience_title, "Bachelor of Computing");
+    assert.equal("organization" in citation, false, "the citation shape is unchanged");
+
+    const context = labelContext(makeHit({ chunkRowId: "c1", text: "Learned planning." }));
+    await resolveCitationLabels({ evidence: context.evidence, deadline: new JdFitDeadline(120_000), lookup });
+    assert.deepEqual(context.evidence[0].passageContext, {
+      experience_title: "Bachelor of Computing",
+      experience_type: "education",
+      organization: "Example University",
+      period: "2015 – 2019",
+      evidence_kinds: ["reflection"],
+      attribution: ["team"],
+      activity_status: ["planned"],
+    });
+  });
+
+  it("sends each passage's context and the v2 rules when on, and the unchanged v1 payload when off", async () => {
+    const lookup: JdFitLabelLookup = async () => [approvedRow(R1, [richExperience("project")])];
+    const context = labelContext(makeHit({ chunkRowId: "c1", text: "Planned the rollout with the team." }));
+    await resolveCitationLabels({ evidence: context.evidence, deadline: new JdFitDeadline(120_000), lookup });
+
+    const on = buildReportPrompt(labelRequirements, context, undefined, { passageContext: true });
+    assert.match(on, /TASK_VERSION: jd-fit-report-v2/);
+    assert.match(on, /attribution is only team, or whose activity status is only planned or ongoing, cannot alone justify strong/);
+    assert.match(on, /kind goal or scope describe intentions or coverage/);
+    const onEvidence = JSON.parse(on.split("BEGIN_EVIDENCE_JSON\n")[1].split("\nEND_EVIDENCE_JSON")[0]);
+    assert.deepEqual(onEvidence[0].context, {
+      experience_title: "Bachelor of Computing",
+      experience_type: "project",
+      organization: "Example University",
+      period: "2015 – 2019",
+      evidence_kinds: ["reflection"],
+      attribution: ["team"],
+      activity_status: ["planned"],
+    });
+
+    const off = buildReportPrompt(labelRequirements, context, undefined, { passageContext: false });
+    assert.match(off, /TASK_VERSION: jd-fit-report-v1/);
+    assert.doesNotMatch(off, /cannot alone justify strong/);
+    const offEvidence = JSON.parse(off.split("BEGIN_EVIDENCE_JSON\n")[1].split("\nEND_EVIDENCE_JSON")[0]);
+    assert.deepEqual(Object.keys(offEvidence[0]).sort(), ["handle", "source_file_name", "text"]);
+  });
+
+  it("sends null context when the approved content cannot be read, and still produces the report", async () => {
+    const lookup: JdFitLabelLookup = async () => {
+      throw new Error("read failed");
+    };
+    const model = new ScriptedModelClient({
+      requirements: [jsonResponse({ requirements: [{ text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API" }] })],
+      report: [jsonResponse({ assessments: [{ requirement_id: "R1", fit: "partial", rationale: "E1 shows some of it.", evidence_handles: ["E1"] }] })],
+    });
+    const search = async () => [makeHit({ chunkRowId: "c1", text: "Built TypeScript REST APIs." })];
+    const report = await evaluateJobDescription({ jdText: "Backend engineer" }, { client: model, search, labelLookup: lookup });
+    assert.equal(report.status, "evaluated");
+    const prompt = model.phaseCalls("report")[0].contents;
+    assert.equal(JD_FIT_PASSAGE_CONTEXT, true, "passage context is on by default");
+    assert.match(prompt, /TASK_VERSION: jd-fit-report-v2/);
+    {
+      const evidence = JSON.parse(prompt.split("BEGIN_EVIDENCE_JSON\n")[1].split("\nEND_EVIDENCE_JSON")[0]);
+      assert.deepEqual(evidence[0].context, {
+        experience_title: null,
+        experience_type: null,
+        organization: null,
+        period: null,
+        evidence_kinds: [],
+        attribution: [],
+        activity_status: [],
+      });
+    }
+    assert.equal(report.assessments[0].citations[0].quote, "Built TypeScript REST APIs.");
   });
 });

@@ -82,5 +82,5 @@ Out of scope:
 - **Configuration:**
   - new optional `EXPERIENCE_STRUCTURED_THINKING_BUDGET`, `EXPERIENCE_STRUCTURED_GAP_CHECK` and `JD_FIT_PASSAGE_CONTEXT` (the last is temporary)
   - `EXPERIENCE_STRUCTURED_MODEL` defaults to an exact model version chosen by the comparison
-  - live evaluations need a separate Supabase test project
+  - live evaluations run against the existing Supabase project, with teardown after each session and `reset` never used
 - **Tests:** `npm run test:browser` must pass, and a real browser walkthrough is required (changes touch `app/experience` and `app/lib/experience/workspace`).

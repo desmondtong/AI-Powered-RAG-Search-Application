@@ -3,7 +3,12 @@
 ## 1. Branch and test project
 
 - [ ] 1.1 Create branch `improve-experience-extraction-and-review` from `main`, then run `git branch --show-current` and confirm the output
-- [ ] 1.2 Confirm a separate Supabase test project for live and decision evaluations (design Risks), configured through its own env file. Verify: `RAG_EVAL_ALLOWED_PROJECT_REF` matches the test project, and the main project's ref is not used by any live command
+- [ ] 1.2 Live evaluations use the single existing Supabase project, which the user decided on 2026-12-01 (design Risks). Before each live session:
+  - check no other `rag-eval__` sources are active
+  - keep `RAG_EVAL_ALLOW_RESET` unset
+  - tear down with `rag-eval:corpus teardown` (never `reset`) when done
+
+  Verify: a read-only query after teardown shows no active `rag-eval__` sources, and the user's real sources are unchanged in count and status
 
 ## 2. Evaluation harness and baseline
 

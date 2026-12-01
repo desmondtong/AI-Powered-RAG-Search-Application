@@ -15,6 +15,7 @@
     "test:browser": "node scripts/test-browser.mjs",
     "capture:screenshots": "node scripts/capture-screenshots.mjs",
     "eval:rag:live": "npm run build:rag-eval && node --env-file-if-exists=.env.local .rag-eval-test-build/app/lib/ragQualityEvals/cli/live.js",
+    "eval:parse-coverage": "npm run build:rag-eval && node --env-file-if-exists=.env.local .rag-eval-test-build/app/lib/ragQualityEvals/cli/parseCoverage.js",
     "rag-eval:corpus": "npm run build:rag-eval && node --env-file-if-exists=.env.local .rag-eval-test-build/app/lib/ragQualityEvals/cli/corpus.js"
   },
   "dependencies": {

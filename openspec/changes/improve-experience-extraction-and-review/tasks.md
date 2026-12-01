@@ -18,7 +18,7 @@
 - [x] 2.2 Write each run to `<root>/<run-id>/` with `report.json`, `report.md` and `raw/` (design D14). Verify: a test asserts the layout and that a run can be re-scored from `raw/` without model calls
 - [x] 2.3 Add a repeat count to live runs, with per-metric min, median and max. Verify: a `metrics.test.ts` case over three scripted results asserts the aggregates
 - [x] 2.4 Add synthetic parse-coverage fixtures and the scorer, including drafts without dispositions (design D9). Verify: deterministic scorer tests pass in `npm run test:rag-eval`, and fixture text is synthetic
-- [ ] 2.5 Add the live `eval:parse-coverage` command, with `--private <dir>` writing only under `.rag-eval/private/` (design D9, D14). Verify:
+- [x] 2.5 Add the live `eval:parse-coverage` command, with `--private <dir>` writing only under `.rag-eval/private/` (design D9, D14). Verify:
   - a read-only spy test shows no Supabase or Storage calls
   - a test asserts private summaries contain no block text
 - [ ] 2.6 Add `eval:compare <baseline> <candidate>` with regression flags and a not-comparable refusal (design D13). Verify: tests cover an improvement with a flagged regression and mismatched fixture versions

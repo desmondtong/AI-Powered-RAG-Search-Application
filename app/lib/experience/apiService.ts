@@ -469,7 +469,8 @@ async function updateSourceCleanupStatus(
   }
 }
 
-async function extractTextForExperienceSource(buffer: Buffer, descriptor: ExperienceSourceFileDescriptor) {
+/** Turns an uploaded file into text segments and warnings. Exported for the parse-coverage evaluation. */
+export async function extractTextForExperienceSource(buffer: Buffer, descriptor: ExperienceSourceFileDescriptor) {
   if (descriptor.kind === "pdf") {
     const text = (await extractTextWithPdftotext(buffer)) || (await extractTextWithPdf2Json(buffer));
     return {

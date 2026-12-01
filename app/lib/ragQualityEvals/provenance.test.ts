@@ -69,6 +69,7 @@ describe("rag-eval run provenance", () => {
       dependenciesFor: scripted.dependenciesFor,
       clock: () => Date.UTC(2026, 0, 1),
       git: { commit: COMMIT, dirty: false },
+      jdFitModel: "gemini-flash-lite-latest",
     };
     await assert.rejects(runLiveRagEval({ ...input, decisionRun: true }), RagEvalConfigurationError);
     const report = await runLiveRagEval({ ...input, warn: (message) => warnings.push(message) });

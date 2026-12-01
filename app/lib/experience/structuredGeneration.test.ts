@@ -165,7 +165,7 @@ describe("structured experience generation helper", () => {
     const result = await generateStructuredExperienceProposal(sourceInput(), client);
     const [request] = client.requests;
 
-    assert.equal(request.model, "gemini-flash-lite-latest");
+    assert.equal(request.model, "gemini-3.5-flash-lite");
     assert.match(request.contents, /BEGIN_SOURCE_PAYLOAD_JSON/);
     assert.match(request.contents, /"block_id": "block-0001"/);
     assert.doesNotMatch(request.contents, /<source_block id=/);

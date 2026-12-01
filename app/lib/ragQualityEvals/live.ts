@@ -140,6 +140,8 @@ export interface RunLiveRagEvalInput {
   git?: GitProvenance;
   onRaw?: (raw: RawRun) => void;
   retry?: RetryPolicy;
+  /** The JD-fit model this run uses; defaults to `JD_FIT_MODEL`. */
+  jdFitModel?: string;
 }
 
 /** Every model this run depends on: JD-fit's, and the parse model recorded on each seeded revision. */
@@ -157,7 +159,8 @@ export function liveRunModels(index: CorpusIndex, jdFitModel: string) {
 /** Live evaluation over the resident corpus. Real JD-fit by default; reads only. */
 export async function runLiveRagEval(input: RunLiveRagEvalInput): Promise<RagEvalReport> {
   const index = await preflightLiveCorpus({ manifest: input.manifest, fixtures: input.fixtures, projectRef: input.projectRef, port: input.port ?? defaultLiveReadPort() });
-  for (const warning of checkPinnedModels(liveRunModels(index, JD_FIT_MODEL), input.decisionRun ?? false)) {
+  const jdFitModel = input.jdFitModel ?? JD_FIT_MODEL;
+  for (const warning of checkPinnedModels(liveRunModels(index, jdFitModel), input.decisionRun ?? false)) {
     input.warn?.(warning);
   }
   const clock = input.clock ?? Date.now;
@@ -181,7 +184,7 @@ export async function runLiveRagEval(input: RunLiveRagEvalInput): Promise<RagEva
         search: override.search ?? search,
         labelLookup: override.labelLookup,
         now: override.now,
-        model: override.model,
+        model: override.model ?? jdFitModel,
       };
     },
   });

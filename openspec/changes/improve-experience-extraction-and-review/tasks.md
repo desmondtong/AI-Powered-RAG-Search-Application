@@ -92,9 +92,9 @@
 
 ## 8. Comparison runs and decision
 
-- [ ] 8.1 Run the parse coverage eval in `--decision` mode for C1, C2 and C3 (design D13), and compare each with B using `eval:compare`. Verify: the run and comparison directories are committed under `docs/evals/`
-- [ ] 8.2 Choose the parse configuration P against the pass criteria, then run the live JD-fit eval for P and P+J with 3 repeats each and compare with B. Verify: comparisons are committed, and every flagged regression is explained or fixed
-- [ ] 8.3 Write the decision record in `app/lib/experience/README.md`:
+- [x] 8.1 Run the parse coverage eval in `--decision` mode for C1, C2 and C3 (design D13), and compare each with B using `eval:compare`. Verify: the run and comparison directories are committed under `docs/evals/`
+- [x] 8.2 Choose the parse configuration P against the pass criteria, then run the live JD-fit eval for P and P+J with 3 repeats each and compare with B. Verify: comparisons are committed, and every flagged regression is explained or fixed
+- [x] 8.3 Write the decision record in `app/lib/experience/README.md`:
   - the comparison table
   - the chosen model pinned to an exact version
   - thinking budget and gap-check defaults

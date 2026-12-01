@@ -211,7 +211,7 @@ Optional model overrides:
 
 ```bash
 GEMINI_EMBEDDING_MODEL=gemini-embedding-001
-GEMINI_GENERATION_MODEL=gemini-flash-lite-latest
+GEMINI_GENERATION_MODEL=gemini-3.5-flash-lite
 ```
 
 ### Database setup

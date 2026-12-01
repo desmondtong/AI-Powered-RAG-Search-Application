@@ -41,7 +41,7 @@ Structured parsing uses [structuredGeneration.ts](./structuredGeneration.ts), a 
 
 | Setting | Default |
 | --- | --- |
-| Model | `EXPERIENCE_STRUCTURED_MODEL`, else `GEMINI_GENERATION_MODEL`, else `gemini-flash-lite-latest` |
+| Model | `EXPERIENCE_STRUCTURED_MODEL`, else `GEMINI_GENERATION_MODEL`, else `gemini-3.5-flash-lite` (an exact version, chosen in the decision record below) |
 | Prompt version | `experience-structured-extraction-v5` (gap check: `experience-gap-check-v1`) |
 | Thinking | `EXPERIENCE_STRUCTURED_THINKING_BUDGET`: a whole number sends `thinkingBudget` (tokens); `minimal`, `low`, `medium` or `high` sends `thinkingLevel`. Unset sends no thinking configuration. Recorded in `model_version` as `<model>+thinking-<label>` |
 | Gap check | `EXPERIENCE_STRUCTURED_GAP_CHECK`, on unless set to `off` |
@@ -72,6 +72,27 @@ Draft persistence stores:
 - omitted-block coverage from retained source spans.
 
 Explicit reparse creates a new draft revision identity. Approval and indexing are separate later actions; parsing alone must not prepare embeddings, publish parent/child evidence, or claim indexed success.
+
+## Parse Model Decision Record (2026-12-01)
+
+The defaults above were chosen by comparing configurations on the parse-coverage evaluation (synthetic fixtures, 3 repeats each, decision mode with pinned models) against baseline B, today's pipeline before this change. Runs and comparisons are committed under [`docs/evals/`](../../../docs/evals/). Values are medians over the 4 fixtures, with the range where it varied.
+
+| Run | Prompt | Model | Thinking | Gap check | Content recall | Content blocks missed | Unassigned blocks |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B | v2, schema 1 | `gemini-3.5-flash-lite` | none | n/a | 0.81 | 17 (7–17) | 18 (9–19) |
+| C1 | v3 | `gemini-3.5-flash-lite` | none | off | 0.99 | 1 | 0 |
+| C2 | v3 | `gemini-3.5-flash-lite` | none | on | 0.99 | 1 | 0 |
+| C3a | v3 | `gemini-3.5-flash-lite` | low | on | 0.99 | 1 | 0 |
+| C3b | v3 | `gemini-3.8-flash` | low | on | 0.99 | 1 | 0 |
+| P | v4 | `gemini-3.5-flash-lite` | none | on | 1 | 0 | 0 |
+| P | v5 | `gemini-3.5-flash-lite` | none | on | 1 | 0 | 0 |
+
+- **The prompt and schema did the work.** Thinking and the larger Flash model added nothing on these fixtures, so the default is the cheapest and fastest configuration: `gemini-3.5-flash-lite`, pinned to an exact version, no thinking configuration, gap check on. The gap check never ran in these runs because the first pass left nothing unassigned; it stays on as a no-cost safety net for real documents.
+- **v4** fixed the one block every v3 configuration missed: a profile's opening summary paragraph, marked `structural` by every model.
+- **v5** and tolerant quote resolution fixed a parse that failed outright on the live corpus (a repeated company name and a paraphrased quote); see design D15 in the change.
+- **Live Fit Check** (`docs/evals/*-live-p`, `*-live-p-plus-j`, 3 repeats each, JD-fit on `gemini-3.5-flash-lite`): requirement recall, retrieval recall, ingestion coverage and gap visibility 1, unsupported positive claims 0, both without and with judge passage context. With context, citation validity was 1 in every repeat (0.91–1 without). The judge context is kept and its switch removed.
+- **Flagged regression, explained.** Distractor precision on `distractor-heavy` fell from 1 to 0.33 (aggregate 0.92 to 0.69). Under baseline B the four look-alike passages were never indexed, because the old parse left them unassigned; under P they are, so search can now return them. The judge did not cite them as support (unsupported positive claims 0). Ranking look-alikes below real evidence is the subject of `improve-approved-evidence-retrieval`.
+- At decision time no user source was indexed, so every live run searched the synthetic corpus only.
 
 ## Revision And Export Contracts
 

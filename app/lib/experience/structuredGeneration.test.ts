@@ -480,7 +480,7 @@ describe("structured experience generation helper", () => {
     assert.equal("published" in result, false);
   });
 
-  it("repairs wrong-source and ambiguous quote references once before returning a draft", async () => {
+  it("repairs a wrong-source reference once, naming its field, and resolves an ambiguous quote without a repair", async () => {
     const wrongSourceProposal = validParserProposal();
     wrongSourceProposal.experiences[0].title.source_refs = [
       { source_id: "other-source", block_id: "block-0001", quote: "Project Atlas" },
@@ -500,6 +500,8 @@ describe("structured experience generation helper", () => {
     assert.equal(wrongSourceResult.repairAttempted, true);
     assert.equal(wrongSourceClient.requests.length, 2);
     assert.match(wrongSourceClient.requests[1].contents, /different source/);
+    assert.match(wrongSourceClient.requests[1].contents, /experiences\[0\]\.title\.source_refs: Quote reference belongs to a different source/);
+    assert.match(wrongSourceClient.requests[1].contents, /The validation error names each field path that failed/);
 
     const ambiguousProposal = validParserProposal();
     ambiguousProposal.experiences[0].evidence_items[0].source_refs = [
@@ -517,10 +519,14 @@ describe("structured experience generation helper", () => {
       ambiguousClient,
     );
 
-    assert.equal(ambiguousResult.repairAttempted, true);
-    assert.equal(ambiguousClient.requests.length, 2);
-    assert.match(ambiguousClient.requests[1].contents, /ambiguous/);
-    assert.equal(ambiguousResult.draft.experiences[0].evidence_items[0].summary, "Led API integration.");
+    // Since design D15 an ambiguous quote resolves to its first occurrence with a warning; no repair call is made.
+    assert.equal(ambiguousResult.repairAttempted, false);
+    assert.equal(ambiguousClient.requests.filter((request) => !request.contents.includes("BEGIN_GAP_CHECK_PAYLOAD_JSON")).length, 1);
+    const block = parserSnapshot().blocks[0];
+    assert.deepEqual(ambiguousResult.draft.experiences[0].evidence_items[0].source_refs, [
+      { block_id: "block-0001", start: block.text.indexOf("repeated"), end: block.text.indexOf("repeated") + "repeated".length },
+    ]);
+    assert.match(ambiguousResult.warnings.join(" "), /appears more than once in its block; the first occurrence was cited: experiences\[0\]\.evidence_items\[0\]\.source_refs/);
   });
 
   it("does not repair blocked or token-limited structured responses", async () => {

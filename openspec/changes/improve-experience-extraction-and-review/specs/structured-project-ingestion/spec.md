@@ -83,7 +83,7 @@ After a valid first proposal, the system SHALL make at most one additional model
 - **THEN** no gap-check call is made
 
 ### Requirement: Whole-block source references
-A proposed source reference SHALL name a retained block and MAY omit its quote; a reference without a quote SHALL resolve to the whole block's retained text. A reference with a quote SHALL keep exact, unique matching within the named block.
+A proposed source reference SHALL name a retained block and MAY omit its quote; a reference without a quote SHALL resolve to the whole block's retained text. A reference with a quote SHALL resolve, in code, to exact retained text of the named block, as defined in "Tolerant quote resolution".
 
 #### Scenario: Reference omits the quote
 - **WHEN** the parser cites block b7 without a quote
@@ -92,6 +92,32 @@ A proposed source reference SHALL name a retained block and MAY omit its quote; 
 #### Scenario: Reference quotes part of a block
 - **WHEN** the parser cites block b7 with a quote that occurs exactly once in b7
 - **THEN** the resolved span covers exactly that quote
+
+### Requirement: Tolerant quote resolution
+When a quoted reference does not match its block exactly once, the system SHALL still resolve it to exact retained text of that block instead of rejecting the draft: the first occurrence of a repeated quote; otherwise the text matched after folding quote marks, dashes and whitespace; otherwise the whole block. Each such resolution SHALL add a parsing warning naming the field. References to another source, snapshot or unknown block SHALL still fail validation.
+
+#### Scenario: Quote appears twice in its block
+- **WHEN** the parser cites the organization "Lumen Freight" in a block that contains "Lumen Freight" twice
+- **THEN** the span covers the first occurrence and a parsing warning names the organization field
+
+#### Scenario: Quote differs only in typography
+- **WHEN** a quote uses straight quotes, a hyphen or single spaces where the block has curly quotes, an en dash or several spaces
+- **THEN** the span covers the block's original characters that match
+
+#### Scenario: Quote is not in its block
+- **WHEN** a quote drops or rewords words so that it does not occur in the named block
+- **THEN** the reference cites the whole block and a parsing warning names the field
+
+#### Scenario: Reference names an unknown block
+- **WHEN** a reference names a block that is not in the extraction snapshot
+- **THEN** the draft fails validation with an error that names the field path
+
+### Requirement: Specific repair feedback
+When a proposal fails validation, the single repair request SHALL name each failing field path with its error and state how to fix references: use block identifiers from the source payload, copy quotes character for character or omit them.
+
+#### Scenario: Repair after an invalid reference
+- **WHEN** a proposal's title cites a reference that belongs to another source
+- **THEN** the repair request contains the field path of the title reference, its error, and the instructions for fixing references
 
 ### Requirement: Grounded skill terms
 Each evidence item SHALL carry a `skills` list of short skill, tool or technique terms. Every term SHALL occur in the item's referenced source text, ignoring case and whitespace differences; a proposed term that does not occur SHALL be dropped and counted in a parsing warning rather than invalidating the draft.

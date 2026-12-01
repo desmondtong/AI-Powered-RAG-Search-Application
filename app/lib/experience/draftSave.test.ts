@@ -145,7 +145,7 @@ function snapshotFixture() {
 
 function proposalFixture(): StructuredExperienceModelProposal {
   return {
-    schema_version: "1",
+    schema_version: "2",
     warnings: [],
     experiences: [
       {

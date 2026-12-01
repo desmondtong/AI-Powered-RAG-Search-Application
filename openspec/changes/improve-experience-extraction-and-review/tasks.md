@@ -49,14 +49,14 @@
 
 ## 4. Parse prompt, skills and gap check
 
-- [ ] 4.1 Rewrite the prompt and response schema as `experience-structured-extraction-v3` (design D4). Verify: updated `structuredGeneration.test.ts` asserts:
+- [x] 4.1 Rewrite the prompt and response schema as `experience-structured-extraction-v3` (design D4). Verify: updated `structuredGeneration.test.ts` asserts:
   - the new rules
   - `description` on every property
   - an optional `quote`
   - the new enums
   - the worked example is synthetic
-- [ ] 4.2 Implement grounded skills filtering (design D5). Verify: tests cover a kept term, a dropped term with its warning, case and whitespace folding, deduplication and the length caps
-- [ ] 4.3 Map proposal `block_dispositions` into the canonical draft and validate them against the snapshot. Verify: tests cover an unknown block, a disposition on a referenced block, and a valid structural disposition
+- [x] 4.2 Implement grounded skills filtering (design D5). Verify: tests cover a kept term, a dropped term with its warning, case and whitespace folding, deduplication and the length caps
+- [x] 4.3 Map proposal `block_dispositions` into the canonical draft and validate them against the snapshot. Verify: tests cover an unknown block, a disposition on a referenced block, and a valid structural disposition
 - [ ] 4.4 Implement the bounded gap-check call, its checkpoint and the `EXPERIENCE_STRUCTURED_GAP_CHECK` switch (design D6, D13). Verify: tests with a scripted client cover:
   - the switch off
   - no call when nothing is unassigned

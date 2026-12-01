@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import type { z } from "zod";
 import { GEMINI_REQUEST_TIMEOUT_MS } from "../gemini";
 import {
   EXPERIENCE_STRUCTURED_MAX_OUTPUT_TOKENS,
@@ -68,10 +69,11 @@ function parserSnapshot() {
   });
 }
 
-function validParserProposal(): StructuredExperienceModelProposal {
+function validParserProposal(): z.output<typeof StructuredExperienceModelProposalSchema> {
   return {
-    schema_version: "1",
+    schema_version: "2",
     warnings: [],
+    block_dispositions: [],
     experiences: [
       {
         type: "project",
@@ -90,6 +92,7 @@ function validParserProposal(): StructuredExperienceModelProposal {
             kind: "contribution",
             summary: "Led API integration.",
             source_refs: [{ block_id: "block-0001", quote: "I led API integration" }],
+            skills: [],
             attribution: "individual",
             activity_status: "completed",
           },
@@ -293,7 +296,7 @@ describe("structured experience generation helper", () => {
       revisionId: "revision-organization-fixture",
       modelVersion: "gemini-structured-test",
       proposal: {
-        schema_version: "1",
+        schema_version: "2",
         experiences: [
           {
             type: "project",

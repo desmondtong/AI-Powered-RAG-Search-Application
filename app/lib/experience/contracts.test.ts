@@ -18,6 +18,9 @@ import {
   parseCanonicalExperienceRevision,
   parseExtractionSnapshot,
   resolveRevisionSourceReferences,
+  STRUCTURED_EXPERIENCE_SCHEMA_VERSION,
+  findBlockDispositionIssues,
+  upgradeCanonicalRevision,
   resolveQuoteReferences,
 } from "./contracts";
 import { documentedCanonicalProjectFixture, documentedExtractionSnapshotFixture } from "./fixtures";
@@ -148,6 +151,7 @@ describe("structured experience contracts", () => {
               kind: "responsibility",
               summary: "Mentored team members.",
               source_refs: [{ block_id: "block-2", start: 24, end: 45 }],
+              skills: [],
               attribution: "individual",
               activity_status: "ongoing",
             },
@@ -311,5 +315,113 @@ describe("canonical hashing, IDs, coverage, and immutability", () => {
       (entry) => entry.logical_evidence_id === assigned.experiences[0].evidence_items[0].logical_id,
     );
     assert.equal(resolvedEvidence?.source_refs[0].text, "I led the API integration");
+  });
+});
+
+describe("structured experience schema v2", () => {
+  const V1_FIXTURE_CONTENT_HASH = "b9560b6bbe6449ffdbc1ffc5aacbbcb1f40e32e05c7c6470a02b827743027925";
+
+  function snapshotWithHeading() {
+    const snapshot = structuredClone(documentedExtractionSnapshotFixture) as unknown as { blocks: Array<Record<string, unknown>> };
+    const last = snapshot.blocks[snapshot.blocks.length - 1] as { text_end: number; order: number };
+    snapshot.blocks.push({ block_id: "fixture-block-3", order: last.order + 1, text: "Profile", text_start: last.text_end + 2, text_end: last.text_end + 9 });
+    return parseExtractionSnapshot(snapshot);
+  }
+
+  function v2Revision(dispositions: unknown[] = []) {
+    const revision = structuredClone(documentedCanonicalProjectFixture) as unknown as Record<string, unknown> & {
+      experiences: Array<{ type: string; evidence_items: Array<Record<string, unknown>> }>;
+    };
+    revision.schema_version = "2";
+    revision.experiences[0].evidence_items[0].kind = "reflection";
+    revision.experiences[0].evidence_items[0].skills = ["API integration"];
+    revision.block_dispositions = dispositions;
+    return revision;
+  }
+
+  it("reads a version 1 revision without rewriting it, so its approved hash never moves", () => {
+    const parsed = parseCanonicalExperienceRevision(documentedCanonicalProjectFixture);
+    assert.equal(parsed.schema_version, "1");
+    assert.deepEqual(parsed.block_dispositions, []);
+    assert.ok(parsed.experiences.every((experience) => experience.evidence_items.every((item) => Array.isArray(item.skills) && item.skills.length === 0)));
+    assert.equal(hashCanonicalRevisionContent(documentedCanonicalProjectFixture), V1_FIXTURE_CONTENT_HASH);
+  });
+
+  it("upgrades to version 2 only when a writer asks", () => {
+    const upgraded = upgradeCanonicalRevision(documentedCanonicalProjectFixture);
+    assert.equal(upgraded.schema_version, STRUCTURED_EXPERIENCE_SCHEMA_VERSION);
+    assert.equal(STRUCTURED_EXPERIENCE_SCHEMA_VERSION, "2");
+    assert.notEqual(hashCanonicalRevisionContent(upgraded), V1_FIXTURE_CONTENT_HASH);
+  });
+
+  it("round-trips a version 2 revision with new kinds, skills and dispositions, and hashes the dispositions", () => {
+    const revision = v2Revision([{ block_id: "fixture-block-3", disposition: "structural", reason: "heading" }]);
+    const parsed = parseCanonicalExperienceRevision(revision);
+    assert.deepEqual(parseCanonicalExperienceRevision(JSON.parse(canonicalStringify(parsed))), parsed);
+    assert.equal(parsed.experiences[0].evidence_items[0].kind, "reflection");
+    assert.deepEqual(parsed.experiences[0].evidence_items[0].skills, ["API integration"]);
+    const withoutDisposition = parseCanonicalExperienceRevision(v2Revision());
+    assert.notEqual(hashCanonicalRevisionContent(parsed), hashCanonicalRevisionContent(withoutDisposition));
+    assert.equal(ExperienceTypeSchema.parse("education"), "education");
+    for (const kind of ["goal", "scope", "reflection"]) assert.equal(EvidenceKindSchema.parse(kind), kind);
+  });
+
+  it("rejects duplicate dispositions for one block", () => {
+    const duplicate = v2Revision([
+      { block_id: "fixture-block-3", disposition: "structural" },
+      { block_id: "fixture-block-3", disposition: "excluded" },
+    ]);
+    assert.throws(() => parseCanonicalExperienceRevision(duplicate), /duplicate block disposition/);
+  });
+
+  it("reports a disposition on a referenced block and on an unknown block", () => {
+    const snapshot = snapshotWithHeading();
+    const issues = findBlockDispositionIssues(
+      snapshot,
+      v2Revision([
+        { block_id: "fixture-block-1", disposition: "excluded" },
+        { block_id: "missing-block", disposition: "structural" },
+        { block_id: "fixture-block-3", disposition: "structural" },
+      ]),
+    );
+    assert.deepEqual(
+      issues.map((issue) => [issue.block_id, issue.code]),
+      [
+        ["fixture-block-1", "disposition-on-referenced-block"],
+        ["missing-block", "disposition-unknown-block"],
+      ],
+    );
+  });
+
+  it("reports structural and excluded blocks apart from unassigned ones", () => {
+    const snapshot = snapshotWithHeading();
+    const unassigned = buildCoverageReport(snapshot, v2Revision());
+    assert.deepEqual(unassigned.unreferencedBlocks, ["fixture-block-3"]);
+    assert.deepEqual(unassigned.structuralBlocks, []);
+    const structural = buildCoverageReport(snapshot, v2Revision([{ block_id: "fixture-block-3", disposition: "structural" }]));
+    assert.deepEqual(structural.unreferencedBlocks, []);
+    assert.deepEqual(structural.structuralBlocks, ["fixture-block-3"]);
+    const excluded = buildCoverageReport(snapshot, v2Revision([{ block_id: "fixture-block-3", disposition: "excluded" }]));
+    assert.deepEqual(excluded.excludedBlocks, ["fixture-block-3"]);
+    assert.deepEqual(excluded.unreferencedBlocks, []);
+  });
+});
+
+describe("whole-block source references", () => {
+  const snapshot = parseExtractionSnapshot(documentedExtractionSnapshotFixture);
+  const block = snapshot.blocks[1];
+
+  it("resolves a reference without a quote to the whole block", () => {
+    assert.deepEqual(resolveQuoteReferences(snapshot, [{ block_id: block.block_id }]), [{ block_id: block.block_id, start: 0, end: block.text.length }]);
+  });
+
+  it("keeps exact unique matching when a quote is present", () => {
+    assert.deepEqual(resolveQuoteReferences(snapshot, [{ block_id: block.block_id, quote: "planned by the team" }]), [
+      { block_id: block.block_id, start: block.text.indexOf("planned by the team"), end: block.text.indexOf("planned by the team") + "planned by the team".length },
+    ]);
+  });
+
+  it("still rejects a quote that repeats in its block", () => {
+    assert.throws(() => resolveQuoteReferences(snapshot, [{ block_id: block.block_id, quote: "t" }]), /ambiguous/);
   });
 });

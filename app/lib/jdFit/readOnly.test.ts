@@ -64,12 +64,12 @@ describe("JD-fit isolation", () => {
     }
   });
 
-  it("imports only the approved-search helper from ingestion and nothing from the shared Gemini embedding helper", () => {
+  it("imports only the approved-search helper and the shared value lists from ingestion, and nothing from the shared Gemini embedding helper", () => {
     for (const { file, text } of jdFitSources()) {
       const imports = [...text.matchAll(/from "([^"]+)"/g)].map((match) => match[1]);
       for (const specifier of imports) {
         if (specifier.includes("/experience/")) {
-          assert.equal(specifier, "../experience/approvedSearch", `${file} imports ${specifier}`);
+          assert.ok(["../experience/approvedSearch", "../experience/valueLists"].includes(specifier), `${file} imports ${specifier}`);
         }
         assert.notEqual(specifier, "../gemini", `${file} must not import the shared Gemini embedding helper`);
         assert.equal(specifier.includes("supabase"), false, `${file} must not import a Supabase client directly`);

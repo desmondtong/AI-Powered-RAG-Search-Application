@@ -13,6 +13,7 @@ import {
   type ExtractionSnapshot,
   type SourceBlock,
   type SourceSpan,
+  type StructuredExperienceSchemaVersion,
 } from "./contracts";
 
 export const EXPERIENCE_PARENT_PLANNING_VERSION = "experience-parent-planning-v1";
@@ -47,7 +48,7 @@ export interface ExperienceParentPlanEntry {
   source_spans: PlannedParentSourceSpan[];
   evidence_logical_ids: string[];
   metadata: {
-    schema_version: "1";
+    schema_version: StructuredExperienceSchemaVersion;
     planning_version: typeof EXPERIENCE_PARENT_PLANNING_VERSION;
     source_id: string;
     revision_id: string;
@@ -82,7 +83,7 @@ export interface ExperienceChildPlanEntry {
   evidence_logical_ids: string[];
   embedding_config: ExperienceEmbeddingConfiguration;
   metadata: {
-    schema_version: "1";
+    schema_version: StructuredExperienceSchemaVersion;
     planning_version: typeof EXPERIENCE_CHILD_PLANNING_VERSION;
     parent_planning_version: typeof EXPERIENCE_PARENT_PLANNING_VERSION;
     embedding_context_version: typeof EXPERIENCE_EMBEDDING_CONTEXT_VERSION;

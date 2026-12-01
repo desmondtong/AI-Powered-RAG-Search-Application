@@ -4,13 +4,14 @@ This module defines the runtime contract for source-grounded experience ingestio
 
 ## Schema
 
-Canonical revisions use `schema_version: "1"` and contain:
+Canonical revisions are written with `schema_version: "2"`. Readers also accept `"1"`: approved JSON is immutable, so version 1 revisions are never rewritten, are read with empty skills and no block dispositions, and keep their content hash. Writers (a new parse or a saved draft) always produce version 2. A revision contains:
 
 - `source`: durable source identity, original file metadata, and byte hash.
 - `extraction`: immutable extraction snapshot identity, text hash, parser version, and normalization version.
 - `revision`: revision identity, status, draft version, approved content hash, and model/prompt provenance.
-- `experiences`: project or general-experience entries with source-backed fields and evidence.
-- `review_acknowledgements`: explicit reviewer acknowledgement for warnings and unassigned source blocks.
+- `experiences`: project, general-experience or education entries with source-backed fields and evidence.
+- `block_dispositions` (version 2): blocks deliberately left out of evidence, each `{ block_id, disposition, reason }` with `disposition` either `structural` (a title, heading or repeated label) or `excluded` (content left out on purpose). A disposition must name a retained block that nothing references.
+- `review_acknowledgements`: explicit reviewer acknowledgement for warnings. Its `unassigned_blocks` flag belongs to version 1 and is ignored from version 2, where each unassigned block is rescued or excluded instead.
 
 The documented canonical fixture lives in [fixtures.ts](./fixtures.ts) as `documentedCanonicalProjectFixture`. The scoped contract tests parse it through `CanonicalExperienceRevisionSchema` and validate its spans against `documentedExtractionSnapshotFixture`.
 
@@ -18,7 +19,9 @@ The documented canonical fixture lives in [fixtures.ts](./fixtures.ts) as `docum
 
 Source spans are `{ block_id, start, end }` references into the retained normalized source block text. Offsets are zero-based UTF-16 code units, and `end` is exclusive. A span is valid only when the block belongs to the same extraction snapshot, the bounds are nonempty, and the referenced text can be reconstructed exactly from the retained block.
 
-LLM quote proposals are resolved by exact unique quote matching within the declared block. Repeated, missing, cross-source, cross-snapshot, or out-of-range references fail validation. The resolver does not perform fuzzy substitution or invent file coordinates.
+LLM proposals cite `{ block_id, quote? }`. A reference without a quote resolves to the whole block, from offset 0 to the end of its retained text. A reference with a quote is resolved by exact unique matching within the declared block. Repeated, missing, cross-source, cross-snapshot, or out-of-range references fail validation. The resolver does not perform fuzzy substitution or invent file coordinates.
+
+The coverage report counts a block as referenced when any field, context reference or evidence item cites it. `unreferencedBlocks` lists the blocks with neither a reference nor a disposition (the ones shown as unassigned), and `structuralBlocks` and `excludedBlocks` list the disposed ones. `coverageRatio` stays the share of retained characters that referenced spans cover.
 
 ## Source-Backed Fields
 
@@ -26,7 +29,9 @@ Factual fields use `{ value, source_refs }`. Populated scalar values and nonempt
 
 ## Evidence Values
 
-Experiences are typed as `project` or `general-experience`. Evidence item kinds are `background`, `responsibility`, `contribution`, `challenge`, `decision`, and `outcome`.
+Experiences are typed as `project`, `general-experience` or `education`. Evidence item kinds are `background`, `goal`, `scope`, `responsibility`, `contribution`, `challenge`, `decision`, `outcome` and `reflection`. Each evidence item also carries `skills`: up to 12 short skill, tool or technique terms that occur in its referenced text.
+
+These value lists live in [valueLists.ts](./valueLists.ts), a module with no imports. The ingestion contracts, the review workspace and JD-fit all import it, so a new kind or type reaches every consumer at once.
 
 Attribution is `individual`, `team`, or `unspecified`. Activity status is `completed`, `ongoing`, `planned`, or `unspecified`. These values must be supported by the item's source references; validation enforces structure and span ownership, while human review remains responsible for semantic accuracy.
 

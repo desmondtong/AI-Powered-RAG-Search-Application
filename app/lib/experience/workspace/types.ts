@@ -3,14 +3,15 @@
  * today; nothing here is sent back except through the existing request bodies.
  */
 
-export type EvidenceKind = "background" | "responsibility" | "contribution" | "challenge" | "decision" | "outcome";
-export type Attribution = "individual" | "team" | "unspecified";
-export type ActivityStatus = "completed" | "ongoing" | "planned" | "unspecified";
-export type ExperienceType = "project" | "general-experience";
+import type { ActivityStatusValue, AttributionValue, BlockDispositionValue, EvidenceKindValue, ExperienceTypeValue } from "../valueLists";
 
-export const EVIDENCE_KINDS: readonly EvidenceKind[] = ["background", "responsibility", "contribution", "challenge", "decision", "outcome"];
-export const ATTRIBUTIONS: readonly Attribution[] = ["individual", "team", "unspecified"];
-export const ACTIVITY_STATUSES: readonly ActivityStatus[] = ["completed", "ongoing", "planned", "unspecified"];
+export { ACTIVITY_STATUSES, ATTRIBUTIONS, BLOCK_DISPOSITIONS, EVIDENCE_KINDS, EXPERIENCE_TYPES } from "../valueLists";
+
+export type EvidenceKind = EvidenceKindValue;
+export type Attribution = AttributionValue;
+export type ActivityStatus = ActivityStatusValue;
+export type ExperienceType = ExperienceTypeValue;
+export type BlockDispositionKind = BlockDispositionValue;
 
 export type ExperienceApiAction = "extract" | "parse" | "review" | "approve" | "index" | "retry";
 
@@ -69,8 +70,16 @@ export interface EvidenceItem {
   kind: EvidenceKind;
   summary: string;
   source_refs: SourceSpan[];
+  /** Absent on version 1 revisions. */
+  skills?: string[];
   attribution: Attribution;
   activity_status: ActivityStatus;
+}
+
+export interface BlockDisposition {
+  block_id: string;
+  disposition: BlockDispositionKind;
+  reason?: string;
 }
 
 export interface ExperienceEntry {
@@ -90,7 +99,7 @@ export interface ExperienceEntry {
 }
 
 export interface CanonicalRevision {
-  schema_version: "1";
+  schema_version: "1" | "2";
   source: { source_id: string; original_file_name: string; original_file_type: string; byte_sha256: string };
   extraction: { extraction_snapshot_id: string; text_sha256: string; parser_version: string; normalization_version: string };
   revision: {
@@ -102,6 +111,8 @@ export interface CanonicalRevision {
     prompt_version: string | null;
   };
   experiences: ExperienceEntry[];
+  /** Absent on version 1 revisions. */
+  block_dispositions?: BlockDisposition[];
   review_acknowledgements: { warnings: boolean; unassigned_blocks: boolean };
 }
 
@@ -109,6 +120,9 @@ export interface CoverageReport {
   totalBlocks: number;
   referencedBlocks: number;
   unreferencedBlocks: string[];
+  /** Absent on coverage reports written before block dispositions. */
+  structuralBlocks?: string[];
+  excludedBlocks?: string[];
   coverageRatio?: number;
 }
 

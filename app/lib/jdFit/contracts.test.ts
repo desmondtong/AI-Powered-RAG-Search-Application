@@ -128,6 +128,15 @@ describe("JD-fit contracts", () => {
     assert.deepEqual([...JD_FIT_EVIDENCE_KINDS], EvidenceKindSchema.options);
   });
 
+  it("accepts every ingestion experience type and evidence kind in a citation label", () => {
+    const citation = validResponseFixture().assessments.flatMap((assessment) => assessment.citations)[0];
+    assert.ok(citation, "fixture has a citation");
+    for (const experienceType of ExperienceTypeSchema.options) {
+      assert.equal(JdFitCitationSchema.safeParse({ ...citation, experience_type: experienceType }).success, true, experienceType);
+    }
+    assert.equal(JdFitCitationSchema.safeParse({ ...citation, evidence_kinds: [...EvidenceKindSchema.options] }).success, true);
+  });
+
   it("requires gaps to mirror weak and missing assessments", () => {
     assert.equal(JdFitResponseSchema.safeParse({ ...validResponseFixture(), gaps: [] }).success, false);
   });

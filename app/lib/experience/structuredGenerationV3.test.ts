@@ -9,8 +9,13 @@ import {
   STRUCTURED_EXTRACTION_EXAMPLE,
   buildStructuredExperienceDraftWithWarnings,
   buildStructuredExperiencePrompt,
+  generateValidatedStructuredExperienceDraft,
   groundSkillTerms,
+  parseThinkingSetting,
+  structuredModelVersionLabel,
+  type StructuredGenerationModelClient,
 } from "./structuredGeneration";
+import { buildExperienceDraftJson } from "./draftPersistence";
 import { EVIDENCE_KINDS, EXPERIENCE_TYPES } from "./valueLists";
 
 const BLOCKS = [
@@ -186,5 +191,115 @@ describe("proposal block dispositions", () => {
     const built = buildStructuredExperienceDraftWithWarnings({ snapshot: snapshot(), proposal: proposal(), revisionId: "r1" });
     const titleRef = built.draft.experiences[0].title.source_refs[0];
     assert.deepEqual(titleRef, { block_id: ids[0], start: 0, end: BLOCKS[0].length });
+  });
+});
+
+
+type Request = { model: string; contents: string; config: Record<string, unknown> };
+
+function scriptedClient(responses: unknown[]) {
+  const requests: Request[] = [];
+  const client: StructuredGenerationModelClient = {
+    models: {
+      generateContent: async (request) => {
+        requests.push(request);
+        const next = responses[Math.min(requests.length - 1, responses.length - 1)];
+        return { text: typeof next === "string" ? next : JSON.stringify(next), candidates: [{ finishReason: "STOP" }] };
+      },
+    },
+  };
+  return { client, requests };
+}
+
+describe("bounded gap check", () => {
+  const ids = snapshot().blocks.map((block) => block.block_id);
+  const base = { snapshot: snapshot(), revisionId: "r-gap", model: "test-model", thinking: null, now: () => 0 };
+
+  it("is not called when the switch is off", async () => {
+    const { client, requests } = scriptedClient([proposal()]);
+    const result = await generateValidatedStructuredExperienceDraft({ ...base, gapCheck: false }, client);
+    assert.equal(requests.length, 1);
+    assert.equal(result.gapCheck, null);
+  });
+
+  it("is not called when the first proposal accounts for every block", async () => {
+    const { client, requests } = scriptedClient([proposal({ dispositions: [{ block_id: ids[4], disposition: "excluded", reason: "x" }] })]);
+    const result = await generateValidatedStructuredExperienceDraft({ ...base, gapCheck: true }, client);
+    assert.equal(requests.length, 1);
+    assert.equal(result.gapCheck, null);
+  });
+
+  it("merges valid additions into an existing experience and records a completed checkpoint", async () => {
+    const gap = {
+      additions: [
+        { experience_index: 0, block_id: ids[4], kind: "reflection", summary: "Learned to plan for missing data.", skills: ["address data"], attribution: "individual", activity_status: "unspecified" },
+        { experience_index: 7, block_id: ids[4], kind: "outcome", summary: "Bad index.", skills: [], attribution: "team", activity_status: "completed" },
+      ],
+      block_dispositions: [],
+    };
+    const { client, requests } = scriptedClient([proposal(), gap]);
+    const result = await generateValidatedStructuredExperienceDraft({ ...base, gapCheck: true }, client);
+    assert.equal(requests.length, 2);
+    assert.match(requests[1].contents, /BEGIN_GAP_CHECK_PAYLOAD_JSON/);
+    assert.deepEqual(result.gapCheck, { status: "completed", attempted: 1, resolved: 1, reason: null });
+    const items = result.draft.experiences[0].evidence_items;
+    assert.equal(items.at(-1)?.kind, "reflection");
+    assert.deepEqual(items.at(-1)?.skills, ["address data"]);
+    assert.ok(items.every((item) => item.logical_id), "new items get logical ids");
+    assert.deepEqual(buildCoverageReport(snapshot(), result.draft).unreferencedBlocks, []);
+    assert.match(result.warnings.join(" "), /skipped 1 invalid suggestion/);
+
+    const draftJson = buildExperienceDraftJson({
+      sourceId: "source-v3",
+      executionToken: "t",
+      snapshot: snapshot(),
+      draft: result.draft,
+      generation: result.generation,
+      repairAttempted: result.repairAttempted,
+      gapCheck: result.gapCheck,
+      parseWarnings: result.warnings,
+    });
+    const checkpoint = draftJson.parsing_checkpoints.find((entry) => entry.stage === "gap-check");
+    assert.deepEqual(checkpoint, { stage: "gap-check", status: "completed", detail: { attempted: 1, resolved: 1, reason: null } });
+    assert.deepEqual(draftJson.parsing_warnings, result.warnings);
+  });
+
+  it("discards an invalid response, keeps the first proposal and records a failed checkpoint", async () => {
+    const { client } = scriptedClient([proposal(), "{ not json"]);
+    const result = await generateValidatedStructuredExperienceDraft({ ...base, gapCheck: true }, client);
+    assert.equal(result.gapCheck?.status, "failed");
+    assert.equal(result.gapCheck?.resolved, 0);
+    assert.deepEqual(buildCoverageReport(snapshot(), result.draft).unreferencedBlocks, [ids[4]]);
+  });
+
+  it("is skipped when less than 15 seconds of the parse deadline remain", async () => {
+    const { client, requests } = scriptedClient([proposal()]);
+    const result = await generateValidatedStructuredExperienceDraft({ ...base, gapCheck: true, timeoutMs: 10_000 }, client);
+    assert.equal(requests.length, 1);
+    assert.equal(result.gapCheck?.status, "skipped");
+  });
+});
+
+describe("parse model thinking setting", () => {
+  it("reads a token budget or a thinking level, and nothing else", () => {
+    assert.deepEqual(parseThinkingSetting("1024"), { label: "budget-1024", config: { thinkingBudget: 1024 } });
+    assert.deepEqual(parseThinkingSetting(" LOW "), { label: "level-low", config: { thinkingLevel: "low" } });
+    assert.equal(parseThinkingSetting(undefined), null);
+    assert.equal(parseThinkingSetting("lots"), null);
+  });
+
+  it("sends thinking configuration only when set, and records it in the model version", async () => {
+    const plain = scriptedClient([proposal()]);
+    const withoutThinking = await generateValidatedStructuredExperienceDraft({ snapshot: snapshot(), revisionId: "r", model: "m", thinking: null, gapCheck: false }, plain.client);
+    assert.equal("thinkingConfig" in plain.requests[0].config, false);
+    assert.equal(withoutThinking.draft.revision.model_version, "m");
+
+    const thinking = parseThinkingSetting("2048");
+    const scripted = scriptedClient([proposal()]);
+    const withThinking = await generateValidatedStructuredExperienceDraft({ snapshot: snapshot(), revisionId: "r", model: "m", thinking, gapCheck: false }, scripted.client);
+    assert.deepEqual(scripted.requests[0].config.thinkingConfig, { thinkingBudget: 2048 });
+    assert.equal(withThinking.draft.revision.model_version, structuredModelVersionLabel("m", thinking));
+    assert.equal(withThinking.draft.revision.model_version, "m+thinking-budget-2048");
+    assert.equal(withThinking.generation.provenance.thinking, "budget-2048");
   });
 });

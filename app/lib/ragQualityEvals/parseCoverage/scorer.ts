@@ -128,11 +128,11 @@ export function scoreParseCoverage(aligned: Array<{ block_id: string; role: Expe
       metadata_recall: ratio(metadata.filter((block) => !block.missed).length, metadata.length),
       structural_handled: ratio(structuralHandled.length, structuralBlocks.length),
       unassigned_blocks: blocks.filter((block) => block.outcome === "unassigned").length,
-      gap_check_used: gapCheckpoint ? 1 : 0,
+      gap_check_used: gapCheckpoint && gapCheckpoint.status !== "skipped" ? 1 : 0,
     },
     blocks,
     missed_positions: blocks.filter((block) => block.missed).map((block) => block.position),
-    gap_check: { attempted: Boolean(gapCheckpoint), status: gapCheckpoint?.status ?? null, resolved: typeof resolved === "number" ? resolved : null },
+    gap_check: { attempted: Boolean(gapCheckpoint && gapCheckpoint.status !== "skipped"), status: gapCheckpoint?.status ?? null, resolved: typeof resolved === "number" ? resolved : null },
     predates_dispositions: predatesDispositions,
   };
 }

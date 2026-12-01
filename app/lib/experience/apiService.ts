@@ -647,6 +647,8 @@ export async function parseExperienceSource(sourceId: string, client?: Experienc
         draft: generated.draft,
         generation: generated.generation,
         repairAttempted: generated.repairAttempted,
+        gapCheck: generated.gapCheck,
+        parseWarnings: generated.warnings,
       },
       supabase as unknown as ExperienceDraftPersistenceClient,
     );

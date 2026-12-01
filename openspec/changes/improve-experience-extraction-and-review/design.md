@@ -66,8 +66,9 @@ Parsing accepts `"1"` and upgrades it in memory: empty skills, empty disposition
 
 ### D3. Dispositions instead of a block map
 **Choice:** the model returns `block_dispositions` only for blocks it deliberately does not cite. Coverage is computed as "referenced, or disposed".
-- Dispositions on referenced blocks are a validation error (`disposition-on-referenced-block`).
-- Unknown block IDs are a validation error.
+- In a saved or approved draft, a disposition on a referenced block is a validation error (`disposition-on-referenced-block`).
+- In a model proposal, a disposition on a block that is also cited is dropped with a parsing warning, because it changes nothing the draft claims; implemented this way during apply.
+- Unknown block IDs are a validation error in both.
 
 **Why not a full per-block map:**
 - Field and evidence references already say which blocks are used and by which experience. Repeating that for every block costs output tokens and creates two sources of truth.

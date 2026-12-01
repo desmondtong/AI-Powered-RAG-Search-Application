@@ -120,3 +120,25 @@ describe("rag-eval README: live mode", () => {
     assert.doesNotMatch(pkg.scripts["test:rag-eval"], /live/);
   });
 });
+
+describe("rag-eval README: run directories, parse coverage and comparison", () => {
+  it("documents the parse-coverage and compare commands that package.json defines", () => {
+    const pkg = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8")) as { scripts: Record<string, string> };
+    assert.match(readmeBlock("parse-coverage-command"), /^npm run eval:parse-coverage/);
+    assert.match(pkg.scripts["eval:parse-coverage"], /cli\/parseCoverage\.js/);
+    assert.match(readmeBlock("compare-command"), /^npm run eval:compare -- <baseline-run-dir> <candidate-run-dir>/);
+    assert.match(pkg.scripts["eval:compare"], /cli\/compare\.js/);
+    assert.doesNotMatch(pkg.scripts["eval:compare"], /env-file/, "comparison reads files only");
+  });
+
+  it("documents run directories, repeats, private mode and decision runs", () => {
+    const readme = readEvalReadme();
+    for (const heading of ["## Run directories", "## Repeated runs", "## Parse coverage evaluation", "### Private mode", "## Comparing runs", "## Decision runs"]) {
+      assert.ok(readme.includes(heading), heading);
+    }
+    assert.match(readme, /never committed/);
+    assert.match(readme, /not comparable/);
+    assert.match(readme, /--decision/);
+  });
+});
+

@@ -1,0 +1,1701 @@
+{
+  "case_id": "long-multi-project",
+  "model_calls": [
+    {
+      "configured": "gemini-3.5-flash-lite",
+      "reported": "gemini-3.5-flash-lite",
+      "finish_reason": "STOP",
+      "text": "{\n  \"schema_version\": \"1\",\n  \"experiences\": [\n    {\n      \"type\": \"project\",\n      \"title\": {\n        \"value\": \"Billing Reconciliation Service\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0001\",\n            \"quote\": \"Billing Reconciliation Service\"\n          }\n        ]\n      },\n      \"organization\": {\n        \"value\": \"Fabrikam Payments — Finance Systems\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0002\",\n            \"quote\": \"Organization: Fabrikam Payments — Finance Systems\"\n          }\n        ]\n      },\n      \"role\": {\n        \"value\": \"Software engineer\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0003\",\n            \"quote\": \"Role: Software engineer\"\n          }\n        ]\n      },\n      \"period\": {\n        \"start\": {\n          \"value\": \"Jan 2022\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0004\",\n              \"quote\": \"Period: Jan 2022 – Aug 2023\"\n            }\n          ]\n        },\n        \"end\": {\n          \"value\": \"Aug 2023\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0004\",\n              \"quote\": \"Period: Jan 2022 – Aug 2023\"\n            }\n          ]\n        },\n        \"precision\": \"month\"\n      },\n      \"technologies\": {\n        \"value\": [],\n        \"source_refs\": []\n      },\n      \"context_refs\": [\n        {\n          \"block_id\": \"block-0005\",\n          \"quote\": \"Background: Finance analysts reconciled card settlements against internal ledgers by exporting both to spreadsheets each morning, which took several hours and still missed mismatches caused by partial refunds and currency conversion differences.\"\n        }\n      ],\n      \"evidence_items\": [\n        {\n          \"kind\": \"background\",\n          \"summary\": \"Finance analysts manually reconciled settlements in spreadsheets, which was time-consuming and missed mismatches from partial refunds and currency conversions.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0005\",\n              \"quote\": \"Background: Finance analysts reconciled card settlements against internal ledgers by exporting both to spreadsheets each morning, which took several hours and still missed mismatches caused by partial refunds and currency conversion differences.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Designed the matching pipeline to normalise settlement files from three processors into one schema.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0007\",\n              \"quote\": \"Contribution: Designed the matching pipeline that normalises settlement files from three card processors into one schema before any comparison runs, including currency and fee fields.\"\n            }\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Implemented matching rules for exact, partial-refund, and split-capture cases with confidence levels.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0008\",\n              \"quote\": \"Contribution: Implemented matching rules for exact, partial-refund and split-capture cases, each with its own confidence level so analysts could trust high-confidence matches without review.\"\n            }\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Built the analyst queue with filtering capabilities and an audit trail.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0009\",\n              \"quote\": \"Contribution: Built the analyst queue with filters by processor, reason and amount band, and an audit trail recording who resolved each line and how.\"\n            }\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"challenge\",\n          \"summary\": \"Processors sent corrections days after the original file, requiring safe re-opening of matched lines.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0010\",\n              \"quote\": \"Challenge: Processors sent corrections days after the original settlement file, so a line that matched on Monday could become unmatched on Thursday and the pipeline had to re-open it safely.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"challenge\",\n          \"summary\": \"Varying rounding methods for currency conversion at each processor created one-cent differences requiring explicit tolerance rules.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0011\",\n              \"quote\": \"Challenge: Currency conversion used different rounding at each processor, which created one-cent differences that looked like real mismatches unless tolerance rules were explicit.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"decision\",\n          \"summary\": \"Stored every settlement file version instead of overwriting, trading more storage for traceable re-opened matches.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0012\",\n              \"quote\": \"Decision: Stored every settlement file version instead of overwriting, so a re-opened match always pointed to the file that changed it, at the cost of more storage.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"decision\",\n          \"summary\": \"Kept tolerance rules in configuration reviewed by finance.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0013\",\n              \"quote\": \"Decision: Kept tolerance rules in configuration reviewed by finance rather than in code, because finance owned the definition of an acceptable difference.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"outcome\",\n          \"summary\": \"Morning reconciliation time fell from about four hours to under one hour (team estimate after three months).\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0014\",\n              \"quote\": \"Outcome: Morning reconciliation time for the analyst team fell from about four hours to under one hour (team estimate after three months).\"\n            }\n          ],\n          \"attribution\": \"team\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"outcome\",\n          \"summary\": \"Unmatched lines older than two days dropped to near zero, and month-end close no longer waited on reconciliation.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0015\",\n              \"quote\": \"Outcome: Unmatched lines older than two days dropped to near zero, and month-end close no longer waited on reconciliation.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Added a daily summary for the finance lead before the morning stand-up.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0018\",\n              \"quote\": \"Contribution: Added a daily summary for the finance lead showing matched volume, open exceptions by age and the processors with the most late corrections, sent before the morning stand-up.\"\n            }\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Wrote replay tooling that re-runs matching for a chosen day against stored file versions.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0019\",\n              \"quote\": \"Contribution: Wrote replay tooling that re-runs matching for a chosen day against stored file versions, so analysts could check what changed after a processor correction arrived.\"\n            }\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Paired with finance analysts to label historical mismatches as a regression set.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0020\",\n              \"quote\": \"Contribution: Paired with the finance analysts for two weeks to label five hundred historical mismatches, which became the regression set for every new matching rule.\"\n            }\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"challenge\",\n          \"summary\": \"Duplicate files from a processor required content hash checks to prevent double-counting.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0021\",\n              \"quote\": \"Challenge: One processor occasionally delivered duplicate files with different names, and naive ingestion double-counted settlements until a content hash check rejected repeats.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"challenge\",\n          \"summary\": \"Analysts worked across three time zones, requiring business day definitions to follow the ledger's booking date.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0022\",\n              \"quote\": \"Challenge: Analysts worked in three time zones, so the definition of a business day for the same-day target had to follow the ledger's booking date rather than the server clock.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"decision\",\n          \"summary\": \"Ran the new pipeline in parallel with spreadsheets for six weeks before switching over.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0023\",\n              \"quote\": \"Decision: Ran the new pipeline in parallel with the spreadsheet process for six weeks and compared both every morning before switching analysts over, rather than cutting over on a fixed date.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"decision\",\n          \"summary\": \"Exposed match confidence as plain categories instead of percentages to avoid arguments.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0024\",\n              \"quote\": \"Decision: Exposed match confidence to analysts as plain categories instead of percentages, after analysts said percentages invited arguments about borderline values.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"outcome\",\n          \"summary\": \"The regression set caught two rule changes that would have silently unmatched partial refunds.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0025\",\n              \"quote\": \"Outcome: The regression set caught two rule changes that would have silently unmatched partial refunds, before either reached production.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"outcome\",\n          \"summary\": \"Auditors accepted stored file versions and resolution trails as evidence, replacing manual sampling (team result).\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0026\",\n              \"quote\": \"Outcome: Auditors accepted the stored file versions and resolution trail as evidence for the reconciliation control, replacing a manual sampling exercise (team result).\"\n            }\n          ],\n          \"attribution\": \"team\",\n          \"activity_status\": \"completed\"\n        }\n      ]\n    },\n    {\n      \"type\": \"project\",\n      \"title\": {\n        \"value\": \"Supplier Onboarding Portal\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0029\",\n            \"quote\": \"Supplier Onboarding Portal\"\n          }\n        ]\n      },\n      \"organization\": {\n        \"value\": \"Fabrikam Payments — Partner Platform\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0030\",\n            \"quote\": \"Organization: Fabrikam Payments — Partner Platform\"\n          }\n        ]\n      },\n      \"role\": {\n        \"value\": \"Software engineer\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0031\",\n            \"quote\": \"Role: Software engineer\"\n          }\n        ]\n      },\n      \"period\": {\n        \"start\": {\n          \"value\": \"Sep 2023\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0032\",\n              \"quote\": \"Period: Sep 2023 – Jun 2024\"\n            }\n          ]\n        },\n        \"end\": {\n          \"value\": \"Jun 2024\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0032\",\n              \"quote\": \"Period: Sep 2023 – Jun 2024\"\n            }\n          ]\n        },\n        \"precision\": \"month\"\n      },\n      \"technologies\": {\n        \"value\": [],\n        \"source_refs\": []\n      },\n      \"context_refs\": [\n        {\n          \"block_id\": \"block-0033\",\n          \"quote\": \"Background: New suppliers were onboarded through email threads and shared folders, so compliance checks were hard to track and suppliers often waited weeks without knowing what was missing.\"\n        }\n      ],\n      \"evidence_items\": [\n        {\n          \"kind\": \"background\",\n          \"summary\": \"Suppliers were onboarded via email threads and shared folders, creating tracking difficulties and long waits.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0033\",\n              \"quote\": \"Background: New suppliers were onboarded through email threads and shared folders, so compliance checks were hard to track and suppliers often waited weeks without knowing what was missing.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Built document upload flow with virus scanning, type checks, and certificate expiry extraction.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0035\",\n              \"quote\": \"Contribution: Built the document upload flow with virus scanning, type checks and expiry dates extracted for certificates that must be renewed.\"\n            }\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Implemented status page for suppliers listing compliance checks, owners, and expected wait times.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0036\",\n              \"quote\": \"Contribution: Implemented the status page suppliers see, listing each compliance check, its owner and the expected waiting time.\"\n            }\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Wrote integration sending verified bank details to the payments system and confirming first test payment.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0037\",\n              \"quote\": \"Contribution: Wrote the integration that sends verified bank details to the payments system and confirms the first test payment automatically.\"\n            }\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"challenge\",\n          \"summary\": \"Varying compliance rules by country and supplier size required dynamically generated document lists.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0038\",\n              \"quote\": \"Challenge: Compliance rules differed by country and supplier size, so the list of required documents had to be generated per supplier rather than fixed.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"challenge\",\n          \"summary\": \"Bank detail changes were a fraud route requiring secondary confirmation.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0039\",\n              \"quote\": \"Challenge: Bank detail changes were a common fraud route, so any change after approval needed a second confirmation through a separate channel.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"decision\",\n          \"summary\": \"Modelled checks as independent steps with separate owners to enable parallel team work.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0040\",\n              \"quote\": \"Decision: Modelled checks as independent steps with their own owners instead of one linear form, so teams could work in parallel.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"outcome\",\n          \"summary\": \"Median onboarding time fell from about three weeks to five working days (team result, measured by procurement).\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0041\",\n              \"quote\": \"Outcome: Median onboarding time for new suppliers fell from about three weeks to five working days (team result, measured by procurement).\"\n            }\n          ],\n          \"attribution\": \"team\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"outcome\",\n          \"summary\": \"Support emails from suppliers asking about status dropped noticeably in the first quarter after launch.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0042\",\n              \"quote\": \"Outcome: Support emails from suppliers asking about their status dropped noticeably in the first quarter after launch.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Added reminders warning suppliers 30 days before certificate expiration with upload links.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0045\",\n              \"quote\": \"Contribution: Added reminders that warn suppliers thirty days before a certificate expires, with a direct link to upload the renewed document.\"\n            }\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Built internal review screen for compliance staff showing documents, fulfilled checks, and submission history.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0046\",\n              \"quote\": \"Contribution: Built the internal review screen for compliance staff, showing each document beside the checks it satisfies and a history of earlier submissions.\"\n            }\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Wrote end-to-end tests creating synthetic suppliers and walking through approvals.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0047\",\n              \"quote\": \"Contribution: Wrote end-to-end tests that create a synthetic supplier, upload every document type and walk the approval to the first test payment.\"\n            }\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"challenge\",\n          \"summary\": \"Shared logins among multiple staff required recording device and session details in audit trails.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0048\",\n              \"quote\": \"Challenge: Some suppliers shared one login across several staff, so the audit trail needed to record the device and session as well as the account.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"challenge\",\n          \"summary\": \"Large scanned documents timed out on slow connections, requiring resumable uploads and progress indicators.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0049\",\n              \"quote\": \"Challenge: Large scanned documents timed out on slow connections, which required resumable uploads and a clear progress indicator for suppliers.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"decision\",\n          \"summary\": \"Sent bank confirmations by phone through the existing fraud team to reuse a trusted process.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0050\",\n              \"quote\": \"Decision: Sent bank detail confirmations by phone call through the existing fraud team rather than building a new verification channel, to reuse a process auditors already trusted.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"decision\",\n          \"summary\": \"Released portal to new suppliers first and migrated existing suppliers at next renewal.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0051\",\n              \"quote\": \"Decision: Released the portal to new suppliers first and migrated existing suppliers only at their next renewal, to avoid asking hundreds of suppliers to re-submit at once.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"outcome\",\n          \"summary\": \"Expired certificates found during audits fell sharply because reminders reached suppliers in time (procurement estimate).\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0052\",\n              \"quote\": \"Outcome: Expired certificates found during audits fell sharply because reminders reached suppliers before the deadline (procurement estimate).\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"outcome\",\n          \"summary\": \"Compliance staff spent less time chasing missing documents, and the review queue rarely held items older than two days.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0053\",\n              \"quote\": \"Outcome: Compliance staff reported spending less time chasing missing documents, and the review queue rarely held items older than two days.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        }\n      ]\n    },\n    {\n      \"type\": \"project\",\n      \"title\": {\n        \"value\": \"Customer Notification Hub\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0056\",\n            \"quote\": \"Customer Notification Hub\"\n          }\n        ]\n      },\n      \"organization\": {\n        \"value\": \"Fabrikam Payments — Customer Platform\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0057\",\n            \"quote\": \"Organization: Fabrikam Payments — Customer Platform\"\n          }\n        ]\n      },\n      \"role\": {\n        \"value\": \"Software engineer\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0058\",\n            \"quote\": \"Role: Software engineer\"\n          }\n        ]\n      },\n      \"period\": {\n        \"start\": {\n          \"value\": \"Jul 2024\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0059\",\n              \"quote\": \"Period: Jul 2024 – Mar 2025\"\n            }\n          ]\n        },\n        \"end\": {\n          \"value\": \"Mar 2025\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0059\",\n              \"quote\": \"Period: Jul 2024 – Mar 2025\"\n            }\n          ]\n        },\n        \"precision\": \"month\"\n      },\n      \"technologies\": {\n        \"value\": [],\n        \"source_refs\": []\n      },\n      \"context_refs\": [\n        {\n          \"block_id\": \"block-0060\",\n          \"quote\": \"Background: Payment status emails, SMS messages and in-app alerts were sent by four different services, each with its own templates and retry rules, so customers sometimes received the same alert twice or not at all.\"\n        }\n      ],\n      \"evidence_items\": [\n        {\n          \"kind\": \"background\",\n          \"summary\": \"Multiple disparate notification services caused duplicate or missing customer alerts due to inconsistent templates and retry rules.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0060\",\n              \"quote\": \"Background: Payment status emails, SMS messages and in-app alerts were sent by four different services, each with its own templates and retry rules, so customers sometimes received the same alert twice or not at all.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Designed notification event schema with idempotency keys for producing services.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0062\",\n              \"quote\": \"Contribution: Designed the notification event schema that producing services publish to, with an idempotency key so retried events never send a second message.\"\n            }\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Built template service with versioned templates, preview rendering, and fallback languages.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0063\",\n              \"quote\": \"Contribution: Built the template service with versioned templates, preview rendering for reviewers and a fallback language when a translation is missing.\"\n            }\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Implemented delivery tracking for email/SMS provider receipts and in-app alert views.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0064\",\n              \"quote\": \"Contribution: Implemented delivery tracking that records provider receipts for email and SMS and marks in-app alerts as seen when the customer opens them.\"\n            }\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Migrated first two producing services while keeping old senders behind a flag during validation.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0065\",\n              \"quote\": \"Contribution: Migrated the first two producing services, keeping their old senders behind a flag until delivery rates matched for two weeks.\"\n            }\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"challenge\",\n          \"summary\": \"Late delivery receipts from providers required treating missing receipts as unknown rather than failed.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0066\",\n              \"quote\": \"Challenge: Providers reported delivery receipts minutes or hours late, so the tracking model had to treat a missing receipt as unknown rather than failed.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"challenge\",\n          \"summary\": \"Regional consent requirements mandated checking consent at send time for marketing-adjacent messages.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0067\",\n              \"quote\": \"Challenge: Customers in some regions required consent records before any marketing-adjacent message, which meant checking consent at send time, not at sign-up.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"decision\",\n          \"summary\": \"Used a queue per channel to prevent slow SMS providers from delaying email or in-app alerts.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0068\",\n              \"quote\": \"Decision: Used a queue per channel instead of one shared queue, so a slow SMS provider could not delay email or in-app alerts.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"decision\",\n          \"summary\": \"Left marketing campaigns on existing tools and limited the hub to transactional messages.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0069\",\n              \"quote\": \"Decision: Left marketing campaigns on the existing campaign tool and limited the hub to transactional messages, to keep consent rules simple in the first release.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"outcome\",\n          \"summary\": \"Duplicate payment alerts dropped to almost none after migrating the first two services (support team estimate).\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0070\",\n              \"quote\": \"Outcome: Duplicate payment alerts reported by customers dropped to almost none after the first two services moved to the hub (support team estimate).\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"outcome\",\n          \"summary\": \"Product teams added new notification types by writing a template and event without changing delivery code.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0071\",\n              \"quote\": \"Outcome: Product teams added new notification types by writing a template and an event, without changing delivery code.\"\n            }\n          ],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        }\n      ]\n    }\n  ],\n  \"warnings\": []\n}"
+    }
+  ],
+  "draft_json": {
+    "canonical_revision": {
+      "schema_version": "1",
+      "source": {
+        "source_id": "parse-coverage-long-multi-project",
+        "original_file_name": "long-multi-project.docx",
+        "original_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "byte_sha256": "sha256:parse-coverage"
+      },
+      "extraction": {
+        "extraction_snapshot_id": "parse-coverage-long-multi-project-snapshot",
+        "text_sha256": "551cd22543d3c841c63ddb165aac9913c7c5b8301692adeb69890bc34f47439f",
+        "parser_version": "experience-extraction-v1",
+        "normalization_version": "mechanical-normalize-v1"
+      },
+      "revision": {
+        "revision_id": "parse-coverage-long-multi-project-revision",
+        "status": "draft",
+        "draft_version": 1,
+        "approved_content_hash": null,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_version": "experience-structured-extraction-v2"
+      },
+      "experiences": [
+        {
+          "type": "project",
+          "title": {
+            "value": "Billing Reconciliation Service",
+            "source_refs": [
+              {
+                "block_id": "block-0001",
+                "start": 0,
+                "end": 30
+              }
+            ]
+          },
+          "organization": {
+            "value": "Fabrikam Payments — Finance Systems",
+            "source_refs": [
+              {
+                "block_id": "block-0002",
+                "start": 0,
+                "end": 49
+              }
+            ]
+          },
+          "role": {
+            "value": "Software engineer",
+            "source_refs": [
+              {
+                "block_id": "block-0003",
+                "start": 0,
+                "end": 23
+              }
+            ]
+          },
+          "period": {
+            "start": {
+              "value": "Jan 2022",
+              "source_refs": [
+                {
+                  "block_id": "block-0004",
+                  "start": 0,
+                  "end": 27
+                }
+              ]
+            },
+            "end": {
+              "value": "Aug 2023",
+              "source_refs": [
+                {
+                  "block_id": "block-0004",
+                  "start": 0,
+                  "end": 27
+                }
+              ]
+            },
+            "precision": "month"
+          },
+          "technologies": {
+            "value": [],
+            "source_refs": []
+          },
+          "context_refs": [
+            {
+              "block_id": "block-0005",
+              "start": 0,
+              "end": 245
+            }
+          ],
+          "evidence_items": [
+            {
+              "kind": "background",
+              "summary": "Finance analysts manually reconciled settlements in spreadsheets, which was time-consuming and missed mismatches from partial refunds and currency conversions.",
+              "source_refs": [
+                {
+                  "block_id": "block-0005",
+                  "start": 0,
+                  "end": 245
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0001"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Designed the matching pipeline to normalise settlement files from three processors into one schema.",
+              "source_refs": [
+                {
+                  "block_id": "block-0007",
+                  "start": 0,
+                  "end": 183
+                }
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0002"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Implemented matching rules for exact, partial-refund, and split-capture cases with confidence levels.",
+              "source_refs": [
+                {
+                  "block_id": "block-0008",
+                  "start": 0,
+                  "end": 190
+                }
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0003"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Built the analyst queue with filtering capabilities and an audit trail.",
+              "source_refs": [
+                {
+                  "block_id": "block-0009",
+                  "start": 0,
+                  "end": 149
+                }
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0004"
+            },
+            {
+              "kind": "challenge",
+              "summary": "Processors sent corrections days after the original file, requiring safe re-opening of matched lines.",
+              "source_refs": [
+                {
+                  "block_id": "block-0010",
+                  "start": 0,
+                  "end": 190
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0005"
+            },
+            {
+              "kind": "challenge",
+              "summary": "Varying rounding methods for currency conversion at each processor created one-cent differences requiring explicit tolerance rules.",
+              "source_refs": [
+                {
+                  "block_id": "block-0011",
+                  "start": 0,
+                  "end": 179
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0006"
+            },
+            {
+              "kind": "decision",
+              "summary": "Stored every settlement file version instead of overwriting, trading more storage for traceable re-opened matches.",
+              "source_refs": [
+                {
+                  "block_id": "block-0012",
+                  "start": 0,
+                  "end": 164
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0007"
+            },
+            {
+              "kind": "decision",
+              "summary": "Kept tolerance rules in configuration reviewed by finance.",
+              "source_refs": [
+                {
+                  "block_id": "block-0013",
+                  "start": 0,
+                  "end": 154
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0008"
+            },
+            {
+              "kind": "outcome",
+              "summary": "Morning reconciliation time fell from about four hours to under one hour (team estimate after three months).",
+              "source_refs": [
+                {
+                  "block_id": "block-0014",
+                  "start": 0,
+                  "end": 138
+                }
+              ],
+              "attribution": "team",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0009"
+            },
+            {
+              "kind": "outcome",
+              "summary": "Unmatched lines older than two days dropped to near zero, and month-end close no longer waited on reconciliation.",
+              "source_refs": [
+                {
+                  "block_id": "block-0015",
+                  "start": 0,
+                  "end": 122
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0010"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Added a daily summary for the finance lead before the morning stand-up.",
+              "source_refs": [
+                {
+                  "block_id": "block-0018",
+                  "start": 0,
+                  "end": 188
+                }
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0011"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Wrote replay tooling that re-runs matching for a chosen day against stored file versions.",
+              "source_refs": [
+                {
+                  "block_id": "block-0019",
+                  "start": 0,
+                  "end": 178
+                }
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0012"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Paired with finance analysts to label historical mismatches as a regression set.",
+              "source_refs": [
+                {
+                  "block_id": "block-0020",
+                  "start": 0,
+                  "end": 166
+                }
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0013"
+            },
+            {
+              "kind": "challenge",
+              "summary": "Duplicate files from a processor required content hash checks to prevent double-counting.",
+              "source_refs": [
+                {
+                  "block_id": "block-0021",
+                  "start": 0,
+                  "end": 177
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0014"
+            },
+            {
+              "kind": "challenge",
+              "summary": "Analysts worked across three time zones, requiring business day definitions to follow the ledger's booking date.",
+              "source_refs": [
+                {
+                  "block_id": "block-0022",
+                  "start": 0,
+                  "end": 177
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0015"
+            },
+            {
+              "kind": "decision",
+              "summary": "Ran the new pipeline in parallel with spreadsheets for six weeks before switching over.",
+              "source_refs": [
+                {
+                  "block_id": "block-0023",
+                  "start": 0,
+                  "end": 191
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0016"
+            },
+            {
+              "kind": "decision",
+              "summary": "Exposed match confidence as plain categories instead of percentages to avoid arguments.",
+              "source_refs": [
+                {
+                  "block_id": "block-0024",
+                  "start": 0,
+                  "end": 165
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0017"
+            },
+            {
+              "kind": "outcome",
+              "summary": "The regression set caught two rule changes that would have silently unmatched partial refunds.",
+              "source_refs": [
+                {
+                  "block_id": "block-0025",
+                  "start": 0,
+                  "end": 137
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0018"
+            },
+            {
+              "kind": "outcome",
+              "summary": "Auditors accepted stored file versions and resolution trails as evidence, replacing manual sampling (team result).",
+              "source_refs": [
+                {
+                  "block_id": "block-0026",
+                  "start": 0,
+                  "end": 168
+                }
+              ],
+              "attribution": "team",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0001_evidence_0019"
+            }
+          ],
+          "logical_id": "parse-coverage-long-multi-project-revision_experience_0001"
+        },
+        {
+          "type": "project",
+          "title": {
+            "value": "Supplier Onboarding Portal",
+            "source_refs": [
+              {
+                "block_id": "block-0029",
+                "start": 0,
+                "end": 26
+              }
+            ]
+          },
+          "organization": {
+            "value": "Fabrikam Payments — Partner Platform",
+            "source_refs": [
+              {
+                "block_id": "block-0030",
+                "start": 0,
+                "end": 50
+              }
+            ]
+          },
+          "role": {
+            "value": "Software engineer",
+            "source_refs": [
+              {
+                "block_id": "block-0031",
+                "start": 0,
+                "end": 23
+              }
+            ]
+          },
+          "period": {
+            "start": {
+              "value": "Sep 2023",
+              "source_refs": [
+                {
+                  "block_id": "block-0032",
+                  "start": 0,
+                  "end": 27
+                }
+              ]
+            },
+            "end": {
+              "value": "Jun 2024",
+              "source_refs": [
+                {
+                  "block_id": "block-0032",
+                  "start": 0,
+                  "end": 27
+                }
+              ]
+            },
+            "precision": "month"
+          },
+          "technologies": {
+            "value": [],
+            "source_refs": []
+          },
+          "context_refs": [
+            {
+              "block_id": "block-0033",
+              "start": 0,
+              "end": 189
+            }
+          ],
+          "evidence_items": [
+            {
+              "kind": "background",
+              "summary": "Suppliers were onboarded via email threads and shared folders, creating tracking difficulties and long waits.",
+              "source_refs": [
+                {
+                  "block_id": "block-0033",
+                  "start": 0,
+                  "end": 189
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0001"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Built document upload flow with virus scanning, type checks, and certificate expiry extraction.",
+              "source_refs": [
+                {
+                  "block_id": "block-0035",
+                  "start": 0,
+                  "end": 143
+                }
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0002"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Implemented status page for suppliers listing compliance checks, owners, and expected wait times.",
+              "source_refs": [
+                {
+                  "block_id": "block-0036",
+                  "start": 0,
+                  "end": 128
+                }
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0003"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Wrote integration sending verified bank details to the payments system and confirming first test payment.",
+              "source_refs": [
+                {
+                  "block_id": "block-0037",
+                  "start": 0,
+                  "end": 142
+                }
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0004"
+            },
+            {
+              "kind": "challenge",
+              "summary": "Varying compliance rules by country and supplier size required dynamically generated document lists.",
+              "source_refs": [
+                {
+                  "block_id": "block-0038",
+                  "start": 0,
+                  "end": 152
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0005"
+            },
+            {
+              "kind": "challenge",
+              "summary": "Bank detail changes were a fraud route requiring secondary confirmation.",
+              "source_refs": [
+                {
+                  "block_id": "block-0039",
+                  "start": 0,
+                  "end": 143
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0006"
+            },
+            {
+              "kind": "decision",
+              "summary": "Modelled checks as independent steps with separate owners to enable parallel team work.",
+              "source_refs": [
+                {
+                  "block_id": "block-0040",
+                  "start": 0,
+                  "end": 129
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0007"
+            },
+            {
+              "kind": "outcome",
+              "summary": "Median onboarding time fell from about three weeks to five working days (team result, measured by procurement).",
+              "source_refs": [
+                {
+                  "block_id": "block-0041",
+                  "start": 0,
+                  "end": 138
+                }
+              ],
+              "attribution": "team",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0008"
+            },
+            {
+              "kind": "outcome",
+              "summary": "Support emails from suppliers asking about status dropped noticeably in the first quarter after launch.",
+              "source_refs": [
+                {
+                  "block_id": "block-0042",
+                  "start": 0,
+                  "end": 118
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0009"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Added reminders warning suppliers 30 days before certificate expiration with upload links.",
+              "source_refs": [
+                {
+                  "block_id": "block-0045",
+                  "start": 0,
+                  "end": 142
+                }
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0010"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Built internal review screen for compliance staff showing documents, fulfilled checks, and submission history.",
+              "source_refs": [
+                {
+                  "block_id": "block-0046",
+                  "start": 0,
+                  "end": 159
+                }
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0011"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Wrote end-to-end tests creating synthetic suppliers and walking through approvals.",
+              "source_refs": [
+                {
+                  "block_id": "block-0047",
+                  "start": 0,
+                  "end": 146
+                }
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0012"
+            },
+            {
+              "kind": "challenge",
+              "summary": "Shared logins among multiple staff required recording device and session details in audit trails.",
+              "source_refs": [
+                {
+                  "block_id": "block-0048",
+                  "start": 0,
+                  "end": 147
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0013"
+            },
+            {
+              "kind": "challenge",
+              "summary": "Large scanned documents timed out on slow connections, requiring resumable uploads and progress indicators.",
+              "source_refs": [
+                {
+                  "block_id": "block-0049",
+                  "start": 0,
+                  "end": 144
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0014"
+            },
+            {
+              "kind": "decision",
+              "summary": "Sent bank confirmations by phone through the existing fraud team to reuse a trusted process.",
+              "source_refs": [
+                {
+                  "block_id": "block-0050",
+                  "start": 0,
+                  "end": 180
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0015"
+            },
+            {
+              "kind": "decision",
+              "summary": "Released portal to new suppliers first and migrated existing suppliers at next renewal.",
+              "source_refs": [
+                {
+                  "block_id": "block-0051",
+                  "start": 0,
+                  "end": 172
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0016"
+            },
+            {
+              "kind": "outcome",
+              "summary": "Expired certificates found during audits fell sharply because reminders reached suppliers in time (procurement estimate).",
+              "source_refs": [
+                {
+                  "block_id": "block-0052",
+                  "start": 0,
+                  "end": 142
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0017"
+            },
+            {
+              "kind": "outcome",
+              "summary": "Compliance staff spent less time chasing missing documents, and the review queue rarely held items older than two days.",
+              "source_refs": [
+                {
+                  "block_id": "block-0053",
+                  "start": 0,
+                  "end": 140
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0002_evidence_0018"
+            }
+          ],
+          "logical_id": "parse-coverage-long-multi-project-revision_experience_0002"
+        },
+        {
+          "type": "project",
+          "title": {
+            "value": "Customer Notification Hub",
+            "source_refs": [
+              {
+                "block_id": "block-0056",
+                "start": 0,
+                "end": 25
+              }
+            ]
+          },
+          "organization": {
+            "value": "Fabrikam Payments — Customer Platform",
+            "source_refs": [
+              {
+                "block_id": "block-0057",
+                "start": 0,
+                "end": 51
+              }
+            ]
+          },
+          "role": {
+            "value": "Software engineer",
+            "source_refs": [
+              {
+                "block_id": "block-0058",
+                "start": 0,
+                "end": 23
+              }
+            ]
+          },
+          "period": {
+            "start": {
+              "value": "Jul 2024",
+              "source_refs": [
+                {
+                  "block_id": "block-0059",
+                  "start": 0,
+                  "end": 27
+                }
+              ]
+            },
+            "end": {
+              "value": "Mar 2025",
+              "source_refs": [
+                {
+                  "block_id": "block-0059",
+                  "start": 0,
+                  "end": 27
+                }
+              ]
+            },
+            "precision": "month"
+          },
+          "technologies": {
+            "value": [],
+            "source_refs": []
+          },
+          "context_refs": [
+            {
+              "block_id": "block-0060",
+              "start": 0,
+              "end": 216
+            }
+          ],
+          "evidence_items": [
+            {
+              "kind": "background",
+              "summary": "Multiple disparate notification services caused duplicate or missing customer alerts due to inconsistent templates and retry rules.",
+              "source_refs": [
+                {
+                  "block_id": "block-0060",
+                  "start": 0,
+                  "end": 216
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0003_evidence_0001"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Designed notification event schema with idempotency keys for producing services.",
+              "source_refs": [
+                {
+                  "block_id": "block-0062",
+                  "start": 0,
+                  "end": 159
+                }
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0003_evidence_0002"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Built template service with versioned templates, preview rendering, and fallback languages.",
+              "source_refs": [
+                {
+                  "block_id": "block-0063",
+                  "start": 0,
+                  "end": 153
+                }
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0003_evidence_0003"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Implemented delivery tracking for email/SMS provider receipts and in-app alert views.",
+              "source_refs": [
+                {
+                  "block_id": "block-0064",
+                  "start": 0,
+                  "end": 154
+                }
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0003_evidence_0004"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Migrated first two producing services while keeping old senders behind a flag during validation.",
+              "source_refs": [
+                {
+                  "block_id": "block-0065",
+                  "start": 0,
+                  "end": 140
+                }
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0003_evidence_0005"
+            },
+            {
+              "kind": "challenge",
+              "summary": "Late delivery receipts from providers required treating missing receipts as unknown rather than failed.",
+              "source_refs": [
+                {
+                  "block_id": "block-0066",
+                  "start": 0,
+                  "end": 154
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0003_evidence_0006"
+            },
+            {
+              "kind": "challenge",
+              "summary": "Regional consent requirements mandated checking consent at send time for marketing-adjacent messages.",
+              "source_refs": [
+                {
+                  "block_id": "block-0067",
+                  "start": 0,
+                  "end": 159
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0003_evidence_0007"
+            },
+            {
+              "kind": "decision",
+              "summary": "Used a queue per channel to prevent slow SMS providers from delaying email or in-app alerts.",
+              "source_refs": [
+                {
+                  "block_id": "block-0068",
+                  "start": 0,
+                  "end": 126
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0003_evidence_0008"
+            },
+            {
+              "kind": "decision",
+              "summary": "Left marketing campaigns on existing tools and limited the hub to transactional messages.",
+              "source_refs": [
+                {
+                  "block_id": "block-0069",
+                  "start": 0,
+                  "end": 162
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0003_evidence_0009"
+            },
+            {
+              "kind": "outcome",
+              "summary": "Duplicate payment alerts dropped to almost none after migrating the first two services (support team estimate).",
+              "source_refs": [
+                {
+                  "block_id": "block-0070",
+                  "start": 0,
+                  "end": 149
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0003_evidence_0010"
+            },
+            {
+              "kind": "outcome",
+              "summary": "Product teams added new notification types by writing a template and event without changing delivery code.",
+              "source_refs": [
+                {
+                  "block_id": "block-0071",
+                  "start": 0,
+                  "end": 119
+                }
+              ],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-long-multi-project-revision_experience_0003_evidence_0011"
+            }
+          ],
+          "logical_id": "parse-coverage-long-multi-project-revision_experience_0003"
+        }
+      ],
+      "review_acknowledgements": {
+        "warnings": false,
+        "unassigned_blocks": false
+      }
+    },
+    "parsing_checkpoints": [
+      {
+        "stage": "structured-generation",
+        "status": "completed",
+        "detail": {
+          "model_version": "gemini-3.5-flash-lite",
+          "prompt_version": "experience-structured-extraction-v2",
+          "schema_version": "1",
+          "finish_reason": "STOP",
+          "max_output_tokens": 16384,
+          "timeout_ms": 120000
+        }
+      },
+      {
+        "stage": "canonical-validation",
+        "status": "completed",
+        "detail": {
+          "source_refs_resolved": true
+        }
+      }
+    ],
+    "source_warnings": [],
+    "omitted_block_coverage": {
+      "totalBlocks": 73,
+      "referencedBlocks": 60,
+      "unreferencedBlocks": [
+        "block-0006",
+        "block-0016",
+        "block-0017",
+        "block-0027",
+        "block-0028",
+        "block-0034",
+        "block-0043",
+        "block-0044",
+        "block-0054",
+        "block-0055",
+        "block-0061",
+        "block-0072",
+        "block-0073"
+      ],
+      "totalUtf16Units": 9910,
+      "referencedUtf16Units": 7987,
+      "coverageRatio": 0.8059535822401614
+    }
+  },
+  "snapshot_blocks": [
+    {
+      "block_id": "block-0001",
+      "order": 0,
+      "text": "Billing Reconciliation Service",
+      "text_start": 0,
+      "text_end": 30,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0002",
+      "order": 1,
+      "text": "Organization: Fabrikam Payments — Finance Systems",
+      "text_start": 32,
+      "text_end": 81,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0003",
+      "order": 2,
+      "text": "Role: Software engineer",
+      "text_start": 83,
+      "text_end": 106,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0004",
+      "order": 3,
+      "text": "Period: Jan 2022 – Aug 2023",
+      "text_start": 108,
+      "text_end": 135,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0005",
+      "order": 4,
+      "text": "Background: Finance analysts reconciled card settlements against internal ledgers by exporting both to spreadsheets each morning, which took several hours and still missed mismatches caused by partial refunds and currency conversion differences.",
+      "text_start": 137,
+      "text_end": 382,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0006",
+      "order": 5,
+      "text": "Goal: Match every settlement line to its ledger entry automatically, flag the unmatched ones with a reason, and give analysts a queue to resolve them within the same business day.",
+      "text_start": 384,
+      "text_end": 563,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0007",
+      "order": 6,
+      "text": "Contribution: Designed the matching pipeline that normalises settlement files from three card processors into one schema before any comparison runs, including currency and fee fields.",
+      "text_start": 565,
+      "text_end": 748,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0008",
+      "order": 7,
+      "text": "Contribution: Implemented matching rules for exact, partial-refund and split-capture cases, each with its own confidence level so analysts could trust high-confidence matches without review.",
+      "text_start": 750,
+      "text_end": 940,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0009",
+      "order": 8,
+      "text": "Contribution: Built the analyst queue with filters by processor, reason and amount band, and an audit trail recording who resolved each line and how.",
+      "text_start": 942,
+      "text_end": 1091,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0010",
+      "order": 9,
+      "text": "Challenge: Processors sent corrections days after the original settlement file, so a line that matched on Monday could become unmatched on Thursday and the pipeline had to re-open it safely.",
+      "text_start": 1093,
+      "text_end": 1283,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0011",
+      "order": 10,
+      "text": "Challenge: Currency conversion used different rounding at each processor, which created one-cent differences that looked like real mismatches unless tolerance rules were explicit.",
+      "text_start": 1285,
+      "text_end": 1464,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0012",
+      "order": 11,
+      "text": "Decision: Stored every settlement file version instead of overwriting, so a re-opened match always pointed to the file that changed it, at the cost of more storage.",
+      "text_start": 1466,
+      "text_end": 1630,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0013",
+      "order": 12,
+      "text": "Decision: Kept tolerance rules in configuration reviewed by finance rather than in code, because finance owned the definition of an acceptable difference.",
+      "text_start": 1632,
+      "text_end": 1786,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0014",
+      "order": 13,
+      "text": "Outcome: Morning reconciliation time for the analyst team fell from about four hours to under one hour (team estimate after three months).",
+      "text_start": 1788,
+      "text_end": 1926,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0015",
+      "order": 14,
+      "text": "Outcome: Unmatched lines older than two days dropped to near zero, and month-end close no longer waited on reconciliation.",
+      "text_start": 1928,
+      "text_end": 2050,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0016",
+      "order": 15,
+      "text": "Scope: Chargebacks and disputes were tracked by a separate team and stayed out of the matching pipeline, which only exposes their identifiers for cross-reference.",
+      "text_start": 2052,
+      "text_end": 2214,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0017",
+      "order": 16,
+      "text": "Reflection: Learned that financial tooling is judged by its audit trail as much as by its automation, because every automated decision must be explainable later.",
+      "text_start": 2216,
+      "text_end": 2377,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0018",
+      "order": 17,
+      "text": "Contribution: Added a daily summary for the finance lead showing matched volume, open exceptions by age and the processors with the most late corrections, sent before the morning stand-up.",
+      "text_start": 2379,
+      "text_end": 2567,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0019",
+      "order": 18,
+      "text": "Contribution: Wrote replay tooling that re-runs matching for a chosen day against stored file versions, so analysts could check what changed after a processor correction arrived.",
+      "text_start": 2569,
+      "text_end": 2747,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0020",
+      "order": 19,
+      "text": "Contribution: Paired with the finance analysts for two weeks to label five hundred historical mismatches, which became the regression set for every new matching rule.",
+      "text_start": 2749,
+      "text_end": 2915,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0021",
+      "order": 20,
+      "text": "Challenge: One processor occasionally delivered duplicate files with different names, and naive ingestion double-counted settlements until a content hash check rejected repeats.",
+      "text_start": 2917,
+      "text_end": 3094,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0022",
+      "order": 21,
+      "text": "Challenge: Analysts worked in three time zones, so the definition of a business day for the same-day target had to follow the ledger's booking date rather than the server clock.",
+      "text_start": 3096,
+      "text_end": 3273,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0023",
+      "order": 22,
+      "text": "Decision: Ran the new pipeline in parallel with the spreadsheet process for six weeks and compared both every morning before switching analysts over, rather than cutting over on a fixed date.",
+      "text_start": 3275,
+      "text_end": 3466,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0024",
+      "order": 23,
+      "text": "Decision: Exposed match confidence to analysts as plain categories instead of percentages, after analysts said percentages invited arguments about borderline values.",
+      "text_start": 3468,
+      "text_end": 3633,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0025",
+      "order": 24,
+      "text": "Outcome: The regression set caught two rule changes that would have silently unmatched partial refunds, before either reached production.",
+      "text_start": 3635,
+      "text_end": 3772,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0026",
+      "order": 25,
+      "text": "Outcome: Auditors accepted the stored file versions and resolution trail as evidence for the reconciliation control, replacing a manual sampling exercise (team result).",
+      "text_start": 3774,
+      "text_end": 3942,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0027",
+      "order": 26,
+      "text": "Scope: Ledger corrections themselves were still posted by finance in the accounting system; the pipeline only proposed them and never wrote to the ledger.",
+      "text_start": 3944,
+      "text_end": 4098,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0028",
+      "order": 27,
+      "text": "Reflection: Running old and new processes side by side felt slow at the time, but it was the reason finance trusted the switch on the day it happened.",
+      "text_start": 4100,
+      "text_end": 4250,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0029",
+      "order": 28,
+      "text": "Supplier Onboarding Portal",
+      "text_start": 4252,
+      "text_end": 4278,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0030",
+      "order": 29,
+      "text": "Organization: Fabrikam Payments — Partner Platform",
+      "text_start": 4280,
+      "text_end": 4330,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0031",
+      "order": 30,
+      "text": "Role: Software engineer",
+      "text_start": 4332,
+      "text_end": 4355,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0032",
+      "order": 31,
+      "text": "Period: Sep 2023 – Jun 2024",
+      "text_start": 4357,
+      "text_end": 4384,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0033",
+      "order": 32,
+      "text": "Background: New suppliers were onboarded through email threads and shared folders, so compliance checks were hard to track and suppliers often waited weeks without knowing what was missing.",
+      "text_start": 4386,
+      "text_end": 4575,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0034",
+      "order": 33,
+      "text": "Goal: Let suppliers submit documents and bank details in one portal, see which checks are pending, and get approved without email back-and-forth.",
+      "text_start": 4577,
+      "text_end": 4722,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0035",
+      "order": 34,
+      "text": "Contribution: Built the document upload flow with virus scanning, type checks and expiry dates extracted for certificates that must be renewed.",
+      "text_start": 4724,
+      "text_end": 4867,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0036",
+      "order": 35,
+      "text": "Contribution: Implemented the status page suppliers see, listing each compliance check, its owner and the expected waiting time.",
+      "text_start": 4869,
+      "text_end": 4997,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0037",
+      "order": 36,
+      "text": "Contribution: Wrote the integration that sends verified bank details to the payments system and confirms the first test payment automatically.",
+      "text_start": 4999,
+      "text_end": 5141,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0038",
+      "order": 37,
+      "text": "Challenge: Compliance rules differed by country and supplier size, so the list of required documents had to be generated per supplier rather than fixed.",
+      "text_start": 5143,
+      "text_end": 5295,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0039",
+      "order": 38,
+      "text": "Challenge: Bank detail changes were a common fraud route, so any change after approval needed a second confirmation through a separate channel.",
+      "text_start": 5297,
+      "text_end": 5440,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0040",
+      "order": 39,
+      "text": "Decision: Modelled checks as independent steps with their own owners instead of one linear form, so teams could work in parallel.",
+      "text_start": 5442,
+      "text_end": 5571,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0041",
+      "order": 40,
+      "text": "Outcome: Median onboarding time for new suppliers fell from about three weeks to five working days (team result, measured by procurement).",
+      "text_start": 5573,
+      "text_end": 5711,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0042",
+      "order": 41,
+      "text": "Outcome: Support emails from suppliers asking about their status dropped noticeably in the first quarter after launch.",
+      "text_start": 5713,
+      "text_end": 5831,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0043",
+      "order": 42,
+      "text": "Scope: Supplier performance scoring and contract renewal reminders were planned for a later release and were not built in this project.",
+      "text_start": 5833,
+      "text_end": 5968,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0044",
+      "order": 43,
+      "text": "Reflection: Gained experience designing for external users who do not know internal processes, and learned to write every status message for them.",
+      "text_start": 5970,
+      "text_end": 6116,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0045",
+      "order": 44,
+      "text": "Contribution: Added reminders that warn suppliers thirty days before a certificate expires, with a direct link to upload the renewed document.",
+      "text_start": 6118,
+      "text_end": 6260,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0046",
+      "order": 45,
+      "text": "Contribution: Built the internal review screen for compliance staff, showing each document beside the checks it satisfies and a history of earlier submissions.",
+      "text_start": 6262,
+      "text_end": 6421,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0047",
+      "order": 46,
+      "text": "Contribution: Wrote end-to-end tests that create a synthetic supplier, upload every document type and walk the approval to the first test payment.",
+      "text_start": 6423,
+      "text_end": 6569,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0048",
+      "order": 47,
+      "text": "Challenge: Some suppliers shared one login across several staff, so the audit trail needed to record the device and session as well as the account.",
+      "text_start": 6571,
+      "text_end": 6718,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0049",
+      "order": 48,
+      "text": "Challenge: Large scanned documents timed out on slow connections, which required resumable uploads and a clear progress indicator for suppliers.",
+      "text_start": 6720,
+      "text_end": 6864,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0050",
+      "order": 49,
+      "text": "Decision: Sent bank detail confirmations by phone call through the existing fraud team rather than building a new verification channel, to reuse a process auditors already trusted.",
+      "text_start": 6866,
+      "text_end": 7046,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0051",
+      "order": 50,
+      "text": "Decision: Released the portal to new suppliers first and migrated existing suppliers only at their next renewal, to avoid asking hundreds of suppliers to re-submit at once.",
+      "text_start": 7048,
+      "text_end": 7220,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0052",
+      "order": 51,
+      "text": "Outcome: Expired certificates found during audits fell sharply because reminders reached suppliers before the deadline (procurement estimate).",
+      "text_start": 7222,
+      "text_end": 7364,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0053",
+      "order": 52,
+      "text": "Outcome: Compliance staff reported spending less time chasing missing documents, and the review queue rarely held items older than two days.",
+      "text_start": 7366,
+      "text_end": 7506,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0054",
+      "order": 53,
+      "text": "Scope: Payments to suppliers after onboarding stayed in the existing payments system; the portal only handled onboarding and document renewals.",
+      "text_start": 7508,
+      "text_end": 7651,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0055",
+      "order": 54,
+      "text": "Reflection: Writing the end-to-end supplier test early exposed confusing steps that no internal reviewer had noticed, and changed how I plan external-facing work.",
+      "text_start": 7653,
+      "text_end": 7815,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0056",
+      "order": 55,
+      "text": "Customer Notification Hub",
+      "text_start": 7817,
+      "text_end": 7842,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0057",
+      "order": 56,
+      "text": "Organization: Fabrikam Payments — Customer Platform",
+      "text_start": 7844,
+      "text_end": 7895,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0058",
+      "order": 57,
+      "text": "Role: Software engineer",
+      "text_start": 7897,
+      "text_end": 7920,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0059",
+      "order": 58,
+      "text": "Period: Jul 2024 – Mar 2025",
+      "text_start": 7922,
+      "text_end": 7949,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0060",
+      "order": 59,
+      "text": "Background: Payment status emails, SMS messages and in-app alerts were sent by four different services, each with its own templates and retry rules, so customers sometimes received the same alert twice or not at all.",
+      "text_start": 7951,
+      "text_end": 8167,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0061",
+      "order": 60,
+      "text": "Goal: Route every customer notification through one service with shared templates, delivery tracking and per-customer channel preferences.",
+      "text_start": 8169,
+      "text_end": 8307,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0062",
+      "order": 61,
+      "text": "Contribution: Designed the notification event schema that producing services publish to, with an idempotency key so retried events never send a second message.",
+      "text_start": 8309,
+      "text_end": 8468,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0063",
+      "order": 62,
+      "text": "Contribution: Built the template service with versioned templates, preview rendering for reviewers and a fallback language when a translation is missing.",
+      "text_start": 8470,
+      "text_end": 8623,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0064",
+      "order": 63,
+      "text": "Contribution: Implemented delivery tracking that records provider receipts for email and SMS and marks in-app alerts as seen when the customer opens them.",
+      "text_start": 8625,
+      "text_end": 8779,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0065",
+      "order": 64,
+      "text": "Contribution: Migrated the first two producing services, keeping their old senders behind a flag until delivery rates matched for two weeks.",
+      "text_start": 8781,
+      "text_end": 8921,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0066",
+      "order": 65,
+      "text": "Challenge: Providers reported delivery receipts minutes or hours late, so the tracking model had to treat a missing receipt as unknown rather than failed.",
+      "text_start": 8923,
+      "text_end": 9077,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0067",
+      "order": 66,
+      "text": "Challenge: Customers in some regions required consent records before any marketing-adjacent message, which meant checking consent at send time, not at sign-up.",
+      "text_start": 9079,
+      "text_end": 9238,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0068",
+      "order": 67,
+      "text": "Decision: Used a queue per channel instead of one shared queue, so a slow SMS provider could not delay email or in-app alerts.",
+      "text_start": 9240,
+      "text_end": 9366,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0069",
+      "order": 68,
+      "text": "Decision: Left marketing campaigns on the existing campaign tool and limited the hub to transactional messages, to keep consent rules simple in the first release.",
+      "text_start": 9368,
+      "text_end": 9530,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0070",
+      "order": 69,
+      "text": "Outcome: Duplicate payment alerts reported by customers dropped to almost none after the first two services moved to the hub (support team estimate).",
+      "text_start": 9532,
+      "text_end": 9681,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0071",
+      "order": 70,
+      "text": "Outcome: Product teams added new notification types by writing a template and an event, without changing delivery code.",
+      "text_start": 9683,
+      "text_end": 9802,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0072",
+      "order": 71,
+      "text": "Scope: Push notifications for the mobile apps were planned for a later phase and were not part of this project.",
+      "text_start": 9804,
+      "text_end": 9915,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0073",
+      "order": 72,
+      "text": "Reflection: Learned to design retries around what the customer experiences, because a technically correct retry can still look like spam.",
+      "text_start": 9917,
+      "text_end": 10054,
+      "locator": {
+        "kind": "unknown"
+      }
+    }
+  ],
+  "error": null
+}

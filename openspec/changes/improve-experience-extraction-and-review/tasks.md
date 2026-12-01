@@ -117,7 +117,7 @@
 
 ## 10. Integration and walkthrough
 
-- [ ] 10.1 Run `npm run lint`, `npx tsc --noEmit`, `npm run test:experience`, `npm run test:jd-fit`, `npm run test:rag-eval`, `npm run build` and `npm run test:browser`. Verify all pass
+- [x] 10.1 Run `npm run lint`, `npx tsc --noEmit`, `npm run test:experience`, `npm run test:jd-fit`, `npm run test:rag-eval`, `npm run build` and `npm run test:browser`. Verify all pass
 - [ ] 10.2 Do a browser walkthrough on a synthetic upload with `npm run dev`:
   1. Upload, extract and parse.
   2. Check the structural blocks are muted.

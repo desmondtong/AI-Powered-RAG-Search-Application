@@ -31,6 +31,14 @@ schema: spec-driven
 #       guidance:
 #         - Summarize the archive outcome before finishing
 
+rules:
+  proposal:
+    - If the change touches the RAG pipeline or an LLM prompt, model, model setting or response schema (experience parsing, chunking or embedding, approved search, JD-fit requirements or report, or the eval scorers), say in Impact which evaluations apply - parse coverage, live JD-fit, or both - and why.
+  design:
+    - For such a change, include an Evaluation plan - the baseline (current main, run before any code change), the candidate configurations, the measures that decide, and the decision rule.
+  tasks:
+    - For such a change, include tasks to run the baseline with --repeat 3 --decision before implementation, run each candidate the same way, compare with eval:compare, copy the synthetic runs to docs/evals/ with a row in docs/evals/README.md, and add a decision record to the owning README.
+
 operations:
   apply:
     guidance:
@@ -40,6 +48,9 @@ operations:
       - If browser automation is unavailable, mark the browser walkthrough as blocked and explain why; do not silently substitute unit tests.
       - Work on a git branch named exactly after the change id, cut from main. Never commit to main directly; main is updated only through a pull request.
       - A change that touches app/experience, app/components or app/lib/experience/workspace is not complete until `npm run test:browser` is green.
+      - Any change to prompt text or a response schema bumps its prompt version constant, so runs and stored revisions can be traced to it.
+      - An LLM or RAG change is not complete until its baseline and candidate runs are compared and recorded. If an evaluation cannot run (missing key, quota, Supabase unavailable), mark it blocked and explain why; do not substitute unit tests.
+      - Runs over real documents use --private only and are never committed. Tear down seeded rag-eval__ sources at the end of each session.
   archive:
     guidance:
       - The archive commit is the last commit on the change branch. After it, open or update the pull request, rebase-merge once both CI checks are green, delete the branch locally and on origin, and remove any git worktree for the change.

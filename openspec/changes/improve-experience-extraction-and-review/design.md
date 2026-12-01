@@ -1,0 +1,231 @@
+# Design
+
+## Context
+
+See proposal.md, "Why", for the diagnosis. The current state that shapes the approach:
+
+- **Extraction**
+  - DOCX goes through `mammoth.extractRawText` and is split on blank lines into one block per paragraph (`extractionSnapshot.ts`).
+  - The user's files are written as `Label: value` paragraphs, so each label stays with its value. Bare blocks are only titles and section headings.
+- **Parse**
+  - One Gemini call (`structuredGeneration.ts:668`), `gemini-flash-lite-latest`, temperature 0.1, no thinking configuration.
+  - Prompt `experience-structured-extraction-v2`. The response schema has no property descriptions.
+  - Repair ran in 0 of 7 drafts. All 282 references observed quote a whole block.
+- **Contracts**
+  - `contracts.ts` owns `STRUCTURED_EXPERIENCE_SCHEMA_VERSION = "1"` and the type and kind enums.
+  - The enums are copied in `workspace/types.ts:6-11` and `jdFit/contracts.ts:80-84`.
+  - `buildCitationLabelIndex` (`jdFit/context.ts:206-212`) silently skips values outside its copy.
+- **Coverage and gate**
+  - `buildCoverageReport` (`contracts.ts:412`) counts any block with a span as referenced.
+  - Draft save and approval (`apiService.ts:751, 907`) require `review_acknowledgements.unassigned_blocks` when blocks are unreferenced.
+  - The rail can add spans to existing evidence items only (`useDraftEditor.ts:137`, `SpanPopover`). It cannot create an evidence item.
+- **Indexing**
+  - Child chunks come only from evidence `source_refs`. `context_refs` feed parent text only (`parentPlanning.ts:413, 661`).
+  - The headers are type and title, role, technologies and kinds (`parentPlanning.ts:526`).
+- **Fit Check**
+  - The judge payload is `{ handle, source_file_name, text }` (`report.ts:55-59`).
+  - Citation labels are attached from approved JSON by `resolveCitationLabels` before the report call.
+- **Data**
+  - 7 drafts, all `schema_version "1"`. Nothing is approved or indexed (`document_chunks` has 0 rows).
+- **Eval seeding**
+  - Corpus seeding approves parsed drafts by setting the unassigned acknowledgement (`ragQualityEvals/corpus/commands.ts:152`).
+
+## Goals / Non-Goals
+
+**Goals:**
+- Make "unassigned" mean "a content block nobody has decided about", and make deciding cheap.
+- One source of truth for the schema's value lists, shared by ingestion, the review UI and Fit Check.
+- Feed reviewed labels to the fit judge without changing what a citation is.
+- Choose the parse model from measured coverage, not by assumption.
+
+**Non-Goals:**
+- Changing retrieval ranking, search or the context budget. That belongs to `improve-approved-evidence-retrieval`.
+- Sending parent text to the judge.
+- Fuzzy quote matching.
+- A structure-aware parser.
+- Indexing blocks without a reviewed evidence item.
+- A migration of stored rows.
+
+## Decisions
+
+### D1. Canonical schema v2, readers accept v1 and v2
+**Choice:** bump `STRUCTURED_EXPERIENCE_SCHEMA_VERSION` to `"2"`. v2 adds:
+- the kinds `goal`, `scope` and `reflection`
+- the type `education`
+- `EvidenceItem.skills: string[]` (default `[]`)
+- the revision field `block_dispositions: [{ block_id, disposition: "structural" | "excluded", reason }]`
+
+Parsing accepts `"1"` and upgrades it in memory: empty skills, empty dispositions, and the old unassigned acknowledgement ignored. Writes always produce v2. Approved v1 JSON is never rewritten, because approval freezes content and its hash. The export schema and `hashCanonicalRevisionContent` accept both versions.
+
+**Why not keep v1 and add optional fields?** New enum values would be invalid v1, and the version is the documented provenance signal used by evals and exports.
+
+### D2. One shared value list
+**Choice:** export the type, kind, attribution and status tuples from `app/lib/experience/contracts.ts`. `workspace/types.ts` and `jdFit/contracts.ts` import them instead of copying. A contract test asserts that the JD-fit label schema accepts every ingestion value.
+
+**Alternative:** keep the copies and add a sync test. That was rejected because the copies are exactly how silent label loss would happen.
+
+### D3. Dispositions instead of a block map
+**Choice:** the model returns `block_dispositions` only for blocks it deliberately does not cite. Coverage is computed as "referenced, or disposed".
+- Dispositions on referenced blocks are a validation error (`disposition-on-referenced-block`).
+- Unknown block IDs are a validation error.
+
+**Why not a full per-block map:**
+- Field and evidence references already say which blocks are used and by which experience. Repeating that for every block costs output tokens and creates two sources of truth.
+- Grouping errors such as merged sub-sections are handled by prompt rules and the spec scenario, not by the map.
+
+**Coverage report:** `buildCoverageReport` gains `structuralBlocks` and `excludedBlocks`. `unreferencedBlocks` keeps its name but excludes disposed blocks. `coverageRatio` stays character-based over referenced text.
+
+### D4. Prompt and response schema v3
+`EXPERIENCE_STRUCTURED_PROMPT_VERSION` becomes `experience-structured-extraction-v3`, with the following changes.
+
+**Prompt rules:**
+- Every block must be referenced or disposed. Name the dispositions and when to use each.
+- Define every evidence kind in one line, including the three new ones.
+- Define `context_refs` as background passages that support the experience without being evidence.
+- Define project, general-experience and education.
+- Sub-sections that state their own organization or period become separate experiences.
+- `skills` must be terms copied from the item's cited text.
+
+**Response schema:**
+- Add a `description` on every property.
+- Make `quote` optional in `sourceQuoteSchema`.
+
+**Example:** one short synthetic worked example with a heading, a label line, a goal, a contribution and a reflection.
+
+The model may now cite a whole block by ID alone. `resolveQuoteReferences` maps a missing quote to `[0, block.text.length)`, and exact unique matching is unchanged when a quote is present.
+
+### D5. Skills are grounded by containment
+**Choice:**
+- After span resolution, keep a skill term only if its case-folded, whitespace-collapsed form occurs in the item's referenced text, normalised the same way.
+- Drop the rest and add one warning, for example "Removed N skill terms not found in their evidence".
+- Deduplicate case-insensitively, keeping the first spelling.
+- Allow at most 12 terms per item, each up to 60 characters.
+
+**Why:** this keeps the spec's "populated fields reference source" property without forcing a span per term. It is deterministic and cheap to test.
+
+**Trade-off:** synonyms such as "monitoring" for "Runtime Detection" are lost. Keyword expansion beyond the source text belongs to retrieval (change 2).
+
+### D6. Gap check
+**When it runs:** after the first proposal passes validation, compute the coverage. If content blocks remain unassigned and at least 15 seconds of the parse deadline remain, make one call.
+
+**What the call receives:**
+- the experience list: logical IDs, titles and types
+- the unassigned blocks, with their immediate neighbours as read-only context
+
+**What it returns:** evidence items attached to existing experiences, plus dispositions for the unassigned blocks only.
+
+**How the result is used:**
+- The response is validated with the same rules, and only additions whose targets exist are merged.
+- Invalid or late output is discarded, without repair.
+- A checkpoint `{ stage: "gap-check", status, detail: { attempted, resolved } }` is appended to `parsing_checkpoints`.
+
+**Why not repair or multi-pass:** the observed misses are few and confined to the longest file. One targeted call is cheap and bounded. Outline-then-extract is unjustified at these sizes (7k–12k characters).
+
+### D7. Parse model is configuration, the default is chosen by evaluation
+**Choice:**
+- Add `EXPERIENCE_STRUCTURED_THINKING_BUDGET`. When unset, no thinking configuration is sent, as today.
+- Record the model and budget in the generation checkpoint and in `model_version`.
+- Run the parse coverage evaluation (D9) for the current flash-lite configuration and at least one Flash configuration with thinking enabled.
+- Set the default in code and the README to the configuration with the fewest missed content blocks that stays within the deadline. Record the numbers in the README.
+
+**Model IDs:** take current Gemini IDs from the provider documentation at implementation time, not from memory.
+
+### D8. Review rescue
+**Draft editor actions** (`useDraftEditor`):
+- `addEvidenceFromBlock(blockId, { experienceIndex, kind, attribution, activity_status })` creates an item with:
+  - `logical_id`: a new `ev-…` ID unique within the draft
+  - `summary`: the block text truncated to the summary limit, editable
+  - `source_refs`: one whole-block span
+  - `skills: []`
+  It also removes any disposition on that block.
+- `setBlockDisposition(blockId, "excluded" | null)`.
+
+**Document pane:** each non-referenced block shows a muted label and inline actions. "Add to …" opens a chooser built on the `SpanPopover` placement and dismissal behaviour, with experience, kind, attribution and status.
+
+**Gate** (`gate.ts`):
+- The `unassigned_blocks` acknowledgement item is removed.
+- One open item is added per unassigned block, targeting `{ kind: "block", blockId }`.
+- `copy.ts:194` is retired.
+
+**Server** (`apiService.ts:751, 907`):
+- Draft save drops the acknowledgement check and accepts unassigned blocks, so partial review can be saved.
+- Approval replaces the acknowledgement check with one `unassigned-block` field error per block (`blocks.<block_id>`).
+- `review_acknowledgements.unassigned_blocks` stays in the schema for v1 compatibility, is no longer required, and is ignored for v2.
+
+**Why "Add to" creates a whole-block item:** whole-block evidence is what the model produces anyway. Users can narrow it later with the existing span tools.
+
+### D9. Parse coverage evaluation
+**Where it lives:** a new runner under `app/lib/ragQualityEvals/`, for example `cli/parseCoverage.ts` with an npm script `eval:parse-coverage`.
+
+**What it does:**
+- Builds synthetic DOCX files with the existing `corpus/docx.ts` writer, one paragraph per block.
+- Runs the real extraction snapshot and structured generation in memory.
+- Scores each run against per-block expected roles (`content` or `structural`).
+
+**Requirements:**
+- It needs `GEMINI_API_KEY`.
+- It never touches Supabase or Storage.
+- The scorer has deterministic unit tests over scripted proposals.
+
+**Fixtures:** they mirror the observed patterns, with synthetic text only:
+- label-prefixed paragraphs
+- goal, scope and reflection sections
+- a profile with three sub-sections, each with its own organization and period
+- an education entry
+- a long two-project file of about 12k characters
+
+### D10. Fit Check gets approved context
+**Label index:** extend `buildCitationLabelIndex` and `RevisionLabelIndex` to also capture:
+- per experience: organization value and period label
+- per evidence item: `attribution` and `activity_status`
+
+**Judge payload:** `buildReportPrompt` sends `{ handle, source_file_name, text, context: { experience_title, experience_type, organization, period, evidence_kinds, attribution: [...distinct], activity_status: [...distinct] } }`.
+
+**Report prompt version:** `jd-fit-report-v2`, which adds these rules:
+- Context fields are labels about the passage, not evidence.
+- Team-attributed, planned or ongoing passages cannot alone justify `strong`.
+- Citations remain handles only.
+
+**Public contract:** the response's citation shape does not change, apart from the wider enums. `validation.ts` is unchanged.
+
+**Why not use the label lookup's failure path to skip context:** the spec requires a report even when labels fail. Null context keeps today's behaviour in that case.
+
+### D11. Index header and versions
+`buildContextualHeaders` adds these lines, each only when present:
+- `Organization: …`
+- `Period: …`
+- `Skills: …` (union of the item skills, in order)
+
+Bump the following:
+- `EXPERIENCE_EMBEDDING_CONTEXT_VERSION` to `experience-embedding-context-v2`
+- `EXPERIENCE_CHILD_PLANNING_VERSION`, because disposed blocks never become children
+
+Existing indexed revisions keep their recorded versions. Nothing is indexed today.
+
+### D12. Eval corpus seeding follows the new gate
+`approveParsedDraft` (`corpus/commands.ts:133`) changes so that:
+- it sets an `excluded` disposition for each remaining unassigned block, recorded in the log, instead of the acknowledgement
+- fixtures that expect evidence from a block assert it was not excluded
+
+## Risks / Trade-offs
+
+- **The stronger model or the gap check adds latency or cost.** → Both are measured by D9. The gap check is skipped when fewer than 15 seconds remain, and the default model is changed only with numbers recorded.
+- **The model over-uses `excluded` to satisfy "account for every block".** → The prompt reserves `excluded` for boilerplate and contact details. D9 counts expected content blocks that end up excluded as misses. Review shows excluded blocks muted but visible, with "Add to …".
+- **The new kinds dilute retrieval:** goal and scope text matches requirements as if it were achievement evidence. → The kinds are in the headers and, through D10, in the judge context, with a rule that goals and scope are weaker than outcomes. Change 2's evals measure distractor precision.
+- **Grounded skills miss synonyms.** → Accepted for v1 (D5).
+- **v1 drafts lose their acknowledgement and now block approval until resolved.** → Intended. The 7 drafts are re-parsed anyway, and the gate lists every block to resolve.
+- **Three UI surfaces change:** the pane, the gate and the rail. → `npm run test:browser` plus a real browser walkthrough of the rescue, exclude, approve and index flows on a synthetic upload.
+- **Readers outside the repo pin the old enums.** → None are known. The export carries `schema_version`, so consumers can branch.
+
+## Migration Plan
+
+1. Ship code with v1 and v2 readers. No database migration.
+2. Re-parse the 7 drafts through the existing parse endpoint, which creates a new draft revision.
+3. Review, rescue or exclude, approve, then index.
+
+Rollback: revert the deploy. v2 drafts created in the meantime would not parse under v1 code, so re-parse them after the rollback. Approved v2 revisions would have to be re-created. Avoid approving until the release is confirmed.
+
+## Open Questions
+
+- Exact thinking budgets to try in D7 (for example 1024 and 4096). These are tuned during evaluation and don't change the approach.
+- Whether the "Add to …" chooser pre-selects the experience of the nearest referenced neighbour block. This is a UX detail settled in the browser walkthrough.

@@ -6,7 +6,15 @@ function readPositiveInt(name: string, fallback: number) {
 export const JD_FIT_MODEL =
   process.env.JD_FIT_MODEL || process.env.GEMINI_GENERATION_MODEL || "gemini-flash-lite-latest";
 export const JD_FIT_REQUIREMENT_PROMPT_VERSION = "jd-fit-requirements-v1";
-export const JD_FIT_REPORT_PROMPT_VERSION = "jd-fit-report-v1";
+/**
+ * Sends each passage's approved context (title, type, organization, period, evidence kinds, attribution, activity
+ * status) to the fit judge with the v2 report prompt. `JD_FIT_PASSAGE_CONTEXT=off` restores the v1 prompt, kept only
+ * so the change can be measured on its own (design D13).
+ */
+export const JD_FIT_PASSAGE_CONTEXT = (process.env.JD_FIT_PASSAGE_CONTEXT ?? "on").trim().toLowerCase() !== "off";
+export const JD_FIT_REPORT_PROMPT_VERSION_WITH_CONTEXT = "jd-fit-report-v2";
+export const JD_FIT_REPORT_PROMPT_VERSION_WITHOUT_CONTEXT = "jd-fit-report-v1";
+export const JD_FIT_REPORT_PROMPT_VERSION = JD_FIT_PASSAGE_CONTEXT ? JD_FIT_REPORT_PROMPT_VERSION_WITH_CONTEXT : JD_FIT_REPORT_PROMPT_VERSION_WITHOUT_CONTEXT;
 export const JD_FIT_VALIDATION_VERSION = "jd-fit-validation-v1";
 
 export const JD_FIT_MAX_JD_CHARACTERS = readPositiveInt("JD_FIT_MAX_JD_CHARACTERS", 20_000);

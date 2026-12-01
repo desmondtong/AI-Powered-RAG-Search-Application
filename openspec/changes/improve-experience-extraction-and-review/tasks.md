@@ -84,11 +84,11 @@
 
 ## 7. Fit Check context
 
-- [ ] 7.1 Extend the citation label index with organization, period label, attribution and activity status (design D10). Verify: `report.test.ts` or `retrieval.test.ts` cases cover the `education` and `reflection` labels and the failed-lookup null context
-- [ ] 7.2 Send the per-passage context in `buildReportPrompt` behind `JD_FIT_PASSAGE_CONTEXT`, and bump the prompt to `jd-fit-report-v2` with the team, planned and goal rules (design D10, D13). Verify:
+- [x] 7.1 Extend the citation label index with organization, period label, attribution and activity status (design D10). Verify: `report.test.ts` or `retrieval.test.ts` cases cover the `education` and `reflection` labels and the failed-lookup null context
+- [x] 7.2 Send the per-passage context in `buildReportPrompt` behind `JD_FIT_PASSAGE_CONTEXT`, and bump the prompt to `jd-fit-report-v2` with the team, planned and goal rules (design D10, D13). Verify:
   - `report.test.ts` asserts the payload with the switch on and off, and the rules
   - `endToEnd.test.ts` passes with an unchanged citation shape
-- [ ] 7.3 Update the jd-fit `README.md` (Pipeline, Citation Semantics, Configured Limits). Verify `docs.test.ts` passes
+- [x] 7.3 Update the jd-fit `README.md` (Pipeline, Citation Semantics, Configured Limits). Verify `docs.test.ts` passes
 
 ## 8. Comparison runs and decision
 

@@ -24,7 +24,30 @@ export interface EvidenceRecord {
   evidenceLogicalIds: string[];
   /** Filled after retrieval from the cited revision's approved content; absent when the lookup did not resolve. */
   labels?: CitationLabels;
+  /** The passage's approved context for the fit judge; every value null when it could not be resolved. */
+  passageContext?: PassageContext;
 }
+
+/** Approved context sent to the fit judge with each passage. Read from approved content, never from the model. */
+export interface PassageContext {
+  experience_title: string | null;
+  experience_type: JdFitExperienceType | null;
+  organization: string | null;
+  period: string | null;
+  evidence_kinds: JdFitEvidenceKind[];
+  attribution: string[];
+  activity_status: string[];
+}
+
+export const UNRESOLVED_PASSAGE_CONTEXT: PassageContext = Object.freeze({
+  experience_title: null,
+  experience_type: null,
+  organization: null,
+  period: null,
+  evidence_kinds: [],
+  attribution: [],
+  activity_status: [],
+}) as PassageContext;
 
 export interface CitationLabels {
   experience_title: string | null;
@@ -171,8 +194,8 @@ export function buildEvidenceContext(
 
 interface RevisionLabelIndex {
   sourceId: string;
-  experiences: Map<string, { title: string | null; type: JdFitExperienceType }>;
-  evidence: Map<string, { kind: JdFitEvidenceKind; order: number }>;
+  experiences: Map<string, { title: string | null; type: JdFitExperienceType; organization: string | null; period: string | null }>;
+  evidence: Map<string, { kind: JdFitEvidenceKind; order: number; attribution: string | null; activity_status: string | null }>;
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -192,6 +215,19 @@ function titleValue(title: unknown): string | null {
   return typeof value === "string" && value.trim() ? value : null;
 }
 
+/** `start – end`, or whichever end the approved period states. */
+function periodValue(period: unknown): string | null {
+  const record = asRecord(period);
+  const start = titleValue(record?.start);
+  const end = titleValue(record?.end);
+  if (start && end) return start === end ? start : `${start} – ${end}`;
+  return start ?? end;
+}
+
+function stringOrNull(value: unknown) {
+  return typeof value === "string" && value ? value : null;
+}
+
 /**
  * Indexes approved revision content by revision ID: logical experience ID to title and type, and evidence logical ID
  * to kind and its position in the approved JSON. Malformed entries are skipped rather than guessed.
@@ -206,11 +242,21 @@ export function buildCitationLabelIndex(rows: readonly ApprovedRevisionContentRo
     for (const rawExperience of experiences) {
       const experience = asRecord(rawExperience);
       if (!experience || typeof experience.logical_id !== "string" || !isExperienceType(experience.type)) continue;
-      entry.experiences.set(experience.logical_id, { title: titleValue(experience.title), type: experience.type });
+      entry.experiences.set(experience.logical_id, {
+        title: titleValue(experience.title),
+        type: experience.type,
+        organization: titleValue(experience.organization),
+        period: periodValue(experience.period),
+      });
       for (const rawItem of Array.isArray(experience.evidence_items) ? experience.evidence_items : []) {
         const item = asRecord(rawItem);
         if (!item || typeof item.logical_id !== "string" || !isEvidenceKind(item.kind)) continue;
-        entry.evidence.set(item.logical_id, { kind: item.kind, order: order++ });
+        entry.evidence.set(item.logical_id, {
+          kind: item.kind,
+          order: order++,
+          attribution: stringOrNull(item.attribution),
+          activity_status: stringOrNull(item.activity_status),
+        });
       }
     }
     index.set(row.id, entry);
@@ -224,15 +270,39 @@ export function citationLabelsFor(record: EvidenceRecord, index: ReadonlyMap<str
   if (!revision || revision.sourceId !== record.hit.source_id) return UNRESOLVED_CITATION_LABELS;
   const experience = revision.experiences.get(record.hit.logical_experience_id);
   if (!experience) return UNRESOLVED_CITATION_LABELS;
-  const kinds = record.evidenceLogicalIds
-    .map((id) => revision.evidence.get(id))
-    .filter((item): item is { kind: JdFitEvidenceKind; order: number } => Boolean(item))
-    .sort((a, b) => a.order - b.order)
-    .map((item) => item.kind);
+  const kinds = citedEvidence(record, revision).map((item) => item.kind);
   return {
     experience_title: experience.title,
     experience_type: experience.type,
     evidence_kinds: [...new Set(kinds)],
+  };
+}
+
+type IndexedEvidence = RevisionLabelIndex["evidence"] extends Map<string, infer V> ? V : never;
+
+function citedEvidence(record: EvidenceRecord, revision: RevisionLabelIndex): IndexedEvidence[] {
+  return record.evidenceLogicalIds
+    .map((id) => revision.evidence.get(id))
+    .filter((item): item is IndexedEvidence => Boolean(item))
+    .sort((a, b) => a.order - b.order);
+}
+
+/** The approved context the fit judge receives for one passage, from the passage's own revision only. */
+export function passageContextFor(record: EvidenceRecord, index: ReadonlyMap<string, RevisionLabelIndex>): PassageContext {
+  const revision = index.get(record.hit.revision_id);
+  if (!revision || revision.sourceId !== record.hit.source_id) return UNRESOLVED_PASSAGE_CONTEXT;
+  const experience = revision.experiences.get(record.hit.logical_experience_id);
+  if (!experience) return UNRESOLVED_PASSAGE_CONTEXT;
+  const items = citedEvidence(record, revision);
+  const distinct = (values: Array<string | null>) => [...new Set(values.filter((value): value is string => Boolean(value)))];
+  return {
+    experience_title: experience.title,
+    experience_type: experience.type,
+    organization: experience.organization,
+    period: experience.period,
+    evidence_kinds: [...new Set(items.map((item) => item.kind))],
+    attribution: distinct(items.map((item) => item.attribution)),
+    activity_status: distinct(items.map((item) => item.activity_status)),
   };
 }
 
@@ -241,6 +311,7 @@ export function attachCitationLabels(evidence: EvidenceRecord[], rows: readonly 
   const index = buildCitationLabelIndex(rows);
   for (const record of evidence) {
     record.labels = citationLabelsFor(record, index);
+    record.passageContext = passageContextFor(record, index);
   }
 }
 

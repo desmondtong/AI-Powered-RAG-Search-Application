@@ -288,7 +288,8 @@ function readPositiveInt(name: string, fallback: number) {
   return Number.isInteger(value) && value > 0 ? value : fallback;
 }
 
-function getStructuredClient(): StructuredGenerationModelClient {
+/** The Gemini client structured parsing uses. Exported so evaluations can wrap it. */
+export function getStructuredClient(): StructuredGenerationModelClient {
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (!apiKey) {
     throw new Error("Missing Gemini API key. Set GEMINI_API_KEY or GOOGLE_API_KEY in .env.local.");

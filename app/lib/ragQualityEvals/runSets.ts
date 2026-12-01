@@ -6,7 +6,7 @@ import type { RunProvenance } from "./provenance";
 import type { RagEvalReport } from "./report";
 
 /** Whether a larger value of a metric is better. */
-export type MetricDirection = "higher-is-better" | "lower-is-better";
+export type MetricDirection = "higher-is-better" | "lower-is-better" | "informational";
 
 /**
  * The comparable core of one run of any evaluation type: per-fixture and aggregate metric values plus the versions

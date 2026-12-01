@@ -80,8 +80,8 @@ function everyProperty(schema: unknown, path = "$", visit: (path: string, node: 
 }
 
 describe("structured extraction prompt and schema v3", () => {
-  it("is versioned v3 and states the coverage, disposition, kind, type, grouping and skills rules", () => {
-    assert.equal(EXPERIENCE_STRUCTURED_PROMPT_VERSION, "experience-structured-extraction-v3");
+  it("is versioned v4 and states the coverage, disposition, kind, type, grouping and skills rules", () => {
+    assert.equal(EXPERIENCE_STRUCTURED_PROMPT_VERSION, "experience-structured-extraction-v4");
     const prompt = buildStructuredExperiencePrompt({ sourceId: "s", extractionSnapshotId: "x", sourceBlocks: [{ block_id: "b1", text: "Hello" }] });
     for (const rule of [
       /Account for every block/,
@@ -91,6 +91,7 @@ describe("structured extraction prompt and schema v3", () => {
       /education is a degree, course or other formal education/,
       /states its own organization or period is its own experience/,
       /context_refs: passages that explain the setting/,
+      /summary or profile paragraph .* is content: cite it in context_refs .* Never mark it structural or excluded/,
       /goal: what the work set out to achieve/,
       /scope: what the system or work covered/,
       /reflection: what the author learned/,

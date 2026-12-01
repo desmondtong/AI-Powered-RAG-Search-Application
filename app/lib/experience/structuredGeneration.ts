@@ -17,7 +17,7 @@ import { ACTIVITY_STATUSES, ATTRIBUTIONS, BLOCK_DISPOSITIONS, EVIDENCE_KINDS, EX
 
 /** The schema version the model is asked to return; drafts are written with the same canonical version. */
 export const EXPERIENCE_STRUCTURED_SCHEMA_VERSION = STRUCTURED_EXPERIENCE_SCHEMA_VERSION;
-export const EXPERIENCE_STRUCTURED_PROMPT_VERSION = "experience-structured-extraction-v3";
+export const EXPERIENCE_STRUCTURED_PROMPT_VERSION = "experience-structured-extraction-v4";
 export const EXPERIENCE_STRUCTURED_MODEL =
   process.env.EXPERIENCE_STRUCTURED_MODEL || process.env.GEMINI_GENERATION_MODEL || "gemini-flash-lite-latest";
 export const EXPERIENCE_STRUCTURED_TIMEOUT_MS = readPositiveInt("EXPERIENCE_STRUCTURED_TIMEOUT_MS", 120000);
@@ -413,7 +413,7 @@ export function getStructuredClient(): StructuredGenerationModelClient {
   return structuredClient;
 }
 
-/** The v3 extraction rules (design D4). */
+/** The extraction rules (design D4); v4 adds the summary-paragraph rule found by the parse-coverage comparison. */
 export const STRUCTURED_EXTRACTION_RULES = [
   "Rules:",
   "- Account for every block. Each block_id must be cited by a field, a context reference or an evidence item, or be listed once in block_dispositions. Never do both for one block.",
@@ -422,6 +422,7 @@ export const STRUCTURED_EXTRACTION_RULES = [
   "- Experience types: project is a named project; general-experience is role responsibilities with no named project; education is a degree, course or other formal education.",
   "- A section or sub-section that states its own organization or period is its own experience, and its organization and period fields cite its own lines.",
   "- context_refs: passages that explain the setting of an experience (the system, the team, the situation) without being evidence of what the author did.",
+  "- A summary or profile paragraph that describes the author's overall experience is content: cite it in context_refs of the experience it introduces, or as a background item of a general-experience entry. Never mark it structural or excluded.",
   "- Evidence kinds:",
   "  background: the situation or problem before the work.",
   "  goal: what the work set out to achieve.",

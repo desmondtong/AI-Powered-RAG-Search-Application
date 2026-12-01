@@ -77,7 +77,7 @@ Parsing accepts `"1"` and upgrades it in memory: empty skills, empty disposition
 **Coverage report:** `buildCoverageReport` gains `structuralBlocks` and `excludedBlocks`. `unreferencedBlocks` keeps its name but excludes disposed blocks. `coverageRatio` stays character-based over referenced text.
 
 ### D4. Prompt and response schema v3
-`EXPERIENCE_STRUCTURED_PROMPT_VERSION` becomes `experience-structured-extraction-v3`, with the following changes.
+`EXPERIENCE_STRUCTURED_PROMPT_VERSION` becomes `experience-structured-extraction-v3`, with the following changes. During apply, the parse-coverage comparison (C1–C3b) showed every model marking a profile's opening summary paragraph `structural`, so `v4` adds one rule: a summary or profile paragraph is content, cited as context or general-experience background.
 
 **Prompt rules:**
 - Every block must be referenced or disposed. Name the dispositions and when to use each.

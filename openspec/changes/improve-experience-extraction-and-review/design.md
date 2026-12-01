@@ -281,7 +281,17 @@ The v2 prompt is not kept in code after the change. B is compared across commits
 
 ## Risks / Trade-offs
 
-- **Live evaluation shares the Supabase project with the user's real files.** There is only one project today, and it has held seeded `rag-eval__` sources before. While seeded, the synthetic sources appear in real Fit Check results, and the real files act as extra distractors in live metrics. `reset` would delete the real files. → Run live and decision evaluations against a separate test project, which is task 2.1's prerequisite. Never run `reset` against the main project.
+- **Live evaluation shares the Supabase project with the user's real files.** The user decided on 2026-12-01 to accept this for a personal project rather than add a branch or second project. The effects:
+  - While seeded, synthetic sources appear in real Fit Check results.
+  - Once the user's files are indexed, they act as extra distractors in live metrics.
+  - `reset` would delete the real files.
+
+  Mitigations:
+  - Never run `reset`, and keep `RAG_EVAL_ALLOW_RESET` unset.
+  - Tear down the seeded corpus after each live session; teardown deletes only manifest sources.
+  - Record B, P and P+J before re-indexing the user's files, since today none are indexed, so all three see the same corpus.
+  - Note in each decision record how many user sources were indexed at run time.
+  - A separate project or a persistent branch can be adopted later without changing the harness: only `RAG_EVAL_ALLOWED_PROJECT_REF` and the env file change.
 - **Repeated live runs and four configurations cost Gemini calls and time.** → Only decision runs repeat, and the parse coverage eval needs no seeding.
 
 - **The stronger model or the gap check adds latency or cost.** → Both are measured by D9. The gap check is skipped when fewer than 15 seconds remain, and the default model is changed only with numbers recorded.

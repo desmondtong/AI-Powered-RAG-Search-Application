@@ -88,8 +88,8 @@ function writeJson(path: string, value: unknown) {
 }
 
 /** Writes `report.json`, `report.md` and `raw/` (corpus plus one file per fixture) and returns the directory. */
-export function writeRunDirectory(input: { report: RagEvalReport; raw: RawRun; root?: string; label?: string }) {
-  const directory = join(input.root ?? RAG_EVAL_RUNS_DIR, runDirectoryName(input.report, input.label));
+export function writeRunDirectory(input: { report: RagEvalReport; raw: RawRun; root?: string; label?: string; name?: string }) {
+  const directory = join(input.root ?? RAG_EVAL_RUNS_DIR, input.name ?? runDirectoryName(input.report, input.label));
   const rawDirectory = join(directory, "raw");
   mkdirSync(rawDirectory, { recursive: true });
   writeJson(join(directory, "report.json"), input.report);

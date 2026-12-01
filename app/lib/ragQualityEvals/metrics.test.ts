@@ -115,3 +115,34 @@ describe("rag-eval report and contract findings", () => {
     }
   });
 });
+
+describe("rag-eval repeated runs", () => {
+  it("reports each metric's minimum, median and maximum across three scripted results", async () => {
+    const { loadRagEvalFixtures } = await import("./fixtures");
+    const { runOfflineRagEval } = await import("./runner");
+    const { ragEvalMetricTable, summarizeRunSet, renderRunSetMarkdown } = await import("./runSets");
+    const git = { commit: "0123456789abcdef0123456789abcdef01234567", dirty: false };
+    const base = await runOfflineRagEval(loadRagEvalFixtures(), { git });
+    const tables = [0.5, 1, 0.75].map((value) => {
+      const table = ragEvalMetricTable(base);
+      table.fixtures["strong-match"] = { ...table.fixtures["strong-match"], retrieval_recall: value };
+      table.aggregate = { ...table.aggregate, retrieval_recall: value };
+      return table;
+    });
+    const summary = summarizeRunSet(tables, "three-repeats");
+    assert.equal(summary.repeats, 3);
+    assert.deepEqual(summary.fixtures["strong-match"].retrieval_recall, { values: [0.5, 1, 0.75], min: 0.5, median: 0.75, max: 1 });
+    assert.deepEqual(summary.aggregate.retrieval_recall, { values: [0.5, 1, 0.75], min: 0.5, median: 0.75, max: 1 });
+    assert.equal(summary.provenance.length, 3);
+    assert.match(renderRunSetMarkdown(summary), /\| strong-match \|.*0\.50 \/ 0\.75 \/ 1/);
+  });
+
+  it("refuses to combine runs with different fixture or scorer versions", async () => {
+    const { loadRagEvalFixtures } = await import("./fixtures");
+    const { runOfflineRagEval } = await import("./runner");
+    const { ragEvalMetricTable, summarizeRunSet } = await import("./runSets");
+    const table = ragEvalMetricTable(await runOfflineRagEval(loadRagEvalFixtures()));
+    const other = { ...table, comparability: { ...table.comparability, fixture_schema: "rag-eval-fixture-v0" } };
+    assert.throws(() => summarizeRunSet([table, other]), /same fixture and scorer versions/);
+  });
+});

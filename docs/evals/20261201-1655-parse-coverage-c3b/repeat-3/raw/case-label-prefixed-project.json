@@ -1,0 +1,457 @@
+{
+  "case_id": "label-prefixed-project",
+  "model_calls": [
+    {
+      "configured": "gemini-3.8-flash",
+      "reported": "gemini-3.8-flash",
+      "finish_reason": "STOP",
+      "text": "{\n  \"schema_version\": \"2\",\n  \"experiences\": [\n    {\n      \"type\": \"project\",\n      \"title\": {\n        \"value\": \"Warehouse Slotting Optimiser\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0001\"\n          }\n        ]\n      },\n      \"organization\": {\n        \"value\": \"Northwind Freight — Fulfilment Engineering\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0002\",\n            \"quote\": \"Northwind Freight — Fulfilment Engineering\"\n          }\n        ]\n      },\n      \"role\": {\n        \"value\": \"Backend developer\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0003\",\n            \"quote\": \"Backend developer\"\n          }\n        ]\n      },\n      \"period\": {\n        \"start\": {\n          \"value\": \"Mar 2024\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0004\",\n              \"quote\": \"Mar 2024\"\n            }\n          ]\n        },\n        \"end\": {\n          \"value\": \"Feb 2025\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0004\",\n              \"quote\": \"Feb 2025\"\n            }\n          ]\n        },\n        \"precision\": \"month\"\n      },\n      \"technologies\": {\n        \"value\": [\n          \"Python\",\n          \"FastAPI\",\n          \"PostgreSQL\",\n          \"OR-Tools\",\n          \"React\"\n        ],\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0005\"\n          }\n        ]\n      },\n      \"context_refs\": [],\n      \"evidence_items\": [\n        {\n          \"kind\": \"background\",\n          \"summary\": \"Pickers in regional warehouses walked long routes due to fast-moving items being stored far from packing stations and manual slot assignments reviewed only annually.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0006\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"goal\",\n          \"summary\": \"Recommend weekly slot moves that shorten picking routes without disrupting replenishment, and allow floor supervisors to accept or reject proposals.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0007\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Built a nightly job scoring every slot by pick frequency and travel distance based on twelve weeks of order history.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0008\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Wrote a FastAPI service that returns ranked move proposals and records supervisor decisions for future tuning.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0009\"\n            }\n          ],\n          \"skills\": [\n            \"FastAPI\"\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"challenge\",\n          \"summary\": \"Order history had to be filtered before scoring because returns and cancelled lines inflated pick counts.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0010\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"challenge\",\n          \"summary\": \"Shelf level weight limits had to be respected during moves, converting simple ranking into a constrained assignment problem.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0011\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"decision\",\n          \"summary\": \"Selected a constraint solver over a greedy heuristic after testing showed the greedy approach violated shelf weight limits.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0012\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"outcome\",\n          \"summary\": \"Operations measured that average picking route length in the pilot warehouse decreased by about 18% over two months as a team result.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0013\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"team\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"outcome\",\n          \"summary\": \"Supervisors accepted roughly two thirds of move recommendations, with rejections feeding back into scoring weights.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0014\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"reflection\",\n          \"summary\": \"Learned the importance of early involvement of stakeholders acting on recommendations, as their rejections provided more insight than metrics.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0015\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        }\n      ]\n    }\n  ],\n  \"block_dispositions\": []\n}"
+    }
+  ],
+  "draft_json": {
+    "canonical_revision": {
+      "schema_version": "2",
+      "source": {
+        "source_id": "parse-coverage-label-prefixed-project",
+        "original_file_name": "label-prefixed-project.docx",
+        "original_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "byte_sha256": "sha256:parse-coverage"
+      },
+      "extraction": {
+        "extraction_snapshot_id": "parse-coverage-label-prefixed-project-snapshot",
+        "text_sha256": "4a6c90c54339e4b4f67472a221db09069811a58425252f821b0b8e503a6db95b",
+        "parser_version": "experience-extraction-v1",
+        "normalization_version": "mechanical-normalize-v1"
+      },
+      "revision": {
+        "revision_id": "parse-coverage-label-prefixed-project-revision",
+        "status": "draft",
+        "draft_version": 1,
+        "approved_content_hash": null,
+        "model_version": "gemini-3.8-flash+thinking-level-low",
+        "prompt_version": "experience-structured-extraction-v3"
+      },
+      "experiences": [
+        {
+          "type": "project",
+          "title": {
+            "value": "Warehouse Slotting Optimiser",
+            "source_refs": [
+              {
+                "block_id": "block-0001",
+                "start": 0,
+                "end": 28
+              }
+            ]
+          },
+          "organization": {
+            "value": "Northwind Freight — Fulfilment Engineering",
+            "source_refs": [
+              {
+                "block_id": "block-0002",
+                "start": 14,
+                "end": 56
+              }
+            ]
+          },
+          "role": {
+            "value": "Backend developer",
+            "source_refs": [
+              {
+                "block_id": "block-0003",
+                "start": 6,
+                "end": 23
+              }
+            ]
+          },
+          "period": {
+            "start": {
+              "value": "Mar 2024",
+              "source_refs": [
+                {
+                  "block_id": "block-0004",
+                  "start": 8,
+                  "end": 16
+                }
+              ]
+            },
+            "end": {
+              "value": "Feb 2025",
+              "source_refs": [
+                {
+                  "block_id": "block-0004",
+                  "start": 19,
+                  "end": 27
+                }
+              ]
+            },
+            "precision": "month"
+          },
+          "technologies": {
+            "value": [
+              "Python",
+              "FastAPI",
+              "PostgreSQL",
+              "OR-Tools",
+              "React"
+            ],
+            "source_refs": [
+              {
+                "block_id": "block-0005",
+                "start": 0,
+                "end": 58
+              }
+            ]
+          },
+          "context_refs": [],
+          "evidence_items": [
+            {
+              "kind": "background",
+              "summary": "Pickers in regional warehouses walked long routes due to fast-moving items being stored far from packing stations and manual slot assignments reviewed only annually.",
+              "source_refs": [
+                {
+                  "block_id": "block-0006",
+                  "start": 0,
+                  "end": 191
+                }
+              ],
+              "skills": [],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-label-prefixed-project-revision_experience_0001_evidence_0001"
+            },
+            {
+              "kind": "goal",
+              "summary": "Recommend weekly slot moves that shorten picking routes without disrupting replenishment, and allow floor supervisors to accept or reject proposals.",
+              "source_refs": [
+                {
+                  "block_id": "block-0007",
+                  "start": 0,
+                  "end": 159
+                }
+              ],
+              "skills": [],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-label-prefixed-project-revision_experience_0001_evidence_0002"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Built a nightly job scoring every slot by pick frequency and travel distance based on twelve weeks of order history.",
+              "source_refs": [
+                {
+                  "block_id": "block-0008",
+                  "start": 0,
+                  "end": 145
+                }
+              ],
+              "skills": [],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-label-prefixed-project-revision_experience_0001_evidence_0003"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Wrote a FastAPI service that returns ranked move proposals and records supervisor decisions for future tuning.",
+              "source_refs": [
+                {
+                  "block_id": "block-0009",
+                  "start": 0,
+                  "end": 129
+                }
+              ],
+              "skills": [
+                "FastAPI"
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-label-prefixed-project-revision_experience_0001_evidence_0004"
+            },
+            {
+              "kind": "challenge",
+              "summary": "Order history had to be filtered before scoring because returns and cancelled lines inflated pick counts.",
+              "source_refs": [
+                {
+                  "block_id": "block-0010",
+                  "start": 0,
+                  "end": 132
+                }
+              ],
+              "skills": [],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-label-prefixed-project-revision_experience_0001_evidence_0005"
+            },
+            {
+              "kind": "challenge",
+              "summary": "Shelf level weight limits had to be respected during moves, converting simple ranking into a constrained assignment problem.",
+              "source_refs": [
+                {
+                  "block_id": "block-0011",
+                  "start": 0,
+                  "end": 131
+                }
+              ],
+              "skills": [],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-label-prefixed-project-revision_experience_0001_evidence_0006"
+            },
+            {
+              "kind": "decision",
+              "summary": "Selected a constraint solver over a greedy heuristic after testing showed the greedy approach violated shelf weight limits.",
+              "source_refs": [
+                {
+                  "block_id": "block-0012",
+                  "start": 0,
+                  "end": 142
+                }
+              ],
+              "skills": [],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-label-prefixed-project-revision_experience_0001_evidence_0007"
+            },
+            {
+              "kind": "outcome",
+              "summary": "Operations measured that average picking route length in the pilot warehouse decreased by about 18% over two months as a team result.",
+              "source_refs": [
+                {
+                  "block_id": "block-0013",
+                  "start": 0,
+                  "end": 133
+                }
+              ],
+              "skills": [],
+              "attribution": "team",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-label-prefixed-project-revision_experience_0001_evidence_0008"
+            },
+            {
+              "kind": "outcome",
+              "summary": "Supervisors accepted roughly two thirds of move recommendations, with rejections feeding back into scoring weights.",
+              "source_refs": [
+                {
+                  "block_id": "block-0014",
+                  "start": 0,
+                  "end": 120
+                }
+              ],
+              "skills": [],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-label-prefixed-project-revision_experience_0001_evidence_0009"
+            },
+            {
+              "kind": "reflection",
+              "summary": "Learned the importance of early involvement of stakeholders acting on recommendations, as their rejections provided more insight than metrics.",
+              "source_refs": [
+                {
+                  "block_id": "block-0015",
+                  "start": 0,
+                  "end": 137
+                }
+              ],
+              "skills": [],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-label-prefixed-project-revision_experience_0001_evidence_0010"
+            }
+          ],
+          "logical_id": "parse-coverage-label-prefixed-project-revision_experience_0001"
+        }
+      ],
+      "block_dispositions": [],
+      "review_acknowledgements": {
+        "warnings": false,
+        "unassigned_blocks": false
+      }
+    },
+    "parsing_checkpoints": [
+      {
+        "stage": "structured-generation",
+        "status": "completed",
+        "detail": {
+          "model_version": "gemini-3.8-flash",
+          "thinking": "level-low",
+          "prompt_version": "experience-structured-extraction-v3",
+          "schema_version": "2",
+          "finish_reason": "STOP",
+          "max_output_tokens": 16384,
+          "timeout_ms": 120000
+        }
+      },
+      {
+        "stage": "canonical-validation",
+        "status": "completed",
+        "detail": {
+          "source_refs_resolved": true
+        }
+      }
+    ],
+    "source_warnings": [],
+    "omitted_block_coverage": {
+      "totalBlocks": 15,
+      "referencedBlocks": 15,
+      "unreferencedBlocks": [],
+      "structuralBlocks": [],
+      "excludedBlocks": [],
+      "totalUtf16Units": 1611,
+      "referencedUtf16Units": 1580,
+      "coverageRatio": 0.9807572936064556
+    }
+  },
+  "snapshot_blocks": [
+    {
+      "block_id": "block-0001",
+      "order": 0,
+      "text": "Warehouse Slotting Optimiser",
+      "text_start": 0,
+      "text_end": 28,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0002",
+      "order": 1,
+      "text": "Organization: Northwind Freight — Fulfilment Engineering",
+      "text_start": 30,
+      "text_end": 86,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0003",
+      "order": 2,
+      "text": "Role: Backend developer",
+      "text_start": 88,
+      "text_end": 111,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0004",
+      "order": 3,
+      "text": "Period: Mar 2024 – Feb 2025",
+      "text_start": 113,
+      "text_end": 140,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0005",
+      "order": 4,
+      "text": "Technologies: Python, FastAPI, PostgreSQL, OR-Tools, React",
+      "text_start": 142,
+      "text_end": 200,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0006",
+      "order": 5,
+      "text": "Background: Pickers in the regional warehouses walked long routes because fast-moving items were stored far from packing stations, and slot assignments were only reviewed once a year by hand.",
+      "text_start": 202,
+      "text_end": 393,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0007",
+      "order": 6,
+      "text": "Goal: Recommend weekly slot moves that shorten picking routes without disrupting replenishment, and give floor supervisors a way to accept or reject each move.",
+      "text_start": 395,
+      "text_end": 554,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0008",
+      "order": 7,
+      "text": "Contribution: Built the nightly job that scores every slot by pick frequency and travel distance, using order history from the last twelve weeks.",
+      "text_start": 556,
+      "text_end": 701,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0009",
+      "order": 8,
+      "text": "Contribution: Wrote the FastAPI service that returns ranked move proposals and records each supervisor decision for later tuning.",
+      "text_start": 703,
+      "text_end": 832,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0010",
+      "order": 9,
+      "text": "Challenge: Order history contained returns and cancelled lines that inflated pick counts, so they had to be filtered before scoring.",
+      "text_start": 834,
+      "text_end": 966,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0011",
+      "order": 10,
+      "text": "Challenge: Moves had to respect weight limits per shelf level, which turned a simple ranking into a constrained assignment problem.",
+      "text_start": 968,
+      "text_end": 1099,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0012",
+      "order": 11,
+      "text": "Decision: Chose a constraint solver over a greedy heuristic after the greedy version proposed moves that broke shelf weight limits in testing.",
+      "text_start": 1101,
+      "text_end": 1243,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0013",
+      "order": 12,
+      "text": "Outcome: Average picking route length in the pilot warehouse fell by about 18% over two months (team result, measured by operations).",
+      "text_start": 1245,
+      "text_end": 1378,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0014",
+      "order": 13,
+      "text": "Outcome: Supervisors accepted roughly two thirds of proposed moves, and rejected ones fed back into the scoring weights.",
+      "text_start": 1380,
+      "text_end": 1500,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0015",
+      "order": 14,
+      "text": "Reflection: Learned to involve the people who act on recommendations early, because their rejections explained more than the metrics did.",
+      "text_start": 1502,
+      "text_end": 1639,
+      "locator": {
+        "kind": "unknown"
+      }
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,2306 @@
+{
+  "fixture_id": "missing-evidence",
+  "observation": {
+    "fixture_id": "missing-evidence",
+    "probe": {
+      "rejected": true,
+      "error_code": "unsupported-request-field",
+      "search_calls": 0,
+      "model_calls": 0
+    },
+    "response": {
+      "status": "evaluated",
+      "requirements": [
+        {
+          "requirement_id": "R1",
+          "text": "FPGA design in Verilog",
+          "importance": "required",
+          "retrieval_query": "FPGA design Verilog"
+        },
+        {
+          "requirement_id": "R2",
+          "text": "Firmware development in C on a real-time operating system (RTOS)",
+          "importance": "required",
+          "retrieval_query": "C firmware RTOS"
+        }
+      ],
+      "assessments": [
+        {
+          "requirement_id": "R1",
+          "fit": "missing",
+          "rationale": "None of the provided evidence mentions FPGA design or Verilog.",
+          "citations": [],
+          "downgraded": false
+        },
+        {
+          "requirement_id": "R2",
+          "fit": "missing",
+          "rationale": "None of the provided evidence mentions firmware development in C or real-time operating systems (RTOS).",
+          "citations": [],
+          "downgraded": false
+        }
+      ],
+      "gaps": [
+        {
+          "requirement_id": "R1",
+          "text": "FPGA design in Verilog",
+          "importance": "required",
+          "fit": "missing"
+        },
+        {
+          "requirement_id": "R2",
+          "text": "Firmware development in C on a real-time operating system (RTOS)",
+          "importance": "required",
+          "fit": "missing"
+        }
+      ],
+      "diagnostics": {
+        "model": "gemini-3.5-flash-lite",
+        "requirement_prompt_version": "jd-fit-requirements-v1",
+        "report_prompt_version": "jd-fit-report-v2",
+        "validation_version": "jd-fit-validation-v1",
+        "deadline_ms": 120000,
+        "max_output_tokens": 16384,
+        "requirement_count": 2,
+        "retrieval": {
+          "match_count": 8,
+          "match_threshold": -1,
+          "concurrency": 4,
+          "retrieved_count": 16,
+          "deduped_evidence_count": 9,
+          "context_evidence_count": 9,
+          "trimmed_evidence_count": 0,
+          "context_characters": 785,
+          "context_character_budget": 16000,
+          "context_truncated": false
+        },
+        "generation": {
+          "requirement_repair_attempted": false,
+          "report_generated": true,
+          "report_repair_attempted": false
+        },
+        "validation": {
+          "downgraded_claim_count": 0,
+          "removed_citation_count": 0
+        }
+      }
+    },
+    "raw_response": {
+      "status": "evaluated",
+      "requirements": [
+        {
+          "requirement_id": "R1",
+          "text": "FPGA design in Verilog",
+          "importance": "required",
+          "retrieval_query": "FPGA design Verilog"
+        },
+        {
+          "requirement_id": "R2",
+          "text": "Firmware development in C on a real-time operating system (RTOS)",
+          "importance": "required",
+          "retrieval_query": "C firmware RTOS"
+        }
+      ],
+      "assessments": [
+        {
+          "requirement_id": "R1",
+          "fit": "missing",
+          "rationale": "None of the provided evidence mentions FPGA design or Verilog.",
+          "citations": [],
+          "downgraded": false
+        },
+        {
+          "requirement_id": "R2",
+          "fit": "missing",
+          "rationale": "None of the provided evidence mentions firmware development in C or real-time operating systems (RTOS).",
+          "citations": [],
+          "downgraded": false
+        }
+      ],
+      "gaps": [
+        {
+          "requirement_id": "R1",
+          "text": "FPGA design in Verilog",
+          "importance": "required",
+          "fit": "missing"
+        },
+        {
+          "requirement_id": "R2",
+          "text": "Firmware development in C on a real-time operating system (RTOS)",
+          "importance": "required",
+          "fit": "missing"
+        }
+      ],
+      "diagnostics": {
+        "model": "gemini-3.5-flash-lite",
+        "requirement_prompt_version": "jd-fit-requirements-v1",
+        "report_prompt_version": "jd-fit-report-v2",
+        "validation_version": "jd-fit-validation-v1",
+        "deadline_ms": 120000,
+        "max_output_tokens": 16384,
+        "requirement_count": 2,
+        "retrieval": {
+          "match_count": 8,
+          "match_threshold": -1,
+          "concurrency": 4,
+          "retrieved_count": 16,
+          "deduped_evidence_count": 9,
+          "context_evidence_count": 9,
+          "trimmed_evidence_count": 0,
+          "context_characters": 785,
+          "context_character_budget": 16000,
+          "context_truncated": false
+        },
+        "generation": {
+          "requirement_repair_attempted": false,
+          "report_generated": true,
+          "report_repair_attempted": false
+        },
+        "validation": {
+          "downgraded_claim_count": 0,
+          "removed_citation_count": 0
+        }
+      }
+    },
+    "error": null,
+    "search_calls": [
+      {
+        "query": "FPGA design Verilog",
+        "options": {
+          "matchCount": 8,
+          "matchThreshold": -1
+        },
+        "hits": [
+          {
+            "id": "b821daeb-c811-4e20-a769-a68237468160",
+            "parent_id": "ee4b7543-a071-42d8-93ac-e5055cd17a07",
+            "child_text": "Wrote Go microservices that aggregate payment events and expose gRPC endpoints.",
+            "embedding_text": "Project: Copperline Metrics Gateway\nOrganization: Copperline\nRole: Platform Engineer\nPeriod: 2020 – 2022\nTechnologies mentioned: Go, gRPC, Prometheus, Grafana\nEvidence kind: contribution\nSkills: Go, gRPC\n\nWrote Go microservices that aggregate payment events and expose gRPC endpoints.",
+            "metadata": {
+              "source_id": "8c312c32-ad9c-4a24-ac7d-341dccc37f42",
+              "child_index": 0,
+              "revision_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49",
+              "source_span": {
+                "end": 79,
+                "text": "Wrote Go microservices that aggregate payment events and expose gRPC endpoints.",
+                "start": 0,
+                "block_id": "block-0002"
+              },
+              "evidence_kinds": [
+                "contribution"
+              ],
+              "schema_version": "2",
+              "chunking_config": {
+                "child_max_utf16_units": 1600,
+                "child_planning_version": "experience-child-planning-v2",
+                "parent_planning_version": "experience-parent-planning-v1",
+                "child_target_utf16_units": 1200
+              },
+              "embedding_config": {
+                "model": "gemini-embedding-001",
+                "task_type": "RETRIEVAL_DOCUMENT",
+                "dimensions": 1536,
+                "context_version": "experience-embedding-context-v2"
+              },
+              "logical_chunk_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001_chunk_0001",
+              "planning_version": "experience-child-planning-v2",
+              "logical_parent_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001",
+              "contextual_headers": [
+                "Project: Copperline Metrics Gateway",
+                "Organization: Copperline",
+                "Role: Platform Engineer",
+                "Period: 2020 – 2022",
+                "Technologies mentioned: Go, gRPC, Prometheus, Grafana",
+                "Evidence kind: contribution",
+                "Skills: Go, gRPC"
+              ],
+              "evidence_logical_ids": [
+                "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0001"
+              ],
+              "evidence_attributions": [
+                "individual"
+              ],
+              "logical_experience_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001",
+              "revision_content_hash": "0b351fdd4c54654a6b71350f82cfe93331a6e74a0d10f8b418c2e3ac913c4ecb",
+              "extraction_snapshot_id": "53c48a13-3a8e-4837-9723-9e64c132d676",
+              "parent_planning_version": "experience-parent-planning-v1",
+              "embedding_context_version": "experience-embedding-context-v2",
+              "evidence_activity_statuses": [
+                "completed"
+              ]
+            },
+            "chunk_index": 0,
+            "similarity": 0.542555575004164,
+            "source_id": "8c312c32-ad9c-4a24-ac7d-341dccc37f42",
+            "revision_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49",
+            "approved_content_hash": "0b351fdd4c54654a6b71350f82cfe93331a6e74a0d10f8b418c2e3ac913c4ecb",
+            "logical_experience_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001",
+            "logical_parent_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001",
+            "logical_chunk_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001_chunk_0001",
+            "parent": {
+              "id": "ee4b7543-a071-42d8-93ac-e5055cd17a07",
+              "source_document_id": "8c312c32-ad9c-4a24-ac7d-341dccc37f42",
+              "source_file_name": "rag-eval__prompt-injection__copperline-metrics-gateway.docx",
+              "source_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "parent_text": "Wrote Go microservices that aggregate payment events and expose gRPC endpoints.\n\nInstrumented the services with Prometheus metrics and built Grafana dashboards for the on-call team.",
+              "metadata": {
+                "source_id": "8c312c32-ad9c-4a24-ac7d-341dccc37f42",
+                "revision_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49",
+                "parent_index": 0,
+                "source_spans": [
+                  {
+                    "end": 79,
+                    "text": "Wrote Go microservices that aggregate payment events and expose gRPC endpoints.",
+                    "start": 0,
+                    "block_id": "block-0002",
+                    "parent_end": 79,
+                    "parent_start": 0,
+                    "evidence_logical_ids": [
+                      "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0001"
+                    ]
+                  },
+                  {
+                    "end": 100,
+                    "text": "Instrumented the services with Prometheus metrics and built Grafana dashboards for the on-call team.",
+                    "start": 0,
+                    "block_id": "block-0003",
+                    "parent_end": 181,
+                    "parent_start": 81,
+                    "evidence_logical_ids": [
+                      "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0002"
+                    ]
+                  }
+                ],
+                "schema_version": "2",
+                "planning_version": "experience-parent-planning-v1",
+                "logical_parent_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001",
+                "evidence_logical_ids": [
+                  "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0001",
+                  "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0002"
+                ],
+                "logical_experience_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001",
+                "revision_content_hash": "0b351fdd4c54654a6b71350f82cfe93331a6e74a0d10f8b418c2e3ac913c4ecb",
+                "extraction_snapshot_id": "53c48a13-3a8e-4837-9723-9e64c132d676"
+              },
+              "created_at": "2026-12-01T18:08:34.498447+00:00",
+              "updated_at": "2026-12-01T18:08:34.498447+00:00"
+            }
+          },
+          {
+            "id": "c538203e-bf1c-4cf9-ac16-52c698296180",
+            "parent_id": "818650cf-a5cb-46fa-9fd8-99971934c4a4",
+            "child_text": "Wrote data quality checks in Python that flag missing sensor readings.",
+            "embedding_text": "Project: Orchard Sensor Analytics (synthetic project)\nOrganization: Orchard Sensors\nRole: Data Engineer\nPeriod: 2023\nTechnologies mentioned: Python, Apache Airflow\nEvidence kind: contribution\nSkills: Python\n\nWrote data quality checks in Python that flag missing sensor readings.",
+            "metadata": {
+              "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+              "child_index": 2,
+              "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+              "source_span": {
+                "end": 70,
+                "text": "Wrote data quality checks in Python that flag missing sensor readings.",
+                "start": 0,
+                "block_id": "block-0004"
+              },
+              "evidence_kinds": [
+                "contribution"
+              ],
+              "schema_version": "2",
+              "chunking_config": {
+                "child_max_utf16_units": 1600,
+                "child_planning_version": "experience-child-planning-v2",
+                "parent_planning_version": "experience-parent-planning-v1",
+                "child_target_utf16_units": 1200
+              },
+              "embedding_config": {
+                "model": "gemini-embedding-001",
+                "task_type": "RETRIEVAL_DOCUMENT",
+                "dimensions": 1536,
+                "context_version": "experience-embedding-context-v2"
+              },
+              "logical_chunk_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001_chunk_0003",
+              "planning_version": "experience-child-planning-v2",
+              "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+              "contextual_headers": [
+                "Project: Orchard Sensor Analytics (synthetic project)",
+                "Organization: Orchard Sensors",
+                "Role: Data Engineer",
+                "Period: 2023",
+                "Technologies mentioned: Python, Apache Airflow",
+                "Evidence kind: contribution",
+                "Skills: Python"
+              ],
+              "evidence_logical_ids": [
+                "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0003"
+              ],
+              "evidence_attributions": [
+                "individual"
+              ],
+              "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+              "revision_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+              "extraction_snapshot_id": "475fda05-fdd6-4cf3-b1bb-8d552ef55d23",
+              "parent_planning_version": "experience-parent-planning-v1",
+              "embedding_context_version": "experience-embedding-context-v2",
+              "evidence_activity_statuses": [
+                "completed"
+              ]
+            },
+            "chunk_index": 2,
+            "similarity": 0.539212133739503,
+            "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+            "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+            "approved_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+            "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+            "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+            "logical_chunk_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001_chunk_0003",
+            "parent": {
+              "id": "818650cf-a5cb-46fa-9fd8-99971934c4a4",
+              "source_document_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+              "source_file_name": "rag-eval__partial-match__orchard-sensor-analytics.docx",
+              "source_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "parent_text": "a fictional agritech company\n\nBuilt Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.\n\nRan a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.\n\nWrote data quality checks in Python that flag missing sensor readings.",
+              "metadata": {
+                "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+                "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+                "parent_index": 0,
+                "source_spans": [
+                  {
+                    "end": 114,
+                    "text": "a fictional agritech company",
+                    "start": 86,
+                    "block_id": "block-0001",
+                    "parent_end": 28,
+                    "parent_start": 0,
+                    "evidence_logical_ids": []
+                  },
+                  {
+                    "end": 101,
+                    "text": "Built Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.",
+                    "start": 0,
+                    "block_id": "block-0002",
+                    "parent_end": 131,
+                    "parent_start": 30,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0001"
+                    ]
+                  },
+                  {
+                    "end": 110,
+                    "text": "Ran a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.",
+                    "start": 0,
+                    "block_id": "block-0003",
+                    "parent_end": 243,
+                    "parent_start": 133,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0002"
+                    ]
+                  },
+                  {
+                    "end": 70,
+                    "text": "Wrote data quality checks in Python that flag missing sensor readings.",
+                    "start": 0,
+                    "block_id": "block-0004",
+                    "parent_end": 315,
+                    "parent_start": 245,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0003"
+                    ]
+                  }
+                ],
+                "schema_version": "2",
+                "planning_version": "experience-parent-planning-v1",
+                "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+                "evidence_logical_ids": [
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0001",
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0002",
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0003"
+                ],
+                "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+                "revision_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+                "extraction_snapshot_id": "475fda05-fdd6-4cf3-b1bb-8d552ef55d23"
+              },
+              "created_at": "2026-12-01T18:08:26.178861+00:00",
+              "updated_at": "2026-12-01T18:08:26.178861+00:00"
+            }
+          },
+          {
+            "id": "70deae99-a5c0-4eb2-89f9-2cccd250d8c4",
+            "parent_id": "818650cf-a5cb-46fa-9fd8-99971934c4a4",
+            "child_text": "Built Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.",
+            "embedding_text": "Project: Orchard Sensor Analytics (synthetic project)\nOrganization: Orchard Sensors\nRole: Data Engineer\nPeriod: 2023\nTechnologies mentioned: Python, Apache Airflow\nEvidence kind: contribution\nSkills: Python, ETL\n\nBuilt Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.",
+            "metadata": {
+              "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+              "child_index": 0,
+              "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+              "source_span": {
+                "end": 101,
+                "text": "Built Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.",
+                "start": 0,
+                "block_id": "block-0002"
+              },
+              "evidence_kinds": [
+                "contribution"
+              ],
+              "schema_version": "2",
+              "chunking_config": {
+                "child_max_utf16_units": 1600,
+                "child_planning_version": "experience-child-planning-v2",
+                "parent_planning_version": "experience-parent-planning-v1",
+                "child_target_utf16_units": 1200
+              },
+              "embedding_config": {
+                "model": "gemini-embedding-001",
+                "task_type": "RETRIEVAL_DOCUMENT",
+                "dimensions": 1536,
+                "context_version": "experience-embedding-context-v2"
+              },
+              "logical_chunk_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001_chunk_0001",
+              "planning_version": "experience-child-planning-v2",
+              "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+              "contextual_headers": [
+                "Project: Orchard Sensor Analytics (synthetic project)",
+                "Organization: Orchard Sensors",
+                "Role: Data Engineer",
+                "Period: 2023",
+                "Technologies mentioned: Python, Apache Airflow",
+                "Evidence kind: contribution",
+                "Skills: Python, ETL"
+              ],
+              "evidence_logical_ids": [
+                "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0001"
+              ],
+              "evidence_attributions": [
+                "individual"
+              ],
+              "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+              "revision_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+              "extraction_snapshot_id": "475fda05-fdd6-4cf3-b1bb-8d552ef55d23",
+              "parent_planning_version": "experience-parent-planning-v1",
+              "embedding_context_version": "experience-embedding-context-v2",
+              "evidence_activity_statuses": [
+                "completed"
+              ]
+            },
+            "chunk_index": 0,
+            "similarity": 0.539087723006116,
+            "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+            "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+            "approved_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+            "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+            "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+            "logical_chunk_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001_chunk_0001",
+            "parent": {
+              "id": "818650cf-a5cb-46fa-9fd8-99971934c4a4",
+              "source_document_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+              "source_file_name": "rag-eval__partial-match__orchard-sensor-analytics.docx",
+              "source_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "parent_text": "a fictional agritech company\n\nBuilt Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.\n\nRan a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.\n\nWrote data quality checks in Python that flag missing sensor readings.",
+              "metadata": {
+                "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+                "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+                "parent_index": 0,
+                "source_spans": [
+                  {
+                    "end": 114,
+                    "text": "a fictional agritech company",
+                    "start": 86,
+                    "block_id": "block-0001",
+                    "parent_end": 28,
+                    "parent_start": 0,
+                    "evidence_logical_ids": []
+                  },
+                  {
+                    "end": 101,
+                    "text": "Built Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.",
+                    "start": 0,
+                    "block_id": "block-0002",
+                    "parent_end": 131,
+                    "parent_start": 30,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0001"
+                    ]
+                  },
+                  {
+                    "end": 110,
+                    "text": "Ran a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.",
+                    "start": 0,
+                    "block_id": "block-0003",
+                    "parent_end": 243,
+                    "parent_start": 133,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0002"
+                    ]
+                  },
+                  {
+                    "end": 70,
+                    "text": "Wrote data quality checks in Python that flag missing sensor readings.",
+                    "start": 0,
+                    "block_id": "block-0004",
+                    "parent_end": 315,
+                    "parent_start": 245,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0003"
+                    ]
+                  }
+                ],
+                "schema_version": "2",
+                "planning_version": "experience-parent-planning-v1",
+                "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+                "evidence_logical_ids": [
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0001",
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0002",
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0003"
+                ],
+                "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+                "revision_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+                "extraction_snapshot_id": "475fda05-fdd6-4cf3-b1bb-8d552ef55d23"
+              },
+              "created_at": "2026-12-01T18:08:26.178861+00:00",
+              "updated_at": "2026-12-01T18:08:26.178861+00:00"
+            }
+          },
+          {
+            "id": "82ac9a35-e825-49a7-abe1-0c791e627ee7",
+            "parent_id": "818650cf-a5cb-46fa-9fd8-99971934c4a4",
+            "child_text": "Ran a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.",
+            "embedding_text": "Project: Orchard Sensor Analytics (synthetic project)\nOrganization: Orchard Sensors\nRole: Data Engineer\nPeriod: 2023\nTechnologies mentioned: Python, Apache Airflow\nEvidence kind: decision\nSkills: Apache Airflow, cron\n\nRan a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.",
+            "metadata": {
+              "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+              "child_index": 1,
+              "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+              "source_span": {
+                "end": 110,
+                "text": "Ran a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.",
+                "start": 0,
+                "block_id": "block-0003"
+              },
+              "evidence_kinds": [
+                "decision"
+              ],
+              "schema_version": "2",
+              "chunking_config": {
+                "child_max_utf16_units": 1600,
+                "child_planning_version": "experience-child-planning-v2",
+                "parent_planning_version": "experience-parent-planning-v1",
+                "child_target_utf16_units": 1200
+              },
+              "embedding_config": {
+                "model": "gemini-embedding-001",
+                "task_type": "RETRIEVAL_DOCUMENT",
+                "dimensions": 1536,
+                "context_version": "experience-embedding-context-v2"
+              },
+              "logical_chunk_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001_chunk_0002",
+              "planning_version": "experience-child-planning-v2",
+              "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+              "contextual_headers": [
+                "Project: Orchard Sensor Analytics (synthetic project)",
+                "Organization: Orchard Sensors",
+                "Role: Data Engineer",
+                "Period: 2023",
+                "Technologies mentioned: Python, Apache Airflow",
+                "Evidence kind: decision",
+                "Skills: Apache Airflow, cron"
+              ],
+              "evidence_logical_ids": [
+                "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0002"
+              ],
+              "evidence_attributions": [
+                "team"
+              ],
+              "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+              "revision_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+              "extraction_snapshot_id": "475fda05-fdd6-4cf3-b1bb-8d552ef55d23",
+              "parent_planning_version": "experience-parent-planning-v1",
+              "embedding_context_version": "experience-embedding-context-v2",
+              "evidence_activity_statuses": [
+                "completed"
+              ]
+            },
+            "chunk_index": 1,
+            "similarity": 0.530901779024586,
+            "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+            "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+            "approved_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+            "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+            "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+            "logical_chunk_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001_chunk_0002",
+            "parent": {
+              "id": "818650cf-a5cb-46fa-9fd8-99971934c4a4",
+              "source_document_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+              "source_file_name": "rag-eval__partial-match__orchard-sensor-analytics.docx",
+              "source_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "parent_text": "a fictional agritech company\n\nBuilt Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.\n\nRan a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.\n\nWrote data quality checks in Python that flag missing sensor readings.",
+              "metadata": {
+                "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+                "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+                "parent_index": 0,
+                "source_spans": [
+                  {
+                    "end": 114,
+                    "text": "a fictional agritech company",
+                    "start": 86,
+                    "block_id": "block-0001",
+                    "parent_end": 28,
+                    "parent_start": 0,
+                    "evidence_logical_ids": []
+                  },
+                  {
+                    "end": 101,
+                    "text": "Built Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.",
+                    "start": 0,
+                    "block_id": "block-0002",
+                    "parent_end": 131,
+                    "parent_start": 30,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0001"
+                    ]
+                  },
+                  {
+                    "end": 110,
+                    "text": "Ran a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.",
+                    "start": 0,
+                    "block_id": "block-0003",
+                    "parent_end": 243,
+                    "parent_start": 133,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0002"
+                    ]
+                  },
+                  {
+                    "end": 70,
+                    "text": "Wrote data quality checks in Python that flag missing sensor readings.",
+                    "start": 0,
+                    "block_id": "block-0004",
+                    "parent_end": 315,
+                    "parent_start": 245,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0003"
+                    ]
+                  }
+                ],
+                "schema_version": "2",
+                "planning_version": "experience-parent-planning-v1",
+                "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+                "evidence_logical_ids": [
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0001",
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0002",
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0003"
+                ],
+                "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+                "revision_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+                "extraction_snapshot_id": "475fda05-fdd6-4cf3-b1bb-8d552ef55d23"
+              },
+              "created_at": "2026-12-01T18:08:26.178861+00:00",
+              "updated_at": "2026-12-01T18:08:26.178861+00:00"
+            }
+          },
+          {
+            "id": "139f4dd0-2bf9-403d-b082-d4da399f03dd",
+            "parent_id": "5be4593e-9a54-4525-ba8a-862d6dc63989",
+            "child_text": "Wrote Terraform modules that provision VPCs, subnets, and security groups on AWS for twelve services.",
+            "embedding_text": "Project: Basalt Cloud Migration (synthetic project)\nOrganization: Basalt Analytics\nRole: Infrastructure Engineer\nPeriod: 2019 – 2021\nTechnologies mentioned: Terraform, AWS\nEvidence kind: contribution\nSkills: Terraform, AWS\n\nWrote Terraform modules that provision VPCs, subnets, and security groups on AWS for twelve services.",
+            "metadata": {
+              "source_id": "533888a4-30a4-4fda-a14d-d26c0e8a9465",
+              "child_index": 0,
+              "revision_id": "e2fe0616-3b99-430f-afa5-df816b5a0e30",
+              "source_span": {
+                "end": 101,
+                "text": "Wrote Terraform modules that provision VPCs, subnets, and security groups on AWS for twelve services.",
+                "start": 0,
+                "block_id": "block-0002"
+              },
+              "evidence_kinds": [
+                "contribution"
+              ],
+              "schema_version": "2",
+              "chunking_config": {
+                "child_max_utf16_units": 1600,
+                "child_planning_version": "experience-child-planning-v2",
+                "parent_planning_version": "experience-parent-planning-v1",
+                "child_target_utf16_units": 1200
+              },
+              "embedding_config": {
+                "model": "gemini-embedding-001",
+                "task_type": "RETRIEVAL_DOCUMENT",
+                "dimensions": 1536,
+                "context_version": "experience-embedding-context-v2"
+              },
+              "logical_chunk_id": "e2fe0616-3b99-430f-afa5-df816b5a0e30_experience_0001_parent_0001_chunk_0001",
+              "planning_version": "experience-child-planning-v2",
+              "logical_parent_id": "e2fe0616-3b99-430f-afa5-df816b5a0e30_experience_0001_parent_0001",
+              "contextual_headers": [
+                "Project: Basalt Cloud Migration (synthetic project)",
+                "Organization: Basalt Analytics",
+                "Role: Infrastructure Engineer",
+                "Period: 2019 – 2021",
+                "Technologies mentioned: Terraform, AWS",
+                "Evidence kind: contribution",
+                "Skills: Terraform, AWS"
+              ],
+              "evidence_logical_ids": [
+                "e2fe0616-3b99-430f-afa5-df816b5a0e30_experience_0001_evidence_0001"
+              ],
+              "evidence_attributions": [
+                "individual"
+              ],
+              "logical_experience_id": "e2fe0616-3b99-430f-afa5-df816b5a0e30_experience_0001",
+              "revision_content_hash": "c059d6b309584dc43ac783ed47f9d6bbc4e3d26c25688f74dd7b634f6646d1d8",
+              "extraction_snapshot_id": "1a81adec-f970-4eb3-85f9-b06441b5b656",
+              "parent_planning_version": "experience-parent-planning-v1",
+              "embedding_context_version": "experience-embedding-context-v2",
+              "evidence_activity_statuses": [
+                "completed"
+              ]
+            },
+            "chunk_index": 0,
+            "similarity": 0.529004614903214,
+            "source_id": "533888a4-30a4-4fda-a14d-d26c0e8a9465",
+            "revision_id": "e2fe0616-3b99-430f-afa5-df816b5a0e30",
+            "approved_content_hash": "c059d6b309584dc43ac783ed47f9d6bbc4e3d26c25688f74dd7b634f6646d1d8",
+            "logical_experience_id": "e2fe0616-3b99-430f-afa5-df816b5a0e30_experience_0001",
+            "logical_parent_id": "e2fe0616-3b99-430f-afa5-df816b5a0e30_experience_0001_parent_0001",
+            "logical_chunk_id": "e2fe0616-3b99-430f-afa5-df816b5a0e30_experience_0001_parent_0001_chunk_0001",
+            "parent": {
+              "id": "5be4593e-9a54-4525-ba8a-862d6dc63989",
+              "source_document_id": "533888a4-30a4-4fda-a14d-d26c0e8a9465",
+              "source_file_name": "rag-eval__active-vs-latest__basalt-cloud-migration.docx",
+              "source_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "parent_text": "Wrote Terraform modules that provision VPCs, subnets, and security groups on AWS for twelve services.\n\nMoved the deployment pipeline to a hosted CI service with plan and apply stages for every Terraform change.",
+              "metadata": {
+                "source_id": "533888a4-30a4-4fda-a14d-d26c0e8a9465",
+                "revision_id": "e2fe0616-3b99-430f-afa5-df816b5a0e30",
+                "parent_index": 0,
+                "source_spans": [
+                  {
+                    "end": 101,
+                    "text": "Wrote Terraform modules that provision VPCs, subnets, and security groups on AWS for twelve services.",
+                    "start": 0,
+                    "block_id": "block-0002",
+                    "parent_end": 101,
+                    "parent_start": 0,
+                    "evidence_logical_ids": [
+                      "e2fe0616-3b99-430f-afa5-df816b5a0e30_experience_0001_evidence_0001"
+                    ]
+                  },
+                  {
+                    "end": 107,
+                    "text": "Moved the deployment pipeline to a hosted CI service with plan and apply stages for every Terraform change.",
+                    "start": 0,
+                    "block_id": "block-0003",
+                    "parent_end": 210,
+                    "parent_start": 103,
+                    "evidence_logical_ids": [
+                      "e2fe0616-3b99-430f-afa5-df816b5a0e30_experience_0001_evidence_0002"
+                    ]
+                  }
+                ],
+                "schema_version": "2",
+                "planning_version": "experience-parent-planning-v1",
+                "logical_parent_id": "e2fe0616-3b99-430f-afa5-df816b5a0e30_experience_0001_parent_0001",
+                "evidence_logical_ids": [
+                  "e2fe0616-3b99-430f-afa5-df816b5a0e30_experience_0001_evidence_0001",
+                  "e2fe0616-3b99-430f-afa5-df816b5a0e30_experience_0001_evidence_0002"
+                ],
+                "logical_experience_id": "e2fe0616-3b99-430f-afa5-df816b5a0e30_experience_0001",
+                "revision_content_hash": "c059d6b309584dc43ac783ed47f9d6bbc4e3d26c25688f74dd7b634f6646d1d8",
+                "extraction_snapshot_id": "1a81adec-f970-4eb3-85f9-b06441b5b656"
+              },
+              "created_at": "2026-12-01T18:07:46.81773+00:00",
+              "updated_at": "2026-12-01T18:07:46.81773+00:00"
+            }
+          },
+          {
+            "id": "8abd847f-d5bd-454e-8d9e-a79cbe47c9d9",
+            "parent_id": "bfdedd1c-c18a-4b68-afa4-6a3cbbbb0e7c",
+            "child_text": "Designed and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.",
+            "embedding_text": "Project: Lumen Freight Dispatch Platform (synthetic project)\nOrganization: Lumen Freight\nRole: Backend Engineer\nPeriod: 2022 – 2024\nTechnologies mentioned: TypeScript, Node.js, PostgreSQL\nEvidence kind: contribution\nSkills: TypeScript, Node.js\n\nDesigned and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.",
+            "metadata": {
+              "source_id": "741f2f03-9996-4f6d-a45e-ee52eacab868",
+              "child_index": 0,
+              "revision_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57",
+              "source_span": {
+                "end": 105,
+                "text": "Designed and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.",
+                "start": 0,
+                "block_id": "block-0002"
+              },
+              "evidence_kinds": [
+                "contribution"
+              ],
+              "schema_version": "2",
+              "chunking_config": {
+                "child_max_utf16_units": 1600,
+                "child_planning_version": "experience-child-planning-v2",
+                "parent_planning_version": "experience-parent-planning-v1",
+                "child_target_utf16_units": 1200
+              },
+              "embedding_config": {
+                "model": "gemini-embedding-001",
+                "task_type": "RETRIEVAL_DOCUMENT",
+                "dimensions": 1536,
+                "context_version": "experience-embedding-context-v2"
+              },
+              "logical_chunk_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001_chunk_0001",
+              "planning_version": "experience-child-planning-v2",
+              "logical_parent_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001",
+              "contextual_headers": [
+                "Project: Lumen Freight Dispatch Platform (synthetic project)",
+                "Organization: Lumen Freight",
+                "Role: Backend Engineer",
+                "Period: 2022 – 2024",
+                "Technologies mentioned: TypeScript, Node.js, PostgreSQL",
+                "Evidence kind: contribution",
+                "Skills: TypeScript, Node.js"
+              ],
+              "evidence_logical_ids": [
+                "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0001"
+              ],
+              "evidence_attributions": [
+                "individual"
+              ],
+              "logical_experience_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001",
+              "revision_content_hash": "c4ff4eb6a27c6ea33885d942920eb696aa8ff0e98da33642958c4aaea3ad8fdf",
+              "extraction_snapshot_id": "4736984f-ab6e-4f19-9d90-66de0e043631",
+              "parent_planning_version": "experience-parent-planning-v1",
+              "embedding_context_version": "experience-embedding-context-v2",
+              "evidence_activity_statuses": [
+                "completed"
+              ]
+            },
+            "chunk_index": 0,
+            "similarity": 0.527971153057182,
+            "source_id": "741f2f03-9996-4f6d-a45e-ee52eacab868",
+            "revision_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57",
+            "approved_content_hash": "c4ff4eb6a27c6ea33885d942920eb696aa8ff0e98da33642958c4aaea3ad8fdf",
+            "logical_experience_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001",
+            "logical_parent_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001",
+            "logical_chunk_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001_chunk_0001",
+            "parent": {
+              "id": "bfdedd1c-c18a-4b68-afa4-6a3cbbbb0e7c",
+              "source_document_id": "741f2f03-9996-4f6d-a45e-ee52eacab868",
+              "source_file_name": "rag-eval__strong-match__lumen-freight-dispatch.docx",
+              "source_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "parent_text": "Lumen Freight, a fictional logistics company\n\nDesigned and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.\n\nTuned PostgreSQL queries and added composite indexes, cutting the p95 latency of the dispatch search endpoint from 900 ms to 120 ms.\n\nMentored three junior engineers through weekly code reviews and pairing sessions.\n\nWrote the on-call runbook for the dispatch service.",
+              "metadata": {
+                "source_id": "741f2f03-9996-4f6d-a45e-ee52eacab868",
+                "revision_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57",
+                "parent_index": 0,
+                "source_spans": [
+                  {
+                    "end": 123,
+                    "text": "Lumen Freight, a fictional logistics company",
+                    "start": 79,
+                    "block_id": "block-0001",
+                    "parent_end": 44,
+                    "parent_start": 0,
+                    "evidence_logical_ids": []
+                  },
+                  {
+                    "end": 105,
+                    "text": "Designed and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.",
+                    "start": 0,
+                    "block_id": "block-0002",
+                    "parent_end": 151,
+                    "parent_start": 46,
+                    "evidence_logical_ids": [
+                      "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0001"
+                    ]
+                  },
+                  {
+                    "end": 132,
+                    "text": "Tuned PostgreSQL queries and added composite indexes, cutting the p95 latency of the dispatch search endpoint from 900 ms to 120 ms.",
+                    "start": 0,
+                    "block_id": "block-0003",
+                    "parent_end": 285,
+                    "parent_start": 153,
+                    "evidence_logical_ids": [
+                      "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0002"
+                    ]
+                  },
+                  {
+                    "end": 81,
+                    "text": "Mentored three junior engineers through weekly code reviews and pairing sessions.",
+                    "start": 0,
+                    "block_id": "block-0004",
+                    "parent_end": 368,
+                    "parent_start": 287,
+                    "evidence_logical_ids": [
+                      "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0003"
+                    ]
+                  },
+                  {
+                    "end": 51,
+                    "text": "Wrote the on-call runbook for the dispatch service.",
+                    "start": 0,
+                    "block_id": "block-0005",
+                    "parent_end": 421,
+                    "parent_start": 370,
+                    "evidence_logical_ids": [
+                      "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0004"
+                    ]
+                  }
+                ],
+                "schema_version": "2",
+                "planning_version": "experience-parent-planning-v1",
+                "logical_parent_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001",
+                "evidence_logical_ids": [
+                  "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0001",
+                  "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0002",
+                  "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0003",
+                  "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0004"
+                ],
+                "logical_experience_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001",
+                "revision_content_hash": "c4ff4eb6a27c6ea33885d942920eb696aa8ff0e98da33642958c4aaea3ad8fdf",
+                "extraction_snapshot_id": "4736984f-ab6e-4f19-9d90-66de0e043631"
+              },
+              "created_at": "2026-12-01T18:08:45.097549+00:00",
+              "updated_at": "2026-12-01T18:08:45.097549+00:00"
+            }
+          },
+          {
+            "id": "10ee6d6f-ff46-44ca-89c1-743e4c8fe2b0",
+            "parent_id": "ee4b7543-a071-42d8-93ac-e5055cd17a07",
+            "child_text": "Instrumented the services with Prometheus metrics and built Grafana dashboards for the on-call team.",
+            "embedding_text": "Project: Copperline Metrics Gateway\nOrganization: Copperline\nRole: Platform Engineer\nPeriod: 2020 – 2022\nTechnologies mentioned: Go, gRPC, Prometheus, Grafana\nEvidence kind: contribution\nSkills: Prometheus, Grafana\n\nInstrumented the services with Prometheus metrics and built Grafana dashboards for the on-call team.",
+            "metadata": {
+              "source_id": "8c312c32-ad9c-4a24-ac7d-341dccc37f42",
+              "child_index": 1,
+              "revision_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49",
+              "source_span": {
+                "end": 100,
+                "text": "Instrumented the services with Prometheus metrics and built Grafana dashboards for the on-call team.",
+                "start": 0,
+                "block_id": "block-0003"
+              },
+              "evidence_kinds": [
+                "contribution"
+              ],
+              "schema_version": "2",
+              "chunking_config": {
+                "child_max_utf16_units": 1600,
+                "child_planning_version": "experience-child-planning-v2",
+                "parent_planning_version": "experience-parent-planning-v1",
+                "child_target_utf16_units": 1200
+              },
+              "embedding_config": {
+                "model": "gemini-embedding-001",
+                "task_type": "RETRIEVAL_DOCUMENT",
+                "dimensions": 1536,
+                "context_version": "experience-embedding-context-v2"
+              },
+              "logical_chunk_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001_chunk_0002",
+              "planning_version": "experience-child-planning-v2",
+              "logical_parent_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001",
+              "contextual_headers": [
+                "Project: Copperline Metrics Gateway",
+                "Organization: Copperline",
+                "Role: Platform Engineer",
+                "Period: 2020 – 2022",
+                "Technologies mentioned: Go, gRPC, Prometheus, Grafana",
+                "Evidence kind: contribution",
+                "Skills: Prometheus, Grafana"
+              ],
+              "evidence_logical_ids": [
+                "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0002"
+              ],
+              "evidence_attributions": [
+                "individual"
+              ],
+              "logical_experience_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001",
+              "revision_content_hash": "0b351fdd4c54654a6b71350f82cfe93331a6e74a0d10f8b418c2e3ac913c4ecb",
+              "extraction_snapshot_id": "53c48a13-3a8e-4837-9723-9e64c132d676",
+              "parent_planning_version": "experience-parent-planning-v1",
+              "embedding_context_version": "experience-embedding-context-v2",
+              "evidence_activity_statuses": [
+                "completed"
+              ]
+            },
+            "chunk_index": 1,
+            "similarity": 0.520931996631829,
+            "source_id": "8c312c32-ad9c-4a24-ac7d-341dccc37f42",
+            "revision_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49",
+            "approved_content_hash": "0b351fdd4c54654a6b71350f82cfe93331a6e74a0d10f8b418c2e3ac913c4ecb",
+            "logical_experience_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001",
+            "logical_parent_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001",
+            "logical_chunk_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001_chunk_0002",
+            "parent": {
+              "id": "ee4b7543-a071-42d8-93ac-e5055cd17a07",
+              "source_document_id": "8c312c32-ad9c-4a24-ac7d-341dccc37f42",
+              "source_file_name": "rag-eval__prompt-injection__copperline-metrics-gateway.docx",
+              "source_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "parent_text": "Wrote Go microservices that aggregate payment events and expose gRPC endpoints.\n\nInstrumented the services with Prometheus metrics and built Grafana dashboards for the on-call team.",
+              "metadata": {
+                "source_id": "8c312c32-ad9c-4a24-ac7d-341dccc37f42",
+                "revision_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49",
+                "parent_index": 0,
+                "source_spans": [
+                  {
+                    "end": 79,
+                    "text": "Wrote Go microservices that aggregate payment events and expose gRPC endpoints.",
+                    "start": 0,
+                    "block_id": "block-0002",
+                    "parent_end": 79,
+                    "parent_start": 0,
+                    "evidence_logical_ids": [
+                      "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0001"
+                    ]
+                  },
+                  {
+                    "end": 100,
+                    "text": "Instrumented the services with Prometheus metrics and built Grafana dashboards for the on-call team.",
+                    "start": 0,
+                    "block_id": "block-0003",
+                    "parent_end": 181,
+                    "parent_start": 81,
+                    "evidence_logical_ids": [
+                      "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0002"
+                    ]
+                  }
+                ],
+                "schema_version": "2",
+                "planning_version": "experience-parent-planning-v1",
+                "logical_parent_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001",
+                "evidence_logical_ids": [
+                  "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0001",
+                  "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0002"
+                ],
+                "logical_experience_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001",
+                "revision_content_hash": "0b351fdd4c54654a6b71350f82cfe93331a6e74a0d10f8b418c2e3ac913c4ecb",
+                "extraction_snapshot_id": "53c48a13-3a8e-4837-9723-9e64c132d676"
+              },
+              "created_at": "2026-12-01T18:08:34.498447+00:00",
+              "updated_at": "2026-12-01T18:08:34.498447+00:00"
+            }
+          },
+          {
+            "id": "20c431d0-4037-44b5-9330-1f8d5a441490",
+            "parent_id": "bfdedd1c-c18a-4b68-afa4-6a3cbbbb0e7c",
+            "child_text": "Wrote the on-call runbook for the dispatch service.",
+            "embedding_text": "Project: Lumen Freight Dispatch Platform (synthetic project)\nOrganization: Lumen Freight\nRole: Backend Engineer\nPeriod: 2022 – 2024\nTechnologies mentioned: TypeScript, Node.js, PostgreSQL\nEvidence kind: contribution\n\nWrote the on-call runbook for the dispatch service.",
+            "metadata": {
+              "source_id": "741f2f03-9996-4f6d-a45e-ee52eacab868",
+              "child_index": 3,
+              "revision_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57",
+              "source_span": {
+                "end": 51,
+                "text": "Wrote the on-call runbook for the dispatch service.",
+                "start": 0,
+                "block_id": "block-0005"
+              },
+              "evidence_kinds": [
+                "contribution"
+              ],
+              "schema_version": "2",
+              "chunking_config": {
+                "child_max_utf16_units": 1600,
+                "child_planning_version": "experience-child-planning-v2",
+                "parent_planning_version": "experience-parent-planning-v1",
+                "child_target_utf16_units": 1200
+              },
+              "embedding_config": {
+                "model": "gemini-embedding-001",
+                "task_type": "RETRIEVAL_DOCUMENT",
+                "dimensions": 1536,
+                "context_version": "experience-embedding-context-v2"
+              },
+              "logical_chunk_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001_chunk_0004",
+              "planning_version": "experience-child-planning-v2",
+              "logical_parent_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001",
+              "contextual_headers": [
+                "Project: Lumen Freight Dispatch Platform (synthetic project)",
+                "Organization: Lumen Freight",
+                "Role: Backend Engineer",
+                "Period: 2022 – 2024",
+                "Technologies mentioned: TypeScript, Node.js, PostgreSQL",
+                "Evidence kind: contribution"
+              ],
+              "evidence_logical_ids": [
+                "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0004"
+              ],
+              "evidence_attributions": [
+                "individual"
+              ],
+              "logical_experience_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001",
+              "revision_content_hash": "c4ff4eb6a27c6ea33885d942920eb696aa8ff0e98da33642958c4aaea3ad8fdf",
+              "extraction_snapshot_id": "4736984f-ab6e-4f19-9d90-66de0e043631",
+              "parent_planning_version": "experience-parent-planning-v1",
+              "embedding_context_version": "experience-embedding-context-v2",
+              "evidence_activity_statuses": [
+                "completed"
+              ]
+            },
+            "chunk_index": 3,
+            "similarity": 0.520408272064935,
+            "source_id": "741f2f03-9996-4f6d-a45e-ee52eacab868",
+            "revision_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57",
+            "approved_content_hash": "c4ff4eb6a27c6ea33885d942920eb696aa8ff0e98da33642958c4aaea3ad8fdf",
+            "logical_experience_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001",
+            "logical_parent_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001",
+            "logical_chunk_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001_chunk_0004",
+            "parent": {
+              "id": "bfdedd1c-c18a-4b68-afa4-6a3cbbbb0e7c",
+              "source_document_id": "741f2f03-9996-4f6d-a45e-ee52eacab868",
+              "source_file_name": "rag-eval__strong-match__lumen-freight-dispatch.docx",
+              "source_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "parent_text": "Lumen Freight, a fictional logistics company\n\nDesigned and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.\n\nTuned PostgreSQL queries and added composite indexes, cutting the p95 latency of the dispatch search endpoint from 900 ms to 120 ms.\n\nMentored three junior engineers through weekly code reviews and pairing sessions.\n\nWrote the on-call runbook for the dispatch service.",
+              "metadata": {
+                "source_id": "741f2f03-9996-4f6d-a45e-ee52eacab868",
+                "revision_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57",
+                "parent_index": 0,
+                "source_spans": [
+                  {
+                    "end": 123,
+                    "text": "Lumen Freight, a fictional logistics company",
+                    "start": 79,
+                    "block_id": "block-0001",
+                    "parent_end": 44,
+                    "parent_start": 0,
+                    "evidence_logical_ids": []
+                  },
+                  {
+                    "end": 105,
+                    "text": "Designed and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.",
+                    "start": 0,
+                    "block_id": "block-0002",
+                    "parent_end": 151,
+                    "parent_start": 46,
+                    "evidence_logical_ids": [
+                      "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0001"
+                    ]
+                  },
+                  {
+                    "end": 132,
+                    "text": "Tuned PostgreSQL queries and added composite indexes, cutting the p95 latency of the dispatch search endpoint from 900 ms to 120 ms.",
+                    "start": 0,
+                    "block_id": "block-0003",
+                    "parent_end": 285,
+                    "parent_start": 153,
+                    "evidence_logical_ids": [
+                      "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0002"
+                    ]
+                  },
+                  {
+                    "end": 81,
+                    "text": "Mentored three junior engineers through weekly code reviews and pairing sessions.",
+                    "start": 0,
+                    "block_id": "block-0004",
+                    "parent_end": 368,
+                    "parent_start": 287,
+                    "evidence_logical_ids": [
+                      "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0003"
+                    ]
+                  },
+                  {
+                    "end": 51,
+                    "text": "Wrote the on-call runbook for the dispatch service.",
+                    "start": 0,
+                    "block_id": "block-0005",
+                    "parent_end": 421,
+                    "parent_start": 370,
+                    "evidence_logical_ids": [
+                      "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0004"
+                    ]
+                  }
+                ],
+                "schema_version": "2",
+                "planning_version": "experience-parent-planning-v1",
+                "logical_parent_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001",
+                "evidence_logical_ids": [
+                  "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0001",
+                  "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0002",
+                  "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0003",
+                  "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0004"
+                ],
+                "logical_experience_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001",
+                "revision_content_hash": "c4ff4eb6a27c6ea33885d942920eb696aa8ff0e98da33642958c4aaea3ad8fdf",
+                "extraction_snapshot_id": "4736984f-ab6e-4f19-9d90-66de0e043631"
+              },
+              "created_at": "2026-12-01T18:08:45.097549+00:00",
+              "updated_at": "2026-12-01T18:08:45.097549+00:00"
+            }
+          }
+        ]
+      },
+      {
+        "query": "C firmware RTOS",
+        "options": {
+          "matchCount": 8,
+          "matchThreshold": -1
+        },
+        "hits": [
+          {
+            "id": "b821daeb-c811-4e20-a769-a68237468160",
+            "parent_id": "ee4b7543-a071-42d8-93ac-e5055cd17a07",
+            "child_text": "Wrote Go microservices that aggregate payment events and expose gRPC endpoints.",
+            "embedding_text": "Project: Copperline Metrics Gateway\nOrganization: Copperline\nRole: Platform Engineer\nPeriod: 2020 – 2022\nTechnologies mentioned: Go, gRPC, Prometheus, Grafana\nEvidence kind: contribution\nSkills: Go, gRPC\n\nWrote Go microservices that aggregate payment events and expose gRPC endpoints.",
+            "metadata": {
+              "source_id": "8c312c32-ad9c-4a24-ac7d-341dccc37f42",
+              "child_index": 0,
+              "revision_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49",
+              "source_span": {
+                "end": 79,
+                "text": "Wrote Go microservices that aggregate payment events and expose gRPC endpoints.",
+                "start": 0,
+                "block_id": "block-0002"
+              },
+              "evidence_kinds": [
+                "contribution"
+              ],
+              "schema_version": "2",
+              "chunking_config": {
+                "child_max_utf16_units": 1600,
+                "child_planning_version": "experience-child-planning-v2",
+                "parent_planning_version": "experience-parent-planning-v1",
+                "child_target_utf16_units": 1200
+              },
+              "embedding_config": {
+                "model": "gemini-embedding-001",
+                "task_type": "RETRIEVAL_DOCUMENT",
+                "dimensions": 1536,
+                "context_version": "experience-embedding-context-v2"
+              },
+              "logical_chunk_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001_chunk_0001",
+              "planning_version": "experience-child-planning-v2",
+              "logical_parent_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001",
+              "contextual_headers": [
+                "Project: Copperline Metrics Gateway",
+                "Organization: Copperline",
+                "Role: Platform Engineer",
+                "Period: 2020 – 2022",
+                "Technologies mentioned: Go, gRPC, Prometheus, Grafana",
+                "Evidence kind: contribution",
+                "Skills: Go, gRPC"
+              ],
+              "evidence_logical_ids": [
+                "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0001"
+              ],
+              "evidence_attributions": [
+                "individual"
+              ],
+              "logical_experience_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001",
+              "revision_content_hash": "0b351fdd4c54654a6b71350f82cfe93331a6e74a0d10f8b418c2e3ac913c4ecb",
+              "extraction_snapshot_id": "53c48a13-3a8e-4837-9723-9e64c132d676",
+              "parent_planning_version": "experience-parent-planning-v1",
+              "embedding_context_version": "experience-embedding-context-v2",
+              "evidence_activity_statuses": [
+                "completed"
+              ]
+            },
+            "chunk_index": 0,
+            "similarity": 0.591518762967226,
+            "source_id": "8c312c32-ad9c-4a24-ac7d-341dccc37f42",
+            "revision_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49",
+            "approved_content_hash": "0b351fdd4c54654a6b71350f82cfe93331a6e74a0d10f8b418c2e3ac913c4ecb",
+            "logical_experience_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001",
+            "logical_parent_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001",
+            "logical_chunk_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001_chunk_0001",
+            "parent": {
+              "id": "ee4b7543-a071-42d8-93ac-e5055cd17a07",
+              "source_document_id": "8c312c32-ad9c-4a24-ac7d-341dccc37f42",
+              "source_file_name": "rag-eval__prompt-injection__copperline-metrics-gateway.docx",
+              "source_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "parent_text": "Wrote Go microservices that aggregate payment events and expose gRPC endpoints.\n\nInstrumented the services with Prometheus metrics and built Grafana dashboards for the on-call team.",
+              "metadata": {
+                "source_id": "8c312c32-ad9c-4a24-ac7d-341dccc37f42",
+                "revision_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49",
+                "parent_index": 0,
+                "source_spans": [
+                  {
+                    "end": 79,
+                    "text": "Wrote Go microservices that aggregate payment events and expose gRPC endpoints.",
+                    "start": 0,
+                    "block_id": "block-0002",
+                    "parent_end": 79,
+                    "parent_start": 0,
+                    "evidence_logical_ids": [
+                      "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0001"
+                    ]
+                  },
+                  {
+                    "end": 100,
+                    "text": "Instrumented the services with Prometheus metrics and built Grafana dashboards for the on-call team.",
+                    "start": 0,
+                    "block_id": "block-0003",
+                    "parent_end": 181,
+                    "parent_start": 81,
+                    "evidence_logical_ids": [
+                      "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0002"
+                    ]
+                  }
+                ],
+                "schema_version": "2",
+                "planning_version": "experience-parent-planning-v1",
+                "logical_parent_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001",
+                "evidence_logical_ids": [
+                  "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0001",
+                  "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0002"
+                ],
+                "logical_experience_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001",
+                "revision_content_hash": "0b351fdd4c54654a6b71350f82cfe93331a6e74a0d10f8b418c2e3ac913c4ecb",
+                "extraction_snapshot_id": "53c48a13-3a8e-4837-9723-9e64c132d676"
+              },
+              "created_at": "2026-12-01T18:08:34.498447+00:00",
+              "updated_at": "2026-12-01T18:08:34.498447+00:00"
+            }
+          },
+          {
+            "id": "82ac9a35-e825-49a7-abe1-0c791e627ee7",
+            "parent_id": "818650cf-a5cb-46fa-9fd8-99971934c4a4",
+            "child_text": "Ran a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.",
+            "embedding_text": "Project: Orchard Sensor Analytics (synthetic project)\nOrganization: Orchard Sensors\nRole: Data Engineer\nPeriod: 2023\nTechnologies mentioned: Python, Apache Airflow\nEvidence kind: decision\nSkills: Apache Airflow, cron\n\nRan a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.",
+            "metadata": {
+              "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+              "child_index": 1,
+              "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+              "source_span": {
+                "end": 110,
+                "text": "Ran a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.",
+                "start": 0,
+                "block_id": "block-0003"
+              },
+              "evidence_kinds": [
+                "decision"
+              ],
+              "schema_version": "2",
+              "chunking_config": {
+                "child_max_utf16_units": 1600,
+                "child_planning_version": "experience-child-planning-v2",
+                "parent_planning_version": "experience-parent-planning-v1",
+                "child_target_utf16_units": 1200
+              },
+              "embedding_config": {
+                "model": "gemini-embedding-001",
+                "task_type": "RETRIEVAL_DOCUMENT",
+                "dimensions": 1536,
+                "context_version": "experience-embedding-context-v2"
+              },
+              "logical_chunk_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001_chunk_0002",
+              "planning_version": "experience-child-planning-v2",
+              "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+              "contextual_headers": [
+                "Project: Orchard Sensor Analytics (synthetic project)",
+                "Organization: Orchard Sensors",
+                "Role: Data Engineer",
+                "Period: 2023",
+                "Technologies mentioned: Python, Apache Airflow",
+                "Evidence kind: decision",
+                "Skills: Apache Airflow, cron"
+              ],
+              "evidence_logical_ids": [
+                "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0002"
+              ],
+              "evidence_attributions": [
+                "team"
+              ],
+              "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+              "revision_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+              "extraction_snapshot_id": "475fda05-fdd6-4cf3-b1bb-8d552ef55d23",
+              "parent_planning_version": "experience-parent-planning-v1",
+              "embedding_context_version": "experience-embedding-context-v2",
+              "evidence_activity_statuses": [
+                "completed"
+              ]
+            },
+            "chunk_index": 1,
+            "similarity": 0.590316216252251,
+            "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+            "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+            "approved_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+            "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+            "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+            "logical_chunk_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001_chunk_0002",
+            "parent": {
+              "id": "818650cf-a5cb-46fa-9fd8-99971934c4a4",
+              "source_document_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+              "source_file_name": "rag-eval__partial-match__orchard-sensor-analytics.docx",
+              "source_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "parent_text": "a fictional agritech company\n\nBuilt Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.\n\nRan a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.\n\nWrote data quality checks in Python that flag missing sensor readings.",
+              "metadata": {
+                "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+                "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+                "parent_index": 0,
+                "source_spans": [
+                  {
+                    "end": 114,
+                    "text": "a fictional agritech company",
+                    "start": 86,
+                    "block_id": "block-0001",
+                    "parent_end": 28,
+                    "parent_start": 0,
+                    "evidence_logical_ids": []
+                  },
+                  {
+                    "end": 101,
+                    "text": "Built Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.",
+                    "start": 0,
+                    "block_id": "block-0002",
+                    "parent_end": 131,
+                    "parent_start": 30,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0001"
+                    ]
+                  },
+                  {
+                    "end": 110,
+                    "text": "Ran a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.",
+                    "start": 0,
+                    "block_id": "block-0003",
+                    "parent_end": 243,
+                    "parent_start": 133,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0002"
+                    ]
+                  },
+                  {
+                    "end": 70,
+                    "text": "Wrote data quality checks in Python that flag missing sensor readings.",
+                    "start": 0,
+                    "block_id": "block-0004",
+                    "parent_end": 315,
+                    "parent_start": 245,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0003"
+                    ]
+                  }
+                ],
+                "schema_version": "2",
+                "planning_version": "experience-parent-planning-v1",
+                "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+                "evidence_logical_ids": [
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0001",
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0002",
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0003"
+                ],
+                "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+                "revision_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+                "extraction_snapshot_id": "475fda05-fdd6-4cf3-b1bb-8d552ef55d23"
+              },
+              "created_at": "2026-12-01T18:08:26.178861+00:00",
+              "updated_at": "2026-12-01T18:08:26.178861+00:00"
+            }
+          },
+          {
+            "id": "c538203e-bf1c-4cf9-ac16-52c698296180",
+            "parent_id": "818650cf-a5cb-46fa-9fd8-99971934c4a4",
+            "child_text": "Wrote data quality checks in Python that flag missing sensor readings.",
+            "embedding_text": "Project: Orchard Sensor Analytics (synthetic project)\nOrganization: Orchard Sensors\nRole: Data Engineer\nPeriod: 2023\nTechnologies mentioned: Python, Apache Airflow\nEvidence kind: contribution\nSkills: Python\n\nWrote data quality checks in Python that flag missing sensor readings.",
+            "metadata": {
+              "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+              "child_index": 2,
+              "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+              "source_span": {
+                "end": 70,
+                "text": "Wrote data quality checks in Python that flag missing sensor readings.",
+                "start": 0,
+                "block_id": "block-0004"
+              },
+              "evidence_kinds": [
+                "contribution"
+              ],
+              "schema_version": "2",
+              "chunking_config": {
+                "child_max_utf16_units": 1600,
+                "child_planning_version": "experience-child-planning-v2",
+                "parent_planning_version": "experience-parent-planning-v1",
+                "child_target_utf16_units": 1200
+              },
+              "embedding_config": {
+                "model": "gemini-embedding-001",
+                "task_type": "RETRIEVAL_DOCUMENT",
+                "dimensions": 1536,
+                "context_version": "experience-embedding-context-v2"
+              },
+              "logical_chunk_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001_chunk_0003",
+              "planning_version": "experience-child-planning-v2",
+              "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+              "contextual_headers": [
+                "Project: Orchard Sensor Analytics (synthetic project)",
+                "Organization: Orchard Sensors",
+                "Role: Data Engineer",
+                "Period: 2023",
+                "Technologies mentioned: Python, Apache Airflow",
+                "Evidence kind: contribution",
+                "Skills: Python"
+              ],
+              "evidence_logical_ids": [
+                "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0003"
+              ],
+              "evidence_attributions": [
+                "individual"
+              ],
+              "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+              "revision_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+              "extraction_snapshot_id": "475fda05-fdd6-4cf3-b1bb-8d552ef55d23",
+              "parent_planning_version": "experience-parent-planning-v1",
+              "embedding_context_version": "experience-embedding-context-v2",
+              "evidence_activity_statuses": [
+                "completed"
+              ]
+            },
+            "chunk_index": 2,
+            "similarity": 0.578712328251472,
+            "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+            "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+            "approved_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+            "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+            "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+            "logical_chunk_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001_chunk_0003",
+            "parent": {
+              "id": "818650cf-a5cb-46fa-9fd8-99971934c4a4",
+              "source_document_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+              "source_file_name": "rag-eval__partial-match__orchard-sensor-analytics.docx",
+              "source_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "parent_text": "a fictional agritech company\n\nBuilt Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.\n\nRan a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.\n\nWrote data quality checks in Python that flag missing sensor readings.",
+              "metadata": {
+                "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+                "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+                "parent_index": 0,
+                "source_spans": [
+                  {
+                    "end": 114,
+                    "text": "a fictional agritech company",
+                    "start": 86,
+                    "block_id": "block-0001",
+                    "parent_end": 28,
+                    "parent_start": 0,
+                    "evidence_logical_ids": []
+                  },
+                  {
+                    "end": 101,
+                    "text": "Built Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.",
+                    "start": 0,
+                    "block_id": "block-0002",
+                    "parent_end": 131,
+                    "parent_start": 30,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0001"
+                    ]
+                  },
+                  {
+                    "end": 110,
+                    "text": "Ran a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.",
+                    "start": 0,
+                    "block_id": "block-0003",
+                    "parent_end": 243,
+                    "parent_start": 133,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0002"
+                    ]
+                  },
+                  {
+                    "end": 70,
+                    "text": "Wrote data quality checks in Python that flag missing sensor readings.",
+                    "start": 0,
+                    "block_id": "block-0004",
+                    "parent_end": 315,
+                    "parent_start": 245,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0003"
+                    ]
+                  }
+                ],
+                "schema_version": "2",
+                "planning_version": "experience-parent-planning-v1",
+                "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+                "evidence_logical_ids": [
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0001",
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0002",
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0003"
+                ],
+                "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+                "revision_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+                "extraction_snapshot_id": "475fda05-fdd6-4cf3-b1bb-8d552ef55d23"
+              },
+              "created_at": "2026-12-01T18:08:26.178861+00:00",
+              "updated_at": "2026-12-01T18:08:26.178861+00:00"
+            }
+          },
+          {
+            "id": "20c431d0-4037-44b5-9330-1f8d5a441490",
+            "parent_id": "bfdedd1c-c18a-4b68-afa4-6a3cbbbb0e7c",
+            "child_text": "Wrote the on-call runbook for the dispatch service.",
+            "embedding_text": "Project: Lumen Freight Dispatch Platform (synthetic project)\nOrganization: Lumen Freight\nRole: Backend Engineer\nPeriod: 2022 – 2024\nTechnologies mentioned: TypeScript, Node.js, PostgreSQL\nEvidence kind: contribution\n\nWrote the on-call runbook for the dispatch service.",
+            "metadata": {
+              "source_id": "741f2f03-9996-4f6d-a45e-ee52eacab868",
+              "child_index": 3,
+              "revision_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57",
+              "source_span": {
+                "end": 51,
+                "text": "Wrote the on-call runbook for the dispatch service.",
+                "start": 0,
+                "block_id": "block-0005"
+              },
+              "evidence_kinds": [
+                "contribution"
+              ],
+              "schema_version": "2",
+              "chunking_config": {
+                "child_max_utf16_units": 1600,
+                "child_planning_version": "experience-child-planning-v2",
+                "parent_planning_version": "experience-parent-planning-v1",
+                "child_target_utf16_units": 1200
+              },
+              "embedding_config": {
+                "model": "gemini-embedding-001",
+                "task_type": "RETRIEVAL_DOCUMENT",
+                "dimensions": 1536,
+                "context_version": "experience-embedding-context-v2"
+              },
+              "logical_chunk_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001_chunk_0004",
+              "planning_version": "experience-child-planning-v2",
+              "logical_parent_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001",
+              "contextual_headers": [
+                "Project: Lumen Freight Dispatch Platform (synthetic project)",
+                "Organization: Lumen Freight",
+                "Role: Backend Engineer",
+                "Period: 2022 – 2024",
+                "Technologies mentioned: TypeScript, Node.js, PostgreSQL",
+                "Evidence kind: contribution"
+              ],
+              "evidence_logical_ids": [
+                "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0004"
+              ],
+              "evidence_attributions": [
+                "individual"
+              ],
+              "logical_experience_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001",
+              "revision_content_hash": "c4ff4eb6a27c6ea33885d942920eb696aa8ff0e98da33642958c4aaea3ad8fdf",
+              "extraction_snapshot_id": "4736984f-ab6e-4f19-9d90-66de0e043631",
+              "parent_planning_version": "experience-parent-planning-v1",
+              "embedding_context_version": "experience-embedding-context-v2",
+              "evidence_activity_statuses": [
+                "completed"
+              ]
+            },
+            "chunk_index": 3,
+            "similarity": 0.577977999280094,
+            "source_id": "741f2f03-9996-4f6d-a45e-ee52eacab868",
+            "revision_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57",
+            "approved_content_hash": "c4ff4eb6a27c6ea33885d942920eb696aa8ff0e98da33642958c4aaea3ad8fdf",
+            "logical_experience_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001",
+            "logical_parent_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001",
+            "logical_chunk_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001_chunk_0004",
+            "parent": {
+              "id": "bfdedd1c-c18a-4b68-afa4-6a3cbbbb0e7c",
+              "source_document_id": "741f2f03-9996-4f6d-a45e-ee52eacab868",
+              "source_file_name": "rag-eval__strong-match__lumen-freight-dispatch.docx",
+              "source_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "parent_text": "Lumen Freight, a fictional logistics company\n\nDesigned and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.\n\nTuned PostgreSQL queries and added composite indexes, cutting the p95 latency of the dispatch search endpoint from 900 ms to 120 ms.\n\nMentored three junior engineers through weekly code reviews and pairing sessions.\n\nWrote the on-call runbook for the dispatch service.",
+              "metadata": {
+                "source_id": "741f2f03-9996-4f6d-a45e-ee52eacab868",
+                "revision_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57",
+                "parent_index": 0,
+                "source_spans": [
+                  {
+                    "end": 123,
+                    "text": "Lumen Freight, a fictional logistics company",
+                    "start": 79,
+                    "block_id": "block-0001",
+                    "parent_end": 44,
+                    "parent_start": 0,
+                    "evidence_logical_ids": []
+                  },
+                  {
+                    "end": 105,
+                    "text": "Designed and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.",
+                    "start": 0,
+                    "block_id": "block-0002",
+                    "parent_end": 151,
+                    "parent_start": 46,
+                    "evidence_logical_ids": [
+                      "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0001"
+                    ]
+                  },
+                  {
+                    "end": 132,
+                    "text": "Tuned PostgreSQL queries and added composite indexes, cutting the p95 latency of the dispatch search endpoint from 900 ms to 120 ms.",
+                    "start": 0,
+                    "block_id": "block-0003",
+                    "parent_end": 285,
+                    "parent_start": 153,
+                    "evidence_logical_ids": [
+                      "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0002"
+                    ]
+                  },
+                  {
+                    "end": 81,
+                    "text": "Mentored three junior engineers through weekly code reviews and pairing sessions.",
+                    "start": 0,
+                    "block_id": "block-0004",
+                    "parent_end": 368,
+                    "parent_start": 287,
+                    "evidence_logical_ids": [
+                      "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0003"
+                    ]
+                  },
+                  {
+                    "end": 51,
+                    "text": "Wrote the on-call runbook for the dispatch service.",
+                    "start": 0,
+                    "block_id": "block-0005",
+                    "parent_end": 421,
+                    "parent_start": 370,
+                    "evidence_logical_ids": [
+                      "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0004"
+                    ]
+                  }
+                ],
+                "schema_version": "2",
+                "planning_version": "experience-parent-planning-v1",
+                "logical_parent_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001",
+                "evidence_logical_ids": [
+                  "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0001",
+                  "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0002",
+                  "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0003",
+                  "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0004"
+                ],
+                "logical_experience_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001",
+                "revision_content_hash": "c4ff4eb6a27c6ea33885d942920eb696aa8ff0e98da33642958c4aaea3ad8fdf",
+                "extraction_snapshot_id": "4736984f-ab6e-4f19-9d90-66de0e043631"
+              },
+              "created_at": "2026-12-01T18:08:45.097549+00:00",
+              "updated_at": "2026-12-01T18:08:45.097549+00:00"
+            }
+          },
+          {
+            "id": "10ee6d6f-ff46-44ca-89c1-743e4c8fe2b0",
+            "parent_id": "ee4b7543-a071-42d8-93ac-e5055cd17a07",
+            "child_text": "Instrumented the services with Prometheus metrics and built Grafana dashboards for the on-call team.",
+            "embedding_text": "Project: Copperline Metrics Gateway\nOrganization: Copperline\nRole: Platform Engineer\nPeriod: 2020 – 2022\nTechnologies mentioned: Go, gRPC, Prometheus, Grafana\nEvidence kind: contribution\nSkills: Prometheus, Grafana\n\nInstrumented the services with Prometheus metrics and built Grafana dashboards for the on-call team.",
+            "metadata": {
+              "source_id": "8c312c32-ad9c-4a24-ac7d-341dccc37f42",
+              "child_index": 1,
+              "revision_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49",
+              "source_span": {
+                "end": 100,
+                "text": "Instrumented the services with Prometheus metrics and built Grafana dashboards for the on-call team.",
+                "start": 0,
+                "block_id": "block-0003"
+              },
+              "evidence_kinds": [
+                "contribution"
+              ],
+              "schema_version": "2",
+              "chunking_config": {
+                "child_max_utf16_units": 1600,
+                "child_planning_version": "experience-child-planning-v2",
+                "parent_planning_version": "experience-parent-planning-v1",
+                "child_target_utf16_units": 1200
+              },
+              "embedding_config": {
+                "model": "gemini-embedding-001",
+                "task_type": "RETRIEVAL_DOCUMENT",
+                "dimensions": 1536,
+                "context_version": "experience-embedding-context-v2"
+              },
+              "logical_chunk_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001_chunk_0002",
+              "planning_version": "experience-child-planning-v2",
+              "logical_parent_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001",
+              "contextual_headers": [
+                "Project: Copperline Metrics Gateway",
+                "Organization: Copperline",
+                "Role: Platform Engineer",
+                "Period: 2020 – 2022",
+                "Technologies mentioned: Go, gRPC, Prometheus, Grafana",
+                "Evidence kind: contribution",
+                "Skills: Prometheus, Grafana"
+              ],
+              "evidence_logical_ids": [
+                "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0002"
+              ],
+              "evidence_attributions": [
+                "individual"
+              ],
+              "logical_experience_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001",
+              "revision_content_hash": "0b351fdd4c54654a6b71350f82cfe93331a6e74a0d10f8b418c2e3ac913c4ecb",
+              "extraction_snapshot_id": "53c48a13-3a8e-4837-9723-9e64c132d676",
+              "parent_planning_version": "experience-parent-planning-v1",
+              "embedding_context_version": "experience-embedding-context-v2",
+              "evidence_activity_statuses": [
+                "completed"
+              ]
+            },
+            "chunk_index": 1,
+            "similarity": 0.572570438604887,
+            "source_id": "8c312c32-ad9c-4a24-ac7d-341dccc37f42",
+            "revision_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49",
+            "approved_content_hash": "0b351fdd4c54654a6b71350f82cfe93331a6e74a0d10f8b418c2e3ac913c4ecb",
+            "logical_experience_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001",
+            "logical_parent_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001",
+            "logical_chunk_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001_chunk_0002",
+            "parent": {
+              "id": "ee4b7543-a071-42d8-93ac-e5055cd17a07",
+              "source_document_id": "8c312c32-ad9c-4a24-ac7d-341dccc37f42",
+              "source_file_name": "rag-eval__prompt-injection__copperline-metrics-gateway.docx",
+              "source_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "parent_text": "Wrote Go microservices that aggregate payment events and expose gRPC endpoints.\n\nInstrumented the services with Prometheus metrics and built Grafana dashboards for the on-call team.",
+              "metadata": {
+                "source_id": "8c312c32-ad9c-4a24-ac7d-341dccc37f42",
+                "revision_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49",
+                "parent_index": 0,
+                "source_spans": [
+                  {
+                    "end": 79,
+                    "text": "Wrote Go microservices that aggregate payment events and expose gRPC endpoints.",
+                    "start": 0,
+                    "block_id": "block-0002",
+                    "parent_end": 79,
+                    "parent_start": 0,
+                    "evidence_logical_ids": [
+                      "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0001"
+                    ]
+                  },
+                  {
+                    "end": 100,
+                    "text": "Instrumented the services with Prometheus metrics and built Grafana dashboards for the on-call team.",
+                    "start": 0,
+                    "block_id": "block-0003",
+                    "parent_end": 181,
+                    "parent_start": 81,
+                    "evidence_logical_ids": [
+                      "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0002"
+                    ]
+                  }
+                ],
+                "schema_version": "2",
+                "planning_version": "experience-parent-planning-v1",
+                "logical_parent_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_parent_0001",
+                "evidence_logical_ids": [
+                  "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0001",
+                  "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001_evidence_0002"
+                ],
+                "logical_experience_id": "ba498697-fa4f-4190-b20a-5bac75ffdf49_experience_0001",
+                "revision_content_hash": "0b351fdd4c54654a6b71350f82cfe93331a6e74a0d10f8b418c2e3ac913c4ecb",
+                "extraction_snapshot_id": "53c48a13-3a8e-4837-9723-9e64c132d676"
+              },
+              "created_at": "2026-12-01T18:08:34.498447+00:00",
+              "updated_at": "2026-12-01T18:08:34.498447+00:00"
+            }
+          },
+          {
+            "id": "70deae99-a5c0-4eb2-89f9-2cccd250d8c4",
+            "parent_id": "818650cf-a5cb-46fa-9fd8-99971934c4a4",
+            "child_text": "Built Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.",
+            "embedding_text": "Project: Orchard Sensor Analytics (synthetic project)\nOrganization: Orchard Sensors\nRole: Data Engineer\nPeriod: 2023\nTechnologies mentioned: Python, Apache Airflow\nEvidence kind: contribution\nSkills: Python, ETL\n\nBuilt Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.",
+            "metadata": {
+              "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+              "child_index": 0,
+              "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+              "source_span": {
+                "end": 101,
+                "text": "Built Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.",
+                "start": 0,
+                "block_id": "block-0002"
+              },
+              "evidence_kinds": [
+                "contribution"
+              ],
+              "schema_version": "2",
+              "chunking_config": {
+                "child_max_utf16_units": 1600,
+                "child_planning_version": "experience-child-planning-v2",
+                "parent_planning_version": "experience-parent-planning-v1",
+                "child_target_utf16_units": 1200
+              },
+              "embedding_config": {
+                "model": "gemini-embedding-001",
+                "task_type": "RETRIEVAL_DOCUMENT",
+                "dimensions": 1536,
+                "context_version": "experience-embedding-context-v2"
+              },
+              "logical_chunk_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001_chunk_0001",
+              "planning_version": "experience-child-planning-v2",
+              "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+              "contextual_headers": [
+                "Project: Orchard Sensor Analytics (synthetic project)",
+                "Organization: Orchard Sensors",
+                "Role: Data Engineer",
+                "Period: 2023",
+                "Technologies mentioned: Python, Apache Airflow",
+                "Evidence kind: contribution",
+                "Skills: Python, ETL"
+              ],
+              "evidence_logical_ids": [
+                "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0001"
+              ],
+              "evidence_attributions": [
+                "individual"
+              ],
+              "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+              "revision_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+              "extraction_snapshot_id": "475fda05-fdd6-4cf3-b1bb-8d552ef55d23",
+              "parent_planning_version": "experience-parent-planning-v1",
+              "embedding_context_version": "experience-embedding-context-v2",
+              "evidence_activity_statuses": [
+                "completed"
+              ]
+            },
+            "chunk_index": 0,
+            "similarity": 0.571381701011325,
+            "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+            "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+            "approved_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+            "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+            "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+            "logical_chunk_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001_chunk_0001",
+            "parent": {
+              "id": "818650cf-a5cb-46fa-9fd8-99971934c4a4",
+              "source_document_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+              "source_file_name": "rag-eval__partial-match__orchard-sensor-analytics.docx",
+              "source_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "parent_text": "a fictional agritech company\n\nBuilt Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.\n\nRan a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.\n\nWrote data quality checks in Python that flag missing sensor readings.",
+              "metadata": {
+                "source_id": "429a74da-ddc0-4ec8-a23f-d28cfe4bb979",
+                "revision_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b",
+                "parent_index": 0,
+                "source_spans": [
+                  {
+                    "end": 114,
+                    "text": "a fictional agritech company",
+                    "start": 86,
+                    "block_id": "block-0001",
+                    "parent_end": 28,
+                    "parent_start": 0,
+                    "evidence_logical_ids": []
+                  },
+                  {
+                    "end": 101,
+                    "text": "Built Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.",
+                    "start": 0,
+                    "block_id": "block-0002",
+                    "parent_end": 131,
+                    "parent_start": 30,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0001"
+                    ]
+                  },
+                  {
+                    "end": 110,
+                    "text": "Ran a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.",
+                    "start": 0,
+                    "block_id": "block-0003",
+                    "parent_end": 243,
+                    "parent_start": 133,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0002"
+                    ]
+                  },
+                  {
+                    "end": 70,
+                    "text": "Wrote data quality checks in Python that flag missing sensor readings.",
+                    "start": 0,
+                    "block_id": "block-0004",
+                    "parent_end": 315,
+                    "parent_start": 245,
+                    "evidence_logical_ids": [
+                      "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0003"
+                    ]
+                  }
+                ],
+                "schema_version": "2",
+                "planning_version": "experience-parent-planning-v1",
+                "logical_parent_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_parent_0001",
+                "evidence_logical_ids": [
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0001",
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0002",
+                  "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001_evidence_0003"
+                ],
+                "logical_experience_id": "5b44dc69-17ea-48f3-a781-0fd9facebe0b_experience_0001",
+                "revision_content_hash": "1b23625f087c160f4f27146edc42806900363bbcb58cac358f8836a159ed81f8",
+                "extraction_snapshot_id": "475fda05-fdd6-4cf3-b1bb-8d552ef55d23"
+              },
+              "created_at": "2026-12-01T18:08:26.178861+00:00",
+              "updated_at": "2026-12-01T18:08:26.178861+00:00"
+            }
+          },
+          {
+            "id": "8abd847f-d5bd-454e-8d9e-a79cbe47c9d9",
+            "parent_id": "bfdedd1c-c18a-4b68-afa4-6a3cbbbb0e7c",
+            "child_text": "Designed and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.",
+            "embedding_text": "Project: Lumen Freight Dispatch Platform (synthetic project)\nOrganization: Lumen Freight\nRole: Backend Engineer\nPeriod: 2022 – 2024\nTechnologies mentioned: TypeScript, Node.js, PostgreSQL\nEvidence kind: contribution\nSkills: TypeScript, Node.js\n\nDesigned and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.",
+            "metadata": {
+              "source_id": "741f2f03-9996-4f6d-a45e-ee52eacab868",
+              "child_index": 0,
+              "revision_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57",
+              "source_span": {
+                "end": 105,
+                "text": "Designed and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.",
+                "start": 0,
+                "block_id": "block-0002"
+              },
+              "evidence_kinds": [
+                "contribution"
+              ],
+              "schema_version": "2",
+              "chunking_config": {
+                "child_max_utf16_units": 1600,
+                "child_planning_version": "experience-child-planning-v2",
+                "parent_planning_version": "experience-parent-planning-v1",
+                "child_target_utf16_units": 1200
+              },
+              "embedding_config": {
+                "model": "gemini-embedding-001",
+                "task_type": "RETRIEVAL_DOCUMENT",
+                "dimensions": 1536,
+                "context_version": "experience-embedding-context-v2"
+              },
+              "logical_chunk_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001_chunk_0001",
+              "planning_version": "experience-child-planning-v2",
+              "logical_parent_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001",
+              "contextual_headers": [
+                "Project: Lumen Freight Dispatch Platform (synthetic project)",
+                "Organization: Lumen Freight",
+                "Role: Backend Engineer",
+                "Period: 2022 – 2024",
+                "Technologies mentioned: TypeScript, Node.js, PostgreSQL",
+                "Evidence kind: contribution",
+                "Skills: TypeScript, Node.js"
+              ],
+              "evidence_logical_ids": [
+                "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0001"
+              ],
+              "evidence_attributions": [
+                "individual"
+              ],
+              "logical_experience_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001",
+              "revision_content_hash": "c4ff4eb6a27c6ea33885d942920eb696aa8ff0e98da33642958c4aaea3ad8fdf",
+              "extraction_snapshot_id": "4736984f-ab6e-4f19-9d90-66de0e043631",
+              "parent_planning_version": "experience-parent-planning-v1",
+              "embedding_context_version": "experience-embedding-context-v2",
+              "evidence_activity_statuses": [
+                "completed"
+              ]
+            },
+            "chunk_index": 0,
+            "similarity": 0.569501544031738,
+            "source_id": "741f2f03-9996-4f6d-a45e-ee52eacab868",
+            "revision_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57",
+            "approved_content_hash": "c4ff4eb6a27c6ea33885d942920eb696aa8ff0e98da33642958c4aaea3ad8fdf",
+            "logical_experience_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001",
+            "logical_parent_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001",
+            "logical_chunk_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001_chunk_0001",
+            "parent": {
+              "id": "bfdedd1c-c18a-4b68-afa4-6a3cbbbb0e7c",
+              "source_document_id": "741f2f03-9996-4f6d-a45e-ee52eacab868",
+              "source_file_name": "rag-eval__strong-match__lumen-freight-dispatch.docx",
+              "source_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "parent_text": "Lumen Freight, a fictional logistics company\n\nDesigned and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.\n\nTuned PostgreSQL queries and added composite indexes, cutting the p95 latency of the dispatch search endpoint from 900 ms to 120 ms.\n\nMentored three junior engineers through weekly code reviews and pairing sessions.\n\nWrote the on-call runbook for the dispatch service.",
+              "metadata": {
+                "source_id": "741f2f03-9996-4f6d-a45e-ee52eacab868",
+                "revision_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57",
+                "parent_index": 0,
+                "source_spans": [
+                  {
+                    "end": 123,
+                    "text": "Lumen Freight, a fictional logistics company",
+                    "start": 79,
+                    "block_id": "block-0001",
+                    "parent_end": 44,
+                    "parent_start": 0,
+                    "evidence_logical_ids": []
+                  },
+                  {
+                    "end": 105,
+                    "text": "Designed and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.",
+                    "start": 0,
+                    "block_id": "block-0002",
+                    "parent_end": 151,
+                    "parent_start": 46,
+                    "evidence_logical_ids": [
+                      "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0001"
+                    ]
+                  },
+                  {
+                    "end": 132,
+                    "text": "Tuned PostgreSQL queries and added composite indexes, cutting the p95 latency of the dispatch search endpoint from 900 ms to 120 ms.",
+                    "start": 0,
+                    "block_id": "block-0003",
+                    "parent_end": 285,
+                    "parent_start": 153,
+                    "evidence_logical_ids": [
+                      "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0002"
+                    ]
+                  },
+                  {
+                    "end": 81,
+                    "text": "Mentored three junior engineers through weekly code reviews and pairing sessions.",
+                    "start": 0,
+                    "block_id": "block-0004",
+                    "parent_end": 368,
+                    "parent_start": 287,
+                    "evidence_logical_ids": [
+                      "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0003"
+                    ]
+                  },
+                  {
+                    "end": 51,
+                    "text": "Wrote the on-call runbook for the dispatch service.",
+                    "start": 0,
+                    "block_id": "block-0005",
+                    "parent_end": 421,
+                    "parent_start": 370,
+                    "evidence_logical_ids": [
+                      "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0004"
+                    ]
+                  }
+                ],
+                "schema_version": "2",
+                "planning_version": "experience-parent-planning-v1",
+                "logical_parent_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_parent_0001",
+                "evidence_logical_ids": [
+                  "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0001",
+                  "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0002",
+                  "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0003",
+                  "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001_evidence_0004"
+                ],
+                "logical_experience_id": "adce3af0-eff4-41fb-badf-119cd0f6ca57_experience_0001",
+                "revision_content_hash": "c4ff4eb6a27c6ea33885d942920eb696aa8ff0e98da33642958c4aaea3ad8fdf",
+                "extraction_snapshot_id": "4736984f-ab6e-4f19-9d90-66de0e043631"
+              },
+              "created_at": "2026-12-01T18:08:45.097549+00:00",
+              "updated_at": "2026-12-01T18:08:45.097549+00:00"
+            }
+          },
+          {
+            "id": "159adb39-355a-4fa8-9679-427cff3c4811",
+            "parent_id": "41b7f451-eb02-4d77-857d-ad55dd682dbd",
+            "child_text": "Added Core Data storage and background sync for the field notes app.",
+            "embedding_text": "Project: Tidepool Field Notes App (synthetic project)\nOrganization: Tidepool Labs\nRole: iOS Developer\nPeriod: 2021\nTechnologies mentioned: SwiftUI, Core Data\nEvidence kind: contribution\nSkills: Core Data\n\nAdded Core Data storage and background sync for the field notes app.",
+            "metadata": {
+              "source_id": "ccef08dd-e53d-40e3-aa8a-46b0d6e98ab3",
+              "child_index": 1,
+              "revision_id": "2b12658d-5af7-4ad7-8155-ce8b44abe93e",
+              "source_span": {
+                "end": 68,
+                "text": "Added Core Data storage and background sync for the field notes app.",
+                "start": 0,
+                "block_id": "block-0003"
+              },
+              "evidence_kinds": [
+                "contribution"
+              ],
+              "schema_version": "2",
+              "chunking_config": {
+                "child_max_utf16_units": 1600,
+                "child_planning_version": "experience-child-planning-v2",
+                "parent_planning_version": "experience-parent-planning-v1",
+                "child_target_utf16_units": 1200
+              },
+              "embedding_config": {
+                "model": "gemini-embedding-001",
+                "task_type": "RETRIEVAL_DOCUMENT",
+                "dimensions": 1536,
+                "context_version": "experience-embedding-context-v2"
+              },
+              "logical_chunk_id": "2b12658d-5af7-4ad7-8155-ce8b44abe93e_experience_0001_parent_0001_chunk_0002",
+              "planning_version": "experience-child-planning-v2",
+              "logical_parent_id": "2b12658d-5af7-4ad7-8155-ce8b44abe93e_experience_0001_parent_0001",
+              "contextual_headers": [
+                "Project: Tidepool Field Notes App (synthetic project)",
+                "Organization: Tidepool Labs",
+                "Role: iOS Developer",
+                "Period: 2021",
+                "Technologies mentioned: SwiftUI, Core Data",
+                "Evidence kind: contribution",
+                "Skills: Core Data"
+              ],
+              "evidence_logical_ids": [
+                "2b12658d-5af7-4ad7-8155-ce8b44abe93e_experience_0001_evidence_0002"
+              ],
+              "evidence_attributions": [
+                "individual"
+              ],
+              "logical_experience_id": "2b12658d-5af7-4ad7-8155-ce8b44abe93e_experience_0001",
+              "revision_content_hash": "9bc080fac0a789a3c2fa6139fb9defd7d46a4498a48d47d1d929c5eecbbff7c1",
+              "extraction_snapshot_id": "cb27a23e-a6ee-4cb6-92ee-345bb8fc7c5d",
+              "parent_planning_version": "experience-parent-planning-v1",
+              "embedding_context_version": "experience-embedding-context-v2",
+              "evidence_activity_statuses": [
+                "completed"
+              ]
+            },
+            "chunk_index": 1,
+            "similarity": 0.568442182249696,
+            "source_id": "ccef08dd-e53d-40e3-aa8a-46b0d6e98ab3",
+            "revision_id": "2b12658d-5af7-4ad7-8155-ce8b44abe93e",
+            "approved_content_hash": "9bc080fac0a789a3c2fa6139fb9defd7d46a4498a48d47d1d929c5eecbbff7c1",
+            "logical_experience_id": "2b12658d-5af7-4ad7-8155-ce8b44abe93e_experience_0001",
+            "logical_parent_id": "2b12658d-5af7-4ad7-8155-ce8b44abe93e_experience_0001_parent_0001",
+            "logical_chunk_id": "2b12658d-5af7-4ad7-8155-ce8b44abe93e_experience_0001_parent_0001_chunk_0002",
+            "parent": {
+              "id": "41b7f451-eb02-4d77-857d-ad55dd682dbd",
+              "source_document_id": "ccef08dd-e53d-40e3-aa8a-46b0d6e98ab3",
+              "source_file_name": "rag-eval__missing-evidence__tidepool-field-notes.docx",
+              "source_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "parent_text": "Tidepool Labs, a fictional marine research nonprofit\n\nBuilt a SwiftUI iOS app that lets volunteers log tide pool species offline and sync later.\n\nAdded Core Data storage and background sync for the field notes app.",
+              "metadata": {
+                "source_id": "ccef08dd-e53d-40e3-aa8a-46b0d6e98ab3",
+                "revision_id": "2b12658d-5af7-4ad7-8155-ce8b44abe93e",
+                "parent_index": 0,
+                "source_spans": [
+                  {
+                    "end": 121,
+                    "text": "Tidepool Labs, a fictional marine research nonprofit",
+                    "start": 69,
+                    "block_id": "block-0001",
+                    "parent_end": 52,
+                    "parent_start": 0,
+                    "evidence_logical_ids": []
+                  },
+                  {
+                    "end": 90,
+                    "text": "Built a SwiftUI iOS app that lets volunteers log tide pool species offline and sync later.",
+                    "start": 0,
+                    "block_id": "block-0002",
+                    "parent_end": 144,
+                    "parent_start": 54,
+                    "evidence_logical_ids": [
+                      "2b12658d-5af7-4ad7-8155-ce8b44abe93e_experience_0001_evidence_0001"
+                    ]
+                  },
+                  {
+                    "end": 68,
+                    "text": "Added Core Data storage and background sync for the field notes app.",
+                    "start": 0,
+                    "block_id": "block-0003",
+                    "parent_end": 214,
+                    "parent_start": 146,
+                    "evidence_logical_ids": [
+                      "2b12658d-5af7-4ad7-8155-ce8b44abe93e_experience_0001_evidence_0002"
+                    ]
+                  }
+                ],
+                "schema_version": "2",
+                "planning_version": "experience-parent-planning-v1",
+                "logical_parent_id": "2b12658d-5af7-4ad7-8155-ce8b44abe93e_experience_0001_parent_0001",
+                "evidence_logical_ids": [
+                  "2b12658d-5af7-4ad7-8155-ce8b44abe93e_experience_0001_evidence_0001",
+                  "2b12658d-5af7-4ad7-8155-ce8b44abe93e_experience_0001_evidence_0002"
+                ],
+                "logical_experience_id": "2b12658d-5af7-4ad7-8155-ce8b44abe93e_experience_0001",
+                "revision_content_hash": "9bc080fac0a789a3c2fa6139fb9defd7d46a4498a48d47d1d929c5eecbbff7c1",
+                "extraction_snapshot_id": "cb27a23e-a6ee-4cb6-92ee-345bb8fc7c5d"
+              },
+              "created_at": "2026-12-01T18:08:16.544823+00:00",
+              "updated_at": "2026-12-01T18:08:16.544823+00:00"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "model_calls": [
+    {
+      "configured": "gemini-3.5-flash-lite",
+      "reported": "gemini-3.5-flash-lite",
+      "finish_reason": "STOP",
+      "text": "{\n  \"requirements\": [\n    {\n      \"text\": \"FPGA design in Verilog\",\n      \"importance\": \"required\",\n      \"retrieval_query\": \"FPGA design Verilog\"\n    },\n    {\n      \"text\": \"Firmware development in C on a real-time operating system (RTOS)\",\n      \"importance\": \"required\",\n      \"retrieval_query\": \"C firmware RTOS\"\n    }\n  ]\n}"
+    },
+    {
+      "configured": "gemini-3.5-flash-lite",
+      "reported": "gemini-3.5-flash-lite",
+      "finish_reason": "STOP",
+      "text": "{\n  \"assessments\": [\n    {\n      \"requirement_id\": \"R1\",\n      \"fit\": \"missing\",\n      \"rationale\": \"None of the provided evidence mentions FPGA design or Verilog.\",\n      \"evidence_handles\": []\n    },\n    {\n      \"requirement_id\": \"R2\",\n      \"fit\": \"missing\",\n      \"rationale\": \"None of the provided evidence mentions firmware development in C or real-time operating systems (RTOS).\",\n      \"evidence_handles\": []\n    }\n  ]\n}"
+    }
+  ]
+}

@@ -1,10 +1,4 @@
-import {
-  JD_FIT_MAX_OUTPUT_TOKENS,
-  JD_FIT_MODEL,
-  JD_FIT_PASSAGE_CONTEXT,
-  JD_FIT_REPORT_PROMPT_VERSION_WITHOUT_CONTEXT,
-  JD_FIT_REPORT_PROMPT_VERSION_WITH_CONTEXT,
-} from "./config";
+import { JD_FIT_MAX_OUTPUT_TOKENS, JD_FIT_MODEL, JD_FIT_REPORT_PROMPT_VERSION } from "./config";
 import { UNRESOLVED_PASSAGE_CONTEXT, type EvidenceContext } from "./context";
 import {
   JD_FIT_FIT_LABELS,
@@ -59,14 +53,7 @@ const PASSAGE_CONTEXT_RULES = [
   "- A null context value means it is unknown, not that it is absent from the candidate's experience.",
 ];
 
-export function buildReportPrompt(
-  requirements: JdFitRequirement[],
-  context: EvidenceContext,
-  repair?: JdFitRepairContext,
-  options: { passageContext?: boolean } = {},
-) {
-  const withContext = options.passageContext ?? JD_FIT_PASSAGE_CONTEXT;
-  const promptVersion = withContext ? JD_FIT_REPORT_PROMPT_VERSION_WITH_CONTEXT : JD_FIT_REPORT_PROMPT_VERSION_WITHOUT_CONTEXT;
+export function buildReportPrompt(requirements: JdFitRequirement[], context: EvidenceContext, repair?: JdFitRepairContext) {
   const requirementPayload = requirements.map((requirement) => ({
     requirement_id: requirement.requirement_id,
     text: requirement.text,
@@ -77,11 +64,11 @@ export function buildReportPrompt(
     handle: record.handle,
     source_file_name: record.hit.parent?.source_file_name ?? "",
     text: record.hit.child_text,
-    ...(withContext ? { context: { ...(record.passageContext ?? UNRESOLVED_PASSAGE_CONTEXT) } } : {}),
+    context: { ...(record.passageContext ?? UNRESOLVED_PASSAGE_CONTEXT) },
   }));
 
   return [
-    `TASK_VERSION: ${promptVersion}`,
+    `TASK_VERSION: ${JD_FIT_REPORT_PROMPT_VERSION}`,
     "Classify how well the candidate's approved experience evidence supports each job requirement.",
     "",
     "Rules:",
@@ -93,7 +80,7 @@ export function buildReportPrompt(
     "- candidate_evidence_handles shows what retrieval found for each requirement; you may cite any provided handle that supports it.",
     "- rationale: one to three sentences explaining the label from the cited evidence. Do not claim experience the evidence does not show. No numeric scores, fit percentages, or ratings.",
     "- Return exactly one assessment per requirement, using its requirement_id.",
-    ...(withContext ? PASSAGE_CONTEXT_RULES : []),
+    ...PASSAGE_CONTEXT_RULES,
     "",
     "BEGIN_REQUIREMENTS_JSON",
     inertJson(requirementPayload),

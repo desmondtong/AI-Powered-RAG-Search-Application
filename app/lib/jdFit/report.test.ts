@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { JD_FIT_PASSAGE_CONTEXT, JD_FIT_REPORT_PROMPT_VERSION } from "./config";
+import { JD_FIT_REPORT_PROMPT_VERSION } from "./config";
 import type { ApprovedRevisionContentRow } from "../experience/approvedSearch";
 import { buildEvidenceContext } from "./context";
 import { JdFitAssessmentSchema, JdFitError, type JdFitRequirement } from "./contracts";
@@ -339,12 +339,12 @@ describe("JD-fit passage context for the fit judge", () => {
     });
   });
 
-  it("sends each passage's context and the v2 rules when on, and the unchanged v1 payload when off", async () => {
+  it("sends each passage's context and the v2 rules", async () => {
     const lookup: JdFitLabelLookup = async () => [approvedRow(R1, [richExperience("project")])];
     const context = labelContext(makeHit({ chunkRowId: "c1", text: "Planned the rollout with the team." }));
     await resolveCitationLabels({ evidence: context.evidence, deadline: new JdFitDeadline(120_000), lookup });
 
-    const on = buildReportPrompt(labelRequirements, context, undefined, { passageContext: true });
+    const on = buildReportPrompt(labelRequirements, context);
     assert.match(on, /TASK_VERSION: jd-fit-report-v2/);
     assert.match(on, /attribution is only team, or whose activity status is only planned or ongoing, cannot alone justify strong/);
     assert.match(on, /kind goal or scope describe intentions or coverage/);
@@ -359,11 +359,6 @@ describe("JD-fit passage context for the fit judge", () => {
       activity_status: ["planned"],
     });
 
-    const off = buildReportPrompt(labelRequirements, context, undefined, { passageContext: false });
-    assert.match(off, /TASK_VERSION: jd-fit-report-v1/);
-    assert.doesNotMatch(off, /cannot alone justify strong/);
-    const offEvidence = JSON.parse(off.split("BEGIN_EVIDENCE_JSON\n")[1].split("\nEND_EVIDENCE_JSON")[0]);
-    assert.deepEqual(Object.keys(offEvidence[0]).sort(), ["handle", "source_file_name", "text"]);
   });
 
   it("sends null context when the approved content cannot be read, and still produces the report", async () => {
@@ -378,7 +373,6 @@ describe("JD-fit passage context for the fit judge", () => {
     const report = await evaluateJobDescription({ jdText: "Backend engineer" }, { client: model, search, labelLookup: lookup });
     assert.equal(report.status, "evaluated");
     const prompt = model.phaseCalls("report")[0].contents;
-    assert.equal(JD_FIT_PASSAGE_CONTEXT, true, "passage context is on by default");
     assert.match(prompt, /TASK_VERSION: jd-fit-report-v2/);
     {
       const evidence = JSON.parse(prompt.split("BEGIN_EVIDENCE_JSON\n")[1].split("\nEND_EVIDENCE_JSON")[0]);

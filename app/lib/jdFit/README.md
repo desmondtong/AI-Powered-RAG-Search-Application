@@ -58,7 +58,7 @@ While the request runs, "Evaluate fit" is busy and a skeleton in the report's la
 
 | Setting | Environment variable | Default |
 | --- | --- | --- |
-| Model | `JD_FIT_MODEL`, then `GEMINI_GENERATION_MODEL` | `gemini-flash-lite-latest` |
+| Model | `JD_FIT_MODEL`, then `GEMINI_GENERATION_MODEL` | `gemini-3.5-flash-lite` (an exact version; see the experience README decision record) |
 | JD size | `JD_FIT_MAX_JD_CHARACTERS` | 20,000 characters |
 | Requirements | `JD_FIT_MAX_REQUIREMENTS` | 20 |
 | Matches per requirement | `JD_FIT_MATCHES_PER_REQUIREMENT` | 8 |
@@ -66,8 +66,7 @@ While the request runs, "Evaluate fit" is busy and a skeleton in the report's la
 | Overall deadline | `JD_FIT_DEADLINE_MS` | 120,000 ms |
 | Output tokens per generation | `JD_FIT_MAX_OUTPUT_TOKENS` | 16,384 |
 | Retrieval concurrency | fixed | 4 |
-| Passage context for the judge | `JD_FIT_PASSAGE_CONTEXT` | on; `off` sends the v1 payload, kept only to measure the change |
-| Prompt versions | fixed | `jd-fit-requirements-v1`, `jd-fit-report-v2` (`jd-fit-report-v1` when passage context is off) |
+| Prompt versions | fixed | `jd-fit-requirements-v1`, `jd-fit-report-v2` |
 | Validation version | fixed | `jd-fit-validation-v1` |
 
 ## API Contract

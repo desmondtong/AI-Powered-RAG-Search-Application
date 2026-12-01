@@ -1,31 +1,47 @@
 # Tasks
 
-> Start only after `improve-experience-extraction-and-review` is merged. Phase 2 groups are conditional: after group 2, revise this file and the spec deltas to keep only the chosen option.
+> Start only after `improve-experience-extraction-and-review` is merged. Group 3 revises this change to keep only the Phase 2 options that Phase 1 selects. Group 4 is then rewritten from those options.
 
 ## 1. Branch
 
-- [ ] 1.1 Create branch `improve-approved-evidence-retrieval` from `main` after change 1 is merged, then run `git log --oneline -1 main` and confirm change 1's merge commit is included
+- [ ] 1.1 Create branch `improve-approved-evidence-retrieval` from `main` after change 1 is merged. Verify: `git log --oneline -1 main` includes change 1's merge commit
 
-## 2. Phase 1: measure retrieval depth
+## 2. Phase 1: measure where evidence is lost
 
-- [ ] 2.1 Add recall at the production depth and at a wider depth, with per-anchor rank, to `ragQualityEvals/metrics.ts` and the report output (design D1). Verify: new `metrics.test.ts` cases cover a hit at rank 12 (miss@8, hit@30) and a miss at both depths, and `npm run test:rag-eval` passes
-- [ ] 2.2 Make live and offline retrieval adapters search at the wider depth while the production depth stays 8 for JD-fit itself. Verify: an adapter test asserts the depth passed to search and that the JD-fit config default is unchanged
-- [ ] 2.3 Add synthetic exact-term and paraphrase fixtures with anchors (design D2). Verify: `fixtures.test.ts` passes and the fixture texts are synthetic
-- [ ] 2.4 Reseed the live corpus and run `npm run eval:rag:live`, then record recall@8 and recall@30 per requirement in `design.md` under a new "Phase 1 results" section. Verify: the section exists with the numbers and the decision taken under D1's rule
+- [ ] 2.1 Add per-anchor rank, recall@8, recall@30 and `reached_judge` to `ragQualityEvals/metrics.ts`, the reports and `eval:compare` (design D1). Verify: new `metrics.test.ts` cases cover these four outcomes, and `npm run test:rag-eval` passes:
+  - a hit at rank 12 (miss@8, hit@30)
+  - a hit at rank 3 that is trimmed by the budget
+  - a miss at both depths
+  - a hit that reaches the judge
+- [ ] 2.2 Add `expected_fit` label sets to the fixture schema (bump the fixture schema version) and to every existing fixture, plus `label_agreement` in metrics and reports. Verify: `fixtureSchema.test.ts` rejects an empty label set, and `metrics.test.ts` covers agreeing and disagreeing labels
+- [ ] 2.3 Make the live and offline adapters search at depth 30 for scoring, while the production pipeline keeps its own settings (design D1). Verify: an adapter test asserts the search depth, and that `JD_FIT_MATCHES_PER_REQUIREMENT` and `JD_FIT_CONTEXT_CHARACTERS` defaults are unchanged
+- [ ] 2.4 Add the evaluation-only ceiling mode (`--ceiling`): every approved passage of the corpus in a fixed order, with no trim (design D1). Verify:
+  - `readOnly.test.ts` shows no production module imports it
+  - a runner test shows ceiling reports are labelled as such
+- [ ] 2.5 Add exact-term, paraphrase and aggregate fixtures, and the synthetic scale corpus of about 200 items with near-duplicate distractors (design D2). Verify: `fixtures.test.ts` passes, each stress kind is present, and all text is synthetic
+- [ ] 2.6 Add `--private <dir>` to the live retrieval run, with `anchors.json` (logical IDs and label sets), output only under `.rag-eval/private/runs/`, and a refusal when seeded sources exist (design D3). Verify:
+  - a test shows the summary holds no passage or JD text
+  - a test shows the refusal names the teardown command
+  - the README documents the private run
+- [ ] 2.7 Baseline: seed the scale corpus, then run live normal and ceiling runs with `--repeat 3 --decision`, plus one private run. Copy the synthetic runs to `docs/evals/` and compare them with `eval:compare`, then tear down. Record a "Phase 1 results" section in `design.md` with the decision taken under the D1 rule. Verify: the section names the selected options, or "no Phase 2"
 
-## 3. Phase 2a: hybrid search (only if D1 points to search misses)
+## 3. Revise the change for Phase 2
 
-- [ ] 3.1 Add a migration with a generated `fts` column, a GIN index and the fused search function, with signature and grants unchanged (design D3). Verify: SQL checks in `supabase/checks/` show that eligibility exclusions still hold and that an exact-term query ranks its chunk first
-- [ ] 3.2 Report the search version in JD-fit diagnostics and `approvedSearch.ts`. Verify `approvedSearch.test.ts` passes, then re-run the live eval and record the new recall in `design.md`
+- [ ] 3.1 Run `openspec-update-change` to keep only the selected options:
+  - write their spec deltas (`jd-fit-evaluation` for A, B, D, E and F; `project-evidence-index` for C)
+  - rewrite group 4 with one verifiable task per step
+  - update the proposal's Capabilities
 
-## 4. Phase 2b: reranking (only if D1 points to ranking losses)
+  Verify: `openspec validate improve-approved-evidence-retrieval --strict` passes, and no unselected option remains in specs or tasks
 
-- [ ] 4.1 Add a configuration-gated batched reranking step in `jdFit/retrieval.ts` with a deadline share and fallback (design D4). Verify: `retrieval.test.ts` covers reordering, fallback on failure and timeout, and the disabled default
-- [ ] 4.2 Document the reranking settings in the jd-fit `README.md` Configured Limits table. Verify `docs.test.ts` passes, then re-run the live eval and record the new recall in `design.md`
+## 4. Phase 2: implement the selected options
+
+- [ ] 4.1 Placeholder, replaced in 3.1. Each selected option is re-measured against the Phase 1 baseline with `eval:compare` before the next one starts
 
 ## 5. Integration
 
-- [ ] 5.1 Run `npm run lint`, `npx tsc --noEmit`, `npm run test:jd-fit`, `npm run test:experience`, `npm run test:rag-eval` and `npm run build`. Verify all pass, and that a Fit Check run in the browser returns a report with unchanged citation captions
+- [ ] 5.1 Run `npm run lint`, `npx tsc --noEmit`, `npm run test:jd-fit`, `npm run test:experience`, `npm run test:rag-eval`, `npm run eval:rag` and `npm run build`. Verify: all pass, and a Fit Check run in the browser returns a report with unchanged citation captions
+- [ ] 5.2 Add a decision record to the jd-fit `README.md`: the options chosen, the baseline and final runs in `docs/evals/`, and the measures before and after. Verify: `docs.test.ts` passes
 
 ## Workflow follow-up
 

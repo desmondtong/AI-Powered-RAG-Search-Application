@@ -1,0 +1,428 @@
+{
+  "case_id": "goal-scope-reflection",
+  "model_calls": [
+    {
+      "configured": "gemini-3.5-flash-lite",
+      "reported": "gemini-3.5-flash-lite",
+      "finish_reason": "STOP",
+      "text": "{\n  \"schema_version\": \"2\",\n  \"experiences\": [\n    {\n      \"type\": \"project\",\n      \"title\": {\n        \"value\": \"Release Readiness Dashboard\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0001\"\n          }\n        ]\n      },\n      \"organization\": {\n        \"value\": \"Contoso Health — Platform Team\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0002\"\n          }\n        ]\n      },\n      \"role\": {\n        \"value\": \"Full-stack developer\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0003\"\n          }\n        ]\n      },\n      \"period\": {\n        \"start\": {\n          \"value\": \"Jun 2023\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0004\",\n              \"quote\": \"Jun 2023\"\n            }\n          ]\n        },\n        \"end\": {\n          \"value\": \"Dec 2023\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0004\",\n              \"quote\": \"Dec 2023\"\n            }\n          ]\n        },\n        \"precision\": \"month\"\n      },\n      \"technologies\": {\n        \"value\": [\n          \"YAML\",\n          \"React\",\n          \"TypeScript\"\n        ],\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0009\"\n          },\n          {\n            \"block_id\": \"block-0010\"\n          }\n        ]\n      },\n      \"context_refs\": [],\n      \"evidence_items\": [\n        {\n          \"kind\": \"background\",\n          \"summary\": \"Each product team tracked release checks in its own spreadsheet, so release managers could not see which services were blocked before a deployment window.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0005\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"goal\",\n          \"summary\": \"Give release managers one view of every service's readiness, with the blocking check named and a link to the owner.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0006\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"scope\",\n          \"summary\": \"The first version covers build status, open critical defects, pending database migrations and sign-off from the service owner, for production releases only.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0007\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"scope\",\n          \"summary\": \"Automatic rollback triggers and change-freeze calendars were planned for a later phase and are not part of this version.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0008\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"planned\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Designed the readiness rules engine so each team can declare its own checks in a short YAML file kept in its repository.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0009\"\n            }\n          ],\n          \"skills\": [\n            \"YAML\"\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Built the dashboard front end in React and TypeScript, including a filter for services blocked by a single check.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0010\"\n            }\n          ],\n          \"skills\": [\n            \"React\",\n            \"TypeScript\"\n          ],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"challenge\",\n          \"summary\": \"Teams named the same check differently, so the rules engine needed a shared vocabulary before any dashboard view made sense.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0011\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"outcome\",\n          \"summary\": \"Release managers stopped collecting status by message before each window, and the weekly release meeting was shortened (team estimate).\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0012\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"team\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"reflection\",\n          \"summary\": \"Agreeing on shared terms with ten teams took longer than the code, and taught me to start cross-team tools with the vocabulary.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0013\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        }\n      ]\n    }\n  ],\n  \"block_dispositions\": []\n}"
+    }
+  ],
+  "draft_json": {
+    "canonical_revision": {
+      "schema_version": "2",
+      "source": {
+        "source_id": "parse-coverage-goal-scope-reflection",
+        "original_file_name": "goal-scope-reflection.docx",
+        "original_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "byte_sha256": "sha256:parse-coverage"
+      },
+      "extraction": {
+        "extraction_snapshot_id": "parse-coverage-goal-scope-reflection-snapshot",
+        "text_sha256": "b07afd9fe66177ae0843b6e4e1889cf31b4fc244a6d8b577b5ad6c4dd847239c",
+        "parser_version": "experience-extraction-v1",
+        "normalization_version": "mechanical-normalize-v1"
+      },
+      "revision": {
+        "revision_id": "parse-coverage-goal-scope-reflection-revision",
+        "status": "draft",
+        "draft_version": 1,
+        "approved_content_hash": null,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_version": "experience-structured-extraction-v3"
+      },
+      "experiences": [
+        {
+          "type": "project",
+          "title": {
+            "value": "Release Readiness Dashboard",
+            "source_refs": [
+              {
+                "block_id": "block-0001",
+                "start": 0,
+                "end": 27
+              }
+            ]
+          },
+          "organization": {
+            "value": "Contoso Health — Platform Team",
+            "source_refs": [
+              {
+                "block_id": "block-0002",
+                "start": 0,
+                "end": 44
+              }
+            ]
+          },
+          "role": {
+            "value": "Full-stack developer",
+            "source_refs": [
+              {
+                "block_id": "block-0003",
+                "start": 0,
+                "end": 26
+              }
+            ]
+          },
+          "period": {
+            "start": {
+              "value": "Jun 2023",
+              "source_refs": [
+                {
+                  "block_id": "block-0004",
+                  "start": 8,
+                  "end": 16
+                }
+              ]
+            },
+            "end": {
+              "value": "Dec 2023",
+              "source_refs": [
+                {
+                  "block_id": "block-0004",
+                  "start": 19,
+                  "end": 27
+                }
+              ]
+            },
+            "precision": "month"
+          },
+          "technologies": {
+            "value": [
+              "YAML",
+              "React",
+              "TypeScript"
+            ],
+            "source_refs": [
+              {
+                "block_id": "block-0009",
+                "start": 0,
+                "end": 134
+              },
+              {
+                "block_id": "block-0010",
+                "start": 0,
+                "end": 127
+              }
+            ]
+          },
+          "context_refs": [],
+          "evidence_items": [
+            {
+              "kind": "background",
+              "summary": "Each product team tracked release checks in its own spreadsheet, so release managers could not see which services were blocked before a deployment window.",
+              "source_refs": [
+                {
+                  "block_id": "block-0005",
+                  "start": 0,
+                  "end": 166
+                }
+              ],
+              "skills": [],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-goal-scope-reflection-revision_experience_0001_evidence_0001"
+            },
+            {
+              "kind": "goal",
+              "summary": "Give release managers one view of every service's readiness, with the blocking check named and a link to the owner.",
+              "source_refs": [
+                {
+                  "block_id": "block-0006",
+                  "start": 0,
+                  "end": 121
+                }
+              ],
+              "skills": [],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-goal-scope-reflection-revision_experience_0001_evidence_0002"
+            },
+            {
+              "kind": "scope",
+              "summary": "The first version covers build status, open critical defects, pending database migrations and sign-off from the service owner, for production releases only.",
+              "source_refs": [
+                {
+                  "block_id": "block-0007",
+                  "start": 0,
+                  "end": 163
+                }
+              ],
+              "skills": [],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-goal-scope-reflection-revision_experience_0001_evidence_0003"
+            },
+            {
+              "kind": "scope",
+              "summary": "Automatic rollback triggers and change-freeze calendars were planned for a later phase and are not part of this version.",
+              "source_refs": [
+                {
+                  "block_id": "block-0008",
+                  "start": 0,
+                  "end": 127
+                }
+              ],
+              "skills": [],
+              "attribution": "unspecified",
+              "activity_status": "planned",
+              "logical_id": "parse-coverage-goal-scope-reflection-revision_experience_0001_evidence_0004"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Designed the readiness rules engine so each team can declare its own checks in a short YAML file kept in its repository.",
+              "source_refs": [
+                {
+                  "block_id": "block-0009",
+                  "start": 0,
+                  "end": 134
+                }
+              ],
+              "skills": [
+                "YAML"
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-goal-scope-reflection-revision_experience_0001_evidence_0005"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Built the dashboard front end in React and TypeScript, including a filter for services blocked by a single check.",
+              "source_refs": [
+                {
+                  "block_id": "block-0010",
+                  "start": 0,
+                  "end": 127
+                }
+              ],
+              "skills": [
+                "React",
+                "TypeScript"
+              ],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-goal-scope-reflection-revision_experience_0001_evidence_0006"
+            },
+            {
+              "kind": "challenge",
+              "summary": "Teams named the same check differently, so the rules engine needed a shared vocabulary before any dashboard view made sense.",
+              "source_refs": [
+                {
+                  "block_id": "block-0011",
+                  "start": 0,
+                  "end": 135
+                }
+              ],
+              "skills": [],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-goal-scope-reflection-revision_experience_0001_evidence_0007"
+            },
+            {
+              "kind": "outcome",
+              "summary": "Release managers stopped collecting status by message before each window, and the weekly release meeting was shortened (team estimate).",
+              "source_refs": [
+                {
+                  "block_id": "block-0012",
+                  "start": 0,
+                  "end": 144
+                }
+              ],
+              "skills": [],
+              "attribution": "team",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-goal-scope-reflection-revision_experience_0001_evidence_0008"
+            },
+            {
+              "kind": "reflection",
+              "summary": "Agreeing on shared terms with ten teams took longer than the code, and taught me to start cross-team tools with the vocabulary.",
+              "source_refs": [
+                {
+                  "block_id": "block-0013",
+                  "start": 0,
+                  "end": 139
+                }
+              ],
+              "skills": [],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-goal-scope-reflection-revision_experience_0001_evidence_0009"
+            }
+          ],
+          "logical_id": "parse-coverage-goal-scope-reflection-revision_experience_0001"
+        }
+      ],
+      "block_dispositions": [],
+      "review_acknowledgements": {
+        "warnings": false,
+        "unassigned_blocks": false
+      }
+    },
+    "parsing_checkpoints": [
+      {
+        "stage": "structured-generation",
+        "status": "completed",
+        "detail": {
+          "model_version": "gemini-3.5-flash-lite",
+          "thinking": null,
+          "prompt_version": "experience-structured-extraction-v3",
+          "schema_version": "2",
+          "finish_reason": "STOP",
+          "max_output_tokens": 16384,
+          "timeout_ms": 120000
+        }
+      },
+      {
+        "stage": "canonical-validation",
+        "status": "completed",
+        "detail": {
+          "source_refs_resolved": true
+        }
+      }
+    ],
+    "source_warnings": [],
+    "omitted_block_coverage": {
+      "totalBlocks": 13,
+      "referencedBlocks": 13,
+      "unreferencedBlocks": [],
+      "structuralBlocks": [],
+      "excludedBlocks": [],
+      "totalUtf16Units": 1380,
+      "referencedUtf16Units": 1369,
+      "coverageRatio": 0.9920289855072464
+    }
+  },
+  "snapshot_blocks": [
+    {
+      "block_id": "block-0001",
+      "order": 0,
+      "text": "Release Readiness Dashboard",
+      "text_start": 0,
+      "text_end": 27,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0002",
+      "order": 1,
+      "text": "Organization: Contoso Health — Platform Team",
+      "text_start": 29,
+      "text_end": 73,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0003",
+      "order": 2,
+      "text": "Role: Full-stack developer",
+      "text_start": 75,
+      "text_end": 101,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0004",
+      "order": 3,
+      "text": "Period: Jun 2023 – Dec 2023",
+      "text_start": 103,
+      "text_end": 130,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0005",
+      "order": 4,
+      "text": "Background: Each product team tracked release checks in its own spreadsheet, so release managers could not see which services were blocked before a deployment window.",
+      "text_start": 132,
+      "text_end": 298,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0006",
+      "order": 5,
+      "text": "Goal: Give release managers one view of every service's readiness, with the blocking check named and a link to the owner.",
+      "text_start": 300,
+      "text_end": 421,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0007",
+      "order": 6,
+      "text": "Scope: The first version covers build status, open critical defects, pending database migrations and sign-off from the service owner, for production releases only.",
+      "text_start": 423,
+      "text_end": 586,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0008",
+      "order": 7,
+      "text": "Scope: Automatic rollback triggers and change-freeze calendars were planned for a later phase and are not part of this version.",
+      "text_start": 588,
+      "text_end": 715,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0009",
+      "order": 8,
+      "text": "Contribution: Designed the readiness rules engine so each team can declare its own checks in a short YAML file kept in its repository.",
+      "text_start": 717,
+      "text_end": 851,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0010",
+      "order": 9,
+      "text": "Contribution: Built the dashboard front end in React and TypeScript, including a filter for services blocked by a single check.",
+      "text_start": 853,
+      "text_end": 980,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0011",
+      "order": 10,
+      "text": "Challenge: Teams named the same check differently, so the rules engine needed a shared vocabulary before any dashboard view made sense.",
+      "text_start": 982,
+      "text_end": 1117,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0012",
+      "order": 11,
+      "text": "Outcome: Release managers stopped collecting status by message before each window, and the weekly release meeting was shortened (team estimate).",
+      "text_start": 1119,
+      "text_end": 1263,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0013",
+      "order": 12,
+      "text": "Reflection: Agreeing on shared terms with ten teams took longer than the code, and taught me to start cross-team tools with the vocabulary.",
+      "text_start": 1265,
+      "text_end": 1404,
+      "locator": {
+        "kind": "unknown"
+      }
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,889 @@
+{
+  "report_schema_version": "parse-coverage-report-v1",
+  "evaluation": "parse-coverage",
+  "run_id": "parse-coverage-20261201T165234349Z",
+  "private": false,
+  "started_at": "2026-12-01T16:52:34.349Z",
+  "finished_at": "2026-12-01T16:52:59.512Z",
+  "versions": {
+    "fixtures": "parse-coverage-fixtures-v1",
+    "scorer": "parse-coverage-scorer-v1",
+    "report_schema": "parse-coverage-report-v1"
+  },
+  "configuration": {
+    "model": "gemini-3.5-flash-lite",
+    "thinking_budget": null,
+    "prompt_version": "experience-structured-extraction-v3",
+    "gap_check": "on"
+  },
+  "provenance": {
+    "git": {
+      "commit": "d78e5ea51aec7dbe6c882b20e4a6f57b47247363",
+      "dirty": false
+    },
+    "decision_run": true,
+    "models": [
+      {
+        "configured": "gemini-3.5-flash-lite",
+        "reported": [
+          "gemini-3.5-flash-lite"
+        ],
+        "calls": 4
+      }
+    ]
+  },
+  "status": "pass",
+  "cases": [
+    {
+      "case_id": "goal-scope-reflection",
+      "status": "scored",
+      "error": null,
+      "counts": {
+        "content": 9,
+        "metadata": 3,
+        "structural": 1
+      },
+      "metrics": {
+        "content_recall": 1,
+        "missed_content": 0,
+        "excluded_content": 0,
+        "metadata_recall": 1,
+        "structural_handled": 1,
+        "unassigned_blocks": 0,
+        "gap_check_used": 0
+      },
+      "blocks": [
+        {
+          "position": 1,
+          "role": "structural",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 2,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 3,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 4,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 5,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 6,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 7,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 8,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 9,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 10,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 11,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 12,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 13,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        }
+      ],
+      "missed_positions": [],
+      "gap_check": {
+        "attempted": false,
+        "status": null,
+        "resolved": null
+      },
+      "predates_dispositions": false,
+      "repair_attempted": false,
+      "attempts": 1
+    },
+    {
+      "case_id": "label-prefixed-project",
+      "status": "scored",
+      "error": null,
+      "counts": {
+        "content": 10,
+        "metadata": 4,
+        "structural": 1
+      },
+      "metrics": {
+        "content_recall": 1,
+        "missed_content": 0,
+        "excluded_content": 0,
+        "metadata_recall": 1,
+        "structural_handled": 1,
+        "unassigned_blocks": 0,
+        "gap_check_used": 0
+      },
+      "blocks": [
+        {
+          "position": 1,
+          "role": "structural",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 2,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 3,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 4,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 5,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 6,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 7,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 8,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 9,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 10,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 11,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 12,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 13,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 14,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 15,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        }
+      ],
+      "missed_positions": [],
+      "gap_check": {
+        "attempted": false,
+        "status": null,
+        "resolved": null
+      },
+      "predates_dispositions": false,
+      "repair_attempted": false,
+      "attempts": 1
+    },
+    {
+      "case_id": "long-multi-project",
+      "status": "scored",
+      "error": null,
+      "counts": {
+        "content": 61,
+        "metadata": 9,
+        "structural": 3
+      },
+      "metrics": {
+        "content_recall": 1,
+        "missed_content": 0,
+        "excluded_content": 0,
+        "metadata_recall": 1,
+        "structural_handled": 1,
+        "unassigned_blocks": 0,
+        "gap_check_used": 0
+      },
+      "blocks": [
+        {
+          "position": 1,
+          "role": "structural",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 2,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 3,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 4,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 5,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 6,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 7,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 8,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 9,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 10,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 11,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 12,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 13,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 14,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 15,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 16,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 17,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 18,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 19,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 20,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 21,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 22,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 23,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 24,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 25,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 26,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 27,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 28,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 29,
+          "role": "structural",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 30,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 31,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 32,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 33,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 34,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 35,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 36,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 37,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 38,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 39,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 40,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 41,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 42,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 43,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 44,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 45,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 46,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 47,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 48,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 49,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 50,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 51,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 52,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 53,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 54,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 55,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 56,
+          "role": "structural",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 57,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 58,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 59,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 60,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 61,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 62,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 63,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 64,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 65,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 66,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 67,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 68,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 69,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 70,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 71,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 72,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 73,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        }
+      ],
+      "missed_positions": [],
+      "gap_check": {
+        "attempted": false,
+        "status": null,
+        "resolved": null
+      },
+      "predates_dispositions": false,
+      "repair_attempted": false,
+      "attempts": 1
+    },
+    {
+      "case_id": "profile-subsections",
+      "status": "scored",
+      "error": null,
+      "counts": {
+        "content": 8,
+        "metadata": 6,
+        "structural": 5
+      },
+      "metrics": {
+        "content_recall": 0.875,
+        "missed_content": 1,
+        "excluded_content": 0,
+        "metadata_recall": 1,
+        "structural_handled": 1,
+        "unassigned_blocks": 0,
+        "gap_check_used": 0
+      },
+      "blocks": [
+        {
+          "position": 1,
+          "role": "structural",
+          "outcome": "structural",
+          "missed": false
+        },
+        {
+          "position": 2,
+          "role": "content",
+          "outcome": "structural",
+          "missed": true
+        },
+        {
+          "position": 3,
+          "role": "structural",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 4,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 5,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 6,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 7,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 8,
+          "role": "structural",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 9,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 10,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 11,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 12,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 13,
+          "role": "structural",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 14,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 15,
+          "role": "metadata",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 16,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 17,
+          "role": "structural",
+          "outcome": "structural",
+          "missed": false
+        },
+        {
+          "position": 18,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        },
+        {
+          "position": 19,
+          "role": "content",
+          "outcome": "referenced",
+          "missed": false
+        }
+      ],
+      "missed_positions": [
+        2
+      ],
+      "gap_check": {
+        "attempted": false,
+        "status": null,
+        "resolved": null
+      },
+      "predates_dispositions": false,
+      "repair_attempted": false,
+      "attempts": 1
+    }
+  ],
+  "aggregate": {
+    "content_recall": 0.9886,
+    "missed_content": 1,
+    "excluded_content": 0,
+    "metadata_recall": 1,
+    "structural_handled": 1,
+    "unassigned_blocks": 0,
+    "gap_check_used": 0
+  }
+}

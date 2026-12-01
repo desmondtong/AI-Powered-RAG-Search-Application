@@ -1,0 +1,611 @@
+{
+  "case_id": "profile-subsections",
+  "model_calls": [
+    {
+      "configured": "gemini-3.5-flash-lite",
+      "reported": "gemini-3.5-flash-lite",
+      "finish_reason": "STOP",
+      "text": "{\n  \"schema_version\": \"2\",\n  \"experiences\": [\n    {\n      \"type\": \"general-experience\",\n      \"title\": {\n        \"value\": \"Platform Engineering\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0003\"\n          }\n        ]\n      },\n      \"organization\": {\n        \"value\": \"Contoso Retail\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0004\"\n          }\n        ]\n      },\n      \"role\": {\n        \"value\": null,\n        \"source_refs\": []\n      },\n      \"period\": {\n        \"start\": {\n          \"value\": \"2023\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0005\",\n              \"quote\": \"2023\"\n            }\n          ]\n        },\n        \"end\": {\n          \"value\": \"2025\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0005\",\n              \"quote\": \"2025\"\n            }\n          ]\n        },\n        \"precision\": \"year\"\n      },\n      \"technologies\": {\n        \"value\": [],\n        \"source_refs\": []\n      },\n      \"context_refs\": [],\n      \"evidence_items\": [\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Maintained the shared deployment pipeline used by twelve product teams and cut average build time by moving test suites to parallel runners.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0006\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Introduced service templates so new services start with logging, health checks and alerting already configured.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0007\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"unspecified\",\n          \"activity_status\": \"completed\"\n        }\n      ]\n    },\n    {\n      \"type\": \"general-experience\",\n      \"title\": {\n        \"value\": \"Mentoring and Delivery\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0008\"\n          }\n        ]\n      },\n      \"organization\": {\n        \"value\": \"Contoso Retail\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0009\"\n          }\n        ]\n      },\n      \"role\": {\n        \"value\": null,\n        \"source_refs\": []\n      },\n      \"period\": {\n        \"start\": {\n          \"value\": \"2022\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0010\",\n              \"quote\": \"2022\"\n            }\n          ]\n        },\n        \"end\": {\n          \"value\": \"2025\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0010\",\n              \"quote\": \"2025\"\n            }\n          ]\n        },\n        \"precision\": \"year\"\n      },\n      \"technologies\": {\n        \"value\": [],\n        \"source_refs\": []\n      },\n      \"context_refs\": [],\n      \"evidence_items\": [\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Mentored three graduate engineers through their first year, pairing on code reviews and on-call shifts.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0011\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        },\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Coordinated delivery for a two-team checkout rewrite, keeping a single backlog and a fortnightly demo for stakeholders.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0012\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        }\n      ]\n    },\n    {\n      \"type\": \"general-experience\",\n      \"title\": {\n        \"value\": \"Ways of Working\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0013\"\n          }\n        ]\n      },\n      \"organization\": {\n        \"value\": \"Contoso Retail\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0014\"\n          }\n        ]\n      },\n      \"role\": {\n        \"value\": null,\n        \"source_refs\": []\n      },\n      \"period\": {\n        \"start\": {\n          \"value\": \"2021\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0015\",\n              \"quote\": \"2021\"\n            }\n          ]\n        },\n        \"end\": {\n          \"value\": \"2023\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0015\",\n              \"quote\": \"2023\"\n            }\n          ]\n        },\n        \"precision\": \"year\"\n      },\n      \"technologies\": {\n        \"value\": [],\n        \"source_refs\": []\n      },\n      \"context_refs\": [],\n      \"evidence_items\": [\n        {\n          \"kind\": \"responsibility\",\n          \"summary\": \"Prefers small, reversible changes behind feature flags, and writes a short design note before any change that crosses team boundaries.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0016\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"ongoing\"\n        }\n      ]\n    },\n    {\n      \"type\": \"education\",\n      \"title\": {\n        \"value\": \"Bachelor of Computer Science\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0018\",\n            \"quote\": \"Bachelor of Computer Science\"\n          }\n        ]\n      },\n      \"organization\": {\n        \"value\": \"University of Example\",\n        \"source_refs\": [\n          {\n            \"block_id\": \"block-0018\",\n            \"quote\": \"University of Example\"\n          }\n        ]\n      },\n      \"role\": {\n        \"value\": null,\n        \"source_refs\": []\n      },\n      \"period\": {\n        \"start\": {\n          \"value\": \"2015\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0018\",\n              \"quote\": \"2015\"\n            }\n          ]\n        },\n        \"end\": {\n          \"value\": \"2019\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0018\",\n              \"quote\": \"2019\"\n            }\n          ]\n        },\n        \"precision\": \"year\"\n      },\n      \"technologies\": {\n        \"value\": [],\n        \"source_refs\": []\n      },\n      \"context_refs\": [],\n      \"evidence_items\": [\n        {\n          \"kind\": \"contribution\",\n          \"summary\": \"Final-year project: a route-planning prototype for delivery vans using open street data.\",\n          \"source_refs\": [\n            {\n              \"block_id\": \"block-0019\"\n            }\n          ],\n          \"skills\": [],\n          \"attribution\": \"individual\",\n          \"activity_status\": \"completed\"\n        }\n      ]\n    }\n  ],\n  \"block_dispositions\": [\n    {\n      \"block_id\": \"block-0001\",\n      \"disposition\": \"structural\",\n      \"reason\": \"Section title for the profile.\"\n    },\n    {\n      \"block_id\": \"block-0002\",\n      \"disposition\": \"structural\",\n      \"reason\": \"Summary header statement about overall experience.\"\n    },\n    {\n      \"block_id\": \"block-0017\",\n      \"disposition\": \"structural\",\n      \"reason\": \"Section heading for Education.\"\n    }\n  ]\n}"
+    }
+  ],
+  "draft_json": {
+    "canonical_revision": {
+      "schema_version": "2",
+      "source": {
+        "source_id": "parse-coverage-profile-subsections",
+        "original_file_name": "profile-subsections.docx",
+        "original_file_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "byte_sha256": "sha256:parse-coverage"
+      },
+      "extraction": {
+        "extraction_snapshot_id": "parse-coverage-profile-subsections-snapshot",
+        "text_sha256": "64a7749ad09ab666f0a4e2d50df5735a0124c8f763152d5282dfe5a4860170b8",
+        "parser_version": "experience-extraction-v1",
+        "normalization_version": "mechanical-normalize-v1"
+      },
+      "revision": {
+        "revision_id": "parse-coverage-profile-subsections-revision",
+        "status": "draft",
+        "draft_version": 1,
+        "approved_content_hash": null,
+        "model_version": "gemini-3.5-flash-lite",
+        "prompt_version": "experience-structured-extraction-v3"
+      },
+      "experiences": [
+        {
+          "type": "general-experience",
+          "title": {
+            "value": "Platform Engineering",
+            "source_refs": [
+              {
+                "block_id": "block-0003",
+                "start": 0,
+                "end": 20
+              }
+            ]
+          },
+          "organization": {
+            "value": "Contoso Retail",
+            "source_refs": [
+              {
+                "block_id": "block-0004",
+                "start": 0,
+                "end": 28
+              }
+            ]
+          },
+          "role": {
+            "value": null,
+            "source_refs": []
+          },
+          "period": {
+            "start": {
+              "value": "2023",
+              "source_refs": [
+                {
+                  "block_id": "block-0005",
+                  "start": 8,
+                  "end": 12
+                }
+              ]
+            },
+            "end": {
+              "value": "2025",
+              "source_refs": [
+                {
+                  "block_id": "block-0005",
+                  "start": 15,
+                  "end": 19
+                }
+              ]
+            },
+            "precision": "year"
+          },
+          "technologies": {
+            "value": [],
+            "source_refs": []
+          },
+          "context_refs": [],
+          "evidence_items": [
+            {
+              "kind": "contribution",
+              "summary": "Maintained the shared deployment pipeline used by twelve product teams and cut average build time by moving test suites to parallel runners.",
+              "source_refs": [
+                {
+                  "block_id": "block-0006",
+                  "start": 0,
+                  "end": 140
+                }
+              ],
+              "skills": [],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-profile-subsections-revision_experience_0001_evidence_0001"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Introduced service templates so new services start with logging, health checks and alerting already configured.",
+              "source_refs": [
+                {
+                  "block_id": "block-0007",
+                  "start": 0,
+                  "end": 111
+                }
+              ],
+              "skills": [],
+              "attribution": "unspecified",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-profile-subsections-revision_experience_0001_evidence_0002"
+            }
+          ],
+          "logical_id": "parse-coverage-profile-subsections-revision_experience_0001"
+        },
+        {
+          "type": "general-experience",
+          "title": {
+            "value": "Mentoring and Delivery",
+            "source_refs": [
+              {
+                "block_id": "block-0008",
+                "start": 0,
+                "end": 22
+              }
+            ]
+          },
+          "organization": {
+            "value": "Contoso Retail",
+            "source_refs": [
+              {
+                "block_id": "block-0009",
+                "start": 0,
+                "end": 28
+              }
+            ]
+          },
+          "role": {
+            "value": null,
+            "source_refs": []
+          },
+          "period": {
+            "start": {
+              "value": "2022",
+              "source_refs": [
+                {
+                  "block_id": "block-0010",
+                  "start": 8,
+                  "end": 12
+                }
+              ]
+            },
+            "end": {
+              "value": "2025",
+              "source_refs": [
+                {
+                  "block_id": "block-0010",
+                  "start": 15,
+                  "end": 19
+                }
+              ]
+            },
+            "precision": "year"
+          },
+          "technologies": {
+            "value": [],
+            "source_refs": []
+          },
+          "context_refs": [],
+          "evidence_items": [
+            {
+              "kind": "contribution",
+              "summary": "Mentored three graduate engineers through their first year, pairing on code reviews and on-call shifts.",
+              "source_refs": [
+                {
+                  "block_id": "block-0011",
+                  "start": 0,
+                  "end": 103
+                }
+              ],
+              "skills": [],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-profile-subsections-revision_experience_0002_evidence_0001"
+            },
+            {
+              "kind": "contribution",
+              "summary": "Coordinated delivery for a two-team checkout rewrite, keeping a single backlog and a fortnightly demo for stakeholders.",
+              "source_refs": [
+                {
+                  "block_id": "block-0012",
+                  "start": 0,
+                  "end": 119
+                }
+              ],
+              "skills": [],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-profile-subsections-revision_experience_0002_evidence_0002"
+            }
+          ],
+          "logical_id": "parse-coverage-profile-subsections-revision_experience_0002"
+        },
+        {
+          "type": "general-experience",
+          "title": {
+            "value": "Ways of Working",
+            "source_refs": [
+              {
+                "block_id": "block-0013",
+                "start": 0,
+                "end": 15
+              }
+            ]
+          },
+          "organization": {
+            "value": "Contoso Retail",
+            "source_refs": [
+              {
+                "block_id": "block-0014",
+                "start": 0,
+                "end": 28
+              }
+            ]
+          },
+          "role": {
+            "value": null,
+            "source_refs": []
+          },
+          "period": {
+            "start": {
+              "value": "2021",
+              "source_refs": [
+                {
+                  "block_id": "block-0015",
+                  "start": 8,
+                  "end": 12
+                }
+              ]
+            },
+            "end": {
+              "value": "2023",
+              "source_refs": [
+                {
+                  "block_id": "block-0015",
+                  "start": 15,
+                  "end": 19
+                }
+              ]
+            },
+            "precision": "year"
+          },
+          "technologies": {
+            "value": [],
+            "source_refs": []
+          },
+          "context_refs": [],
+          "evidence_items": [
+            {
+              "kind": "responsibility",
+              "summary": "Prefers small, reversible changes behind feature flags, and writes a short design note before any change that crosses team boundaries.",
+              "source_refs": [
+                {
+                  "block_id": "block-0016",
+                  "start": 0,
+                  "end": 134
+                }
+              ],
+              "skills": [],
+              "attribution": "individual",
+              "activity_status": "ongoing",
+              "logical_id": "parse-coverage-profile-subsections-revision_experience_0003_evidence_0001"
+            }
+          ],
+          "logical_id": "parse-coverage-profile-subsections-revision_experience_0003"
+        },
+        {
+          "type": "education",
+          "title": {
+            "value": "Bachelor of Computer Science",
+            "source_refs": [
+              {
+                "block_id": "block-0018",
+                "start": 0,
+                "end": 28
+              }
+            ]
+          },
+          "organization": {
+            "value": "University of Example",
+            "source_refs": [
+              {
+                "block_id": "block-0018",
+                "start": 30,
+                "end": 51
+              }
+            ]
+          },
+          "role": {
+            "value": null,
+            "source_refs": []
+          },
+          "period": {
+            "start": {
+              "value": "2015",
+              "source_refs": [
+                {
+                  "block_id": "block-0018",
+                  "start": 53,
+                  "end": 57
+                }
+              ]
+            },
+            "end": {
+              "value": "2019",
+              "source_refs": [
+                {
+                  "block_id": "block-0018",
+                  "start": 60,
+                  "end": 64
+                }
+              ]
+            },
+            "precision": "year"
+          },
+          "technologies": {
+            "value": [],
+            "source_refs": []
+          },
+          "context_refs": [],
+          "evidence_items": [
+            {
+              "kind": "contribution",
+              "summary": "Final-year project: a route-planning prototype for delivery vans using open street data.",
+              "source_refs": [
+                {
+                  "block_id": "block-0019",
+                  "start": 0,
+                  "end": 88
+                }
+              ],
+              "skills": [],
+              "attribution": "individual",
+              "activity_status": "completed",
+              "logical_id": "parse-coverage-profile-subsections-revision_experience_0004_evidence_0001"
+            }
+          ],
+          "logical_id": "parse-coverage-profile-subsections-revision_experience_0004"
+        }
+      ],
+      "block_dispositions": [
+        {
+          "block_id": "block-0001",
+          "disposition": "structural",
+          "reason": "Section title for the profile."
+        },
+        {
+          "block_id": "block-0002",
+          "disposition": "structural",
+          "reason": "Summary header statement about overall experience."
+        },
+        {
+          "block_id": "block-0017",
+          "disposition": "structural",
+          "reason": "Section heading for Education."
+        }
+      ],
+      "review_acknowledgements": {
+        "warnings": false,
+        "unassigned_blocks": false
+      }
+    },
+    "parsing_checkpoints": [
+      {
+        "stage": "structured-generation",
+        "status": "completed",
+        "detail": {
+          "model_version": "gemini-3.5-flash-lite",
+          "thinking": null,
+          "prompt_version": "experience-structured-extraction-v3",
+          "schema_version": "2",
+          "finish_reason": "STOP",
+          "max_output_tokens": 16384,
+          "timeout_ms": 120000
+        }
+      },
+      {
+        "stage": "canonical-validation",
+        "status": "completed",
+        "detail": {
+          "source_refs_resolved": true
+        }
+      }
+    ],
+    "source_warnings": [],
+    "omitted_block_coverage": {
+      "totalBlocks": 19,
+      "referencedBlocks": 16,
+      "unreferencedBlocks": [],
+      "structuralBlocks": [
+        "block-0001",
+        "block-0002",
+        "block-0017"
+      ],
+      "excludedBlocks": [],
+      "totalUtf16Units": 1134,
+      "referencedUtf16Units": 917,
+      "coverageRatio": 0.808641975308642
+    }
+  },
+  "snapshot_blocks": [
+    {
+      "block_id": "block-0001",
+      "order": 0,
+      "text": "Profile: Experience, Education and Working Style",
+      "text_start": 0,
+      "text_end": 48,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0002",
+      "order": 1,
+      "text": "Software engineer with six years of backend and data work in retail and logistics, most recently on internal platforms.",
+      "text_start": 50,
+      "text_end": 169,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0003",
+      "order": 2,
+      "text": "Platform Engineering",
+      "text_start": 171,
+      "text_end": 191,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0004",
+      "order": 3,
+      "text": "Organization: Contoso Retail",
+      "text_start": 193,
+      "text_end": 221,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0005",
+      "order": 4,
+      "text": "Period: 2023 – 2025",
+      "text_start": 223,
+      "text_end": 242,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0006",
+      "order": 5,
+      "text": "Maintained the shared deployment pipeline used by twelve product teams and cut average build time by moving test suites to parallel runners.",
+      "text_start": 244,
+      "text_end": 384,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0007",
+      "order": 6,
+      "text": "Introduced service templates so new services start with logging, health checks and alerting already configured.",
+      "text_start": 386,
+      "text_end": 497,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0008",
+      "order": 7,
+      "text": "Mentoring and Delivery",
+      "text_start": 499,
+      "text_end": 521,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0009",
+      "order": 8,
+      "text": "Organization: Contoso Retail",
+      "text_start": 523,
+      "text_end": 551,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0010",
+      "order": 9,
+      "text": "Period: 2022 – 2025",
+      "text_start": 553,
+      "text_end": 572,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0011",
+      "order": 10,
+      "text": "Mentored three graduate engineers through their first year, pairing on code reviews and on-call shifts.",
+      "text_start": 574,
+      "text_end": 677,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0012",
+      "order": 11,
+      "text": "Coordinated delivery for a two-team checkout rewrite, keeping a single backlog and a fortnightly demo for stakeholders.",
+      "text_start": 679,
+      "text_end": 798,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0013",
+      "order": 12,
+      "text": "Ways of Working",
+      "text_start": 800,
+      "text_end": 815,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0014",
+      "order": 13,
+      "text": "Organization: Contoso Retail",
+      "text_start": 817,
+      "text_end": 845,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0015",
+      "order": 14,
+      "text": "Period: 2021 – 2023",
+      "text_start": 847,
+      "text_end": 866,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0016",
+      "order": 15,
+      "text": "Prefers small, reversible changes behind feature flags, and writes a short design note before any change that crosses team boundaries.",
+      "text_start": 868,
+      "text_end": 1002,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0017",
+      "order": 16,
+      "text": "Education",
+      "text_start": 1004,
+      "text_end": 1013,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0018",
+      "order": 17,
+      "text": "Bachelor of Computer Science, University of Example, 2015 – 2019.",
+      "text_start": 1015,
+      "text_end": 1080,
+      "locator": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "block_id": "block-0019",
+      "order": 18,
+      "text": "Final-year project: a route-planning prototype for delivery vans using open street data.",
+      "text_start": 1082,
+      "text_end": 1170,
+      "locator": {
+        "kind": "unknown"
+      }
+    }
+  ],
+  "error": null
+}

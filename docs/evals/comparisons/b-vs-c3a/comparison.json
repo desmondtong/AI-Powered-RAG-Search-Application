@@ -1,0 +1,957 @@
+{
+  "comparison_version": "rag-eval-comparison-v1",
+  "evaluation": "parse-coverage",
+  "baseline": {
+    "run_id": "20261201-1514-parse-coverage-baseline-b",
+    "repeats": 3,
+    "commits": [
+      "9aebac7804eac50dd4c4e3c84d70c3c07c4b2518"
+    ],
+    "configuration": {
+      "model": "gemini-3.5-flash-lite",
+      "thinking_budget": null,
+      "prompt_version": "experience-structured-extraction-v2",
+      "gap_check": null
+    },
+    "status": "pass"
+  },
+  "candidate": {
+    "run_id": "20261201-1653-parse-coverage-c3a",
+    "repeats": 3,
+    "commits": [
+      "d78e5ea51aec7dbe6c882b20e4a6f57b47247363"
+    ],
+    "configuration": {
+      "model": "gemini-3.5-flash-lite",
+      "thinking_budget": "low",
+      "prompt_version": "experience-structured-extraction-v3",
+      "gap_check": "on"
+    },
+    "status": "pass"
+  },
+  "fixtures": {
+    "goal-scope-reflection": [
+      {
+        "metric": "content_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            0.8889,
+            1,
+            0.8889
+          ],
+          "min": 0.8889,
+          "median": 0.8889,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "missed_content",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            1,
+            0,
+            1
+          ],
+          "min": 0,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "excluded_content",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "metadata_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "structural_handled",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unassigned_blocks",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            1,
+            0,
+            1
+          ],
+          "min": 0,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "gap_check_used",
+        "direction": "informational",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "informational",
+        "flagged": false
+      }
+    ],
+    "label-prefixed-project": [
+      {
+        "metric": "content_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            0.8,
+            0.9,
+            0.8
+          ],
+          "min": 0.8,
+          "median": 0.8,
+          "max": 0.9
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "improved",
+        "flagged": false
+      },
+      {
+        "metric": "missed_content",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            2,
+            1,
+            2
+          ],
+          "min": 1,
+          "median": 2,
+          "max": 2
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "improved",
+        "flagged": false
+      },
+      {
+        "metric": "excluded_content",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "metadata_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "structural_handled",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unassigned_blocks",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            2,
+            1,
+            2
+          ],
+          "min": 1,
+          "median": 2,
+          "max": 2
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "improved",
+        "flagged": false
+      },
+      {
+        "metric": "gap_check_used",
+        "direction": "informational",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "informational",
+        "flagged": false
+      }
+    ],
+    "long-multi-project": [
+      {
+        "metric": "content_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            0.7869,
+            0.918,
+            0.7869
+          ],
+          "min": 0.7869,
+          "median": 0.7869,
+          "max": 0.918
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "improved",
+        "flagged": false
+      },
+      {
+        "metric": "missed_content",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            13,
+            5,
+            13
+          ],
+          "min": 5,
+          "median": 13,
+          "max": 13
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "improved",
+        "flagged": false
+      },
+      {
+        "metric": "excluded_content",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "metadata_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "structural_handled",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unassigned_blocks",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            13,
+            5,
+            13
+          ],
+          "min": 5,
+          "median": 13,
+          "max": 13
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "improved",
+        "flagged": false
+      },
+      {
+        "metric": "gap_check_used",
+        "direction": "informational",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "informational",
+        "flagged": false
+      }
+    ],
+    "profile-subsections": [
+      {
+        "metric": "content_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            0.875,
+            0.875,
+            0.875
+          ],
+          "min": 0.875,
+          "median": 0.875,
+          "max": 0.875
+        },
+        "candidate": {
+          "values": [
+            0.875,
+            0.875,
+            0.875
+          ],
+          "min": 0.875,
+          "median": 0.875,
+          "max": 0.875
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "missed_content",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "excluded_content",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "metadata_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "structural_handled",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unassigned_blocks",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            3,
+            3,
+            2
+          ],
+          "min": 2,
+          "median": 3,
+          "max": 3
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "improved",
+        "flagged": false
+      },
+      {
+        "metric": "gap_check_used",
+        "direction": "informational",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "informational",
+        "flagged": false
+      }
+    ],
+    "all": [
+      {
+        "metric": "content_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            0.8068,
+            0.9205,
+            0.8068
+          ],
+          "min": 0.8068,
+          "median": 0.8068,
+          "max": 0.9205
+        },
+        "candidate": {
+          "values": [
+            0.9886,
+            0.9886,
+            0.9886
+          ],
+          "min": 0.9886,
+          "median": 0.9886,
+          "max": 0.9886
+        },
+        "change": "improved",
+        "flagged": false
+      },
+      {
+        "metric": "missed_content",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            17,
+            7,
+            17
+          ],
+          "min": 7,
+          "median": 17,
+          "max": 17
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "improved",
+        "flagged": false
+      },
+      {
+        "metric": "excluded_content",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "metadata_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "structural_handled",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unassigned_blocks",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            19,
+            9,
+            18
+          ],
+          "min": 9,
+          "median": 18,
+          "max": 19
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "improved",
+        "flagged": false
+      },
+      {
+        "metric": "gap_check_used",
+        "direction": "informational",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "informational",
+        "flagged": false
+      }
+    ]
+  },
+  "regressions": [],
+  "status": "compared",
+  "reason": null
+}

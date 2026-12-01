@@ -40,7 +40,8 @@ describe("experience review UI contracts", () => {
     const editor = read(EDITOR);
     for (const token of [
       "review_acknowledgements.warnings",
-      "review_acknowledgements.unassigned_blocks",
+      "addEvidenceFromBlock",
+      "setBlockDisposition",
       "field_errors",
       "readFieldErrors",
       "no-usable-evidence",
@@ -50,6 +51,8 @@ describe("experience review UI contracts", () => {
     ]) {
       assert.match(editor, escape(token));
     }
+    // Unassigned blocks are resolved one by one; the editor never sets the version 1 blanket acknowledgement.
+    assert.doesNotMatch(editor, /review_acknowledgements\.unassigned_blocks\s*=/);
     assert.match(read("app/lib/experience/workspace/types.ts"), /field_errors/);
     const rail = read("app/experience/[id]/_components/ExperienceRail.tsx") + read("app/experience/[id]/_components/EvidenceCard.tsx");
     for (const token of ["title", "organization", "role", "technologies", "EVIDENCE_KINDS", "ATTRIBUTIONS", "ACTIVITY_STATUSES", "MISSING_SPAN.select", "MISSING_SPAN.remove"]) {

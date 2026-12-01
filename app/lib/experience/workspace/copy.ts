@@ -191,8 +191,7 @@ export const NOTICES = {
 export const GATE = {
   title: "Before you can approve",
   warnings: (count: number) => `I've read the ${plural(count, "extraction warning", "extraction warnings")}`,
-  unassigned: (count: number, labels: string[]) =>
-    `I've checked the ${plural(count, "unassigned block", "unassigned blocks")} (${labels.join(", ")}) and they don't belong in any experience`,
+  unassignedBlock: (label: string) => `${label} is unassigned: add it to an experience or exclude it`,
   missingSpans: (count: number) =>
     `${plural(count, "evidence item", "evidence items")} still ${count === 1 ? "needs" : "need"} a source span`,
   nothingToIndex: "Nothing to index: keep at least one evidence item",
@@ -228,6 +227,33 @@ export const REVIEW = {
   sourceLink: (blockLabel: string) => `Source: ${blockLabel}`,
   fromSource: (blockNumber: number) => `from source, block ${blockNumber}`,
   noDraft: "There is no draft to review for this file.",
+  structural: "structural",
+  excluded: "excluded",
+  addTo: "Add to …",
+  exclude: "Exclude",
+  undoExclusion: "Undo exclusion",
+  addToTitle: (blockLabel: string) => `Add ${blockLabel} to an experience`,
+  addToExperience: "Experience",
+  addToKind: "Kind",
+  addToAttribution: "Attribution",
+  addToStatus: "Activity status",
+  addToConfirm: "Add evidence",
+  skills: "Skills",
+  noSkills: "None listed",
+} as const;
+
+/** How each experience type is named in the rail and captions. */
+export const EXPERIENCE_TYPE_LABELS = {
+  project: "Project",
+  "general-experience": "General experience",
+  education: "Education",
+} as const;
+
+/** Card title when an experience has no title of its own. */
+export const UNTITLED_EXPERIENCE = {
+  project: "Untitled project",
+  "general-experience": "General experience",
+  education: "Untitled education",
 } as const;
 
 export function indexingProgress(prepared: number, total: number) {

@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import type { Notice } from "@/app/components/NoticeProvider";
+import { addEvidenceFromBlock as addEvidenceFromBlockTo, setBlockDisposition as setDisposition, type BlockAssignment } from "@/app/lib/experience/workspace/blockResolution";
 import { NOTICES } from "@/app/lib/experience/workspace/copy";
 import {
   cloneRevision,
@@ -12,6 +13,7 @@ import {
   type DraftFieldError,
   type EvidenceItem,
   type ExperienceEntry,
+  type SourceBlock,
   type SourceDetail,
   type SourceSpan,
 } from "@/app/lib/experience/workspace/types";
@@ -157,12 +159,29 @@ export function useDraftEditor(
     [updateEvidence, undoable],
   );
 
-  /** Ticks `review_acknowledgements.warnings` or `review_acknowledgements.unassigned_blocks`. */
+  /** Ticks `review_acknowledgements.warnings`. Unassigned blocks are resolved one by one, never acknowledged in bulk. */
   const acknowledge = useCallback(
-    (field: "warnings" | "unassigned_blocks", value: boolean) =>
+    (field: "warnings", value: boolean) =>
       update((next) => {
         if (field === "warnings") next.review_acknowledgements.warnings = value;
-        else next.review_acknowledgements.unassigned_blocks = value;
+      }),
+    [update],
+  );
+
+  /** "Add to …" on a block: a new whole-block evidence item in the chosen experience; any disposition is removed. */
+  const addEvidenceFromBlock = useCallback(
+    (block: SourceBlock, assignment: BlockAssignment) =>
+      update((next) => {
+        addEvidenceFromBlockTo(next, block, assignment);
+      }),
+    [update],
+  );
+
+  /** "Exclude" (or "Undo exclusion" with null) on a block. Saved with the draft like any other edit. */
+  const setBlockDisposition = useCallback(
+    (blockId: string, disposition: "excluded" | null) =>
+      update((next) => {
+        setDisposition(next, blockId, disposition);
       }),
     [update],
   );
@@ -297,6 +316,8 @@ export function useDraftEditor(
     removeEvidence,
     addEvidenceSpan,
     removeEvidenceSpan,
+    addEvidenceFromBlock,
+    setBlockDisposition,
     acknowledge,
     save,
     approve,

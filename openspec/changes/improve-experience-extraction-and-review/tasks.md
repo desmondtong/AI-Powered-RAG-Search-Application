@@ -106,14 +106,14 @@
 
 ## 9. Review UI
 
-- [ ] 9.1 Add `addEvidenceFromBlock` and `setBlockDisposition` to `useDraftEditor` (design D8). Verify with workspace unit tests for:
+- [x] 9.1 Add `addEvidenceFromBlock` and `setBlockDisposition` to `useDraftEditor` (design D8). Verify with workspace unit tests for:
   - the item shape
   - logical ID uniqueness
   - disposition removal on add
   - unsaved-change tracking
-- [ ] 9.2 In `DocumentPane`, show muted "structural" and "excluded" labels and inline "Add to …", "Exclude" and "Undo exclusion" actions, with an "Add to …" chooser (experience, kind, attribution, status) that follows the `SpanPopover` placement and dismissal rules. Verify: `npm run test:browser` covers rescue, exclude, undo and dismissal
-- [ ] 9.3 In `gate.ts`, `ApprovalGate.tsx` and `copy.ts`, replace the unassigned acknowledgement with one open item per unassigned block, each linking to its block, and retire `copy.ts:194`. Verify: gate unit tests and `npm run test:browser` show "Approve · N items left" falling as blocks are resolved
-- [ ] 9.4 In `ExperienceRail`, add the new kinds, an editable skills list and the education type label. Verify: `npm run test:browser` covers editing skills and choosing `reflection`
+- [x] 9.2 In `DocumentPane`, show muted "structural" and "excluded" labels and inline "Add to …", "Exclude" and "Undo exclusion" actions, with an "Add to …" chooser (experience, kind, attribution, status) that follows the `SpanPopover` placement and dismissal rules. Verify: `npm run test:browser` covers rescue, exclude, undo and dismissal
+- [x] 9.3 In `gate.ts`, `ApprovalGate.tsx` and `copy.ts`, replace the unassigned acknowledgement with one open item per unassigned block, each linking to its block, and retire `copy.ts:194`. Verify: gate unit tests and `npm run test:browser` show "Approve · N items left" falling as blocks are resolved
+- [x] 9.4 In `ExperienceRail`, add the new kinds, an editable skills list and the education type label. Verify: `npm run test:browser` covers editing skills and choosing `reflection`
 
 ## 10. Integration and walkthrough
 

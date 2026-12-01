@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { REVIEW } from "@/app/lib/experience/workspace/copy";
+import { EXPERIENCE_TYPE_LABELS, REVIEW, UNTITLED_EXPERIENCE } from "@/app/lib/experience/workspace/copy";
 import { evidenceErrors, experienceErrors, firstBlockNumber } from "@/app/lib/experience/workspace/review";
 import type {
   CanonicalRevision,
@@ -48,7 +48,7 @@ function setString(field: SourceBackedString, value: string) {
 }
 
 function cardTitle(experience: ExperienceEntry) {
-  return experience.title.value?.trim() || (experience.type === "general-experience" ? "General experience" : "Untitled project");
+  return experience.title.value?.trim() || UNTITLED_EXPERIENCE[experience.type];
 }
 
 function captionFor(refs: SourceBackedString["source_refs"], blockNumbers: ReadonlyMap<string, number>) {
@@ -72,7 +72,7 @@ function CardHeader({
       <span className="min-w-0">
         <span className="block break-words font-heading text-title-sm text-ink">{cardTitle(experience)}</span>
         <span className="text-body-sm text-ink-muted">
-          {experience.type === "project" ? "Project" : "General experience"} · {experience.evidence_items.length} evidence
+          {EXPERIENCE_TYPE_LABELS[experience.type]} · {experience.evidence_items.length} evidence
         </span>
       </span>
       <span className="flex shrink-0 items-center gap-1.5">

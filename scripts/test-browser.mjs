@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const nextBin = path.join(root, "node_modules", ".bin", "next");
-const scripts = ["retryConflicts.browser.mjs", "shell.browser.mjs"].map((name) =>
+const scripts = ["retryConflicts.browser.mjs", "shell.browser.mjs", "review.browser.mjs"].map((name) =>
   path.join(root, "app", "lib", "experience", name),
 );
 const port = Number(process.env.EXPERIENCE_PREVIEW_PORT || 3033);

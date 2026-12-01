@@ -4,14 +4,14 @@ import type { CanonicalRevision, DraftFieldError, ExperienceEntry, SourceBlock, 
 
 /** Where a gate item can be fixed, so the gate can link to it. */
 export type GateTarget =
-  | { kind: "acknowledgement"; field: "warnings" | "unassigned_blocks" }
+  | { kind: "acknowledgement"; field: "warnings" }
   | { kind: "evidence"; experienceIndex: number; evidenceIndex: number }
   | { kind: "experience"; experienceIndex: number }
   | { kind: "block"; blockId: string }
   | { kind: "reload" }
   | { kind: "none" };
 
-export type GateItemKind = "ack-warnings" | "ack-unassigned" | "missing-spans" | "no-evidence" | "field-error";
+export type GateItemKind = "ack-warnings" | "unassigned-block" | "missing-spans" | "no-evidence" | "field-error";
 
 export interface GateItem {
   kind: GateItemKind;
@@ -36,7 +36,7 @@ export interface ApprovalGate {
   remaining: number;
   button: { state: GateButtonState; label: string };
   footer: string;
-  /** Block IDs no field of the current draft references, in document order. */
+  /** Block IDs no field of the current draft references and that carry no disposition, in document order. */
   unassignedBlockIds: string[];
 }
 
@@ -49,7 +49,7 @@ const STALE_CODES = new Set([
 ]);
 
 /** Server field errors the gate already represents with its own items. */
-const COVERED_CODES = new Set(["warnings-unacknowledged", "unassigned-blocks-unacknowledged", "no-usable-evidence"]);
+const COVERED_CODES = new Set(["warnings-unacknowledged", "unassigned-blocks-unacknowledged", "unassigned-block", "no-usable-evidence"]);
 
 /** Blocks in document order with their 1-based "b" labels. */
 export function orderedBlocks(blocks: readonly SourceBlock[]): SourceBlock[] {
@@ -74,12 +74,16 @@ export function experienceSpans(experience: ExperienceEntry): SourceSpan[] {
   ];
 }
 
-/** Block IDs no field of the draft references, in document order (the server's `unreferencedBlocks`). */
+/**
+ * Block IDs no field of the draft references and that carry no `structural` or `excluded` disposition, in document
+ * order (the server's `unreferencedBlocks`).
+ */
 export function unassignedBlocks(draft: CanonicalRevision, blocks: readonly SourceBlock[]): string[] {
   const referenced = new Set(draft.experiences.flatMap(experienceSpans).map((span) => span.block_id));
+  const disposed = new Set((draft.block_dispositions ?? []).map((entry) => entry.block_id));
   return orderedBlocks(blocks)
     .map((block) => block.block_id)
-    .filter((blockId) => !referenced.has(blockId));
+    .filter((blockId) => !referenced.has(blockId) && !disposed.has(blockId));
 }
 
 /** Maps a server field path such as `experiences.0.evidence_items.2.summary` to the card it belongs to. */
@@ -89,7 +93,8 @@ export function targetForPath(path: string): GateTarget {
   const experience = /^experiences\.(\d+)/.exec(path);
   if (experience) return { kind: "experience", experienceIndex: Number(experience[1]) };
   if (path.startsWith("review_acknowledgements.warnings")) return { kind: "acknowledgement", field: "warnings" };
-  if (path.startsWith("review_acknowledgements.unassigned_blocks")) return { kind: "acknowledgement", field: "unassigned_blocks" };
+  const block = /^blocks\.(.+)$/.exec(path);
+  if (block) return { kind: "block", blockId: block[1] };
   return { kind: "none" };
 }
 
@@ -98,9 +103,10 @@ export function isStaleVersionError(error: Pick<DraftFieldError, "code">) {
 }
 
 /**
- * The single "Before you can approve" checklist: acknowledgements (only when relevant), evidence items without a
- * span, the no-usable-evidence condition and server errors from the last save or approval. Approve is enabled only
- * when nothing remains; with unsaved edits the button saves first ("Save & approve").
+ * The single "Before you can approve" checklist: the warnings acknowledgement (only when relevant), one item per
+ * unassigned block (resolved in the document pane with "Add to …" or "Exclude", never by a checkbox), evidence items
+ * without a span, the no-usable-evidence condition and server errors from the last save or approval. Approve is
+ * enabled only when nothing remains; with unsaved edits the button saves first ("Save & approve").
  */
 export function buildApprovalGate(
   draft: CanonicalRevision,
@@ -126,15 +132,14 @@ export function buildApprovalGate(
     });
   }
 
-  if (unassigned.length > 0) {
+  for (const blockId of unassigned) {
     items.push({
-      kind: "ack-unassigned",
-      key: "ack-unassigned",
-      label: GATE.unassigned(unassigned.length, unassigned.map((blockId) => labels.get(blockId) ?? blockId)),
-      done: draft.review_acknowledgements.unassigned_blocks,
-      checkbox: true,
-      target: { kind: "acknowledgement", field: "unassigned_blocks" },
-      targets: unassigned.map((blockId) => ({ kind: "block", blockId })),
+      kind: "unassigned-block",
+      key: `unassigned-${blockId}`,
+      label: GATE.unassignedBlock(labels.get(blockId) ?? blockId),
+      done: false,
+      checkbox: false,
+      target: { kind: "block", blockId },
       count: 1,
     });
   }

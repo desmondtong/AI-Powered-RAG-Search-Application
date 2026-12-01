@@ -6,6 +6,7 @@ import type { JdFitModelClient } from "../jdFit/generation";
 import type { JdFitLabelLookup, JdFitSearch } from "../jdFit/retrieval";
 import { OFFLINE_CLOCK_MS, RagEvalConfigurationError, countingModelClient, createOfflineDependencies, recordingSearch } from "./adapters";
 import { identityKey } from "./anchors";
+import { corpusInputsFromIndex, transcribingModelClient, type RawFixtureRecord, type RawModelCall, type RawRun } from "./artifacts";
 import { buildOfflineCorpusIndex } from "./corpusIndex";
 import type { RagEvalFixture } from "./fixtureSchema";
 import { scoreFixture } from "./metrics";
@@ -34,6 +35,8 @@ export interface RunRagEvalInput {
   /** Defaults to the current checkout. Tests inject a fixed value. */
   git?: GitProvenance;
   decisionRun?: boolean;
+  /** Receives the raw outputs (corpus, observations, model answers) once the run finishes. */
+  onRaw?: (raw: RawRun) => void;
 }
 
 function errorSummary(error: unknown) {
@@ -89,17 +92,23 @@ export async function runRagEval(input: RunRagEvalInput): Promise<RagEvalReport>
   const corpora = [...input.index.fixtures].sort((left, right) => left.fixture.fixture_id.localeCompare(right.fixture.fixture_id));
   const results: FixtureRunResult[] = [];
   const recorder = new ModelCallRecorder();
+  const rawFixtures: RawFixtureRecord[] = [];
   for (const corpus of corpora) {
     const supplied = input.dependenciesFor(corpus);
-    const dependencies = supplied.client ? { ...supplied, client: recordingModelClient(supplied.client, recorder) } : supplied;
+    const modelCalls: RawModelCall[] = [];
+    const dependencies = supplied.client
+      ? { ...supplied, client: transcribingModelClient(recordingModelClient(supplied.client, recorder), modelCalls) }
+      : supplied;
     if (input.mode === "offline" && (!dependencies.client || !dependencies.search || !dependencies.labelLookup)) {
       throw new RagEvalConfigurationError(
         `${corpus.fixture.fixture_id}: deterministic evaluation requires an injected model client, search and label lookup; it never falls back to live services.`,
       );
     }
     const observation = await observeFixture(corpus, dependencies);
+    rawFixtures.push({ fixture_id: corpus.fixture.fixture_id, observation: JSON.parse(JSON.stringify(observation)), model_calls: modelCalls });
     results.push({ corpus, observation, score: scoreFixture(corpus, input.index, observation, input.mode) });
   }
+  input.onRaw?.({ mode: input.mode, corpus: corpusInputsFromIndex(input.index), fixtures: rawFixtures });
   return buildRagEvalReport({
     mode: input.mode,
     runId: input.runId,
@@ -112,12 +121,13 @@ export async function runRagEval(input: RunRagEvalInput): Promise<RagEvalReport>
 }
 
 /** Deterministic run over synthesized exports with scripted model and search. No network, keys, Supabase, or Storage. */
-export async function runOfflineRagEval(fixtures: RagEvalFixture[], options: { runId?: string; git?: GitProvenance } = {}) {
+export async function runOfflineRagEval(fixtures: RagEvalFixture[], options: { runId?: string; git?: GitProvenance; onRaw?: (raw: RawRun) => void } = {}) {
   const index = buildOfflineCorpusIndex(fixtures);
   return runRagEval({
     mode: "offline",
     index,
     git: options.git,
+    onRaw: options.onRaw,
     clock: () => OFFLINE_CLOCK_MS,
     runId: options.runId ?? offlineRunId(index),
     dependenciesFor: (corpus) =>

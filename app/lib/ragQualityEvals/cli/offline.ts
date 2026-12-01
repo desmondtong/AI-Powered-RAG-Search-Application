@@ -5,15 +5,17 @@
 import { loadRagEvalFixtures } from "../fixtures";
 import { renderRagEvalMarkdown } from "../report";
 import { runOfflineRagEval } from "../runner";
-import { parseFlags, writeReportFiles } from "./output";
+import type { RawRun } from "../artifacts";
+import { parseFlags, writeRunOutputs } from "./output";
 
 async function main() {
   const flags = parseFlags(process.argv.slice(2));
-  const report = await runOfflineRagEval(loadRagEvalFixtures());
+  let raw: RawRun | null = null;
+  const report = await runOfflineRagEval(loadRagEvalFixtures(), { onRaw: (value) => (raw = value) });
   process.stdout.write(flags.json ? `${JSON.stringify(report, null, 2)}\n` : renderRagEvalMarkdown(report));
   if (!flags.noWrite) {
-    const files = writeReportFiles(report);
-    process.stderr.write(`Report written to ${files.jsonPath} and ${files.markdownPath}\n`);
+    const files = writeRunOutputs(report, raw, flags.label);
+    process.stderr.write(`Report written to ${files.jsonPath} and ${files.markdownPath}; run directory ${files.runDirectory}\n`);
   }
   process.exitCode = report.status === "pass" ? 0 : 1;
 }

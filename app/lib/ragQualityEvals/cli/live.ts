@@ -7,10 +7,12 @@ import { assertLiveProject } from "../guards";
 import { runLiveRagEval } from "../live";
 import { fileManifestStore } from "../manifest";
 import { renderRagEvalMarkdown } from "../report";
-import { parseFlags, writeReportFiles } from "./output";
+import type { RawRun } from "../artifacts";
+import { parseFlags, writeRunOutputs } from "./output";
 
 async function main() {
   const flags = parseFlags(process.argv.slice(2));
+  let raw: RawRun | null = null;
   const projectRef = assertLiveProject(process.env);
   const report = await runLiveRagEval({
     fixtures: loadRagEvalFixtures(),
@@ -18,11 +20,12 @@ async function main() {
     projectRef,
     decisionRun: flags.decision,
     warn: (message) => process.stderr.write(`Warning: ${message}\n`),
+    onRaw: (value) => (raw = value),
   });
   process.stdout.write(flags.json ? `${JSON.stringify(report, null, 2)}\n` : renderRagEvalMarkdown(report));
   if (!flags.noWrite) {
-    const files = writeReportFiles(report);
-    process.stderr.write(`Report written to ${files.jsonPath} and ${files.markdownPath}\n`);
+    const files = writeRunOutputs(report, raw, flags.label);
+    process.stderr.write(`Report written to ${files.jsonPath} and ${files.markdownPath}; run directory ${files.runDirectory}\n`);
   }
   process.exitCode = report.status === "pass" ? 0 : 1;
 }

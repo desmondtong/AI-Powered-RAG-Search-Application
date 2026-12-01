@@ -3,7 +3,7 @@
 ## 1. Branch and test project
 
 - [x] 1.1 Create branch `improve-experience-extraction-and-review` from `main`, then run `git branch --show-current` and confirm the output
-- [ ] 1.2 Live evaluations use the single existing Supabase project, which the user decided on 2026-12-01 (design Risks). Before each live session:
+- [x] 1.2 Live evaluations use the single existing Supabase project, which the user decided on 2026-12-01 (design Risks). Before each live session:
   - check no other `rag-eval__` sources are active
   - keep `RAG_EVAL_ALLOW_RESET` unset
   - tear down with `rag-eval:corpus teardown` (never `reset`) when done
@@ -23,7 +23,7 @@
   - a test asserts private summaries contain no block text
 - [x] 2.6 Add `eval:compare <baseline> <candidate>` with regression flags and a not-comparable refusal (design D13). Verify: tests cover an improvement with a flagged regression and mismatched fixture versions
 - [x] 2.7 Document modes, run directories, decision runs, the private mode and comparison in `app/lib/ragQualityEvals/README.md`. Verify `readme.test.ts` passes
-- [ ] 2.8 Record baseline B on this commit, with the pipeline still unchanged:
+- [x] 2.8 Record baseline B on this commit, with the pipeline still unchanged:
   1. Run the parse coverage eval and the live JD-fit eval in `--decision` mode with 3 repeats, using pinned models.
   2. Copy both runs to `docs/evals/`.
   3. Optionally run a private parse coverage over the user's files.

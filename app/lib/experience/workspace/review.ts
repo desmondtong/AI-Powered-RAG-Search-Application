@@ -44,12 +44,21 @@ export interface EvidenceTarget {
   hasSpan: boolean;
 }
 
+/** A short name for an experience in pickers: its title, else its type, else its position. */
+export function experienceLabel(experience: CanonicalRevision["experiences"][number], experienceIndex: number) {
+  const title = experience.title.value?.trim();
+  if (title) return title;
+  if (experience.type === "general-experience") return "General experience";
+  if (experience.type === "education") return "Education";
+  return `Experience ${experienceIndex + 1}`;
+}
+
 /** Evidence items the span popover can attach to, with items lacking a span first, each group in draft order. */
 export function evidenceTargets(draft: CanonicalRevision | null, noSpanLabel = "(no span)"): EvidenceTarget[] {
   if (!draft) return [];
   const targets: EvidenceTarget[] = [];
   draft.experiences.forEach((experience, experienceIndex) => {
-    const title = experience.title.value?.trim() || (experience.type === "general-experience" ? "General experience" : `Experience ${experienceIndex + 1}`);
+    const title = experienceLabel(experience, experienceIndex);
     experience.evidence_items.forEach((item, evidenceIndex) => {
       const hasSpan = item.source_refs.length > 0;
       const summary = item.summary.trim();

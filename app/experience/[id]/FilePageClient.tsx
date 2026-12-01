@@ -27,6 +27,7 @@ import {
   type ActionId,
 } from "@/app/lib/experience/workspace/copy";
 import { blockLabels, buildApprovalGate, type GateTarget } from "@/app/lib/experience/workspace/gate";
+import { blockDispositions, suggestedExperienceIndex, type BlockAssignment } from "@/app/lib/experience/workspace/blockResolution";
 import { blockNumbers as numberBlocks, evidenceHighlights, evidenceSpanKey, evidenceTargets } from "@/app/lib/experience/workspace/review";
 import { describeRevisions, versionForRevision } from "@/app/lib/experience/workspace/revisionLabels";
 import { rangeToSpan } from "@/app/lib/experience/workspace/selection";
@@ -51,6 +52,7 @@ import { evidenceAnchorId } from "./_components/EvidenceCard";
 import ExperienceRail, { experienceAnchorId } from "./_components/ExperienceRail";
 import FailureInset from "./_components/FailureInset";
 import SpanPopover, { type PopoverState } from "./_components/SpanPopover";
+import BlockAssignPopover, { type BlockAssignState } from "./_components/BlockAssignPopover";
 import StageHeader from "./_components/StageHeader";
 import { useApprovedView } from "./_hooks/useApprovedView";
 import { useDraftEditor, type UndoToken } from "./_hooks/useDraftEditor";
@@ -311,6 +313,8 @@ export default function FilePageClient({ sourceId, cite, rev }: { sourceId: stri
     [draft, detail, editor.fieldErrors, editor.dirty],
   );
   const unassigned = useMemo(() => new Set(gate?.unassignedBlockIds ?? []), [gate]);
+  const dispositions = useMemo(() => (draft ? blockDispositions(draft) : new Map()), [draft]);
+  const [assign, setAssign] = useState<BlockAssignState | null>(null);
   const targets = useMemo(() => evidenceTargets(draft, REVIEW.noSpan), [draft]);
 
   const documentRef = useRef<HTMLDivElement>(null);
@@ -393,6 +397,36 @@ export default function FilePageClient({ sourceId, cite, rev }: { sourceId: stri
     setSelecting({ experienceIndex, evidenceIndex });
     setSelectionHint("Select the sentence in the document that supports this item, then choose Add span.");
     documentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    documentRef.current?.focus({ preventScroll: true });
+  };
+
+  /** "Add to …" on a block opens the chooser anchored to that button. */
+  const openAssign = (blockId: string, anchor: HTMLElement) => {
+    if (!draft) return;
+    setAssign({
+      blockId,
+      blockLabel: labels.get(blockId) ?? "block",
+      text: blocksById.get(blockId)?.text ?? "",
+      anchor,
+      suggestedExperienceIndex: suggestedExperienceIndex(draft, blocks, blockId),
+    });
+  };
+
+  const closeAssign = () => {
+    const anchor = assign?.anchor;
+    setAssign(null);
+    if (anchor?.isConnected) anchor.focus({ preventScroll: true });
+    else documentRef.current?.focus({ preventScroll: true });
+  };
+
+  const addFromBlock = (assignment: BlockAssignment) => {
+    const block = assign ? blocksById.get(assign.blockId) : undefined;
+    if (!block || !draft) return;
+    const evidenceIndex = draft.experiences[assignment.experienceIndex]?.evidence_items.length ?? 0;
+    editor.addEvidenceFromBlock(block, assignment);
+    setEmphasised(evidenceSpanKey(assignment.experienceIndex, evidenceIndex, 0));
+    setAssign(null);
+    // The block's buttons disappear once it is cited, so focus moves to the document.
     documentRef.current?.focus({ preventScroll: true });
   };
 
@@ -848,6 +882,12 @@ export default function FilePageClient({ sourceId, cite, rev }: { sourceId: stri
               blocks={blocks}
               highlights={highlights}
               unassigned={unassigned}
+              dispositions={dispositions}
+              actions={{
+                onAddTo: openAssign,
+                onExclude: (blockId) => editor.setBlockDisposition(blockId, "excluded"),
+                onUndoExclusion: (blockId) => editor.setBlockDisposition(blockId, null),
+              }}
               emphasised={emphasised}
               onPointerSelect={onPointerSelect}
               toolbar={
@@ -897,7 +937,12 @@ export default function FilePageClient({ sourceId, cite, rev }: { sourceId: stri
         approvedDoc ? (
           <div className="mt-6 grid gap-6 lg:grid-cols-12">
             <div className="min-w-0 lg:col-span-8">
-              <DocumentPane blocks={approvedDoc.source_blocks} highlights={approvedHighlights} emphasised={emphasised} />
+              <DocumentPane
+                blocks={approvedDoc.source_blocks}
+                highlights={approvedHighlights}
+                dispositions={blockDispositions(approvedDoc.revision)}
+                emphasised={emphasised}
+              />
             </div>
             <div className="min-w-0 lg:col-span-4">
               <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-auto lg:pr-1">
@@ -926,6 +971,8 @@ export default function FilePageClient({ sourceId, cite, rev }: { sourceId: stri
           <DocumentPane blocks={blocks} highlights={highlights} />
         </div>
       ) : null}
+
+      {assign && draft && <BlockAssignPopover state={assign} draft={draft} onAdd={addFromBlock} onClose={closeAssign} />}
 
       {popover && (
         <SpanPopover

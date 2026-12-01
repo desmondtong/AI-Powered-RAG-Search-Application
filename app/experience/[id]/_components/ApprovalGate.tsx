@@ -6,8 +6,9 @@ import type { ApprovalGate as Gate, GateItem, GateTarget } from "@/app/lib/exper
 import { Button, Pill } from "../../_components/ui";
 
 /**
- * "Before you can approve": one checklist for acknowledgements, missing spans, the no-evidence condition and the
- * last save or approval errors. The button reads "Approve · N items left" (locked), "Save & approve" or "Approve".
+ * "Before you can approve": one checklist for the warnings acknowledgement, each unassigned block (fixed in the
+ * document with "Add to …" or "Exclude"), missing spans, the no-evidence condition and the last save or approval
+ * errors. The button reads "Approve · N items left" (locked), "Save & approve" or "Approve".
  */
 export default function ApprovalGate({
   gate,
@@ -22,10 +23,10 @@ export default function ApprovalGate({
 }: {
   gate: Gate;
   blockLabelFor: (blockId: string) => string;
-  acknowledgements: { warnings: boolean; unassigned_blocks: boolean };
+  acknowledgements: { warnings: boolean };
   busy: boolean;
   phase: "saving" | "approving" | null;
-  onAcknowledge: (field: "warnings" | "unassigned_blocks", value: boolean) => void;
+  onAcknowledge: (field: "warnings", value: boolean) => void;
   onJump: (target: GateTarget) => void;
   onReload: () => void;
   onApprove: () => void;
@@ -105,8 +106,8 @@ function GateRow({
 }: {
   item: GateItem;
   blockLabelFor: (blockId: string) => string;
-  acknowledgements: { warnings: boolean; unassigned_blocks: boolean };
-  onAcknowledge: (field: "warnings" | "unassigned_blocks", value: boolean) => void;
+  acknowledgements: { warnings: boolean };
+  onAcknowledge: (field: "warnings", value: boolean) => void;
   onJump: (target: GateTarget) => void;
   onReload: () => void;
 }) {
@@ -117,7 +118,7 @@ function GateRow({
         <label className="flex cursor-pointer items-start gap-2 text-body-md text-ink">
           <input
             type="checkbox"
-            checked={field === "warnings" ? acknowledgements.warnings : acknowledgements.unassigned_blocks}
+            checked={acknowledgements[field]}
             onChange={(event) => onAcknowledge(field, event.target.checked)}
             className="mt-1 size-4 accent-cobalt"
           />
@@ -153,7 +154,7 @@ function GateRow({
           </button>
         ) : item.target.kind !== "none" ? (
           <button type="button" onClick={() => onJump(item.target)} className="text-body-sm font-semibold text-cobalt hover:underline">
-            {item.kind === "missing-spans" ? "Go to the first one" : "Show where"}
+            {item.kind === "missing-spans" ? "Go to the first one" : item.kind === "unassigned-block" ? `Go to ${item.target.kind === "block" ? blockLabelFor(item.target.blockId) : "block"}` : "Show where"}
           </button>
         ) : null}
       </div>

@@ -87,11 +87,37 @@ describe("approval gate", () => {
     assert.equal(acked.remaining, 0);
   });
 
-  it("shows the unassigned acknowledgement only when blocks are unassigned, listing their b-labels", () => {
-    const gate = buildApprovalGate(draft([experience([evidence([ALL_BLOCKS[1]])])]), detail(), [], false);
-    const item = gate.items.find((entry) => entry.kind === "ack-unassigned");
-    assert.equal(item?.label, "I've checked the 2 unassigned blocks (b1, b3) and they don't belong in any experience");
-    assert.deepEqual(item?.targets, [{ kind: "block", blockId: "blk-a" }, { kind: "block", blockId: "blk-c" }]);
+  it("lists one open item per unassigned block, each linking to its block, with no checkbox to dismiss them", () => {
+    const gate = buildApprovalGate(draft([experience([evidence([ALL_BLOCKS[1]])])], { warnings: false, unassigned_blocks: true }), detail(), [], false);
+    const items = gate.items.filter((entry) => entry.kind === "unassigned-block");
+    assert.deepEqual(items.map((item) => item.label), [
+      "b1 is unassigned: add it to an experience or exclude it",
+      "b3 is unassigned: add it to an experience or exclude it",
+    ]);
+    assert.deepEqual(items.map((item) => item.target), [{ kind: "block", blockId: "blk-a" }, { kind: "block", blockId: "blk-c" }]);
+    assert.ok(items.every((item) => !item.checkbox && !item.done), "the version 1 acknowledgement no longer dismisses them");
+    assert.equal(gate.button.label, "Approve · 2 items left");
+  });
+
+  it("counts a block with a structural or excluded disposition as resolved, and Approve unlocks when the last one is", () => {
+    const base = draft([experience([evidence([ALL_BLOCKS[1]])])]);
+    const one = { ...base, block_dispositions: [{ block_id: "blk-a", disposition: "structural" as const }] };
+    assert.deepEqual(unassignedBlocks(one, BLOCKS), ["blk-c"]);
+    assert.equal(buildApprovalGate(one, detail(), [], false).button.label, "Approve · 1 item left");
+    const both = { ...one, block_dispositions: [...one.block_dispositions, { block_id: "blk-c", disposition: "excluded" as const }] };
+    const gate = buildApprovalGate(both, detail(), [], true);
+    assert.equal(gate.remaining, 0);
+    assert.equal(gate.button.label, "Save & approve");
+  });
+
+  it("maps per-block server errors to their block and does not duplicate unassigned-block errors", () => {
+    assert.deepEqual(targetForPath("blocks.blk-a"), { kind: "block", blockId: "blk-a" });
+    const gate = buildApprovalGate(draft([experience([evidence([ALL_BLOCKS[1]])])]), detail(), [
+      { path: "blocks.blk-a", code: "unassigned-block", message: "Block blk-a is unassigned." },
+      { path: "blocks.blk-b", code: "disposition-on-referenced-block", message: "Block blk-b is referenced and cannot also be excluded." },
+    ], false);
+    const errors = gate.items.filter((item) => item.kind === "field-error");
+    assert.deepEqual(errors.map((item) => item.target), [{ kind: "block", blockId: "blk-b" }]);
   });
 
   it("counts evidence items that still need a span and links to each", () => {

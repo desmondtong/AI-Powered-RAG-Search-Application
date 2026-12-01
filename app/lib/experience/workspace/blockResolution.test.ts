@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { RESCUED_SUMMARY_MAX, addEvidenceFromBlock, blockDispositions, setBlockDisposition, suggestedExperienceIndex } from "./blockResolution";
+import { unassignedBlocks } from "./gate";
+import { cloneRevision, type CanonicalRevision, type ExperienceEntry, type SourceBlock } from "./types";
+
+const BLOCKS: SourceBlock[] = [
+  { block_id: "b-title", order: 0, text: "Atlas" },
+  { block_id: "b-claim", order: 1, text: "Built the Atlas ingestion pipeline." },
+  { block_id: "b-missed", order: 2, text: "Mentored two engineers on the team." },
+  { block_id: "b-other", order: 3, text: "Beacon" },
+  { block_id: "b-tail", order: 4, text: "Wrote the Beacon runbook." },
+];
+
+function experience(logicalId: string, titleBlock: string, claimBlock: string): ExperienceEntry {
+  const sbs = (value: string | null = null) => ({ value, source_refs: [] as Array<{ block_id: string; start: number; end: number }> });
+  return {
+    logical_id: logicalId,
+    type: "project",
+    title: { value: logicalId, source_refs: [{ block_id: titleBlock, start: 0, end: 5 }] },
+    organization: sbs(),
+    role: sbs(),
+    period: { start: sbs(), end: sbs(), precision: "unknown" },
+    technologies: { value: [], source_refs: [] },
+    context_refs: [],
+    evidence_items: [
+      {
+        logical_id: `${logicalId}_review_0001`,
+        kind: "contribution",
+        summary: "Existing item",
+        source_refs: [{ block_id: claimBlock, start: 0, end: 5 }],
+        attribution: "individual",
+        activity_status: "completed",
+      },
+    ],
+  };
+}
+
+function draft(): CanonicalRevision {
+  return {
+    schema_version: "2",
+    source: { source_id: "s", original_file_name: "f.docx", original_file_type: "docx", byte_sha256: "h" },
+    extraction: { extraction_snapshot_id: "x", text_sha256: "t", parser_version: "p", normalization_version: "n" },
+    revision: { revision_id: "r", status: "draft", draft_version: 1, approved_content_hash: null, model_version: null, prompt_version: null },
+    experiences: [experience("atlas", "b-title", "b-claim"), experience("beacon", "b-other", "b-tail")],
+    block_dispositions: [{ block_id: "b-missed", disposition: "structural", reason: "model" }],
+    review_acknowledgements: { warnings: false, unassigned_blocks: false },
+  };
+}
+
+describe("rescuing blocks in review", () => {
+  it("adds a whole-block evidence item with the chosen values, a unique logical id and no disposition left", () => {
+    const next = cloneRevision(draft());
+    const block = BLOCKS[2];
+    const index = addEvidenceFromBlock(next, block, { experienceIndex: 0, kind: "contribution", attribution: "team", activity_status: "completed" });
+    assert.equal(index, 1);
+    const item = next.experiences[0].evidence_items[1];
+    assert.deepEqual(item.source_refs, [{ block_id: "b-missed", start: 0, end: block.text.length }]);
+    assert.equal(item.kind, "contribution");
+    assert.equal(item.attribution, "team");
+    assert.equal(item.summary, block.text);
+    assert.deepEqual(item.skills, []);
+    assert.equal(item.logical_id, "atlas_review_0002", "skips the id already taken");
+    assert.equal(blockDispositions(next).has("b-missed"), false);
+    assert.deepEqual(unassignedBlocks(next, BLOCKS), []);
+  });
+
+  it("truncates a long block into the summary and refuses an unknown experience", () => {
+    const next = cloneRevision(draft());
+    const long = { block_id: "b-long", order: 9, text: "word ".repeat(100) };
+    addEvidenceFromBlock(next, long, { experienceIndex: 1, kind: "outcome", attribution: "unspecified", activity_status: "unspecified" });
+    const summary = next.experiences[1].evidence_items.at(-1)!.summary;
+    assert.equal(summary.length, RESCUED_SUMMARY_MAX);
+    assert.ok(summary.endsWith("…"));
+    assert.equal(addEvidenceFromBlock(next, BLOCKS[2], { experienceIndex: 5, kind: "outcome", attribution: "team", activity_status: "completed" }), null);
+  });
+
+  it("excludes a block and undoes the exclusion back to unassigned", () => {
+    const next = cloneRevision(draft());
+    setBlockDisposition(next, "b-missed", null);
+    assert.deepEqual(unassignedBlocks(next, BLOCKS), ["b-missed"]);
+    setBlockDisposition(next, "b-missed", "excluded");
+    assert.equal(blockDispositions(next).get("b-missed"), "excluded");
+    assert.deepEqual(unassignedBlocks(next, BLOCKS), []);
+    setBlockDisposition(next, "b-missed", null);
+    assert.deepEqual(unassignedBlocks(next, BLOCKS), ["b-missed"]);
+  });
+
+  it("works on a version 1 draft that has no dispositions at all", () => {
+    const v1: CanonicalRevision = { ...cloneRevision(draft()), schema_version: "1", block_dispositions: undefined };
+    setBlockDisposition(v1, "b-missed", "excluded");
+    assert.deepEqual((v1.block_dispositions ?? []).map((entry) => entry.block_id), ["b-missed"]);
+  });
+
+  it("suggests the experience of the nearest earlier cited block", () => {
+    assert.equal(suggestedExperienceIndex(draft(), BLOCKS, "b-missed"), 0);
+    assert.equal(suggestedExperienceIndex(draft(), BLOCKS, "b-tail"), 1);
+  });
+});

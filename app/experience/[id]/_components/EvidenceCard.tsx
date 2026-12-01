@@ -126,6 +126,23 @@ function EditableEvidenceCard({
         />
       </div>
 
+      <div className="mt-2">
+        <InlineField
+          label={REVIEW.skills}
+          value={(item.skills ?? []).join(", ")}
+          placeholder={REVIEW.noSkills}
+          invalid={errors.some((error) => error.path.includes(".skills"))}
+          onCommit={(value) =>
+            onChange((next) => {
+              next.skills = value
+                .split(",")
+                .map((entry) => entry.trim())
+                .filter(Boolean);
+            })
+          }
+        />
+      </div>
+
       {missing ? (
         <div className="mt-2 rounded-control border border-amber-border bg-card p-2">
           <p className="flex items-start gap-2 text-body-sm text-amber-text">
@@ -223,6 +240,12 @@ function ReadOnlyEvidenceCard({ experienceIndex, evidenceIndex, item, blocksById
       <div className="mt-2">
         <StaticField label="Evidence summary" value={item.summary} multiline />
       </div>
+
+      {(item.skills ?? []).length > 0 && (
+        <div className="mt-2">
+          <StaticField label={REVIEW.skills} value={(item.skills ?? []).join(", ")} />
+        </div>
+      )}
 
       {item.source_refs.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Source spans">

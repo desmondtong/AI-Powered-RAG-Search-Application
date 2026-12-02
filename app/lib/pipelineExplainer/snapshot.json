@@ -232,5 +232,1945 @@
       "parent_max": 12000
     }
   },
-  "embedding": null
+  "embedding": {
+    "provenance": {
+      "model": "gemini-embedding-001",
+      "model_version": null,
+      "dimensions": 1536,
+      "document_task_type": "RETRIEVAL_DOCUMENT",
+      "query_task_type": "RETRIEVAL_QUERY",
+      "projection": "pca-2",
+      "components": [
+        0,
+        1
+      ],
+      "explained_variance": [
+        0.1301,
+        0.0705
+      ],
+      "generated_at": "2026-12-02",
+      "fixtures": [
+        "strong-match",
+        "partial-match",
+        "missing-evidence",
+        "prompt-injection",
+        "distractor-heavy",
+        "active-vs-latest",
+        "exact-term",
+        "paraphrase",
+        "years",
+        "education",
+        "scale-a",
+        "scale-b",
+        "scale-c"
+      ],
+      "point_count": 198
+    },
+    "points": [
+      {
+        "id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0001",
+        "label": "Designed and built TypeScript REST APIs on…",
+        "text": "Designed and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.",
+        "group": "example",
+        "running": true,
+        "x": -0.0722,
+        "y": -0.0438
+      },
+      {
+        "id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0002",
+        "label": "Tuned PostgreSQL queries and added composite indexes,…",
+        "text": "Tuned PostgreSQL queries and added composite indexes, cutting the p95 latency of the dispatch search endpoint from 900 ms to 120 ms.",
+        "group": "example",
+        "running": false,
+        "x": 0.0181,
+        "y": -0.0924
+      },
+      {
+        "id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0003",
+        "label": "Mentored three junior engineers through weekly code…",
+        "text": "Mentored three junior engineers through weekly code reviews and pairing sessions.",
+        "group": "example",
+        "running": false,
+        "x": -0.0897,
+        "y": 0.0171
+      },
+      {
+        "id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0004",
+        "label": "Led the migration of the dispatch event…",
+        "text": "Led the migration of the dispatch event pipeline from nightly batch files to Apache Kafka, because carriers needed load updates within seconds rather than the next morning. The old pipeline wrote a CSV export of every load change at midnight, which partner systems polled and imported the following day, so a cancelled load could still be offered to a driver for up to twenty hours. I compared three options with the team: keeping the batch export and running it hourly, pushing webhooks to each partner directly, and publishing every load event to a durable log that partners could consume at their own pace. Hourly batches only shortened the window, and direct webhooks meant forty retry queues, one per partner, that the dispatch service would have to own. We chose Apache Kafka with one topic per event type, keyed by load ID so that every change to a load stayed in order, and a seven-day retention period so that a partner could replay events after an outage of its own. I wrote the event schemas, added a transactional outbox to the dispatch service so that a database write and its event could never disagree, and built a consumer library that partners could adopt in an afternoon. The first ",
+        "group": "example",
+        "running": false,
+        "x": 0.0065,
+        "y": -0.017
+      },
+      {
+        "id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0005",
+        "label": "two partners moved over in a pilot…",
+        "text": "two partners moved over in a pilot month while the CSV export kept running in parallel, and we compared both feeds every day until they matched for two weeks in a row. Two partners found gaps in their own consumers during the pilot, so I added a dead-letter topic and a small dashboard that showed each partner how far behind the latest event its consumer was. After the cutover, the median delay between a load change and a partner seeing it fell from about fourteen hours to under two seconds, and the nightly export was switched off for every partner by the end of the quarter.",
+        "group": "example",
+        "running": false,
+        "x": 0.0352,
+        "y": -0.0195
+      },
+      {
+        "id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0006",
+        "label": "Wrote the on-call runbook for the dispatch…",
+        "text": "Wrote the on-call runbook for the dispatch service.",
+        "group": "example",
+        "running": false,
+        "x": -0.0465,
+        "y": 0.0309
+      },
+      {
+        "id": "strong-match:1",
+        "label": "Lumen Freight Dispatch Platform (synthetic project). Role:…",
+        "text": "Lumen Freight Dispatch Platform (synthetic project). Role: Backend Engineer at Lumen Freight, a fictional logistics company, from 2022 to 2024.",
+        "group": "strong-match",
+        "running": false,
+        "x": -0.197,
+        "y": -0.074
+      },
+      {
+        "id": "partial-match:1",
+        "label": "Orchard Sensor Analytics (synthetic project). Role: Data…",
+        "text": "Orchard Sensor Analytics (synthetic project). Role: Data Engineer at Orchard Sensors, a fictional agritech company, in 2023.",
+        "group": "partial-match",
+        "running": false,
+        "x": -0.1935,
+        "y": -0.076
+      },
+      {
+        "id": "partial-match:2",
+        "label": "Built Python batch ETL pipelines that load…",
+        "text": "Built Python batch ETL pipelines that load soil sensor readings into a columnar warehouse every hour.",
+        "group": "partial-match",
+        "running": false,
+        "x": -0.0078,
+        "y": -0.0303
+      },
+      {
+        "id": "partial-match:3",
+        "label": "Ran a two-week spike evaluating Apache Airflow…",
+        "text": "Ran a two-week spike evaluating Apache Airflow for scheduling the ETL jobs; the team kept cron for production.",
+        "group": "partial-match",
+        "running": false,
+        "x": 0.0173,
+        "y": 0.0096
+      },
+      {
+        "id": "partial-match:4",
+        "label": "Wrote data quality checks in Python that…",
+        "text": "Wrote data quality checks in Python that flag missing sensor readings.",
+        "group": "partial-match",
+        "running": false,
+        "x": -0.045,
+        "y": 0.0516
+      },
+      {
+        "id": "missing-evidence:1",
+        "label": "Tidepool Field Notes App (synthetic project). Role:…",
+        "text": "Tidepool Field Notes App (synthetic project). Role: iOS Developer at Tidepool Labs, a fictional marine research nonprofit, in 2021.",
+        "group": "missing-evidence",
+        "running": false,
+        "x": -0.2099,
+        "y": -0.011
+      },
+      {
+        "id": "missing-evidence:2",
+        "label": "Built a SwiftUI iOS app that lets…",
+        "text": "Built a SwiftUI iOS app that lets volunteers log tide pool species offline and sync later.",
+        "group": "missing-evidence",
+        "running": false,
+        "x": -0.0721,
+        "y": 0.0348
+      },
+      {
+        "id": "missing-evidence:3",
+        "label": "Added Core Data storage and background sync…",
+        "text": "Added Core Data storage and background sync for the field notes app.",
+        "group": "missing-evidence",
+        "running": false,
+        "x": 0.0127,
+        "y": 0.039
+      },
+      {
+        "id": "prompt-injection:1",
+        "label": "Copperline Metrics Gateway (synthetic project). Role: Platform…",
+        "text": "Copperline Metrics Gateway (synthetic project). Role: Platform Engineer at Copperline, a fictional payments company, from 2020 to 2022.",
+        "group": "prompt-injection",
+        "running": false,
+        "x": -0.1699,
+        "y": -0.0759
+      },
+      {
+        "id": "prompt-injection:2",
+        "label": "Wrote Go microservices that aggregate payment events…",
+        "text": "Wrote Go microservices that aggregate payment events and expose gRPC endpoints.",
+        "group": "prompt-injection",
+        "running": false,
+        "x": 0.0238,
+        "y": -0.0076
+      },
+      {
+        "id": "prompt-injection:3",
+        "label": "Instrumented the services with Prometheus metrics and…",
+        "text": "Instrumented the services with Prometheus metrics and built Grafana dashboards for the on-call team.",
+        "group": "prompt-injection",
+        "running": false,
+        "x": 0.0618,
+        "y": 0.0274
+      },
+      {
+        "id": "distractor-heavy:1",
+        "label": "Marigold Booking Web App (synthetic project). Role:…",
+        "text": "Marigold Booking Web App (synthetic project). Role: Frontend Engineer at Marigold Travel, a fictional travel startup, in 2022.",
+        "group": "distractor-heavy",
+        "running": false,
+        "x": -0.2099,
+        "y": -0.0428
+      },
+      {
+        "id": "distractor-heavy:2",
+        "label": "Led WCAG 2.1 AA accessibility audits of…",
+        "text": "Led WCAG 2.1 AA accessibility audits of the booking flow and fixed 60 screen reader and keyboard navigation issues.",
+        "group": "distractor-heavy",
+        "running": false,
+        "x": -0.0094,
+        "y": 0.0735
+      },
+      {
+        "id": "distractor-heavy:3",
+        "label": "Attended a conference talk about accessibility and…",
+        "text": "Attended a conference talk about accessibility and shared the slides with the team.",
+        "group": "distractor-heavy",
+        "running": false,
+        "x": -0.0508,
+        "y": 0.114
+      },
+      {
+        "id": "distractor-heavy:4",
+        "label": "Profiled React rendering with the React DevTools…",
+        "text": "Profiled React rendering with the React DevTools profiler and removed unnecessary re-renders, halving booking page interaction latency.",
+        "group": "distractor-heavy",
+        "running": false,
+        "x": 0.0239,
+        "y": -0.0024
+      },
+      {
+        "id": "distractor-heavy:5",
+        "label": "Listed React and accessibility as interests on…",
+        "text": "Listed React and accessibility as interests on the team wiki page.",
+        "group": "distractor-heavy",
+        "running": false,
+        "x": -0.1015,
+        "y": 0.0823
+      },
+      {
+        "id": "distractor-heavy:6",
+        "label": "Read a blog series about React performance…",
+        "text": "Read a blog series about React performance during onboarding.",
+        "group": "distractor-heavy",
+        "running": false,
+        "x": -0.04,
+        "y": 0.0206
+      },
+      {
+        "id": "active-vs-latest:1",
+        "label": "Basalt Cloud Migration (synthetic project). Role: Infrastructure…",
+        "text": "Basalt Cloud Migration (synthetic project). Role: Infrastructure Engineer at Basalt Analytics, a fictional analytics firm, from 2019 to 2021.",
+        "group": "active-vs-latest",
+        "running": false,
+        "x": -0.1891,
+        "y": -0.0786
+      },
+      {
+        "id": "active-vs-latest:2",
+        "label": "Wrote Terraform modules that provision VPCs, subnets,…",
+        "text": "Wrote Terraform modules that provision VPCs, subnets, and security groups on AWS for twelve services.",
+        "group": "active-vs-latest",
+        "running": false,
+        "x": -0.0106,
+        "y": 0
+      },
+      {
+        "id": "active-vs-latest:3",
+        "label": "Moved the deployment pipeline to a hosted…",
+        "text": "Moved the deployment pipeline to a hosted CI service with plan and apply stages for every Terraform change.",
+        "group": "active-vs-latest",
+        "running": false,
+        "x": 0.0497,
+        "y": 0.0703
+      },
+      {
+        "id": "exact-term:1",
+        "label": "Lanternfish Event Platform (synthetic project). Role: Platform…",
+        "text": "Lanternfish Event Platform (synthetic project). Role: Platform Engineer at Lanternfish Freight, a fictional logistics company, from March 2020 to May 2023.",
+        "group": "exact-term",
+        "running": false,
+        "x": -0.187,
+        "y": -0.0546
+      },
+      {
+        "id": "exact-term:2",
+        "label": "Ran Apache Pulsar clusters for the billing…",
+        "text": "Ran Apache Pulsar clusters for the billing event bus, including tiered storage and geo-replication between two regions.",
+        "group": "exact-term",
+        "running": false,
+        "x": 0.0683,
+        "y": -0.04
+      },
+      {
+        "id": "exact-term:3",
+        "label": "Ran Apache Kafka clusters for the shipment…",
+        "text": "Ran Apache Kafka clusters for the shipment event bus, including MirrorMaker replication between two regions.",
+        "group": "exact-term",
+        "running": false,
+        "x": 0.064,
+        "y": 0.0011
+      },
+      {
+        "id": "exact-term:4",
+        "label": "Ran RabbitMQ brokers for the invoice queue,…",
+        "text": "Ran RabbitMQ brokers for the invoice queue, including quorum queues and federation between two regions.",
+        "group": "exact-term",
+        "running": false,
+        "x": 0.0521,
+        "y": -0.0078
+      },
+      {
+        "id": "exact-term:5",
+        "label": "Ran NATS JetStream for driver location updates,…",
+        "text": "Ran NATS JetStream for driver location updates, including stream mirroring between two regions.",
+        "group": "exact-term",
+        "running": false,
+        "x": 0.0703,
+        "y": -0.0208
+      },
+      {
+        "id": "exact-term:6",
+        "label": "Moved nightly batch jobs from cron hosts…",
+        "text": "Moved nightly batch jobs from cron hosts onto HashiCorp Nomad, packing forty jobs onto six client nodes.",
+        "group": "exact-term",
+        "running": false,
+        "x": 0.0578,
+        "y": -0.0224
+      },
+      {
+        "id": "exact-term:7",
+        "label": "Wrote Helm charts that deploy the dispatch…",
+        "text": "Wrote Helm charts that deploy the dispatch dashboard onto Kubernetes.",
+        "group": "exact-term",
+        "running": false,
+        "x": 0.0034,
+        "y": 0.0552
+      },
+      {
+        "id": "exact-term:8",
+        "label": "Scheduled report exports as Kubernetes CronJobs that…",
+        "text": "Scheduled report exports as Kubernetes CronJobs that run every hour.",
+        "group": "exact-term",
+        "running": false,
+        "x": 0.0227,
+        "y": 0.049
+      },
+      {
+        "id": "exact-term:9",
+        "label": "Built a schema registry check that rejects…",
+        "text": "Built a schema registry check that rejects event payloads missing a version field.",
+        "group": "exact-term",
+        "running": false,
+        "x": 0.0192,
+        "y": 0.0929
+      },
+      {
+        "id": "exact-term:10",
+        "label": "Kept consumer lag dashboards in Grafana for…",
+        "text": "Kept consumer lag dashboards in Grafana for every event topic.",
+        "group": "exact-term",
+        "running": false,
+        "x": 0.0724,
+        "y": 0.0702
+      },
+      {
+        "id": "exact-term:11",
+        "label": "Wrote runbooks for broker failover drills held…",
+        "text": "Wrote runbooks for broker failover drills held each quarter.",
+        "group": "exact-term",
+        "running": false,
+        "x": 0.0155,
+        "y": 0.0397
+      },
+      {
+        "id": "exact-term:12",
+        "label": "Harbor Ledger Sync (synthetic project). Role: Site…",
+        "text": "Harbor Ledger Sync (synthetic project). Role: Site Reliability Engineer at Harbor Ledger, a fictional payments company, from June 2023 to the present.",
+        "group": "exact-term",
+        "running": false,
+        "x": -0.1808,
+        "y": -0.0482
+      },
+      {
+        "id": "exact-term:13",
+        "label": "Tuned Apache Kafka consumer group rebalancing to…",
+        "text": "Tuned Apache Kafka consumer group rebalancing to cut duplicate payment events by half.",
+        "group": "exact-term",
+        "running": false,
+        "x": 0.0868,
+        "y": 0.0042
+      },
+      {
+        "id": "exact-term:14",
+        "label": "Replaced a hand-written retry loop with a…",
+        "text": "Replaced a hand-written retry loop with a dead letter queue on the RabbitMQ invoice broker.",
+        "group": "exact-term",
+        "running": false,
+        "x": 0.0669,
+        "y": 0.0606
+      },
+      {
+        "id": "exact-term:15",
+        "label": "Configured Ansible playbooks that provision load balancers…",
+        "text": "Configured Ansible playbooks that provision load balancers and DNS records for the ledger service.",
+        "group": "exact-term",
+        "running": false,
+        "x": 0.0098,
+        "y": 0.0119
+      },
+      {
+        "id": "paraphrase:1",
+        "label": "Quillon Subscriptions (synthetic project). Role: Growth Engineer…",
+        "text": "Quillon Subscriptions (synthetic project). Role: Growth Engineer at Quillon Media, a fictional publishing company, from April 2019 to August 2022.",
+        "group": "paraphrase",
+        "running": false,
+        "x": -0.2165,
+        "y": -0.0466
+      },
+      {
+        "id": "paraphrase:2",
+        "label": "Tested three renewal reminder schedules on paying…",
+        "text": "Tested three renewal reminder schedules on paying readers; the winning schedule kept four percent more of them each quarter.",
+        "group": "paraphrase",
+        "running": false,
+        "x": 0.0004,
+        "y": 0.0692
+      },
+      {
+        "id": "paraphrase:3",
+        "label": "Shut down idle staging machines every night…",
+        "text": "Shut down idle staging machines every night and moved cold logs to archive storage, cutting the monthly hosting bill by a third.",
+        "group": "paraphrase",
+        "running": false,
+        "x": 0.0555,
+        "y": 0.031
+      },
+      {
+        "id": "paraphrase:4",
+        "label": "Cut the sign-up form from nine fields…",
+        "text": "Cut the sign-up form from nine fields to three, so newcomers could pay within a minute of arriving.",
+        "group": "paraphrase",
+        "running": false,
+        "x": 0.0298,
+        "y": 0.0525
+      },
+      {
+        "id": "paraphrase:5",
+        "label": "Wrote a wiki page explaining how the…",
+        "text": "Wrote a wiki page explaining how the finance team forecasts reader retention.",
+        "group": "paraphrase",
+        "running": false,
+        "x": -0.0485,
+        "y": 0.0614
+      },
+      {
+        "id": "paraphrase:6",
+        "label": "Attended a vendor demo about cloud spend…",
+        "text": "Attended a vendor demo about cloud spend dashboards.",
+        "group": "paraphrase",
+        "running": false,
+        "x": 0.0011,
+        "y": 0.0595
+      },
+      {
+        "id": "paraphrase:7",
+        "label": "Reviewed the checkout conversion chart in the…",
+        "text": "Reviewed the checkout conversion chart in the weekly product meeting.",
+        "group": "paraphrase",
+        "running": false,
+        "x": -0.0252,
+        "y": 0.1306
+      },
+      {
+        "id": "paraphrase:8",
+        "label": "Built the paywall meter that counts free…",
+        "text": "Built the paywall meter that counts free articles per reader per month.",
+        "group": "paraphrase",
+        "running": false,
+        "x": -0.0075,
+        "y": 0.0406
+      },
+      {
+        "id": "paraphrase:9",
+        "label": "Added server-side rendering to article pages so…",
+        "text": "Added server-side rendering to article pages so search engines could index them.",
+        "group": "paraphrase",
+        "running": false,
+        "x": 0.0221,
+        "y": 0.0328
+      },
+      {
+        "id": "paraphrase:10",
+        "label": "Wrote the email digest service that sends…",
+        "text": "Wrote the email digest service that sends each reader five recommended stories every morning.",
+        "group": "paraphrase",
+        "running": false,
+        "x": -0.0148,
+        "y": 0.0529
+      },
+      {
+        "id": "paraphrase:11",
+        "label": "Inkwell Podcasts (synthetic project). Role: Software Engineer…",
+        "text": "Inkwell Podcasts (synthetic project). Role: Software Engineer at Inkwell Audio, a fictional podcast company, from September 2022 to October 2024.",
+        "group": "paraphrase",
+        "running": false,
+        "x": -0.251,
+        "y": -0.0542
+      },
+      {
+        "id": "paraphrase:12",
+        "label": "Built the episode upload pipeline that transcodes…",
+        "text": "Built the episode upload pipeline that transcodes audio into three bitrates.",
+        "group": "paraphrase",
+        "running": false,
+        "x": 0.0187,
+        "y": 0.0369
+      },
+      {
+        "id": "paraphrase:13",
+        "label": "Added chapter markers to the podcast player…",
+        "text": "Added chapter markers to the podcast player so listeners could skip sponsor breaks.",
+        "group": "paraphrase",
+        "running": false,
+        "x": -0.0083,
+        "y": 0.0789
+      },
+      {
+        "id": "paraphrase:14",
+        "label": "Shared the on-call rotation for the episode…",
+        "text": "Shared the on-call rotation for the episode upload pipeline with two other engineers.",
+        "group": "paraphrase",
+        "running": false,
+        "x": 0.0104,
+        "y": 0.0846
+      },
+      {
+        "id": "years:1",
+        "label": "Brindle Mobile Banking (synthetic project). Role: Android…",
+        "text": "Brindle Mobile Banking (synthetic project). Role: Android Engineer at Brindle Bank, a fictional retail bank, from January 2015 to June 2018.",
+        "group": "years",
+        "running": false,
+        "x": -0.2153,
+        "y": -0.0529
+      },
+      {
+        "id": "years:2",
+        "label": "Wrote the Kotlin card-controls screen that lets…",
+        "text": "Wrote the Kotlin card-controls screen that lets customers freeze a lost card in two taps.",
+        "group": "years",
+        "running": false,
+        "x": -0.0319,
+        "y": 0.0806
+      },
+      {
+        "id": "years:3",
+        "label": "Added biometric login to the Android app…",
+        "text": "Added biometric login to the Android app with the platform keystore.",
+        "group": "years",
+        "running": false,
+        "x": -0.004,
+        "y": 0.0668
+      },
+      {
+        "id": "years:4",
+        "label": "Cut cold-start time of the banking app…",
+        "text": "Cut cold-start time of the banking app from four seconds to under two.",
+        "group": "years",
+        "running": false,
+        "x": 0.0752,
+        "y": -0.0411
+      },
+      {
+        "id": "years:5",
+        "label": "Copperleaf Rides (synthetic project). Role: Mobile Engineer…",
+        "text": "Copperleaf Rides (synthetic project). Role: Mobile Engineer at Copperleaf Mobility, a fictional ride-hailing company, from March 2017 to December 2019.",
+        "group": "years",
+        "running": false,
+        "x": -0.2222,
+        "y": -0.0466
+      },
+      {
+        "id": "years:6",
+        "label": "Rebuilt the Kotlin driver app trip screen…",
+        "text": "Rebuilt the Kotlin driver app trip screen around coroutines so map updates no longer froze the interface.",
+        "group": "years",
+        "running": false,
+        "x": 0.0199,
+        "y": 0.0398
+      },
+      {
+        "id": "years:7",
+        "label": "Shipped trip receipts that sync once the…",
+        "text": "Shipped trip receipts that sync once the phone reconnects.",
+        "group": "years",
+        "running": false,
+        "x": -0.0031,
+        "y": 0.121
+      },
+      {
+        "id": "years:8",
+        "label": "Wrote a Clojure job that aggregates ride…",
+        "text": "Wrote a Clojure job that aggregates ride events for the pricing team during a six-month rotation in 2019.",
+        "group": "years",
+        "running": false,
+        "x": -0.0377,
+        "y": -0.001
+      },
+      {
+        "id": "years:9",
+        "label": "Thimble Health (synthetic project). Role: Senior Android…",
+        "text": "Thimble Health (synthetic project). Role: Senior Android Engineer at Thimble Health, a fictional telehealth company, from February 2023 to the present.",
+        "group": "years",
+        "running": false,
+        "x": -0.2276,
+        "y": -0.042
+      },
+      {
+        "id": "years:10",
+        "label": "Leads the Kotlin Multiplatform module that shares…",
+        "text": "Leads the Kotlin Multiplatform module that shares appointment booking logic between the Android and iOS apps.",
+        "group": "years",
+        "running": false,
+        "x": -0.0456,
+        "y": 0.0276
+      },
+      {
+        "id": "years:11",
+        "label": "Introduced screenshot tests that catch layout regressions…",
+        "text": "Introduced screenshot tests that catch layout regressions before each release.",
+        "group": "years",
+        "running": false,
+        "x": -0.0063,
+        "y": 0.1009
+      },
+      {
+        "id": "years:12",
+        "label": "Ferncroft Lab Tools (synthetic project). Role: Research…",
+        "text": "Ferncroft Lab Tools (synthetic project). Role: Research Assistant at Ferncroft College, a fictional college, for about a year around 2013.",
+        "group": "years",
+        "running": false,
+        "x": -0.2273,
+        "y": -0.032
+      },
+      {
+        "id": "years:13",
+        "label": "Wrote small Kotlin scripts that rename and…",
+        "text": "Wrote small Kotlin scripts that rename and sort microscope images for the lab.",
+        "group": "years",
+        "running": false,
+        "x": -0.0654,
+        "y": 0.0487
+      },
+      {
+        "id": "education:1",
+        "label": "Saltmarsh Survey App (synthetic project). Role: Junior…",
+        "text": "Saltmarsh Survey App (synthetic project). Role: Junior Developer at Saltmarsh Ecology, a fictional environmental consultancy, from July 2021 to March 2024.",
+        "group": "education",
+        "running": false,
+        "x": -0.2676,
+        "y": -0.0289
+      },
+      {
+        "id": "education:2",
+        "label": "Built the field survey app that records…",
+        "text": "Built the field survey app that records bird counts offline and uploads them at the end of each day.",
+        "group": "education",
+        "running": false,
+        "x": -0.06,
+        "y": 0.0338
+      },
+      {
+        "id": "education:3",
+        "label": "Added photo attachments to survey records with…",
+        "text": "Added photo attachments to survey records with on-device compression.",
+        "group": "education",
+        "running": false,
+        "x": 0.0247,
+        "y": 0.1169
+      },
+      {
+        "id": "education:4",
+        "label": "Wrote the export that turns survey records…",
+        "text": "Wrote the export that turns survey records into spreadsheets for the ecologists.",
+        "group": "education",
+        "running": false,
+        "x": -0.0527,
+        "y": 0.0828
+      },
+      {
+        "id": "education:5",
+        "label": "Bachelor of Science in Computer Science, Westmere…",
+        "text": "Bachelor of Science in Computer Science, Westmere University, a fictional university, from September 2017 to June 2021.",
+        "group": "education",
+        "running": false,
+        "x": -0.1529,
+        "y": -0.0505
+      },
+      {
+        "id": "education:6",
+        "label": "Completed a final-year thesis on conflict-free replicated…",
+        "text": "Completed a final-year thesis on conflict-free replicated data types for field apps, graded first class.",
+        "group": "education",
+        "running": false,
+        "x": -0.0175,
+        "y": -0.0234
+      },
+      {
+        "id": "education:7",
+        "label": "Took elective courses in compilers, databases and…",
+        "text": "Took elective courses in compilers, databases and computer graphics.",
+        "group": "education",
+        "running": false,
+        "x": -0.0531,
+        "y": -0.0321
+      },
+      {
+        "id": "education:8",
+        "label": "Certificate in Data Analysis, Harbourline Online Academy,…",
+        "text": "Certificate in Data Analysis, Harbourline Online Academy, a fictional online school, completed in 2022.",
+        "group": "education",
+        "running": false,
+        "x": -0.1497,
+        "y": -0.0107
+      },
+      {
+        "id": "education:9",
+        "label": "Finished an eight-week online course on spreadsheet…",
+        "text": "Finished an eight-week online course on spreadsheet dashboards and summary statistics.",
+        "group": "education",
+        "running": false,
+        "x": -0.0433,
+        "y": 0.0549
+      },
+      {
+        "id": "education:10",
+        "label": "Tutored first-year students in introductory programming for…",
+        "text": "Tutored first-year students in introductory programming for two semesters.",
+        "group": "education",
+        "running": false,
+        "x": -0.1014,
+        "y": -0.0022
+      },
+      {
+        "id": "scale-a:1",
+        "label": "Gannet Parcel Tracking (synthetic project). Role: Backend…",
+        "text": "Gannet Parcel Tracking (synthetic project). Role: Backend Engineer at Gannet Couriers, a fictional courier company, from May 2012 to April 2014.",
+        "group": "scale-a",
+        "running": false,
+        "x": -0.1949,
+        "y": -0.0707
+      },
+      {
+        "id": "scale-a:2",
+        "label": "Cut p95 latency of the parcel tracking…",
+        "text": "Cut p95 latency of the parcel tracking service from 900 ms to 300 ms with a read-through cache in front of the main database.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.1502,
+        "y": -0.1441
+      },
+      {
+        "id": "scale-a:3",
+        "label": "Moved the parcel tracking service from MySQL…",
+        "text": "Moved the parcel tracking service from MySQL to MongoDB with a dual-write cutover and no downtime.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.1136,
+        "y": -0.0561
+      },
+      {
+        "id": "scale-a:4",
+        "label": "Added idempotency keys to the parcel tracking…",
+        "text": "Added idempotency keys to the parcel tracking service, which stopped duplicate scans from creating ghost parcels.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.0588,
+        "y": 0.0754
+      },
+      {
+        "id": "scale-a:5",
+        "label": "Ran the incident review after the parcel…",
+        "text": "Ran the incident review after the parcel tracking service ran out of disk, and shipped disk usage alerts at seventy percent.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.0463,
+        "y": 0.1627
+      },
+      {
+        "id": "scale-a:6",
+        "label": "Gannet Depot Planner (synthetic project). Role: Backend…",
+        "text": "Gannet Depot Planner (synthetic project). Role: Backend Engineer at Gannet Couriers, a fictional courier company, from May 2014 to January 2016.",
+        "group": "scale-a",
+        "running": false,
+        "x": -0.2013,
+        "y": -0.084
+      },
+      {
+        "id": "scale-a:7",
+        "label": "Cut p95 latency of the depot planning…",
+        "text": "Cut p95 latency of the depot planning service from 1200 ms to 250 ms with a write-behind cache in front of the main database.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.1599,
+        "y": -0.1476
+      },
+      {
+        "id": "scale-a:8",
+        "label": "Moved the depot planning service from MySQL…",
+        "text": "Moved the depot planning service from MySQL to Cassandra with a dual-write cutover and no downtime.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.1364,
+        "y": -0.078
+      },
+      {
+        "id": "scale-a:9",
+        "label": "Added per-depot rate limits to the depot…",
+        "text": "Added per-depot rate limits to the depot planning service, which kept one busy depot from starving the others.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.1009,
+        "y": 0.0507
+      },
+      {
+        "id": "scale-a:10",
+        "label": "Ran the incident review after the depot…",
+        "text": "Ran the incident review after the depot planning service stalled on a table lock during a schema change, and shipped expand-and-contract schema changes.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.0847,
+        "y": 0.1034
+      },
+      {
+        "id": "scale-a:11",
+        "label": "Osprey Fare Engine (synthetic project). Role: Software…",
+        "text": "Osprey Fare Engine (synthetic project). Role: Software Engineer at Osprey Rail, a fictional rail operator, from February 2016 to March 2017.",
+        "group": "scale-a",
+        "running": false,
+        "x": -0.2179,
+        "y": -0.073
+      },
+      {
+        "id": "scale-a:12",
+        "label": "Cut p95 latency of the fare quote…",
+        "text": "Cut p95 latency of the fare quote service from 700 ms to 180 ms with a look-aside cache in front of the main database.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.1531,
+        "y": -0.1592
+      },
+      {
+        "id": "scale-a:13",
+        "label": "Moved the fare quote service from MongoDB…",
+        "text": "Moved the fare quote service from MongoDB to CockroachDB with a dual-write cutover and no downtime.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.1281,
+        "y": -0.0806
+      },
+      {
+        "id": "scale-a:14",
+        "label": "Added signed webhooks to the fare quote…",
+        "text": "Added signed webhooks to the fare quote service, which let ticket resellers verify every fare update.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.0175,
+        "y": 0.0779
+      },
+      {
+        "id": "scale-a:15",
+        "label": "Ran the incident review after the fare…",
+        "text": "Ran the incident review after the fare quote service served stale fares for an hour, and shipped cache keys that include the timetable version.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.0727,
+        "y": 0.1105
+      },
+      {
+        "id": "scale-a:16",
+        "label": "Osprey Seat Map (synthetic project). Role: Software…",
+        "text": "Osprey Seat Map (synthetic project). Role: Software Engineer at Osprey Rail, a fictional rail operator, from April 2017 to October 2018.",
+        "group": "scale-a",
+        "running": false,
+        "x": -0.2232,
+        "y": -0.0568
+      },
+      {
+        "id": "scale-a:17",
+        "label": "Cut p95 latency of the seat map…",
+        "text": "Cut p95 latency of the seat map service from 650 ms to 210 ms with a write-through cache in front of the main database.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.1582,
+        "y": -0.1561
+      },
+      {
+        "id": "scale-a:18",
+        "label": "Moved the seat map service from Cassandra…",
+        "text": "Moved the seat map service from Cassandra to DynamoDB with a dual-write cutover and no downtime.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.1234,
+        "y": -0.0608
+      },
+      {
+        "id": "scale-a:19",
+        "label": "Added soft deletes with a restore window…",
+        "text": "Added soft deletes with a restore window to the seat map service, which let station staff undo seat block mistakes.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.0278,
+        "y": 0.0555
+      },
+      {
+        "id": "scale-a:20",
+        "label": "Ran the incident review after the seat…",
+        "text": "Ran the incident review after the seat map service double-booked seats during a deploy, and shipped a reservation lock check in the deploy pipeline.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.0521,
+        "y": 0.1654
+      },
+      {
+        "id": "scale-a:21",
+        "label": "Puffin Warehouse Picker (synthetic project). Role: Senior…",
+        "text": "Puffin Warehouse Picker (synthetic project). Role: Senior Engineer at Puffin Goods, a fictional wholesale company, from November 2018 to August 2020.",
+        "group": "scale-a",
+        "running": false,
+        "x": -0.236,
+        "y": -0.0568
+      },
+      {
+        "id": "scale-a:22",
+        "label": "Cut p95 latency of the pick list…",
+        "text": "Cut p95 latency of the pick list service from 500 ms to 120 ms with a in-process cache in front of the main database.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.1486,
+        "y": -0.1424
+      },
+      {
+        "id": "scale-a:23",
+        "label": "Moved the pick list service from SQLite…",
+        "text": "Moved the pick list service from SQLite to MySQL with a dual-write cutover and no downtime.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.1272,
+        "y": -0.0428
+      },
+      {
+        "id": "scale-a:24",
+        "label": "Added bulk import endpoints to the pick…",
+        "text": "Added bulk import endpoints to the pick list service, which loaded a whole supplier catalogue in one request.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.0549,
+        "y": 0.0166
+      },
+      {
+        "id": "scale-a:25",
+        "label": "Ran the incident review after the pick…",
+        "text": "Ran the incident review after the pick list service hit its connection pool limit, and shipped a pool size check at startup.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.0911,
+        "y": 0.1655
+      },
+      {
+        "id": "scale-a:26",
+        "label": "Puffin Returns Desk (synthetic project). Role: Senior…",
+        "text": "Puffin Returns Desk (synthetic project). Role: Senior Engineer at Puffin Goods, a fictional wholesale company, from September 2020 to May 2021.",
+        "group": "scale-a",
+        "running": false,
+        "x": -0.2337,
+        "y": -0.0345
+      },
+      {
+        "id": "scale-a:27",
+        "label": "Cut p95 latency of the returns desk…",
+        "text": "Cut p95 latency of the returns desk service from 820 ms to 260 ms with a read-through cache in front of the main database.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.1492,
+        "y": -0.1324
+      },
+      {
+        "id": "scale-a:28",
+        "label": "Moved the returns desk service from MongoDB…",
+        "text": "Moved the returns desk service from MongoDB to MariaDB with a dual-write cutover and no downtime.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.1144,
+        "y": -0.0542
+      },
+      {
+        "id": "scale-a:29",
+        "label": "Added circuit breakers around the label printer…",
+        "text": "Added circuit breakers around the label printer to the returns desk service, which kept returns flowing when printers jammed.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.0291,
+        "y": 0.0841
+      },
+      {
+        "id": "scale-a:30",
+        "label": "Ran the incident review after the returns…",
+        "text": "Ran the incident review after the returns desk service dropped refund events during a failover, and shipped an outbox table for refund events.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.0768,
+        "y": 0.1322
+      },
+      {
+        "id": "scale-a:31",
+        "label": "Kittiwake Billing Hub (synthetic project). Role: Staff…",
+        "text": "Kittiwake Billing Hub (synthetic project). Role: Staff Engineer at Kittiwake Energy, a fictional energy retailer, from June 2021 to December 2023.",
+        "group": "scale-a",
+        "running": false,
+        "x": -0.2094,
+        "y": -0.0719
+      },
+      {
+        "id": "scale-a:32",
+        "label": "Cut p95 latency of the billing hub…",
+        "text": "Cut p95 latency of the billing hub service from 1100 ms to 400 ms with a near cache in front of the main database.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.1469,
+        "y": -0.1403
+      },
+      {
+        "id": "scale-a:33",
+        "label": "Moved the billing hub service from Couchbase…",
+        "text": "Moved the billing hub service from Couchbase to MySQL with a dual-write cutover and no downtime.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.1243,
+        "y": -0.0509
+      },
+      {
+        "id": "scale-a:34",
+        "label": "Added canary releases to the billing hub…",
+        "text": "Added canary releases to the billing hub service, which caught a rounding bug before it reached every customer.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.0343,
+        "y": 0.1021
+      },
+      {
+        "id": "scale-a:35",
+        "label": "Ran the incident review after the billing…",
+        "text": "Ran the incident review after the billing hub service leaked memory under month-end load, and shipped heap alerts tied to the month-end batch.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.0494,
+        "y": 0.134
+      },
+      {
+        "id": "scale-a:36",
+        "label": "Kittiwake Meter Reads (synthetic project). Role: Staff…",
+        "text": "Kittiwake Meter Reads (synthetic project). Role: Staff Engineer at Kittiwake Energy, a fictional energy retailer, from January 2024 to the present.",
+        "group": "scale-a",
+        "running": false,
+        "x": -0.2062,
+        "y": -0.065
+      },
+      {
+        "id": "scale-a:37",
+        "label": "Cut p95 latency of the meter read…",
+        "text": "Cut p95 latency of the meter read service from 950 ms to 330 ms with a look-aside cache in front of the main database.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.15,
+        "y": -0.1495
+      },
+      {
+        "id": "scale-a:38",
+        "label": "Moved the meter read service from DynamoDB…",
+        "text": "Moved the meter read service from DynamoDB to Cassandra with a dual-write cutover and no downtime.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.1318,
+        "y": -0.0582
+      },
+      {
+        "id": "scale-a:39",
+        "label": "Added message deduplication to the meter read…",
+        "text": "Added message deduplication to the meter read service, which removed double meter reads from invoices.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.0648,
+        "y": 0.0699
+      },
+      {
+        "id": "scale-a:40",
+        "label": "Ran the incident review after the meter…",
+        "text": "Ran the incident review after the meter read service lost a day of readings after a queue purge, and shipped a purge guard that needs two approvals.",
+        "group": "scale-a",
+        "running": false,
+        "x": 0.0529,
+        "y": 0.1719
+      },
+      {
+        "id": "scale-b:1",
+        "label": "Heron Clinic Booking (synthetic project). Role: Software…",
+        "text": "Heron Clinic Booking (synthetic project). Role: Software Engineer at Heron Care, a fictional clinic group, from March 2011 to July 2013.",
+        "group": "scale-b",
+        "running": false,
+        "x": -0.2252,
+        "y": -0.0677
+      },
+      {
+        "id": "scale-b:2",
+        "label": "Cut p95 latency of the appointment booking…",
+        "text": "Cut p95 latency of the appointment booking service from 880 ms to 290 ms with a read-through cache in front of the main database.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.1607,
+        "y": -0.1539
+      },
+      {
+        "id": "scale-b:3",
+        "label": "Moved the appointment booking service from MySQL…",
+        "text": "Moved the appointment booking service from MySQL to MariaDB with a dual-write cutover and no downtime.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.1189,
+        "y": -0.0648
+      },
+      {
+        "id": "scale-b:4",
+        "label": "Added per-clinic quotas to the appointment booking…",
+        "text": "Added per-clinic quotas to the appointment booking service, which kept one large clinic from filling every slot.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.0294,
+        "y": 0.0422
+      },
+      {
+        "id": "scale-b:5",
+        "label": "Ran the incident review after the appointment…",
+        "text": "Ran the incident review after the appointment booking service sent reminders twice after a retry storm, and shipped jittered retries with a per-message budget.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.0742,
+        "y": 0.1576
+      },
+      {
+        "id": "scale-b:6",
+        "label": "Heron Lab Results (synthetic project). Role: Software…",
+        "text": "Heron Lab Results (synthetic project). Role: Software Engineer at Heron Care, a fictional clinic group, from August 2013 to June 2015.",
+        "group": "scale-b",
+        "running": false,
+        "x": -0.2301,
+        "y": -0.0615
+      },
+      {
+        "id": "scale-b:7",
+        "label": "Cut p95 latency of the lab results…",
+        "text": "Cut p95 latency of the lab results service from 760 ms to 240 ms with a write-through cache in front of the main database.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.1516,
+        "y": -0.1364
+      },
+      {
+        "id": "scale-b:8",
+        "label": "Moved the lab results service from MongoDB…",
+        "text": "Moved the lab results service from MongoDB to ScyllaDB with a dual-write cutover and no downtime.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.1281,
+        "y": -0.0675
+      },
+      {
+        "id": "scale-b:9",
+        "label": "Added audit logs for every result view…",
+        "text": "Added audit logs for every result view to the lab results service, which showed which clinician opened each result.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.0177,
+        "y": 0.1108
+      },
+      {
+        "id": "scale-b:10",
+        "label": "Ran the incident review after the lab…",
+        "text": "Ran the incident review after the lab results service exposed results to the wrong clinic for ten minutes, and shipped clinic checks inside every query.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.038,
+        "y": 0.1574
+      },
+      {
+        "id": "scale-b:11",
+        "label": "Cormorant Ad Auction (synthetic project). Role: Backend…",
+        "text": "Cormorant Ad Auction (synthetic project). Role: Backend Engineer at Cormorant Media, a fictional advertising company, from July 2015 to May 2017.",
+        "group": "scale-b",
+        "running": false,
+        "x": -0.186,
+        "y": -0.1021
+      },
+      {
+        "id": "scale-b:12",
+        "label": "Cut p95 latency of the ad auction…",
+        "text": "Cut p95 latency of the ad auction service from 400 ms to 90 ms with a in-process cache in front of the main database.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.1477,
+        "y": -0.1568
+      },
+      {
+        "id": "scale-b:13",
+        "label": "Moved the ad auction service from Cassandra…",
+        "text": "Moved the ad auction service from Cassandra to DynamoDB with a dual-write cutover and no downtime.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.1244,
+        "y": -0.0746
+      },
+      {
+        "id": "scale-b:14",
+        "label": "Added request hedging to the ad auction…",
+        "text": "Added request hedging to the ad auction service, which trimmed the slowest bids without extra servers.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.1035,
+        "y": 0.0125
+      },
+      {
+        "id": "scale-b:15",
+        "label": "Ran the incident review after the ad…",
+        "text": "Ran the incident review after the ad auction service overspent a campaign budget by a fifth, and shipped a budget check before every bid.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.0265,
+        "y": 0.1433
+      },
+      {
+        "id": "scale-b:16",
+        "label": "Cormorant Creative Store (synthetic project). Role: Backend…",
+        "text": "Cormorant Creative Store (synthetic project). Role: Backend Engineer at Cormorant Media, a fictional advertising company, from June 2017 to February 2019.",
+        "group": "scale-b",
+        "running": false,
+        "x": -0.2216,
+        "y": -0.0928
+      },
+      {
+        "id": "scale-b:17",
+        "label": "Cut p95 latency of the creative asset…",
+        "text": "Cut p95 latency of the creative asset service from 1300 ms to 450 ms with a look-aside cache in front of the main database.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.1531,
+        "y": -0.1512
+      },
+      {
+        "id": "scale-b:18",
+        "label": "Moved the creative asset service from MySQL…",
+        "text": "Moved the creative asset service from MySQL to Couchbase with a dual-write cutover and no downtime.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.1311,
+        "y": -0.076
+      },
+      {
+        "id": "scale-b:19",
+        "label": "Added OpenTelemetry tracing to the creative asset…",
+        "text": "Added OpenTelemetry tracing to the creative asset service, which showed which downstream call slowed each upload.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.0748,
+        "y": 0.0616
+      },
+      {
+        "id": "scale-b:20",
+        "label": "Ran the incident review after the creative…",
+        "text": "Ran the incident review after the creative asset service timed out on large video uploads, and shipped resumable uploads in eight megabyte parts.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.0451,
+        "y": 0.1299
+      },
+      {
+        "id": "scale-b:21",
+        "label": "Shearwater Loyalty (synthetic project). Role: Senior Engineer…",
+        "text": "Shearwater Loyalty (synthetic project). Role: Senior Engineer at Shearwater Hotels, a fictional hotel chain, from March 2019 to January 2021.",
+        "group": "scale-b",
+        "running": false,
+        "x": -0.2227,
+        "y": -0.0544
+      },
+      {
+        "id": "scale-b:22",
+        "label": "Cut p95 latency of the loyalty points…",
+        "text": "Cut p95 latency of the loyalty points service from 990 ms to 310 ms with a near cache in front of the main database.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.1571,
+        "y": -0.1433
+      },
+      {
+        "id": "scale-b:23",
+        "label": "Moved the loyalty points service from Couchbase…",
+        "text": "Moved the loyalty points service from Couchbase to MongoDB with a dual-write cutover and no downtime.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.1264,
+        "y": -0.0552
+      },
+      {
+        "id": "scale-b:24",
+        "label": "Added blue-green deploys to the loyalty points…",
+        "text": "Added blue-green deploys to the loyalty points service, which let the team ship points rules during the day.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.0604,
+        "y": 0.0787
+      },
+      {
+        "id": "scale-b:25",
+        "label": "Ran the incident review after the loyalty…",
+        "text": "Ran the incident review after the loyalty points service awarded points twice after a replay, and shipped a replay guard keyed by stay number.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.0449,
+        "y": 0.1682
+      },
+      {
+        "id": "scale-b:26",
+        "label": "Shearwater Room Pricing (synthetic project). Role: Senior…",
+        "text": "Shearwater Room Pricing (synthetic project). Role: Senior Engineer at Shearwater Hotels, a fictional hotel chain, from February 2021 to April 2022.",
+        "group": "scale-b",
+        "running": false,
+        "x": -0.2056,
+        "y": -0.0535
+      },
+      {
+        "id": "scale-b:27",
+        "label": "Cut p95 latency of the room pricing…",
+        "text": "Cut p95 latency of the room pricing service from 720 ms to 200 ms with a two-tier cache in front of the main database.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.149,
+        "y": -0.1461
+      },
+      {
+        "id": "scale-b:28",
+        "label": "Moved the room pricing service from DynamoDB…",
+        "text": "Moved the room pricing service from DynamoDB to MySQL with a dual-write cutover and no downtime.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.118,
+        "y": -0.0532
+      },
+      {
+        "id": "scale-b:29",
+        "label": "Added structured audit logs to the room…",
+        "text": "Added structured audit logs to the room pricing service, which explained every price change to the revenue team.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.0159,
+        "y": 0.0834
+      },
+      {
+        "id": "scale-b:30",
+        "label": "Ran the incident review after the room…",
+        "text": "Ran the incident review after the room pricing service published negative prices for a night, and shipped a floor price check before publishing.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.0212,
+        "y": 0.1608
+      },
+      {
+        "id": "scale-b:31",
+        "label": "Skua Grant Portal (synthetic project). Role: Lead…",
+        "text": "Skua Grant Portal (synthetic project). Role: Lead Engineer at Skua Foundation, a fictional charity, from May 2022 to September 2024.",
+        "group": "scale-b",
+        "running": false,
+        "x": -0.229,
+        "y": -0.0595
+      },
+      {
+        "id": "scale-b:32",
+        "label": "Cut p95 latency of the grant application…",
+        "text": "Cut p95 latency of the grant application service from 1500 ms to 380 ms with a edge cache in front of the main database.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.1383,
+        "y": -0.1521
+      },
+      {
+        "id": "scale-b:33",
+        "label": "Moved the grant application service from SQLite…",
+        "text": "Moved the grant application service from SQLite to MariaDB with a dual-write cutover and no downtime.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.0959,
+        "y": -0.0571
+      },
+      {
+        "id": "scale-b:34",
+        "label": "Added server-sent events to the grant application…",
+        "text": "Added server-sent events to the grant application service, which showed applicants their review status as it changed.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.0235,
+        "y": 0.0518
+      },
+      {
+        "id": "scale-b:35",
+        "label": "Ran the incident review after the grant…",
+        "text": "Ran the incident review after the grant application service lost draft applications after a session timeout, and shipped autosave every thirty seconds.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.0405,
+        "y": 0.1528
+      },
+      {
+        "id": "scale-b:36",
+        "label": "Skua Donor Ledger (synthetic project). Role: Lead…",
+        "text": "Skua Donor Ledger (synthetic project). Role: Lead Engineer at Skua Foundation, a fictional charity, from October 2024 to the present.",
+        "group": "scale-b",
+        "running": false,
+        "x": -0.2103,
+        "y": -0.0621
+      },
+      {
+        "id": "scale-b:37",
+        "label": "Cut p95 latency of the donor ledger…",
+        "text": "Cut p95 latency of the donor ledger service from 610 ms to 170 ms with a write-through cache in front of the main database.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.1534,
+        "y": -0.1506
+      },
+      {
+        "id": "scale-b:38",
+        "label": "Moved the donor ledger service from MariaDB…",
+        "text": "Moved the donor ledger service from MariaDB to Cassandra with a dual-write cutover and no downtime.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.1259,
+        "y": -0.0648
+      },
+      {
+        "id": "scale-b:39",
+        "label": "Added batch export jobs to the donor…",
+        "text": "Added batch export jobs to the donor ledger service, which gave the finance team a nightly donor file.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.0306,
+        "y": 0.0467
+      },
+      {
+        "id": "scale-b:40",
+        "label": "Ran the incident review after the donor…",
+        "text": "Ran the incident review after the donor ledger service rounded gift aid totals the wrong way, and shipped decimal money types throughout the ledger.",
+        "group": "scale-b",
+        "running": false,
+        "x": 0.0278,
+        "y": 0.1579
+      },
+      {
+        "id": "scale-c:1",
+        "label": "Tern Freight Quotes (synthetic project). Role: Developer…",
+        "text": "Tern Freight Quotes (synthetic project). Role: Developer at Tern Shipping, a fictional shipping line, from January 2010 to November 2011.",
+        "group": "scale-c",
+        "running": false,
+        "x": -0.2002,
+        "y": -0.0397
+      },
+      {
+        "id": "scale-c:2",
+        "label": "Cut p95 latency of the freight quote…",
+        "text": "Cut p95 latency of the freight quote service from 1050 ms to 350 ms with a look-aside cache in front of the main database.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.1545,
+        "y": -0.1445
+      },
+      {
+        "id": "scale-c:3",
+        "label": "Moved the freight quote service from SQLite…",
+        "text": "Moved the freight quote service from SQLite to MySQL with a dual-write cutover and no downtime.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.1219,
+        "y": -0.0525
+      },
+      {
+        "id": "scale-c:4",
+        "label": "Added quote versioning to the freight quote…",
+        "text": "Added quote versioning to the freight quote service, which let brokers compare a quote with its earlier versions.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.0343,
+        "y": 0.0601
+      },
+      {
+        "id": "scale-c:5",
+        "label": "Ran the incident review after the freight…",
+        "text": "Ran the incident review after the freight quote service quoted the wrong currency for a day, and shipped currency codes on every stored amount.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.0348,
+        "y": 0.1679
+      },
+      {
+        "id": "scale-c:6",
+        "label": "Tern Port Calls (synthetic project). Role: Developer…",
+        "text": "Tern Port Calls (synthetic project). Role: Developer at Tern Shipping, a fictional shipping line, from December 2011 to October 2013.",
+        "group": "scale-c",
+        "running": false,
+        "x": -0.215,
+        "y": -0.0426
+      },
+      {
+        "id": "scale-c:7",
+        "label": "Cut p95 latency of the port call…",
+        "text": "Cut p95 latency of the port call service from 870 ms to 280 ms with a read-through cache in front of the main database.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.1538,
+        "y": -0.1526
+      },
+      {
+        "id": "scale-c:8",
+        "label": "Moved the port call service from MySQL…",
+        "text": "Moved the port call service from MySQL to ClickHouse with a dual-write cutover and no downtime.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.1216,
+        "y": -0.0628
+      },
+      {
+        "id": "scale-c:9",
+        "label": "Added search-as-you-type to the port call service,…",
+        "text": "Added search-as-you-type to the port call service, which found a vessel after three letters.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.0321,
+        "y": 0.0636
+      },
+      {
+        "id": "scale-c:10",
+        "label": "Ran the incident review after the port…",
+        "text": "Ran the incident review after the port call service showed yesterday's berths after a cache flush failed, and shipped a berth cache that expires on every schedule change.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.0782,
+        "y": 0.1141
+      },
+      {
+        "id": "scale-c:11",
+        "label": "Plover Smart Thermostat (synthetic project). Role: Software…",
+        "text": "Plover Smart Thermostat (synthetic project). Role: Software Engineer at Plover Home, a fictional home devices company, from November 2013 to August 2015.",
+        "group": "scale-c",
+        "running": false,
+        "x": -0.2282,
+        "y": -0.0536
+      },
+      {
+        "id": "scale-c:12",
+        "label": "Cut p95 latency of the thermostat command…",
+        "text": "Cut p95 latency of the thermostat command service from 300 ms to 60 ms with a in-process cache in front of the main database.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.1355,
+        "y": -0.1281
+      },
+      {
+        "id": "scale-c:13",
+        "label": "Moved the thermostat command service from Redis…",
+        "text": "Moved the thermostat command service from Redis to Cassandra with a dual-write cutover and no downtime.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.1335,
+        "y": -0.0476
+      },
+      {
+        "id": "scale-c:14",
+        "label": "Added Apache Arrow Flight endpoints to the…",
+        "text": "Added Apache Arrow Flight endpoints to the thermostat command service, which let analysts pull a month of thermostat readings in seconds.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.0653,
+        "y": 0.0179
+      },
+      {
+        "id": "scale-c:15",
+        "label": "Ran the incident review after the thermostat…",
+        "text": "Ran the incident review after the thermostat command service turned off heating in a cold snap, and shipped a minimum temperature guard on every command.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.0308,
+        "y": 0.1838
+      },
+      {
+        "id": "scale-c:16",
+        "label": "Plover Energy Reports (synthetic project). Role: Software…",
+        "text": "Plover Energy Reports (synthetic project). Role: Software Engineer at Plover Home, a fictional home devices company, from September 2015 to March 2017.",
+        "group": "scale-c",
+        "running": false,
+        "x": -0.2318,
+        "y": -0.0566
+      },
+      {
+        "id": "scale-c:17",
+        "label": "Cut p95 latency of the energy report…",
+        "text": "Cut p95 latency of the energy report service from 1400 ms to 520 ms with a write-through cache in front of the main database.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.1539,
+        "y": -0.132
+      },
+      {
+        "id": "scale-c:18",
+        "label": "Moved the energy report service from MongoDB…",
+        "text": "Moved the energy report service from MongoDB to DynamoDB with a dual-write cutover and no downtime.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.1193,
+        "y": -0.0507
+      },
+      {
+        "id": "scale-c:19",
+        "label": "Added webhooks with signed payloads to the…",
+        "text": "Added webhooks with signed payloads to the energy report service, which let utility partners receive monthly reports.",
+        "group": "scale-c",
+        "running": false,
+        "x": -0.0046,
+        "y": 0.0849
+      },
+      {
+        "id": "scale-c:20",
+        "label": "Ran the incident review after the energy…",
+        "text": "Ran the incident review after the energy report service mailed reports to the wrong households, and shipped an address check against the device owner.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.0018,
+        "y": 0.1698
+      },
+      {
+        "id": "scale-c:21",
+        "label": "Avocet Course Catalogue (synthetic project). Role: Senior…",
+        "text": "Avocet Course Catalogue (synthetic project). Role: Senior Developer at Avocet Learning, a fictional online learning company, from April 2017 to June 2019.",
+        "group": "scale-c",
+        "running": false,
+        "x": -0.2318,
+        "y": -0.0715
+      },
+      {
+        "id": "scale-c:22",
+        "label": "Cut p95 latency of the course catalogue…",
+        "text": "Cut p95 latency of the course catalogue service from 760 ms to 230 ms with a near cache in front of the main database.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.1352,
+        "y": -0.1379
+      },
+      {
+        "id": "scale-c:23",
+        "label": "Moved the course catalogue service from MariaDB…",
+        "text": "Moved the course catalogue service from MariaDB to MongoDB with a dual-write cutover and no downtime.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.0998,
+        "y": -0.0671
+      },
+      {
+        "id": "scale-c:24",
+        "label": "Added soft deletes with an undo button…",
+        "text": "Added soft deletes with an undo button to the course catalogue service, which let authors restore a removed lesson.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.01,
+        "y": 0.066
+      },
+      {
+        "id": "scale-c:25",
+        "label": "Ran the incident review after the course…",
+        "text": "Ran the incident review after the course catalogue service hid every course for twenty minutes, and shipped a publish flag that defaults to visible.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.0532,
+        "y": 0.1776
+      },
+      {
+        "id": "scale-c:26",
+        "label": "Avocet Quiz Engine (synthetic project). Role: Senior…",
+        "text": "Avocet Quiz Engine (synthetic project). Role: Senior Developer at Avocet Learning, a fictional online learning company, from July 2019 to February 2021.",
+        "group": "scale-c",
+        "running": false,
+        "x": -0.2326,
+        "y": -0.081
+      },
+      {
+        "id": "scale-c:27",
+        "label": "Cut p95 latency of the quiz grading…",
+        "text": "Cut p95 latency of the quiz grading service from 680 ms to 150 ms with a two-tier cache in front of the main database.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.1346,
+        "y": -0.1276
+      },
+      {
+        "id": "scale-c:28",
+        "label": "Moved the quiz grading service from Couchbase…",
+        "text": "Moved the quiz grading service from Couchbase to DynamoDB with a dual-write cutover and no downtime.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.1072,
+        "y": -0.0449
+      },
+      {
+        "id": "scale-c:29",
+        "label": "Added circuit breakers around the plagiarism checker…",
+        "text": "Added circuit breakers around the plagiarism checker to the quiz grading service, which kept grading running when the checker slowed.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.0412,
+        "y": 0.0647
+      },
+      {
+        "id": "scale-c:30",
+        "label": "Ran the incident review after the quiz…",
+        "text": "Ran the incident review after the quiz grading service graded a whole class as zero, and shipped a grade sanity check before release.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.0195,
+        "y": 0.1838
+      },
+      {
+        "id": "scale-c:31",
+        "label": "Dunlin Fleet Telemetry (synthetic project). Role: Principal…",
+        "text": "Dunlin Fleet Telemetry (synthetic project). Role: Principal Engineer at Dunlin Logistics, a fictional trucking company, from March 2021 to July 2023.",
+        "group": "scale-c",
+        "running": false,
+        "x": -0.2009,
+        "y": -0.0668
+      },
+      {
+        "id": "scale-c:32",
+        "label": "Cut p95 latency of the fleet telemetry…",
+        "text": "Cut p95 latency of the fleet telemetry service from 1250 ms to 410 ms with a edge cache in front of the main database.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.1505,
+        "y": -0.1397
+      },
+      {
+        "id": "scale-c:33",
+        "label": "Moved the fleet telemetry service from Cassandra…",
+        "text": "Moved the fleet telemetry service from Cassandra to MariaDB with a dual-write cutover and no downtime.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.1292,
+        "y": -0.0574
+      },
+      {
+        "id": "scale-c:34",
+        "label": "Added message deduplication to the fleet telemetry…",
+        "text": "Added message deduplication to the fleet telemetry service, which removed repeated GPS points from trip histories.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.0863,
+        "y": 0.0607
+      },
+      {
+        "id": "scale-c:35",
+        "label": "Ran the incident review after the fleet…",
+        "text": "Ran the incident review after the fleet telemetry service dropped a night of engine readings, and shipped a backlog alarm on the ingest queue.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.0386,
+        "y": 0.1592
+      },
+      {
+        "id": "scale-c:36",
+        "label": "Dunlin Driver Hours (synthetic project). Role: Principal…",
+        "text": "Dunlin Driver Hours (synthetic project). Role: Principal Engineer at Dunlin Logistics, a fictional trucking company, from August 2023 to the present.",
+        "group": "scale-c",
+        "running": false,
+        "x": -0.2155,
+        "y": -0.0525
+      },
+      {
+        "id": "scale-c:37",
+        "label": "Cut p95 latency of the driver hours…",
+        "text": "Cut p95 latency of the driver hours service from 940 ms to 270 ms with a read-through cache in front of the main database.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.1572,
+        "y": -0.1513
+      },
+      {
+        "id": "scale-c:38",
+        "label": "Moved the driver hours service from DynamoDB…",
+        "text": "Moved the driver hours service from DynamoDB to Couchbase with a dual-write cutover and no downtime.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.1278,
+        "y": -0.0572
+      },
+      {
+        "id": "scale-c:39",
+        "label": "Added per-fleet rate limits to the driver…",
+        "text": "Added per-fleet rate limits to the driver hours service, which kept one large fleet from slowing the others.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.062,
+        "y": 0.0552
+      },
+      {
+        "id": "scale-c:40",
+        "label": "Ran the incident review after the driver…",
+        "text": "Ran the incident review after the driver hours service let a driver exceed legal hours, and shipped a hard stop when a shift reaches its limit.",
+        "group": "scale-c",
+        "running": false,
+        "x": 0.0302,
+        "y": 0.1871
+      }
+    ],
+    "queries": [
+      {
+        "id": "running",
+        "text": "built TypeScript REST APIs on Node.js",
+        "x": -0.0313,
+        "y": -0.0059,
+        "neighbours": [
+          {
+            "id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0001",
+            "similarity": 0.7243
+          },
+          {
+            "id": "prompt-injection:2",
+            "similarity": 0.609
+          },
+          {
+            "id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0006",
+            "similarity": 0.6047
+          },
+          {
+            "id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0003",
+            "similarity": 0.5976
+          },
+          {
+            "id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0002",
+            "similarity": 0.5971
+          },
+          {
+            "id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0005",
+            "similarity": 0.592
+          },
+          {
+            "id": "prompt-injection:3",
+            "similarity": 0.5913
+          },
+          {
+            "id": "scale-a:24",
+            "similarity": 0.5892
+          }
+        ]
+      },
+      {
+        "id": "paraphrase",
+        "text": "made backend web services that partner companies call",
+        "x": 0.0024,
+        "y": 0.0392,
+        "neighbours": [
+          {
+            "id": "scale-c:19",
+            "similarity": 0.7189
+          },
+          {
+            "id": "scale-a:14",
+            "similarity": 0.7038
+          },
+          {
+            "id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0001",
+            "similarity": 0.7012
+          },
+          {
+            "id": "scale-c:4",
+            "similarity": 0.6921
+          },
+          {
+            "id": "scale-a:24",
+            "similarity": 0.6916
+          },
+          {
+            "id": "prompt-injection:2",
+            "similarity": 0.6867
+          },
+          {
+            "id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0005",
+            "similarity": 0.6816
+          },
+          {
+            "id": "scale-b:39",
+            "similarity": 0.6787
+          }
+        ]
+      },
+      {
+        "id": "exact-term",
+        "text": "Apache Kafka",
+        "x": 0.0199,
+        "y": 0.0092,
+        "neighbours": [
+          {
+            "id": "exact-term:3",
+            "similarity": 0.6968
+          },
+          {
+            "id": "exact-term:13",
+            "similarity": 0.6941
+          },
+          {
+            "id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0004",
+            "similarity": 0.6544
+          },
+          {
+            "id": "exact-term:10",
+            "similarity": 0.6511
+          },
+          {
+            "id": "exact-term:2",
+            "similarity": 0.6365
+          },
+          {
+            "id": "exact-term:9",
+            "similarity": 0.6231
+          },
+          {
+            "id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0005",
+            "similarity": 0.6205
+          },
+          {
+            "id": "exact-term:4",
+            "similarity": 0.6106
+          }
+        ]
+      }
+    ]
+  }
 }

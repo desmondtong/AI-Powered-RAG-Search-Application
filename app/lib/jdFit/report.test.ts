@@ -357,6 +357,7 @@ describe("JD-fit passage context for the fit judge", () => {
     assert.match(on, /team-only, planned or ongoing-only passage cannot alone justify strong/);
     assert.match(on, /goal or scope passages are weaker than contributions and outcomes/);
     assert.match(on, /Cite passage handles only, never an experience label/);
+    assert.match(on, /not evidence against a requirement: never lower a label because other passages show something different/);
     const onEvidence = JSON.parse(on.split("BEGIN_EVIDENCE_JSON\n")[1].split("\nEND_EVIDENCE_JSON")[0]);
     assert.equal(onEvidence[0].experience, "X1");
     assert.equal(onEvidence[0].partial, false);

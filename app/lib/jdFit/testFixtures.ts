@@ -114,9 +114,30 @@ export function scriptedSearch(resultsByQuery: Record<string, ApprovedExperience
   };
   return {
     search,
+    readPassages: passageReadFrom(Object.values(resultsByQuery).flat()),
     calls,
     get maxInFlight() {
       return maxInFlight;
     },
+  };
+}
+
+/**
+ * Fake experience passage read over a fixed set of passages: returns every passage of each requested experience
+ * (matched by revision and logical experience), once each, in request order and then the given order.
+ */
+export function passageReadFrom(passages: readonly ApprovedExperienceSearchResult[]) {
+  return async (experiences: Array<{ revision_id: string; logical_experience_id: string }>) => {
+    const seen = new Set<string>();
+    const result: ApprovedExperienceSearchResult[] = [];
+    for (const experience of experiences) {
+      for (const passage of passages) {
+        if (passage.revision_id !== experience.revision_id || passage.logical_experience_id !== experience.logical_experience_id) continue;
+        if (seen.has(passage.id)) continue;
+        seen.add(passage.id);
+        result.push(structuredClone(passage));
+      }
+    }
+    return result;
   };
 }

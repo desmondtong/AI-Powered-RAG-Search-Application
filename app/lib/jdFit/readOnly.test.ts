@@ -3,8 +3,10 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import {
+  readApprovedExperiencePassages,
   readApprovedRevisionContent,
   searchApprovedExperienceEvidenceHybrid,
+  type ApprovedExperienceRef,
   type ApprovedRevisionContentClient,
 } from "../experience/approvedSearch";
 import { JD_FIT_MAX_OUTPUT_TOKENS } from "./config";
@@ -142,9 +144,10 @@ describe("JD-fit isolation", () => {
     const labelLookup: JdFitLabelLookup = (revisionIds, sourceIds) =>
       readApprovedRevisionContent(revisionIds, sourceIds, { client: labelClient });
 
-    const report = await evaluateJobDescription({ jdText: "Backend engineer" }, { client: model, search, labelLookup });
+    const readPassages = (experiences: ApprovedExperienceRef[]) => readApprovedExperiencePassages(experiences, { client });
+    const report = await evaluateJobDescription({ jdText: "Backend engineer" }, { client: model, search, readPassages, labelLookup });
     assert.equal(report.status, "evaluated");
-    assert.deepEqual(rpcCalls, ["match_approved_experience_chunks_hybrid"]);
+    assert.deepEqual(rpcCalls, ["match_approved_experience_chunks_hybrid", "read_approved_experience_passages"]);
     assert.deepEqual(tableCalls, [
       "from:experience_revisions",
       "select:id, source_id, approved_json",

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { searchApprovedExperienceEvidenceHybrid, type ApprovedExperienceSearchResult } from "../experience/approvedSearch";
-import { buildEvidenceContext, citationFromEvidence, evidenceKey, retainedSourceSpan } from "./context";
+import { buildEvidenceContext, buildExperienceContext, citationFromEvidence, evidenceKey, retainedSourceSpan, selectExperiences } from "./context";
 import type { JdFitRequirement } from "./contracts";
 import { JdFitError } from "./contracts";
 import { JdFitDeadline } from "./generation";
@@ -58,7 +58,7 @@ describe("JD-fit approved evidence retrieval", () => {
     assert.ok(searched.maxInFlight > 1, "lookups run concurrently");
     for (const call of searched.calls) {
       assert.deepEqual(Object.keys(call.options).sort(), ["keyTerms", "matchCount", "matchThreshold", "searchDepth"]);
-      assert.equal(call.options.matchCount, 8);
+      assert.equal(call.options.matchCount, 30);
       assert.equal(call.options.searchDepth, 30);
     }
   });
@@ -92,8 +92,8 @@ describe("JD-fit approved evidence retrieval", () => {
     assert.deepEqual(
       database.calls.map((call) => [call.args.key_terms, call.args.candidate_depth, call.args.match_count]),
       [
-        [["Terraform", "AWS"], 30, 8],
-        [[], 30, 8],
+        [["Terraform", "AWS"], 30, 30],
+        [[], 30, 30],
       ],
     );
   });
@@ -200,5 +200,76 @@ describe("JD-fit evidence context", () => {
       quote: "Cut deploy time by 40%.",
     });
     assert.equal(context.evidence[0].hit.parent.parent_text.includes("Cut deploy time"), true, "parent context is retained");
+  });
+});
+
+describe("JD-fit experience selection and packing (design D3)", () => {
+  const hit = (id: string, experience: string, text = `Passage ${id} of ${experience}.`, block = `b-${id}`) =>
+    makeHit({ chunkRowId: id, text, logicalExperienceId: experience, logicalChunkId: `${experience}:${id}`, blockId: block });
+
+  function packed(requirementIds: string[], hitsByRequirement: Record<string, ReturnType<typeof hit>[]>, library: ReturnType<typeof hit>[], budget = 48_000, limit = 3) {
+    const requirements = requirementIds.map((id, index) => ({ ...requirement(index + 1), requirement_id: id }));
+    const selected = new Map(requirementIds.map((id) => [id, selectExperiences(hitsByRequirement[id] ?? [], limit)]));
+    const passagesByExperience = new Map<string, ReturnType<typeof hit>[]>();
+    for (const experiences of selected.values()) {
+      for (const experience of experiences) {
+        passagesByExperience.set(
+          experience.key,
+          library.filter((passage) => `${passage.source_id}|${passage.revision_id}|${passage.logical_experience_id}` === experience.key),
+        );
+      }
+    }
+    return buildExperienceContext({ requirements, selected, passagesByExperience, characterBudget: budget });
+  }
+
+  it("selects experiences by best rank, then hit count, and keeps the configured number", () => {
+    const hits = [hit("1", "a"), hit("2", "b"), hit("3", "b"), hit("4", "c"), hit("5", "d")];
+    assert.deepEqual(selectExperiences(hits, 3).map((experience) => [experience.logical_experience_id, experience.best_rank, experience.hits.length]), [
+      ["a", 1, 1],
+      ["b", 2, 2],
+      ["c", 4, 1],
+    ]);
+  });
+
+  it("expands an experience whose one passage matched into all of its passages", () => {
+    const library = [hit("1", "a"), hit("2", "a"), hit("3", "a")];
+    const context = packed(["R1"], { R1: [library[1]] }, library);
+    assert.deepEqual(context.evidence.map((record) => record.hit.id), ["1", "2", "3"]);
+    assert.deepEqual(context.experiences?.map((group) => [group.label, group.handles, group.partial]), [["X1", ["E1", "E2", "E3"], false]]);
+    assert.deepEqual(context.handlesByRequirement.get("R1"), ["E1", "E2", "E3"]);
+    assert.equal(context.experienceStats?.passages_expanded, 2);
+  });
+
+  it("falls back to the requirement's hit passages when the experience does not fit whole", () => {
+    const long = "x".repeat(60);
+    const library = [hit("1", "a", `Hit ${long}`), hit("2", "a", `Other ${long}`), hit("3", "a", `More ${long}`)];
+    const context = packed(["R1"], { R1: [library[0]] }, library, 100);
+    assert.deepEqual(context.evidence.map((record) => record.hit.id), ["1"]);
+    assert.equal(context.experiences?.[0].partial, true);
+    assert.equal(context.experienceStats?.partial_experiences, 1);
+    assert.equal(context.stats.context_truncated, true);
+  });
+
+  it("drops a stale experience that the read no longer returns and counts it", () => {
+    const fresh = hit("1", "a");
+    const stale = hit("2", "gone");
+    const context = packed(["R1"], { R1: [stale, fresh] }, [fresh]);
+    assert.deepEqual(context.evidence.map((record) => record.hit.id), ["1"]);
+    assert.equal(context.experienceStats?.stale_experience_count, 1);
+    assert.deepEqual(context.experiencesByRequirement?.get("R1"), ["X1"]);
+  });
+
+  it("packs round-robin so each requirement gets its best experience first, with one handle per shared passage", () => {
+    const library = [hit("1", "a"), hit("2", "b"), hit("3", "c"), hit("4", "d")];
+    const hitsByRequirement = { R1: [library[0], library[1]], R2: [library[2], library[0]], R3: [library[3]] };
+    const once = packed(["R1", "R2", "R3"], hitsByRequirement, library);
+    const again = packed(["R1", "R2", "R3"], hitsByRequirement, library);
+    assert.deepEqual(once.experiences?.map((group) => group.key.split("|")[2]), ["a", "c", "d", "b"]);
+    assert.deepEqual(once.handlesByRequirement.get("R2"), ["E2", "E1"]);
+    assert.deepEqual(
+      once.evidence.map((record) => [record.handle, record.hit.id]),
+      again.evidence.map((record) => [record.handle, record.hit.id]),
+    );
+    assert.equal(new Set(once.evidence.map((record) => record.handle)).size, once.evidence.length);
   });
 });

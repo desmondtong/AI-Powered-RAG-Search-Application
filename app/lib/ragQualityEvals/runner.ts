@@ -3,11 +3,11 @@ import { canonicalStringify } from "../experience/contracts";
 import { JdFitError } from "../jdFit/contracts";
 import { evaluateJobDescription, type JdFitPipelineObservation } from "../jdFit/evaluate";
 import type { JdFitModelClient } from "../jdFit/generation";
-import type { JdFitLabelLookup, JdFitSearch } from "../jdFit/retrieval";
+import type { JdFitLabelLookup, JdFitPassageRead, JdFitSearch } from "../jdFit/retrieval";
 import { OFFLINE_CLOCK_MS, RagEvalConfigurationError, countingModelClient, createOfflineDependencies, recordingSearch } from "./adapters";
 import { identityKey } from "./anchors";
 import { corpusInputsFromIndex, transcribingModelClient, type RawFixtureRecord, type RawModelCall, type RawRun } from "./artifacts";
-import { CEILING_CONTEXT_CHARACTERS, ceilingSearch, offlineLibraryLister } from "./ceiling";
+import { CEILING_CONTEXT_CHARACTERS, CEILING_EXPERIENCES_PER_REQUIREMENT, ceilingSearch, offlineLibraryLister } from "./ceiling";
 import { buildOfflineCorpusIndex } from "./corpusIndex";
 import type { RagEvalFixture } from "./fixtureSchema";
 import { scoreFixture } from "./metrics";
@@ -26,6 +26,10 @@ export interface FixtureRunDependencies {
   model?: string;
   /** JD-fit context budget override; the ceiling run lifts it so nothing is trimmed. */
   contextCharacters?: number;
+  /** Experience passage read. Offline runs must inject one; live runs default to the read-only Supabase read. */
+  readPassages?: JdFitPassageRead;
+  /** Experiences kept per requirement; the ceiling run lifts it so every experience reaches the judge. */
+  experiencesPerRequirement?: number;
 }
 
 /** Depth at which each production search is repeated to rank expected anchors (design D7). */
@@ -62,7 +66,14 @@ async function probeSourceSelection(corpus: FixtureCorpus, dependencies: Fixture
   try {
     await evaluateJobDescription(
       { jdText: corpus.fixture.jd_text, sourceIds: [corpus.source_id] },
-      { client: counter.client, search: recorder.search, labelLookup: dependencies.labelLookup, now: dependencies.now, model: dependencies.model },
+      {
+        client: counter.client,
+        search: recorder.search,
+        readPassages: dependencies.readPassages,
+        labelLookup: dependencies.labelLookup,
+        now: dependencies.now,
+        model: dependencies.model,
+      },
     );
     return { rejected: false, error_code: null, search_calls: recorder.calls.length, model_calls: counter.count };
   } catch (error) {
@@ -100,10 +111,12 @@ export async function observeFixture(corpus: FixtureCorpus, dependencies: Fixtur
       {
         client: dependencies.client,
         search: recorder.search,
+        readPassages: dependencies.readPassages,
         labelLookup: dependencies.labelLookup,
         now: dependencies.now,
         model: dependencies.model,
         contextCharacters: dependencies.contextCharacters,
+        experiencesPerRequirement: dependencies.experiencesPerRequirement,
         observe: (observation) => {
           observed.pipeline = observation;
         },
@@ -146,9 +159,9 @@ export async function runRagEval(input: RunRagEvalInput): Promise<RagEvalReport>
     const dependencies = supplied.client
       ? { ...supplied, client: transcribingModelClient(recordingModelClient(supplied.client, recorder), modelCalls) }
       : supplied;
-    if (input.mode === "offline" && (!dependencies.client || !dependencies.search || !dependencies.labelLookup)) {
+    if (input.mode === "offline" && (!dependencies.client || !dependencies.search || !dependencies.labelLookup || !dependencies.readPassages)) {
       throw new RagEvalConfigurationError(
-        `${corpus.fixture.fixture_id}: deterministic evaluation requires an injected model client, search and label lookup; it never falls back to live services.`,
+        `${corpus.fixture.fixture_id}: deterministic evaluation requires an injected model client, search, passage read and label lookup; it never falls back to live services.`,
       );
     }
     const observation =
@@ -189,7 +202,12 @@ export async function runOfflineRagEval(
       const activeExport = index.revisions.get(identityKey(corpus.active))!.export;
       const dependencies = createOfflineDependencies(corpus, activeExport, retainedExports(index));
       if (!options.ceiling) return dependencies;
-      return { ...dependencies, search: ceilingSearch(offlineLibraryLister([{ corpus, activeExport }])), contextCharacters: CEILING_CONTEXT_CHARACTERS };
+      return {
+        ...dependencies,
+        search: ceilingSearch(offlineLibraryLister([{ corpus, activeExport }])),
+        contextCharacters: CEILING_CONTEXT_CHARACTERS,
+        experiencesPerRequirement: CEILING_EXPERIENCES_PER_REQUIREMENT,
+      };
     },
   });
 }

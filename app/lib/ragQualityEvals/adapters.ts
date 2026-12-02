@@ -1,8 +1,8 @@
 import type { ApprovedExperienceSearchResult } from "../experience/approvedSearch";
 import type { StructuredExperienceExport } from "../experience/contracts";
 import type { JdFitModelClient, JdFitModelResponse } from "../jdFit/generation";
-import type { JdFitLabelLookup, JdFitSearch } from "../jdFit/retrieval";
-import { jsonResponse, makeHit, scriptedSearch } from "../jdFit/testFixtures";
+import type { JdFitLabelLookup, JdFitPassageRead, JdFitSearch } from "../jdFit/retrieval";
+import { jsonResponse, makeHit, passageReadFrom, scriptedSearch } from "../jdFit/testFixtures";
 import { resolvePassageAnchor } from "./anchors";
 import type { FixtureCorpus, RecordedSearchCall } from "./types";
 
@@ -71,8 +71,9 @@ function evidenceHandlesByText(prompt: string) {
   const start = prompt.indexOf("BEGIN_EVIDENCE_JSON\n");
   const end = prompt.indexOf("\nEND_EVIDENCE_JSON");
   if (start < 0 || end < 0) return new Map<string, string>();
-  const evidence = JSON.parse(prompt.slice(start + "BEGIN_EVIDENCE_JSON\n".length, end)) as Array<{ handle: string; text: string }>;
-  return new Map(evidence.map((item) => [item.text, item.handle]));
+  // Report v3 groups passages under their experience: [{ experience, passages: [{ handle, text }] }].
+  const experiences = JSON.parse(prompt.slice(start + "BEGIN_EVIDENCE_JSON\n".length, end)) as Array<{ passages: Array<{ handle: string; text: string }> }>;
+  return new Map(experiences.flatMap((experience) => experience.passages).map((item) => [item.text, item.handle]));
 }
 
 /**
@@ -129,9 +130,22 @@ export function offlineHitForPassage(corpus: FixtureCorpus, activeExport: Struct
   });
 }
 
+/** Every passage a fixture names (scripted search results, expected evidence and distractors), once each. */
+export function offlineFixtureLibrary(corpus: FixtureCorpus, activeExport: StructuredExperienceExport): ApprovedExperienceSearchResult[] {
+  const fixture = corpus.fixture;
+  const named = new Set([
+    ...Object.values(fixture.offline.search).flat(),
+    ...Object.values(fixture.expected_evidence).flat(),
+    ...Object.values(fixture.distractors).flat(),
+  ]);
+  return [...named].map((passage) => offlineHitForPassage(corpus, activeExport, passage));
+}
+
 export interface OfflineFixtureDependencies {
   client: FixtureScriptedModelClient;
   search: JdFitSearch;
+  /** Experience passage read over the fixture's named passages, so expansion never reaches Supabase. */
+  readPassages: JdFitPassageRead;
   labelLookup: JdFitLabelLookup;
   now: () => number;
   model: string;
@@ -170,6 +184,7 @@ export function createOfflineDependencies(
   return {
     client: new FixtureScriptedModelClient(corpus.fixture.offline),
     search: scriptedSearch(resultsByQuery).search,
+    readPassages: passageReadFrom(offlineFixtureLibrary(corpus, activeExport)),
     labelLookup: offlineLabelLookup(retainedExports),
     now: () => OFFLINE_CLOCK_MS,
     model: OFFLINE_MODEL,

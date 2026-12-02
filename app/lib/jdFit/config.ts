@@ -7,14 +7,17 @@ export const JD_FIT_MODEL =
   process.env.JD_FIT_MODEL || process.env.GEMINI_GENERATION_MODEL || "gemini-3.5-flash-lite";
 /** v2 adds category, key terms and years to each requirement (design D1). */
 export const JD_FIT_REQUIREMENT_PROMPT_VERSION = "jd-fit-requirements-v2";
-/** The v2 report prompt sends each passage's approved context to the fit judge (decision record of 2026-12-01). */
-export const JD_FIT_REPORT_PROMPT_VERSION = "jd-fit-report-v2";
+/** v3 groups evidence by experience: approved context once, then each passage with its handle (design D3). */
+export const JD_FIT_REPORT_PROMPT_VERSION = "jd-fit-report-v3";
 export const JD_FIT_VALIDATION_VERSION = "jd-fit-validation-v1";
 
 export const JD_FIT_MAX_JD_CHARACTERS = readPositiveInt("JD_FIT_MAX_JD_CHARACTERS", 20_000);
 export const JD_FIT_MAX_REQUIREMENTS = readPositiveInt("JD_FIT_MAX_REQUIREMENTS", 20);
-export const JD_FIT_MATCHES_PER_REQUIREMENT = readPositiveInt("JD_FIT_MATCHES_PER_REQUIREMENT", 8);
-export const JD_FIT_CONTEXT_CHARACTERS = readPositiveInt("JD_FIT_CONTEXT_CHARACTERS", 16_000);
+/** Hybrid hits kept per requirement before grouping by experience (design D3). */
+export const JD_FIT_MATCHES_PER_REQUIREMENT = readPositiveInt("JD_FIT_MATCHES_PER_REQUIREMENT", 30);
+/** Best-ranked experiences kept per requirement and sent whole (design D3). */
+export const JD_FIT_EXPERIENCES_PER_REQUIREMENT = readPositiveInt("JD_FIT_EXPERIENCES_PER_REQUIREMENT", 3);
+export const JD_FIT_CONTEXT_CHARACTERS = readPositiveInt("JD_FIT_CONTEXT_CHARACTERS", 48_000);
 export const JD_FIT_DEADLINE_MS = readPositiveInt("JD_FIT_DEADLINE_MS", 120_000);
 export const JD_FIT_MAX_OUTPUT_TOKENS = readPositiveInt("JD_FIT_MAX_OUTPUT_TOKENS", 16_384);
 export const JD_FIT_RETRIEVAL_CONCURRENCY = 4;

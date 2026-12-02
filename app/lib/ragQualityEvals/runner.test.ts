@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { loadRagEvalFixtures } from "./fixtures";
 import { renderRagEvalMarkdown } from "./report";
-import { runOfflineRagEval } from "./runner";
+import type { JdFitModelClient } from "../jdFit/generation";
+import { createOfflineDependencies } from "./adapters";
+import { identityKey } from "./anchors";
+import { CEILING_CONTEXT_CHARACTERS, CEILING_EXPERIENCES_PER_REQUIREMENT, ceilingSearch, offlineLibraryLister } from "./ceiling";
+import { buildOfflineCorpusIndex } from "./corpusIndex";
+import { observeFixture, runOfflineRagEval } from "./runner";
 
 describe("rag-eval deterministic runner", () => {
   it("produces byte-identical reports for identical fixtures and versions", async () => {
@@ -42,5 +47,53 @@ describe("rag-eval ceiling runs", () => {
     assert.doesNotMatch(renderRagEvalMarkdown(normal), /ceiling run/);
     assert.equal(ceiling.fixtures[0].measures.reached_judge.value, 1);
     assert.deepEqual(ceiling.versions, normal.versions);
+  });
+
+  it("sends the judge the same grouped report prompt in ceiling and normal runs", async () => {
+    const fixtures = loadRagEvalFixtures().filter((fixture) => fixture.fixture_id === "distractor-heavy");
+    const index = buildOfflineCorpusIndex(fixtures);
+    const corpus = index.fixtures[0];
+    const activeExport = index.revisions.get(identityKey(corpus.active))!.export;
+    const reportPrompt = async (ceiling: boolean) => {
+      const deps = createOfflineDependencies(corpus, activeExport);
+      const prompts: string[] = [];
+      const client: JdFitModelClient = {
+        models: {
+          generateContent: (request) => {
+            prompts.push(request.contents);
+            return deps.client.models.generateContent(request);
+          },
+        },
+      };
+      await observeFixture(corpus, {
+        ...deps,
+        client,
+        ...(ceiling
+          ? {
+              search: ceilingSearch(offlineLibraryLister([{ corpus, activeExport }])),
+              contextCharacters: CEILING_CONTEXT_CHARACTERS,
+              experiencesPerRequirement: CEILING_EXPERIENCES_PER_REQUIREMENT,
+            }
+          : {}),
+      });
+      return prompts.filter((prompt) => prompt.includes("TASK_VERSION: jd-fit-report")).at(-1)!;
+    };
+    const evidenceOf = (prompt: string) =>
+      JSON.parse(prompt.slice(prompt.indexOf("BEGIN_EVIDENCE_JSON\n") + "BEGIN_EVIDENCE_JSON\n".length, prompt.indexOf("\nEND_EVIDENCE_JSON"))) as Array<{
+        experience: string;
+        passages: Array<{ handle: string }>;
+      }>;
+    const normal = await reportPrompt(false);
+    const ceiling = await reportPrompt(true);
+    for (const prompt of [normal, ceiling]) {
+      assert.match(prompt, /TASK_VERSION: jd-fit-report-v3/);
+      assert.ok(evidenceOf(prompt).every((group) => /^X\d+$/.test(group.experience) && group.passages.length > 0));
+    }
+    const library = await offlineLibraryLister([{ corpus, activeExport }])();
+    assert.equal(
+      evidenceOf(ceiling).reduce((count, group) => count + group.passages.length, 0),
+      library.length,
+      "the ceiling judge sees every library passage, grouped by experience",
+    );
   });
 });

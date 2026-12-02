@@ -222,6 +222,46 @@ export async function searchApprovedExperienceEvidenceHybrid(
   }));
 }
 
+/** One experience to expand: the revision it was retrieved from and its logical experience ID. */
+export interface ApprovedExperienceRef {
+  revision_id: string;
+  logical_experience_id: string;
+}
+
+export interface ApprovedExperiencePassageReadOptions {
+  client?: ApprovedExperienceSearchClient;
+}
+
+const MAX_EXPERIENCES_PER_READ = 100;
+
+/**
+ * Reads every active passage of the given experiences in request order, then parent and chunk order, with the same
+ * eligibility as approved search. An experience whose revision is no longer the active indexed revision of a
+ * nondeleted source returns nothing, so callers can count it as stale.
+ */
+export async function readApprovedExperiencePassages(
+  experiences: readonly ApprovedExperienceRef[],
+  options: ApprovedExperiencePassageReadOptions = {},
+): Promise<ApprovedExperienceSearchResult[]> {
+  if (experiences.length === 0) return [];
+  if (experiences.length > MAX_EXPERIENCES_PER_READ) {
+    throw new Error(`At most ${MAX_EXPERIENCES_PER_READ} experiences can be read at once.`);
+  }
+  for (const experience of experiences) {
+    requireText(experience.revision_id, "revision_id");
+    requireText(experience.logical_experience_id, "logical_experience_id");
+  }
+  const client = options.client ?? getSupabaseAdminClient();
+  const { data, error } = await client.rpc("read_approved_experience_passages", {
+    revision_ids: experiences.map((experience) => experience.revision_id),
+    logical_experience_ids: experiences.map((experience) => experience.logical_experience_id),
+  });
+  if (error) {
+    throw new Error(`Failed to read approved experience passages: ${error.message ?? error.code ?? "unknown error"}`);
+  }
+  return ((Array.isArray(data) ? data : []) as ApprovedExperienceSearchRow[]).map(mapApprovedSearchRow);
+}
+
 export interface ApprovedRevisionContentRow {
   id: string;
   source_id: string;

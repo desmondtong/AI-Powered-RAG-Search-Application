@@ -128,14 +128,14 @@ describe("JD-fit batched classification (design D5, D6)", () => {
           if (failWhenPromptHas && request.contents.includes(failWhenPromptHas)) return jsonResponse({ unexpected: true });
           const payload = JSON.parse(request.contents.split("BEGIN_REQUIREMENTS_JSON\n")[1].split("\nEND_REQUIREMENTS_JSON")[0]) as Array<{
             requirement_id: string;
-            candidate_evidence_handles: string[];
+            retrieved_evidence_handles: string[];
           }>;
           return jsonResponse({
             assessments: payload.map((entry) => ({
               requirement_id: entry.requirement_id,
               fit: "strong",
-              rationale: `${entry.candidate_evidence_handles[0]} shows it.`,
-              evidence_handles: [entry.candidate_evidence_handles[0]],
+              rationale: `${entry.retrieved_evidence_handles[0]} shows it.`,
+              evidence_handles: [entry.retrieved_evidence_handles[0]],
             })),
           });
         },

@@ -109,11 +109,14 @@ export interface ContextFact {
 
 export interface EvidenceContext {
   evidence: EvidenceRecord[];
+  /**
+   * Per requirement, the handles of the passages search actually returned for it (and, first, those backing its facts),
+   * best experience first. Expanded passages of the same experiences are in the shared pool but not listed here.
+   */
   handlesByRequirement: Map<string, string[]>;
   stats: EvidenceContextStats;
   /** Present when evidence was selected and expanded by experience; passages are then grouped for the judge. */
   experiences?: ExperienceGroup[];
-  experiencesByRequirement?: Map<string, string[]>;
   experienceStats?: ExperienceContextStats;
   /** Computed facts per requirement (design D4); never citable themselves. */
   facts?: ContextFact[];
@@ -412,28 +415,17 @@ export function buildExperienceContext(input: BuildExperienceContextInput): Evid
   }
 
   const handlesByRequirement = new Map<string, string[]>();
-  const experiencesByRequirement = new Map<string, string[]>();
   for (const requirement of input.requirements) {
     const handles: string[] = [];
-    const labels: string[] = [];
+    const add = (handle: string | undefined) => {
+      if (handle && !handles.includes(handle)) handles.push(handle);
+    };
     for (const entry of factEntries.filter((candidate) => candidate.fact.requirement_id === requirement.requirement_id)) {
-      for (const key of entry.groupKeys) {
-        const label = groups.get(key)?.label;
-        if (label && !labels.includes(label)) labels.push(label);
-      }
-      for (const key of entry.keys) {
-        const handle = included.get(key)?.handle;
-        if (handle && !handles.includes(handle)) handles.push(handle);
-      }
+      for (const key of entry.keys) add(included.get(key)?.handle);
     }
-    for (const experience of input.selected.get(requirement.requirement_id) ?? []) {
-      const group = groups.get(experience.key);
-      if (!group) continue;
-      if (!labels.includes(group.label)) labels.push(group.label);
-      for (const handle of group.handles) if (!handles.includes(handle)) handles.push(handle);
-    }
+    const hits = (input.selected.get(requirement.requirement_id) ?? []).flatMap((experience) => experience.hits);
+    for (const { key } of anchored(hits)) add(included.get(key)?.handle);
     handlesByRequirement.set(requirement.requirement_id, handles);
-    experiencesByRequirement.set(requirement.requirement_id, labels);
   }
 
   const evidence = [...included.values()];
@@ -444,7 +436,6 @@ export function buildExperienceContext(input: BuildExperienceContextInput): Evid
     evidence,
     handlesByRequirement,
     experiences: groupList,
-    experiencesByRequirement,
     facts: factEntries.map((entry) => ({
       fact: entry.fact,
       handles: entry.keys.map((key) => included.get(key)?.handle).filter((handle): handle is string => Boolean(handle)),

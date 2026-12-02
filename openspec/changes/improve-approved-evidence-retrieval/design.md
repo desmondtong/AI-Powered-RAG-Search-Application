@@ -136,6 +136,7 @@ Every requirement carries `expected_fit` (a non-empty label set); the fixture sc
 - **Decision rule:**
   - A candidate is kept if its `label_agreement` median is not below the previous step's, and citation validity and unsupported claims do not regress.
   - The change is done when `label_agreement` is within 0.05 of the ceiling's median, or after B with the remaining gap recorded.
+  - The baseline (`20261202-0913-live-baseline`) already matched the ceiling on `label_agreement` (median 1, aggregate 0.97 / 1 / 1 for both), so the fixtures cannot show label gains. Decided 2026-12-02: build all four candidates anyway, keeping each unless it regresses `label_agreement`, citation validity or unsupported claims. Distractor precision and `recall_at_8` are reported as secondary signals.
   - Any candidate that regresses is reverted before the next is built.
   - Each run is copied to `docs/evals/` with a row in its README, compared with `eval:compare`, and the choice is recorded in the jd-fit README.
 

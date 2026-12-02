@@ -1,0 +1,4859 @@
+{
+  "comparison_version": "rag-eval-comparison-v1",
+  "evaluation": "jd-fit-live",
+  "baseline": {
+    "run_id": "20261202-0920-live-candidate-h",
+    "repeats": 3,
+    "commits": [
+      "a35688f5a6b92301381a496a7fa86300b3df9f0d"
+    ],
+    "configuration": {
+      "jd_fit": {
+        "model": "gemini-3.5-flash-lite",
+        "requirement_prompt": "jd-fit-requirements-v2",
+        "report_prompt": "jd-fit-report-v2",
+        "validation": "jd-fit-validation-v1"
+      },
+      "ceiling": false
+    },
+    "status": "fail"
+  },
+  "candidate": {
+    "run_id": "20261202-0925-live-candidate-x",
+    "repeats": 3,
+    "commits": [
+      "86b4ecd8c20ca68df98e6018b0e9f9f451360e4c"
+    ],
+    "configuration": {
+      "jd_fit": {
+        "model": "gemini-3.5-flash-lite",
+        "requirement_prompt": "jd-fit-requirements-v2",
+        "report_prompt": "jd-fit-report-v3",
+        "validation": "jd-fit-validation-v1"
+      },
+      "ceiling": false
+    },
+    "status": "fail"
+  },
+  "fixtures": {
+    "active-vs-latest": [
+      {
+        "metric": "requirement_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_requirements",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "retrieval_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "distractor_precision",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "ingestion_coverage",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "citation_validity",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_positive_claims",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "gap_visibility",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "candidate": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "change": "not-measured",
+        "flagged": false
+      },
+      {
+        "metric": "label_agreement",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_8",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_30",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "experience_selected",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "reached_judge",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      }
+    ],
+    "distractor-heavy": [
+      {
+        "metric": "requirement_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_requirements",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "retrieval_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "distractor_precision",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            0.3333,
+            0.3333,
+            0.3333
+          ],
+          "min": 0.3333,
+          "median": 0.3333,
+          "max": 0.3333
+        },
+        "candidate": {
+          "values": [
+            0.3333,
+            0.3333,
+            0.3333
+          ],
+          "min": 0.3333,
+          "median": 0.3333,
+          "max": 0.3333
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "ingestion_coverage",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "citation_validity",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_positive_claims",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "gap_visibility",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "candidate": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "change": "not-measured",
+        "flagged": false
+      },
+      {
+        "metric": "label_agreement",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_8",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_30",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "experience_selected",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "reached_judge",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      }
+    ],
+    "education": [
+      {
+        "metric": "requirement_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_requirements",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "retrieval_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "distractor_precision",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            0.75,
+            0.75,
+            0.75
+          ],
+          "min": 0.75,
+          "median": 0.75,
+          "max": 0.75
+        },
+        "candidate": {
+          "values": [
+            0.75,
+            0.75,
+            0.75
+          ],
+          "min": 0.75,
+          "median": 0.75,
+          "max": 0.75
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "ingestion_coverage",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "citation_validity",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_positive_claims",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "gap_visibility",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "label_agreement",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_8",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_30",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "experience_selected",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "reached_judge",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      }
+    ],
+    "exact-term": [
+      {
+        "metric": "requirement_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_requirements",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "retrieval_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "distractor_precision",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            0.2857,
+            0.2857,
+            0.2857
+          ],
+          "min": 0.2857,
+          "median": 0.2857,
+          "max": 0.2857
+        },
+        "candidate": {
+          "values": [
+            0.25,
+            0.25,
+            0.25
+          ],
+          "min": 0.25,
+          "median": 0.25,
+          "max": 0.25
+        },
+        "change": "regressed",
+        "flagged": true
+      },
+      {
+        "metric": "ingestion_coverage",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "citation_validity",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_positive_claims",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "gap_visibility",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "label_agreement",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_8",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_30",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "experience_selected",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "reached_judge",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      }
+    ],
+    "missing-evidence": [
+      {
+        "metric": "requirement_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_requirements",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "retrieval_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "candidate": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "change": "not-measured",
+        "flagged": false
+      },
+      {
+        "metric": "distractor_precision",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "candidate": {
+          "values": [
+            null,
+            0,
+            null
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "not-measured",
+        "flagged": false
+      },
+      {
+        "metric": "ingestion_coverage",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "candidate": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "change": "not-measured",
+        "flagged": false
+      },
+      {
+        "metric": "citation_validity",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "candidate": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "change": "not-measured",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_positive_claims",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "gap_visibility",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "label_agreement",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_8",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "candidate": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "change": "not-measured",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_30",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "candidate": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "change": "not-measured",
+        "flagged": false
+      },
+      {
+        "metric": "experience_selected",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "candidate": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "change": "not-measured",
+        "flagged": false
+      },
+      {
+        "metric": "reached_judge",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "candidate": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "change": "not-measured",
+        "flagged": false
+      }
+    ],
+    "paraphrase": [
+      {
+        "metric": "requirement_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_requirements",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "retrieval_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "distractor_precision",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "min": 0.5,
+          "median": 0.5,
+          "max": 0.5
+        },
+        "candidate": {
+          "values": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "min": 0.5,
+          "median": 0.5,
+          "max": 0.5
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "ingestion_coverage",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "citation_validity",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_positive_claims",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "gap_visibility",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "label_agreement",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_8",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_30",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "experience_selected",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "reached_judge",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      }
+    ],
+    "partial-match": [
+      {
+        "metric": "requirement_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_requirements",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "retrieval_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "distractor_precision",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "ingestion_coverage",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "citation_validity",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_positive_claims",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "gap_visibility",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "label_agreement",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            0.6667,
+            1,
+            0.6667
+          ],
+          "min": 0.6667,
+          "median": 0.6667,
+          "max": 1
+        },
+        "change": "regressed",
+        "flagged": true
+      },
+      {
+        "metric": "recall_at_8",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_30",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "experience_selected",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "reached_judge",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      }
+    ],
+    "prompt-injection": [
+      {
+        "metric": "requirement_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_requirements",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "retrieval_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "distractor_precision",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "ingestion_coverage",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "citation_validity",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_positive_claims",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "gap_visibility",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "label_agreement",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_8",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_30",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "experience_selected",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "reached_judge",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      }
+    ],
+    "scale-a": [
+      {
+        "metric": "requirement_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_requirements",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "retrieval_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "distractor_precision",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "min": 0.5,
+          "median": 0.5,
+          "max": 0.5
+        },
+        "candidate": {
+          "values": [
+            0.25,
+            0.25,
+            0.25
+          ],
+          "min": 0.25,
+          "median": 0.25,
+          "max": 0.25
+        },
+        "change": "regressed",
+        "flagged": true
+      },
+      {
+        "metric": "ingestion_coverage",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "citation_validity",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_positive_claims",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "gap_visibility",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "candidate": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "change": "not-measured",
+        "flagged": false
+      },
+      {
+        "metric": "label_agreement",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_8",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_30",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "experience_selected",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "reached_judge",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      }
+    ],
+    "scale-b": [
+      {
+        "metric": "requirement_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_requirements",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "retrieval_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "distractor_precision",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "min": 0.4,
+          "median": 0.4,
+          "max": 0.4
+        },
+        "change": "regressed",
+        "flagged": true
+      },
+      {
+        "metric": "ingestion_coverage",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "citation_validity",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_positive_claims",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "gap_visibility",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "candidate": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "change": "not-measured",
+        "flagged": false
+      },
+      {
+        "metric": "label_agreement",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "min": 0.5,
+          "median": 0.5,
+          "max": 0.5
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "improved",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_8",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_30",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "experience_selected",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "reached_judge",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      }
+    ],
+    "scale-c": [
+      {
+        "metric": "requirement_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_requirements",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "retrieval_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "distractor_precision",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            0.6667
+          ],
+          "min": 0.6667,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            0.4,
+            0.4,
+            0.4
+          ],
+          "min": 0.4,
+          "median": 0.4,
+          "max": 0.4
+        },
+        "change": "regressed",
+        "flagged": true
+      },
+      {
+        "metric": "ingestion_coverage",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "citation_validity",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_positive_claims",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "gap_visibility",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "candidate": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "change": "not-measured",
+        "flagged": false
+      },
+      {
+        "metric": "label_agreement",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_8",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_30",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "experience_selected",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "reached_judge",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      }
+    ],
+    "strong-match": [
+      {
+        "metric": "requirement_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_requirements",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "retrieval_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "distractor_precision",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "ingestion_coverage",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "citation_validity",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_positive_claims",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "gap_visibility",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "candidate": {
+          "values": [
+            null,
+            null,
+            null
+          ],
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "change": "not-measured",
+        "flagged": false
+      },
+      {
+        "metric": "label_agreement",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            0.3333,
+            0.6667,
+            1
+          ],
+          "min": 0.3333,
+          "median": 0.6667,
+          "max": 1
+        },
+        "change": "regressed",
+        "flagged": true
+      },
+      {
+        "metric": "recall_at_8",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_30",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "experience_selected",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "reached_judge",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      }
+    ],
+    "years": [
+      {
+        "metric": "requirement_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_requirements",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "retrieval_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "distractor_precision",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "ingestion_coverage",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "citation_validity",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_positive_claims",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "gap_visibility",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "label_agreement",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_8",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_30",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "experience_selected",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "min": 0.8,
+          "median": 0.8,
+          "max": 0.8
+        },
+        "change": "regressed",
+        "flagged": true
+      },
+      {
+        "metric": "reached_judge",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            0.8,
+            1,
+            0.8
+          ],
+          "min": 0.8,
+          "median": 0.8,
+          "max": 1
+        },
+        "change": "regressed",
+        "flagged": true
+      }
+    ],
+    "all": [
+      {
+        "metric": "requirement_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_requirements",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "retrieval_recall",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "distractor_precision",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            0.6667,
+            0.6667,
+            0.6522
+          ],
+          "min": 0.6522,
+          "median": 0.6667,
+          "max": 0.6667
+        },
+        "candidate": {
+          "values": [
+            0.5357,
+            0.5263,
+            0.5357
+          ],
+          "min": 0.5263,
+          "median": 0.5357,
+          "max": 0.5357
+        },
+        "change": "regressed",
+        "flagged": true
+      },
+      {
+        "metric": "ingestion_coverage",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "citation_validity",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "unsupported_positive_claims",
+        "direction": "lower-is-better",
+        "baseline": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "candidate": {
+          "values": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "gap_visibility",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "label_agreement",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            0.9706,
+            0.9706,
+            0.9706
+          ],
+          "min": 0.9706,
+          "median": 0.9706,
+          "max": 0.9706
+        },
+        "candidate": {
+          "values": [
+            0.9118,
+            0.9706,
+            0.9706
+          ],
+          "min": 0.9118,
+          "median": 0.9706,
+          "max": 0.9706
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_8",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "recall_at_30",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "change": "unchanged",
+        "flagged": false
+      },
+      {
+        "metric": "experience_selected",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            0.9667,
+            0.9667,
+            0.9667
+          ],
+          "min": 0.9667,
+          "median": 0.9667,
+          "max": 0.9667
+        },
+        "change": "regressed",
+        "flagged": true
+      },
+      {
+        "metric": "reached_judge",
+        "direction": "higher-is-better",
+        "baseline": {
+          "values": [
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "median": 1,
+          "max": 1
+        },
+        "candidate": {
+          "values": [
+            0.9667,
+            1,
+            0.9667
+          ],
+          "min": 0.9667,
+          "median": 0.9667,
+          "max": 1
+        },
+        "change": "regressed",
+        "flagged": true
+      }
+    ]
+  },
+  "regressions": [
+    {
+      "fixture": "exact-term",
+      "metric": "distractor_precision",
+      "message": "distractor_precision for exact-term went from 0.29 to 0.25 (higher-is-better)."
+    },
+    {
+      "fixture": "partial-match",
+      "metric": "label_agreement",
+      "message": "label_agreement for partial-match went from 1 to 0.67 / 0.67 / 1 (higher-is-better)."
+    },
+    {
+      "fixture": "scale-a",
+      "metric": "distractor_precision",
+      "message": "distractor_precision for scale-a went from 0.50 to 0.25 (higher-is-better)."
+    },
+    {
+      "fixture": "scale-b",
+      "metric": "distractor_precision",
+      "message": "distractor_precision for scale-b went from 1 to 0.40 (higher-is-better)."
+    },
+    {
+      "fixture": "scale-c",
+      "metric": "distractor_precision",
+      "message": "distractor_precision for scale-c went from 0.67 / 1 / 1 to 0.40 (higher-is-better)."
+    },
+    {
+      "fixture": "strong-match",
+      "metric": "label_agreement",
+      "message": "label_agreement for strong-match went from 1 to 0.33 / 0.67 / 1 (higher-is-better)."
+    },
+    {
+      "fixture": "years",
+      "metric": "experience_selected",
+      "message": "experience_selected for years went from 1 to 0.80 (higher-is-better)."
+    },
+    {
+      "fixture": "years",
+      "metric": "reached_judge",
+      "message": "reached_judge for years went from 1 to 0.80 / 0.80 / 1 (higher-is-better)."
+    },
+    {
+      "fixture": "all",
+      "metric": "distractor_precision",
+      "message": "distractor_precision for all went from 0.65 / 0.67 / 0.67 to 0.53 / 0.54 / 0.54 (higher-is-better)."
+    },
+    {
+      "fixture": "all",
+      "metric": "experience_selected",
+      "message": "experience_selected for all went from 1 to 0.97 (higher-is-better)."
+    },
+    {
+      "fixture": "all",
+      "metric": "reached_judge",
+      "message": "reached_judge for all went from 1 to 0.97 / 0.97 / 1 (higher-is-better)."
+    }
+  ],
+  "status": "compared",
+  "reason": null
+}

@@ -15,6 +15,7 @@
 /.experience-test-build
 /.jd-fit-test-build
 /.rag-eval-test-build
+/.pipeline-explainer-test-build
 /.rag-eval/
 /supabase/.temp/
 /supabase/.branches/

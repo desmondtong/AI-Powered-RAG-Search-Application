@@ -86,14 +86,14 @@ The Ingest act SHALL include two interactive figures that use the running exampl
 
 ### Requirement: Index figures
 The Index act SHALL include four interactive figures that use the running example's data:
-- **Chunking:** one parent and its child chunks, split at paragraph or sentence boundaries, with a child target-size control.
+- **Chunking:** one parent and its child chunks, each cut at the latest natural break before the target, with a child target-size control.
 - **Embedding text and citation text:** headers plus exact child text; the headers can be hidden.
 - **Embedding space:** real embeddings on a 2-D map, with nearest passages for a chosen query.
 - **What search can see:** the eligibility chain.
 
 #### Scenario: Chunk size control
 - **WHEN** the reader lowers the child target size in the chunking figure
-- **THEN** the example parent is split into more child chunks, and every split falls on a paragraph or sentence boundary
+- **THEN** the example parent is split into more child chunks, and every cut falls after a natural break (a blank line, line break, sentence end, semicolon, comma or space) or at the maximum
 
 #### Scenario: Eligibility toggle
 - **WHEN** the reader marks the running example's file as deleted in the "What search can see" figure

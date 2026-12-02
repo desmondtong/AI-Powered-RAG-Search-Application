@@ -159,3 +159,14 @@ export function PersonIcon(props: IconProps) {
     </Icon>
   );
 }
+
+/** Three linked stages: the "How it works" destination's compact form on phones. */
+export function PipelineIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="3" y="4" width="6" height="6" rx="1.5" />
+      <rect x="15" y="14" width="6" height="6" rx="1.5" />
+      <path d="M9 7h3a2 2 0 012 2v6a2 2 0 002 2" />
+    </Icon>
+  );
+}

@@ -1,0 +1,236 @@
+{
+  "version": "pipeline-explainer-snapshot-v1",
+  "example": {
+    "file_name": "lumen-freight-dispatch.docx",
+    "blocks": [
+      {
+        "block_id": "block-0001",
+        "text": "Lumen Freight Dispatch Platform (synthetic project)"
+      },
+      {
+        "block_id": "block-0002",
+        "text": "Backend Engineer at Lumen Freight, a fictional logistics company, from 2022 to 2024."
+      },
+      {
+        "block_id": "block-0003",
+        "text": "Designed and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations."
+      },
+      {
+        "block_id": "block-0004",
+        "text": "Tuned PostgreSQL queries and added composite indexes, cutting the p95 latency of the dispatch search endpoint from 900 ms to 120 ms."
+      },
+      {
+        "block_id": "block-0005",
+        "text": "Mentored three junior engineers through weekly code reviews and pairing sessions."
+      },
+      {
+        "block_id": "block-0006",
+        "text": "Led the migration of the dispatch event pipeline from nightly batch files to Apache Kafka, because carriers needed load updates within seconds rather than the next morning. The old pipeline wrote a CSV export of every load change at midnight, which partner systems polled and imported the following day, so a cancelled load could still be offered to a driver for up to twenty hours. I compared three options with the team: keeping the batch export and running it hourly, pushing webhooks to each partner directly, and publishing every load event to a durable log that partners could consume at their own pace. Hourly batches only shortened the window, and direct webhooks meant forty retry queues, one per partner, that the dispatch service would have to own. We chose Apache Kafka with one topic per event type, keyed by load ID so that every change to a load stayed in order, and a seven-day retention period so that a partner could replay events after an outage of its own. I wrote the event schemas, added a transactional outbox to the dispatch service so that a database write and its event could never disagree, and built a consumer library that partners could adopt in an afternoon. The first two partners moved over in a pilot month while the CSV export kept running in parallel, and we compared both feeds every day until they matched for two weeks in a row. Two partners found gaps in their own consumers during the pilot, so I added a dead-letter topic and a small dashboard that showed each partner how far behind the latest event its consumer was. After the cutover, the median delay between a load change and a partner seeing it fell from about fourteen hours to under two seconds, and the nightly export was switched off for every partner by the end of the quarter."
+      },
+      {
+        "block_id": "block-0007",
+        "text": "Wrote the on-call runbook for the dispatch service."
+      }
+    ],
+    "quote_resolutions": [
+      {
+        "id": "exact",
+        "block_id": "block-0003",
+        "quote": "Designed and built TypeScript REST APIs on Node.js",
+        "resolution": "exact",
+        "start": 0,
+        "end": 50,
+        "text": "Designed and built TypeScript REST APIs on Node.js"
+      },
+      {
+        "id": "normalized",
+        "block_id": "block-0004",
+        "quote": "cutting the p95 latency of the dispatch  search endpoint",
+        "resolution": "normalized",
+        "start": 54,
+        "end": 109,
+        "text": "cutting the p95 latency of the dispatch search endpoint"
+      },
+      {
+        "id": "whole-block",
+        "block_id": "block-0005",
+        "quote": "Mentored 3 junior engineers",
+        "resolution": "whole-block-fallback",
+        "start": 0,
+        "end": 81,
+        "text": "Mentored three junior engineers through weekly code reviews and pairing sessions."
+      }
+    ],
+    "parents": [
+      {
+        "logical_parent_id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001",
+        "parent_text": "Backend Engineer at Lumen Freight, a fictional logistics company, from 2022 to 2024.\n\nDesigned and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.\n\nTuned PostgreSQL queries and added composite indexes, cutting the p95 latency of the dispatch search endpoint from 900 ms to 120 ms.\n\nMentored three junior engineers through weekly code reviews and pairing sessions.\n\nLed the migration of the dispatch event pipeline from nightly batch files to Apache Kafka, because carriers needed load updates within seconds rather than the next morning. The old pipeline wrote a CSV export of every load change at midnight, which partner systems polled and imported the following day, so a cancelled load could still be offered to a driver for up to twenty hours. I compared three options with the team: keeping the batch export and running it hourly, pushing webhooks to each partner directly, and publishing every load event to a durable log that partners could consume at their own pace. Hourly batches only shortened the window, and direct webhooks meant forty retry queues, one per partner, that the dispatch service would have to own. We chose Apache Kafka with one topic per event type, keyed by load ID so that every change to a load stayed in order, and a seven-day retention period so that a partner could replay events after an outage of its own. I wrote the event schemas, added a transactional outbox to the dispatch service so that a database write and its event could never disagree, and built a consumer library that partners could adopt in an afternoon. The first two partners moved over in a pilot month while the CSV export kept running in parallel, and we compared both feeds every day until they matched for two weeks in a row. Two partners found gaps in their own consumers during the pilot, so I added a dead-letter topic and a small dashboard that showed each partner how far behind the latest event its consumer was. After the cutover, the median delay between a load change and a partner seeing it fell from about fourteen hours to under two seconds, and the nightly export was switched off for every partner by the end of the quarter.\n\nWrote the on-call runbook for the dispatch service.",
+        "spans": [
+          {
+            "block_id": "block-0002",
+            "start": 0,
+            "end": 84
+          },
+          {
+            "block_id": "block-0003",
+            "start": 0,
+            "end": 105
+          },
+          {
+            "block_id": "block-0004",
+            "start": 0,
+            "end": 132
+          },
+          {
+            "block_id": "block-0005",
+            "start": 0,
+            "end": 81
+          },
+          {
+            "block_id": "block-0006",
+            "start": 0,
+            "end": 1780
+          },
+          {
+            "block_id": "block-0007",
+            "start": 0,
+            "end": 51
+          }
+        ]
+      }
+    ],
+    "children": [
+      {
+        "logical_chunk_id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0001",
+        "block_id": "block-0003",
+        "start": 0,
+        "end": 105,
+        "child_text": "Designed and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.",
+        "embedding_text": "Project: Lumen Freight Dispatch Platform\nOrganization: Lumen Freight\nRole: Backend Engineer\nPeriod: 2022 – 2024\nTechnologies mentioned: TypeScript, Node.js, PostgreSQL, Apache Kafka\nEvidence kind: contribution\nSkills: TypeScript, REST APIs, Node.js\n\nDesigned and built TypeScript REST APIs on Node.js for carrier dispatch, serving 40 partner integrations.",
+        "headers": [
+          "Project: Lumen Freight Dispatch Platform",
+          "Organization: Lumen Freight",
+          "Role: Backend Engineer",
+          "Period: 2022 – 2024",
+          "Technologies mentioned: TypeScript, Node.js, PostgreSQL, Apache Kafka",
+          "Evidence kind: contribution",
+          "Skills: TypeScript, REST APIs, Node.js"
+        ],
+        "evidence_kinds": [
+          "contribution"
+        ],
+        "running": true
+      },
+      {
+        "logical_chunk_id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0002",
+        "block_id": "block-0004",
+        "start": 0,
+        "end": 132,
+        "child_text": "Tuned PostgreSQL queries and added composite indexes, cutting the p95 latency of the dispatch search endpoint from 900 ms to 120 ms.",
+        "embedding_text": "Project: Lumen Freight Dispatch Platform\nOrganization: Lumen Freight\nRole: Backend Engineer\nPeriod: 2022 – 2024\nTechnologies mentioned: TypeScript, Node.js, PostgreSQL, Apache Kafka\nEvidence kind: outcome\nSkills: PostgreSQL, composite indexes\n\nTuned PostgreSQL queries and added composite indexes, cutting the p95 latency of the dispatch search endpoint from 900 ms to 120 ms.",
+        "headers": [
+          "Project: Lumen Freight Dispatch Platform",
+          "Organization: Lumen Freight",
+          "Role: Backend Engineer",
+          "Period: 2022 – 2024",
+          "Technologies mentioned: TypeScript, Node.js, PostgreSQL, Apache Kafka",
+          "Evidence kind: outcome",
+          "Skills: PostgreSQL, composite indexes"
+        ],
+        "evidence_kinds": [
+          "outcome"
+        ],
+        "running": false
+      },
+      {
+        "logical_chunk_id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0003",
+        "block_id": "block-0005",
+        "start": 0,
+        "end": 81,
+        "child_text": "Mentored three junior engineers through weekly code reviews and pairing sessions.",
+        "embedding_text": "Project: Lumen Freight Dispatch Platform\nOrganization: Lumen Freight\nRole: Backend Engineer\nPeriod: 2022 – 2024\nTechnologies mentioned: TypeScript, Node.js, PostgreSQL, Apache Kafka\nEvidence kind: responsibility\nSkills: code reviews\n\nMentored three junior engineers through weekly code reviews and pairing sessions.",
+        "headers": [
+          "Project: Lumen Freight Dispatch Platform",
+          "Organization: Lumen Freight",
+          "Role: Backend Engineer",
+          "Period: 2022 – 2024",
+          "Technologies mentioned: TypeScript, Node.js, PostgreSQL, Apache Kafka",
+          "Evidence kind: responsibility",
+          "Skills: code reviews"
+        ],
+        "evidence_kinds": [
+          "responsibility"
+        ],
+        "running": false
+      },
+      {
+        "logical_chunk_id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0004",
+        "block_id": "block-0006",
+        "start": 0,
+        "end": 1200,
+        "child_text": "Led the migration of the dispatch event pipeline from nightly batch files to Apache Kafka, because carriers needed load updates within seconds rather than the next morning. The old pipeline wrote a CSV export of every load change at midnight, which partner systems polled and imported the following day, so a cancelled load could still be offered to a driver for up to twenty hours. I compared three options with the team: keeping the batch export and running it hourly, pushing webhooks to each partner directly, and publishing every load event to a durable log that partners could consume at their own pace. Hourly batches only shortened the window, and direct webhooks meant forty retry queues, one per partner, that the dispatch service would have to own. We chose Apache Kafka with one topic per event type, keyed by load ID so that every change to a load stayed in order, and a seven-day retention period so that a partner could replay events after an outage of its own. I wrote the event schemas, added a transactional outbox to the dispatch service so that a database write and its event could never disagree, and built a consumer library that partners could adopt in an afternoon. The first ",
+        "embedding_text": "Project: Lumen Freight Dispatch Platform\nOrganization: Lumen Freight\nRole: Backend Engineer\nPeriod: 2022 – 2024\nTechnologies mentioned: TypeScript, Node.js, PostgreSQL, Apache Kafka\nEvidence kind: decision\nSkills: Apache Kafka, transactional outbox\n\nLed the migration of the dispatch event pipeline from nightly batch files to Apache Kafka, because carriers needed load updates within seconds rather than the next morning. The old pipeline wrote a CSV export of every load change at midnight, which partner systems polled and imported the following day, so a cancelled load could still be offered to a driver for up to twenty hours. I compared three options with the team: keeping the batch export and running it hourly, pushing webhooks to each partner directly, and publishing every load event to a durable log that partners could consume at their own pace. Hourly batches only shortened the window, and direct webhooks meant forty retry queues, one per partner, that the dispatch service would have to own. We chose Apache Kafka with one topic per event type, keyed by load ID so that every change to a load stayed in order, and a seven-day retention period so that a partner could replay events after an outage of its own. I wrote the event schemas, added a transactional outbox to the dispatch service so that a database write and its event could never disagree, and built a consumer library that partners could adopt in an afternoon. The first ",
+        "headers": [
+          "Project: Lumen Freight Dispatch Platform",
+          "Organization: Lumen Freight",
+          "Role: Backend Engineer",
+          "Period: 2022 – 2024",
+          "Technologies mentioned: TypeScript, Node.js, PostgreSQL, Apache Kafka",
+          "Evidence kind: decision",
+          "Skills: Apache Kafka, transactional outbox"
+        ],
+        "evidence_kinds": [
+          "decision"
+        ],
+        "running": false
+      },
+      {
+        "logical_chunk_id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0005",
+        "block_id": "block-0006",
+        "start": 1200,
+        "end": 1780,
+        "child_text": "two partners moved over in a pilot month while the CSV export kept running in parallel, and we compared both feeds every day until they matched for two weeks in a row. Two partners found gaps in their own consumers during the pilot, so I added a dead-letter topic and a small dashboard that showed each partner how far behind the latest event its consumer was. After the cutover, the median delay between a load change and a partner seeing it fell from about fourteen hours to under two seconds, and the nightly export was switched off for every partner by the end of the quarter.",
+        "embedding_text": "Project: Lumen Freight Dispatch Platform\nOrganization: Lumen Freight\nRole: Backend Engineer\nPeriod: 2022 – 2024\nTechnologies mentioned: TypeScript, Node.js, PostgreSQL, Apache Kafka\nEvidence kind: decision\nSkills: Apache Kafka, transactional outbox\n\ntwo partners moved over in a pilot month while the CSV export kept running in parallel, and we compared both feeds every day until they matched for two weeks in a row. Two partners found gaps in their own consumers during the pilot, so I added a dead-letter topic and a small dashboard that showed each partner how far behind the latest event its consumer was. After the cutover, the median delay between a load change and a partner seeing it fell from about fourteen hours to under two seconds, and the nightly export was switched off for every partner by the end of the quarter.",
+        "headers": [
+          "Project: Lumen Freight Dispatch Platform",
+          "Organization: Lumen Freight",
+          "Role: Backend Engineer",
+          "Period: 2022 – 2024",
+          "Technologies mentioned: TypeScript, Node.js, PostgreSQL, Apache Kafka",
+          "Evidence kind: decision",
+          "Skills: Apache Kafka, transactional outbox"
+        ],
+        "evidence_kinds": [
+          "decision"
+        ],
+        "running": false
+      },
+      {
+        "logical_chunk_id": "e0000000-0000-4000-8000-000000000003_experience_0001_parent_0001_chunk_0006",
+        "block_id": "block-0007",
+        "start": 0,
+        "end": 51,
+        "child_text": "Wrote the on-call runbook for the dispatch service.",
+        "embedding_text": "Project: Lumen Freight Dispatch Platform\nOrganization: Lumen Freight\nRole: Backend Engineer\nPeriod: 2022 – 2024\nTechnologies mentioned: TypeScript, Node.js, PostgreSQL, Apache Kafka\nEvidence kind: responsibility\n\nWrote the on-call runbook for the dispatch service.",
+        "headers": [
+          "Project: Lumen Freight Dispatch Platform",
+          "Organization: Lumen Freight",
+          "Role: Backend Engineer",
+          "Period: 2022 – 2024",
+          "Technologies mentioned: TypeScript, Node.js, PostgreSQL, Apache Kafka",
+          "Evidence kind: responsibility"
+        ],
+        "evidence_kinds": [
+          "responsibility"
+        ],
+        "running": false
+      }
+    ],
+    "chunking": {
+      "child_target": 1200,
+      "child_max": 1600,
+      "parent_max": 12000
+    }
+  },
+  "embedding": null
+}

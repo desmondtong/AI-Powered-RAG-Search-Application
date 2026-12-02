@@ -9,9 +9,12 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const nextBin = path.join(root, "node_modules", ".bin", "next");
-const scripts = ["retryConflicts.browser.mjs", "shell.browser.mjs", "review.browser.mjs"].map((name) =>
-  path.join(root, "app", "lib", "experience", name),
-);
+const scripts = [
+  "app/lib/experience/retryConflicts.browser.mjs",
+  "app/lib/experience/shell.browser.mjs",
+  "app/lib/experience/review.browser.mjs",
+  "app/lib/pipelineExplainer/explainer.browser.mjs",
+].map((name) => path.join(root, name));
 const port = Number(process.env.EXPERIENCE_PREVIEW_PORT || 3033);
 const previewUrl = process.env.EXPERIENCE_PREVIEW_URL;
 const READY_TIMEOUT_MS = 60_000;

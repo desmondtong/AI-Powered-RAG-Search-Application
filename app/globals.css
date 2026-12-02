@@ -200,3 +200,73 @@ h4 {
     padding-bottom: 5rem;
   }
 }
+
+/*
+ * "How it works" motion (pipeline-explainer, design D4). Entrances and highlights are short and only ever follow a
+ * reader action. Under reduced motion every explainer transition and animation is removed; states still change, so no
+ * meaning is carried by motion alone.
+ */
+@keyframes explainer-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes explainer-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes explainer-sweep {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+.explainer-rise {
+  animation: explainer-rise 320ms ease-out both;
+}
+
+.explainer-fade {
+  animation: explainer-fade 320ms ease-out both;
+}
+
+.explainer-sweep {
+  background-image: linear-gradient(var(--evidence-wash), var(--evidence-wash));
+  background-repeat: no-repeat;
+  animation: explainer-sweep 600ms ease-out both;
+}
+
+.explainer-highlight {
+  background-image: linear-gradient(var(--evidence-wash), var(--evidence-wash));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  transition: background-size 700ms ease-out;
+}
+
+.explainer-highlight.is-on {
+  background-size: 100% 100%;
+  outline: 1px solid var(--evidence-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explainer-figure *,
+  .explainer-figure *::before,
+  .explainer-figure *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

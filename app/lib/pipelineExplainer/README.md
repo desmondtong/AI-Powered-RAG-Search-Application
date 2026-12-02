@@ -72,3 +72,5 @@ First-load JavaScript, measured with browser resource timing against `next start
 | `/how-it-works` | 27 | 1,143 KiB | 363 KiB |
 
 The extra 13 scripts are the figure chunks and the snapshot. That adds about 100 KiB transferred over a plain page. These numbers are without the embedding points, which add up to about 100 KB more.
+
+The embedding snapshot was generated on 2026-12-02 with `npm run explainer:snapshot`. It holds 198 synthetic passages and three queries, and PCA components 1 and 2 explain 13% and 7% of the variance. For the running example's query, the running example is the nearest neighbour (cosine 0.724). With the snapshot in place, the `embedding-space` browser scenario checks the neighbour list instead of the notice.

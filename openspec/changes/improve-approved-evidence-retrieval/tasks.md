@@ -1,47 +1,52 @@
 # Tasks
 
-> Start only after `improve-experience-extraction-and-review` is merged. Group 3 revises this change to keep only the Phase 2 options that Phase 1 selects. Group 4 is then rewritten from those options.
+> Candidates are cumulative (H, then X, F, B; design D7 Evaluation plan). Each is run and compared before the next is built; a candidate that regresses is reverted first.
 
 ## 1. Branch
 
-- [ ] 1.1 Create branch `improve-approved-evidence-retrieval` from `main` after change 1 is merged. Verify: `git log --oneline -1 main` includes change 1's merge commit
+- [x] 1.1 Create branch `improve-approved-evidence-retrieval` from `main` after change 1 is merged. Verify: `git log --oneline -1 main` shows change 1's archive commit
 
-## 2. Phase 1: measure where evidence is lost
+## 2. Evaluation harness and baseline (D7)
 
-- [ ] 2.1 Add per-anchor rank, recall@8, recall@30 and `reached_judge` to `ragQualityEvals/metrics.ts`, the reports and `eval:compare` (design D1). Verify: new `metrics.test.ts` cases cover these four outcomes, and `npm run test:rag-eval` passes:
-  - a hit at rank 12 (miss@8, hit@30)
-  - a hit at rank 3 that is trimmed by the budget
-  - a miss at both depths
-  - a hit that reaches the judge
-- [ ] 2.2 Add `expected_fit` label sets to the fixture schema (bump the fixture schema version) and to every existing fixture, plus `label_agreement` in metrics and reports. Verify: `fixtureSchema.test.ts` rejects an empty label set, and `metrics.test.ts` covers agreeing and disagreeing labels
-- [ ] 2.3 Make the live and offline adapters search at depth 30 for scoring, while the production pipeline keeps its own settings (design D1). Verify: an adapter test asserts the search depth, and that `JD_FIT_MATCHES_PER_REQUIREMENT` and `JD_FIT_CONTEXT_CHARACTERS` defaults are unchanged
-- [ ] 2.4 Add the evaluation-only ceiling mode (`--ceiling`): every approved passage of the corpus in a fixed order, with no trim (design D1). Verify:
-  - `readOnly.test.ts` shows no production module imports it
-  - a runner test shows ceiling reports are labelled as such
-- [ ] 2.5 Add exact-term, paraphrase and aggregate fixtures, and the synthetic scale corpus of about 200 items with near-duplicate distractors (design D2). Verify: `fixtures.test.ts` passes, each stress kind is present, and all text is synthetic
-- [ ] 2.6 Add `--private <dir>` to the live retrieval run, with `anchors.json` (logical IDs and label sets), output only under `.rag-eval/private/runs/`, and a refusal when seeded sources exist (design D3). Verify:
-  - a test shows the summary holds no passage or JD text
-  - a test shows the refusal names the teardown command
-  - the README documents the private run
-- [ ] 2.7 Baseline: seed the scale corpus, then run live normal and ceiling runs with `--repeat 3 --decision`, plus one private run. Copy the synthetic runs to `docs/evals/` and compare them with `eval:compare`, then tear down. Record a "Phase 1 results" section in `design.md` with the decision taken under the D1 rule. Verify: the section names the selected options, or "no Phase 2"
+- [ ] 2.1 Add per-anchor `anchor_rank` (fused, with vector and keyword ranks; vector rank only while search is vector-only), `experience_selected` and `reached_judge` to metrics, reports and `eval:compare`. Verify: `metrics.test.ts` covers rank 12 not selected, reached through expansion, trimmed by budget and reached directly; `npm run test:rag-eval` passes
+- [ ] 2.2 Add `expected_fit` label sets to the fixture schema (bump its version) and every fixture, and `label_agreement` to metrics and reports. Verify: `fixtureSchema.test.ts` rejects an empty set; `metrics.test.ts` covers agreeing and disagreeing labels
+- [ ] 2.3 Add the eval-only `--ceiling` mode: every approved passage of the evaluated sources, no search, no budget, same judge prompt and format as production. Verify: `readOnly.test.ts` shows no production module imports it; a runner test shows ceiling reports are labelled
+- [ ] 2.4 Add exact-term, paraphrase, years (overlapping, ongoing, imprecise) and education fixtures, and the synthetic scale library of about 200 evidence items with near-duplicate distractors. Verify: `fixtures.test.ts` passes with every stress kind present
+- [ ] 2.5 Baseline on current production code: seed, run `eval:rag:live -- --repeat 3 --decision` normal and `--ceiling`, copy both runs to `docs/evals/` with rows in `docs/evals/README.md`, tear down. Verify: both run directories exist and the README rows name the commit
 
-## 3. Revise the change for Phase 2
+## 3. Candidate H: typed requirements and hybrid search (D1, D2)
 
-- [ ] 3.1 Run `openspec-update-change` to keep only the selected options:
-  - write their spec deltas (`jd-fit-evaluation` for A, B, D, E and F; `project-evidence-index` for C)
-  - rewrite group 4 with one verifiable task per step
-  - update the proposal's Capabilities
+- [ ] 3.1 Requirement extraction v2 (`jd-fit-requirements-v2`): `category`, `key_terms`, `years`, with validation that trims and dedupes terms and drops `years` off its category. Verify: `requirements.test.ts` covers the three typed-extraction scenarios and the cleanup rules
+- [ ] 3.2 Migration: generated `fts` column and GIN index on `document_chunks`, `match_approved_experience_chunks_hybrid` and `read_approved_experience_passages` with existing eligibility joins and grants, plus a rollback migration; apply to the Supabase project. Verify: SQL checks show eligibility on both functions, phrase matching for a multi-word term, vector-only results with no terms; advisors show no new warnings
+- [ ] 3.3 Add the hybrid search helper to `approvedSearch.ts` and switch JD-fit retrieval to it with each requirement's key terms (depth 30, top 8 kept for H), with retrieval version `hybrid-rrf-v1` in diagnostics. Verify: `approvedSearch.test.ts` and `retrieval.test.ts` cover the hybrid scenarios; `npm run test:jd-fit` passes
+- [ ] 3.4 Run candidate H like the baseline and compare with `eval:compare`; copy to `docs/evals/` with a README row. Verify: the comparison is recorded and H is kept or reverted under the decision rule
 
-  Verify: `openspec validate improve-approved-evidence-retrieval --strict` passes, and no unselected option remains in specs or tasks
+## 4. Candidate X: experience expansion and report v3 (D3)
 
-## 4. Phase 2: implement the selected options
+- [ ] 4.1 Add the experience-passage read helper to `approvedSearch.ts`. Verify: tests cover order, lineage and a stale experience returning nothing
+- [ ] 4.2 Group hits by experience, select the top `JD_FIT_EXPERIENCES_PER_REQUIREMENT`, expand, and pack round-robin with partial fallback within the raised budget; handles assigned once per report. Verify: `context.test` cases cover one-passage expansion, partial fallback, a stale experience and deterministic packing
+- [ ] 4.3 Report prompt v3 (`jd-fit-report-v3`): evidence grouped by experience with role, technologies and per-passage skills. Verify: `report.test.ts` covers the "Several passages share an experience" scenario and context-null fallback
+- [ ] 4.4 Switch the ceiling mode to the v3 grouped format. Verify: a runner test shows ceiling and normal runs use the same prompt version
+- [ ] 4.5 Run candidate X, compare with H and the ceiling, record. Verify: as 3.4
 
-- [ ] 4.1 Placeholder, replaced in 3.1. Each selected option is re-measured against the Phase 1 baseline with `eval:compare` before the next one starts
+## 5. Candidate F: computed facts (D4)
 
-## 5. Integration
+- [ ] 5.1 Add the active-approved-content read helper. Verify: a test shows only active indexed revisions of nondeleted sources return
+- [ ] 5.2 `facts.ts`: term matching, period parsing, interval merging, unknown handling and education listing. Verify: tests cover overlap (5.0 years), imprecise, ongoing, below minimum and degree scenarios
+- [ ] 5.3 Send facts with their handles, add their passages to context ahead of packing, and add the v3 fact rules. Verify: `report.test.ts` shows facts are not citable and a below-minimum total cannot be strong
+- [ ] 5.4 Run candidate F, compare with X and the ceiling, record. Verify: as 3.4
 
-- [ ] 5.1 Run `npm run lint`, `npx tsc --noEmit`, `npm run test:jd-fit`, `npm run test:experience`, `npm run test:rag-eval`, `npm run eval:rag` and `npm run build`. Verify: all pass, and a Fit Check run in the browser returns a report with unchanged citation captions
-- [ ] 5.2 Add a decision record to the jd-fit `README.md`: the options chosen, the baseline and final runs in `docs/evals/`, and the measures before and after. Verify: `docs.test.ts` passes
+## 6. Candidate B: batched judging (D5, D6)
+
+- [ ] 6.1 Split requirements into batches of `JD_FIT_REQUIREMENTS_PER_BATCH`, run 3 at a time within the deadline, keep handles consistent, fail the whole evaluation on any batch failure, and raise `JD_FIT_MAX_REQUIREMENTS` to 40. Verify: `endToEnd.test.ts` covers 25 requirements, a shared passage and a failing batch
+- [ ] 6.2 Add the D6 diagnostics. Verify: a test shows the new fields and no passage or JD text
+- [ ] 6.3 Run candidate B and a final ceiling run, compare, record. Verify: as 3.4, and the remaining gap to the ceiling is stated
+
+## 7. Integration
+
+- [ ] 7.1 Run `npm run lint`, `npx tsc --noEmit`, `npm run test:jd-fit`, `npm run test:experience`, `npm run test:rag-eval`, `npm run eval:rag` and `npm run build`. Verify: all pass
+- [ ] 7.2 Browser walkthrough of Fit Check: a JD with more than 20 requirements returns a report with unchanged citation captions, and the over-limit message shows the new limit. Verify: steps, URL and result recorded in the change notes
+- [ ] 7.3 Decision record in the jd-fit `README.md` (candidates kept, runs in `docs/evals/`, measures before and after, gap to ceiling), and update its retrieval section. Verify: `docs.test.ts` passes
 
 ## Workflow follow-up
 

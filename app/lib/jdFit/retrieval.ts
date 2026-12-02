@@ -1,7 +1,9 @@
 import {
+  readActiveApprovedContent,
   readApprovedExperiencePassages,
   readApprovedRevisionContent,
   searchApprovedExperienceEvidenceHybrid,
+  type ActiveApprovedContentRow,
   type ApprovedExperienceSearchResult,
   type ApprovedExperienceRef,
   type ApprovedRevisionContentRow,
@@ -119,6 +121,22 @@ export async function expandSelectedExperiences(
     byKey.get(experienceKeyOf(passage))?.push(passage);
   }
   return byKey;
+}
+
+/** Reads the approved content of every active indexed source, for computed facts (design D4). */
+export type JdFitActiveContentRead = () => Promise<ActiveApprovedContentRow[]>;
+
+/** Calls the ingestion-owned active content read unchanged. JD-fit passes no source selection. */
+export const approvedActiveContentRead: JdFitActiveContentRead = () => readActiveApprovedContent();
+
+/** Reads active approved content within the deadline; a failed read fails the evaluation as a retrieval error. */
+export async function readFactRecords(deadline: JdFitDeadline, read: JdFitActiveContentRead = approvedActiveContentRead) {
+  try {
+    return await deadline.race(read(), "facts-read");
+  } catch (error) {
+    if (error instanceof JdFitError) throw error;
+    throw new JdFitError("retrieval-failed", "Approved experience records could not be read.", 502, { stage: "facts-read" });
+  }
 }
 
 /** Read-only lookup of approved content for revisions retrieval already returned. */

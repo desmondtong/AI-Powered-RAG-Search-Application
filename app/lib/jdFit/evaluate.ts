@@ -16,6 +16,7 @@ import {
 } from "./config";
 import type { ApprovedExperienceSearchResult } from "../experience/approvedSearch";
 import { buildExperienceContext, selectExperiences, type SelectedExperience } from "./context";
+import { computeFacts, needsFacts, type JdFitFact } from "./facts";
 import {
   JD_FIT_GAP_LABELS,
   JdFitResponseSchema,
@@ -29,8 +30,10 @@ import { generateFitReport } from "./report";
 import { extractJdRequirements, normalizeJdText } from "./requirements";
 import {
   expandSelectedExperiences,
+  readFactRecords,
   resolveCitationLabels,
   retrieveRequirementEvidence,
+  type JdFitActiveContentRead,
   type JdFitLabelLookup,
   type JdFitPassageRead,
   type JdFitSearch,
@@ -42,6 +45,8 @@ export interface EvaluateJobDescriptionDependencies {
   search?: JdFitSearch;
   labelLookup?: JdFitLabelLookup;
   readPassages?: JdFitPassageRead;
+  /** Active approved content for computed facts; read only when a years or education requirement needs it. */
+  readActiveContent?: JdFitActiveContentRead;
   now?: () => number;
   deadlineMs?: number;
   model?: string;
@@ -94,12 +99,24 @@ export async function evaluateJobDescription(
   const retrieved = await retrieveRequirementEvidence({ requirements, deadline, search: dependencies.search });
   const experienceLimit = dependencies.experiencesPerRequirement ?? JD_FIT_EXPERIENCES_PER_REQUIREMENT;
   const selected = new Map<string, SelectedExperience[]>(retrieved.map((entry) => [entry.requirement_id, selectExperiences(entry.hits, experienceLimit)]));
-  const passagesByExperience = await expandSelectedExperiences(selected, deadline, dependencies.readPassages);
+  const facts: JdFitFact[] = needsFacts(requirements)
+    ? computeFacts(requirements, await readFactRecords(deadline, dependencies.readActiveContent), (dependencies.now ?? Date.now)())
+    : [];
+  // One passage read covers the selected experiences and every experience a fact draws on.
+  const toRead = new Map(selected);
+  for (const fact of facts) {
+    toRead.set(
+      `fact:${fact.requirement_id}`,
+      fact.experiences.map((experience) => ({ ...experience, best_rank: 0, hits: [] })),
+    );
+  }
+  const passagesByExperience = await expandSelectedExperiences(toRead, deadline, dependencies.readPassages);
   const context = buildExperienceContext({
     requirements,
     selected,
     passagesByExperience,
     characterBudget: dependencies.contextCharacters ?? JD_FIT_CONTEXT_CHARACTERS,
+    facts,
   });
   dependencies.observe?.({
     requirements,

@@ -1,5 +1,6 @@
 import { JD_FIT_MAX_OUTPUT_TOKENS, JD_FIT_MODEL, JD_FIT_REPORT_PROMPT_VERSION } from "./config";
 import { UNRESOLVED_PASSAGE_CONTEXT, experienceKeyOf, type EvidenceContext, type ExperienceGroup } from "./context";
+import { factPayload } from "./facts";
 import {
   JD_FIT_FIT_LABELS,
   JdFitError,
@@ -54,6 +55,21 @@ const EXPERIENCE_GROUP_RULES = [
   "- candidate_experiences lists the experiences retrieval chose for a requirement; you may cite any provided handle that supports it.",
   "- A null or empty context value means it is unknown, not that it is absent from the candidate's experience.",
 ];
+
+/** Rules for computed facts (design D4). */
+const FACT_RULES = [
+  "- facts on a requirement are computed from the candidate's approved records, not written by the candidate. A years fact gives the merged length of every experience naming the term; an education fact lists every approved education experience.",
+  "- A fact is not evidence and cannot be cited. Cite the passage handles in its evidence_handles, or any other provided handle that supports the requirement.",
+  "- When a years fact has below_minimum: true, the requirement cannot be strong.",
+  "- experiences_with_unknown_period are not counted and are not evidence of duration.",
+];
+
+/** Below-minimum years requirements: the judge may not label them strong, and validation enforces it. */
+export function belowMinimumRequirements(context: EvidenceContext) {
+  return new Set(
+    (context.facts ?? []).filter(({ fact }) => fact.kind === "years" && fact.total_years < fact.minimum).map(({ fact }) => fact.requirement_id),
+  );
+}
 
 /** Evidence payload of the v3 prompt: experiences in packing order, each with its passages in document order. */
 function experienceKeyOfHandle(context: EvidenceContext, handle: string) {
@@ -119,6 +135,7 @@ export function buildReportPrompt(requirements: JdFitRequirement[], context: Evi
         (label): label is string => Boolean(label),
       ),
     candidate_evidence_handles: context.handlesByRequirement.get(requirement.requirement_id) ?? [],
+    facts: (context.facts ?? []).filter(({ fact }) => fact.requirement_id === requirement.requirement_id).map(({ fact, handles }) => factPayload(fact, handles)),
   }));
   return [
     `TASK_VERSION: ${JD_FIT_REPORT_PROMPT_VERSION}`,
@@ -133,6 +150,7 @@ export function buildReportPrompt(requirements: JdFitRequirement[], context: Evi
     "- rationale: one to three sentences explaining the label from the cited evidence. Do not claim experience the evidence does not show. No numeric scores, fit percentages, or ratings.",
     "- Return exactly one assessment per requirement, using its requirement_id.",
     ...EXPERIENCE_GROUP_RULES,
+    ...FACT_RULES,
     "",
     "BEGIN_REQUIREMENTS_JSON",
     inertJson(requirementPayload),
@@ -195,7 +213,7 @@ export async function generateFitReport(input: GenerateFitReportInput): Promise<
   };
 
   const finish = (attempt: ParsedAttempt, repairAttempted: boolean): GenerateFitReportResult => ({
-    ...applySafeDowngrades(attempt.output, input.requirements, input.context.evidence),
+    ...applySafeDowngrades(attempt.output, input.requirements, input.context.evidence, { belowMinimum: belowMinimumRequirements(input.context) }),
     repairAttempted,
   });
 

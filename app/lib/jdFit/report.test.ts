@@ -438,3 +438,111 @@ describe("JD-fit grouped evidence (report v3)", () => {
     assert.equal(report.diagnostics.report_prompt_version, "jd-fit-report-v3");
   });
 });
+
+describe("JD-fit computed facts in the report (design D4)", () => {
+  const sourceId = "11111111-1111-4111-8111-111111111111";
+  const revisionId = "22222222-2222-4222-8222-222222222222";
+  const approvedRecord = {
+    source_id: sourceId,
+    revision_id: revisionId,
+    approved_content_hash: `sha256:${revisionId}`,
+    approved_json: {
+      experiences: [
+        {
+          logical_id: "exp-python",
+          type: "project",
+          title: { value: "Billing platform", source_refs: [] },
+          organization: { value: "Acme", source_refs: [] },
+          period: { start: { value: "Jan 2023", source_refs: [] }, end: { value: "Dec 2024", source_refs: [] }, precision: "month" },
+          technologies: { value: ["Python"], source_refs: [] },
+          evidence_items: [{ logical_id: "exp-python:ev-1", skills: ["Python"] }, { logical_id: "exp-python:ev-2", skills: [] }],
+        },
+        {
+          logical_id: "exp-degree",
+          type: "education",
+          title: { value: "BSc Computer Science", source_refs: [] },
+          organization: { value: "State University", source_refs: [] },
+          evidence_items: [{ logical_id: "exp-degree:ev-1", skills: [] }],
+        },
+      ],
+    },
+  };
+  const passages = [
+    makeHit({ chunkRowId: "p1", text: "Wrote the Python billing jobs.", logicalExperienceId: "exp-python", evidenceLogicalIds: ["exp-python:ev-1"], blockId: "b1" }),
+    makeHit({ chunkRowId: "p2", text: "Presented the roadmap to finance.", logicalExperienceId: "exp-python", evidenceLogicalIds: ["exp-python:ev-2"], blockId: "b2" }),
+    makeHit({ chunkRowId: "p3", text: "Graduated with a BSc in Computer Science.", logicalExperienceId: "exp-degree", evidenceLogicalIds: ["exp-degree:ev-1"], blockId: "b3" }),
+  ];
+  const factRequirements = {
+    requirements: [
+      { text: "5+ years of Python", importance: "required", retrieval_query: "Python", category: "years-of-experience", key_terms: ["Python"], years: { term: "Python", minimum: 5 } },
+      { text: "Bachelor's degree in computer science", importance: "required", retrieval_query: "computer science degree", category: "education", key_terms: [], years: null },
+    ],
+  };
+
+  async function evaluateWith(report: unknown) {
+    // The same answer twice: an invalid citation gets one repair attempt.
+    const client = new ScriptedModelClient({ requirements: [jsonResponse(factRequirements)], report: [jsonResponse(report), jsonResponse(report)] });
+    const activeReads: number[] = [];
+    const response = await evaluateJobDescription(
+      { jdText: "Required: 5+ years of Python. Required: Bachelor's degree in computer science." },
+      {
+        client,
+        search: async () => [],
+        readPassages: passageReadFrom(passages),
+        readActiveContent: async () => {
+          activeReads.push(1);
+          return [approvedRecord];
+        },
+        labelLookup: async () => [],
+        now: () => Date.UTC(2026, 11, 2),
+      },
+    );
+    const prompt = client.phaseCalls("report")[0].contents;
+    const payload = JSON.parse(prompt.split("BEGIN_REQUIREMENTS_JSON\n")[1].split("\nEND_REQUIREMENTS_JSON")[0]);
+    const evidence = JSON.parse(prompt.split("BEGIN_EVIDENCE_JSON\n")[1].split("\nEND_EVIDENCE_JSON")[0]);
+    return { response, prompt, payload, evidence, activeReads };
+  }
+
+  it("sends each fact with the handles of its backing passages, and those passages ahead of packing", async () => {
+    const { payload, evidence, prompt, activeReads } = await evaluateWith({
+      assessments: [
+        { requirement_id: "R1", fit: "partial", rationale: "E1 shows Python, for two years.", evidence_handles: ["E1"] },
+        { requirement_id: "R2", fit: "strong", rationale: "E2 shows the degree.", evidence_handles: ["E2"] },
+      ],
+    });
+    assert.equal(activeReads.length, 1);
+    assert.deepEqual(payload[0].facts, [
+      { kind: "years", term: "Python", minimum_years: 5, total_years: 2, below_minimum: true, counted_experiences: 1, experiences_with_unknown_period: 0, evidence_handles: ["E1"] },
+    ]);
+    assert.deepEqual(payload[1].facts, [{ kind: "education", education: [{ title: "BSc Computer Science", organization: "State University" }], evidence_handles: ["E2"] }]);
+    assert.deepEqual(evidence.map((group: { passages: Array<{ handle: string; text: string }> }) => group.passages.map((passage) => passage.text)), [
+      ["Wrote the Python billing jobs."],
+      ["Graduated with a BSc in Computer Science."],
+    ]);
+    assert.match(prompt, /A fact is not evidence and cannot be cited/);
+    assert.match(prompt, /below_minimum: true, the requirement cannot be strong/);
+  });
+
+  it("caps a below-minimum years requirement at partial and never cites a fact", async () => {
+    const { response } = await evaluateWith({
+      assessments: [
+        { requirement_id: "R1", fit: "strong", rationale: "E1 shows Python.", evidence_handles: ["E1", "F1"] },
+        { requirement_id: "R2", fit: "strong", rationale: "E2 shows the degree.", evidence_handles: ["E2"] },
+      ],
+    });
+    const [years, degree] = response.assessments;
+    assert.equal(years.fit, "partial");
+    assert.equal(years.downgraded, true);
+    assert.deepEqual(years.citations.map((citation) => citation.evidence_handle), ["E1"], "only passage handles survive");
+    assert.equal(degree.fit, "strong");
+  });
+
+  it("does not read approved records when no requirement needs a fact", async () => {
+    const reads: number[] = [];
+    const client = new ScriptedModelClient({
+      requirements: [jsonResponse({ requirements: [{ text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript", category: "technical-skill", key_terms: [], years: null }] })],
+    });
+    await evaluateJobDescription({ jdText: "TypeScript APIs" }, { client, search: async () => [], readPassages: passageReadFrom([]), readActiveContent: async () => (reads.push(1), []) });
+    assert.equal(reads.length, 0);
+  });
+});

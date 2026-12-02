@@ -160,7 +160,8 @@ describe("JD-fit isolation", () => {
     const text = readFileSync(join(root, "app/lib/experience/approvedSearch.ts"), "utf8");
     const start = text.indexOf("export async function readApprovedRevisionContent");
     assert.ok(start > 0, "readApprovedRevisionContent exists");
-    const body = text.slice(start);
+    const next = text.indexOf("\nexport ", start + 1);
+    const body = text.slice(start, next < 0 ? undefined : next);
     assert.equal((body.match(/\.select\(/g) ?? []).length, 1);
     for (const mutation of [".insert(", ".update(", ".upsert(", ".delete(", ".rpc(", ".storage"]) {
       assert.equal(body.includes(mutation), false, `label lookup must not call ${mutation}`);

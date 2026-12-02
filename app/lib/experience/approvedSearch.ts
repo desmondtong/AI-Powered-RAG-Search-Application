@@ -311,3 +311,69 @@ export async function readApprovedRevisionContent(
   }
   return (Array.isArray(data) ? data : []) as ApprovedRevisionContentRow[];
 }
+
+/** Approved content of one source's active indexed revision. */
+export interface ActiveApprovedContentRow {
+  source_id: string;
+  revision_id: string;
+  approved_content_hash: string;
+  approved_json: unknown;
+}
+
+type ActiveApprovedContentResult = { data: unknown; error: { code?: string; message?: string } | null };
+
+/** A Supabase filter chain: each filter returns the same chain, which resolves to rows. */
+export interface ActiveApprovedContentQuery extends PromiseLike<ActiveApprovedContentResult> {
+  is(column: string, value: null): ActiveApprovedContentQuery;
+  in(column: string, values: string[]): ActiveApprovedContentQuery;
+  eq(column: string, value: string): ActiveApprovedContentQuery;
+}
+
+/** The read-only slice of a Supabase client the active content read needs: `from().select()` and filters. */
+export interface ActiveApprovedContentClient {
+  from(table: string): { select(columns: string): ActiveApprovedContentQuery };
+}
+
+export interface ActiveApprovedContentOptions {
+  /** Limits the read to these sources. The evaluation harness passes its seeded sources; JD-fit passes none. */
+  sourceIds?: string[];
+  client?: ActiveApprovedContentClient;
+}
+
+/**
+ * Reads the approved content of every active indexed revision of a nondeleted source, with the same eligibility as
+ * approved search: the source's active revision, status indexed, approved content and hash present. Two selects, no
+ * writes. Used for computed facts, which need whole records rather than retrieved passages.
+ */
+export async function readActiveApprovedContent(options: ActiveApprovedContentOptions = {}): Promise<ActiveApprovedContentRow[]> {
+  if (options.sourceIds && options.sourceIds.length === 0) return [];
+  const client = options.client ?? (getSupabaseAdminClient() as unknown as ActiveApprovedContentClient);
+  let sourceQuery = client.from("experience_sources").select("id, active_revision_id").is("deleted_at", null);
+  if (options.sourceIds) sourceQuery = sourceQuery.in("id", [...new Set(options.sourceIds)]);
+  const sources = await sourceQuery;
+  if (sources.error) {
+    throw new Error(`Failed to read active experience sources: ${sources.error.message ?? sources.error.code ?? "unknown error"}`);
+  }
+  const activeBySource = new Map<string, string>();
+  for (const row of (Array.isArray(sources.data) ? sources.data : []) as Array<{ id?: unknown; active_revision_id?: unknown }>) {
+    if (typeof row.id === "string" && typeof row.active_revision_id === "string") activeBySource.set(row.id, row.active_revision_id);
+  }
+  if (activeBySource.size === 0) return [];
+
+  const revisions = await client
+    .from("experience_revisions")
+    .select("id, source_id, approved_content_hash, approved_json")
+    .in("id", [...new Set(activeBySource.values())])
+    .eq("status", "indexed");
+  if (revisions.error) {
+    throw new Error(`Failed to read active approved content: ${revisions.error.message ?? revisions.error.code ?? "unknown error"}`);
+  }
+  const rows: ActiveApprovedContentRow[] = [];
+  for (const row of (Array.isArray(revisions.data) ? revisions.data : []) as Array<Record<string, unknown>>) {
+    const { id, source_id: sourceId, approved_content_hash: hash, approved_json: approved } = row;
+    if (typeof id !== "string" || typeof sourceId !== "string" || activeBySource.get(sourceId) !== id) continue;
+    if (typeof hash !== "string" || !hash || approved === null || approved === undefined) continue;
+    rows.push({ source_id: sourceId, revision_id: id, approved_content_hash: hash, approved_json: approved });
+  }
+  return rows.sort((left, right) => left.source_id.localeCompare(right.source_id));
+}

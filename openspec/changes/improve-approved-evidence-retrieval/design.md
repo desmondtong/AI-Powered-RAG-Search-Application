@@ -1,190 +1,159 @@
 # Design
 
-> Baseline for discussion, revised 2026-12-01 after change 1. Phase 2 options (D4–D9) are proposals that wait on Phase 1 numbers. Before implementing Phase 2, run `openspec-update-change` to keep only the chosen options, write their spec deltas and revise the tasks.
-
 ## Context
 
-**Retrieval today:**
-- Requirement extraction (`jd-fit-requirements-v1`) writes a `retrieval_query` of under 15 words for each requirement.
-- That query is embedded with `gemini-embedding-001` (1536 dimensions, `RETRIEVAL_QUERY`).
-- `match_approved_experience_chunks` orders eligible child chunks by cosine distance (HNSW) with `match_threshold = -1` and `LIMIT 8` (`supabase/migrations/20261029071906_approved_experience_search.sql`, `app/lib/jdFit/config.ts`).
-- `buildEvidenceContext` (`app/lib/jdFit/context.ts`):
-  - deduplicates hits across requirements
-  - packs them round-robin by rank into `JD_FIT_CONTEXT_CHARACTERS` (16,000), so every requirement keeps its best hits before any requirement keeps more
-  - records `trimmed_evidence_count` and `context_truncated`
-- One judge call (`jd-fit-report-v2`, `gemini-3.5-flash-lite`) labels every requirement and cites passage handles. Each passage carries its approved context: title, type, organization, period, kinds, attribution and activity status. Validation rejects unknown handles and downgrades unsupported labels.
+**Fit Check today** (`app/lib/jdFit/evaluate.ts`):
+- `extractJdRequirements` (`jd-fit-requirements-v1`) returns `text`, `importance` and a `retrieval_query` under 15 words. More than `JD_FIT_MAX_REQUIREMENTS` (20) is rejected with 422.
+- `retrieveRequirementEvidence` embeds each query (`gemini-embedding-001`, 1536 dimensions, `RETRIEVAL_QUERY`) and calls `match_approved_experience_chunks` (cosine over HNSW, threshold -1, top 8).
+- `buildEvidenceContext` dedupes hits and packs child passages round-robin by rank into 16,000 characters.
+- `resolveCitationLabels` reads approved content for the retrieved revisions only, to attach labels and passage context.
+- `generateFitReport` (`jd-fit-report-v2`) judges all requirements in one call with one repair attempt; validation rejects unknown handles and downgrades unsupported labels.
 
-**What change 1 changed:**
-- More of each document is indexed: goal, scope, reflection, education and rescued blocks.
-- Child `embedding_text` headers now carry organization, period and skills.
-- Evidence items carry grounded `skills` (each term occurs in the cited text).
-- Live distractor precision went from 0.92 to 0.69, because passages that baseline B never indexed now compete.
+**What extraction now provides** (no change in this change):
+- Experiences: type (`project`, `general-experience`, `education`), title, organization, role, period (free-text start and end, `precision` of year, month, quarter, label or unknown), technologies.
+- Evidence items: one of nine kinds, attribution, activity status, grounded `skills`.
+- Indexing: one parent per experience (partitioned above 12,000 characters); one child per evidence source span (about 255 characters on average). Child metadata carries `logical_experience_id`, evidence logical IDs, kinds, attributions, activity statuses and the contextual headers. `embedding_text` is those headers followed by the exact child text.
 
-**What the eval can and can't show** (`app/lib/ragQualityEvals/`):
-- Recall, distractor precision, citation validity and unsupported claims are scored.
-- Each live fixture holds a handful of passages, so recall saturates at 1.
-- Expected fit labels exist only in scripted offline runs, and the live runs don't score them.
-
-**Scale:** about 200 approved evidence items across 7 files. At that size the whole approved corpus fits in one flash-lite call.
+**Scale:** 2 of 7 files indexed today (60 passages, 15,290 characters); all 7 are expected to reach about 200 passages and 54,000 characters.
 
 ## Goals / Non-Goals
 
 **Goals:**
-- Locate evidence loss at each stage (search, context trim, judging) on a corpus of realistic size.
-- Measure label quality, not only citation safety.
-- Fix only the losses that are measured, cheapest option first.
+- Search stays the step that decides what the judge reads, and its quality is measured against a whole-library ceiling.
+- Retrieval uses the structure extraction produces: experiences as the unit of reading, exact terms for keyword search, periods and education for computed facts.
+- Remove the 20-requirement cap's main cause (one judge call) while keeping a bound.
 
 **Non-Goals:**
-- Changing the citation contract: handles to approved passages.
-- Changing approved-only eligibility, the fit labels or the report UI.
-- Changing the embedding model or dimensions.
-- Similarity cutoffs, which the judge already handles as `missing`.
+- Any change to upload, extraction, parsing, review, approval, indexing, embedding model or dimensions.
+- Changing the citation contract (passage handles), fit labels, approved-only eligibility or the report UI.
+- Skill synonyms ("k8s" = "Kubernetes"), cross-encoder reranking, multi-query search. Revisited after the evaluation.
+- Shipping the whole-library path in production. It exists only as the evaluation ceiling.
 
 ## Decisions
 
-### D1. Measure at three points, plus a ceiling
-For every expected passage (anchor), the live and offline runners record:
+### D1. Typed requirements (`jd-fit-requirements-v2`)
+Each requirement adds:
+
+| Field | Values |
+|---|---|
+| `category` | `technical-skill`, `responsibility`, `years-of-experience`, `education`, `soft-skill` |
+| `key_terms` | 0-5 exact tool, platform, method or credential names as written in the JD |
+| `years` | for `years-of-experience` only: `{ term, minimum }`, else null |
+
+`retrieval_query` stays. Validation trims and dedupes `key_terms` case-insensitively and drops `years` on other categories rather than failing.
+
+**Alternative:** derive key terms in code from `retrieval_query`. Rejected: no reliable way to tell tool names from filler words.
+
+### D2. Hybrid passage search
+**Migration:**
+- `document_chunks.fts tsvector GENERATED ALWAYS AS (to_tsvector('simple', embedding_text)) STORED`, GIN index.
+- New function `match_approved_experience_chunks_hybrid(query_embedding, key_terms text[], match_count, source_ids)` with the same eligibility joins, row shape and grants as the existing function, plus `vector_rank`, `keyword_rank` and `fused_score`. The existing function stays for rollback and baselines.
+
+**Behavior:**
+- Vector side: top 30 by cosine distance.
+- Keyword side: each term becomes `phraseto_tsquery('simple', term)`, joined with OR, ranked with `ts_rank_cd`, top 30. No terms means vector only.
+- Fusion: `1 / (60 + rank)` summed across the sides; return the top `match_count` (30).
+
+**Why `embedding_text`:** its headers carry organization, technologies and skills. A header term repeats on every passage of an experience, which over-weights passages in passage ranking but is correct for choosing experiences (D3), the unit that matters here. The `simple` configuration keeps tool names unstemmed.
+
+**Alternatives:** BM25 extensions (not on Supabase by default; ranks are all RRF uses); keyword search on `child_text` only (misses skills that appear only in headers).
+
+### D3. Search picks experiences; the judge reads them whole
+**Per requirement:**
+1. Hybrid search returns up to 30 passages.
+2. Group by experience key `(source_id, revision_id, logical_experience_id)`. Score each by its best fused rank; break ties by hit count, then first appearance.
+3. Keep the top `JD_FIT_EXPERIENCES_PER_REQUIREMENT` (3).
+
+**Expansion read:** `read_approved_experience_passages(experience keys)` returns every active passage of those experiences in parent and chunk order, with the same eligibility rules as search. A key that is no longer active returns nothing and is counted in diagnostics.
+
+**Packing per batch (D5):**
+- Round-robin across the batch's requirements by experience rank, so each requirement gets its best experience before any gets a second.
+- An experience that doesn't fit whole falls back to its hit passages only, marked partial.
+- Budget `JD_FIT_CONTEXT_CHARACTERS` rises to 48,000 per batch.
+
+**Judge payload (`jd-fit-report-v3`):** evidence grouped by experience: approved context once (title, type, organization, role, period, technologies), then each passage with its handle, kinds, attribution, activity status and skills. Each requirement lists its candidate experiences.
+
+**Handles** are assigned once per report, so a passage used by two batches keeps one handle. Validation checks each batch's citations against that batch's handles.
+
+**Alternative:** send hit passages plus `parent_text`. Rejected: parent text isn't split into citable handles, so the judge could cite text no handle covers.
+
+### D4. Computed facts
+`app/lib/jdFit/facts.ts` reads approved content for every active indexed source (new ingestion read, same eligibility as search).
+
+**Years** (`years-of-experience` with a term):
+- Match experiences whose technologies, or whose evidence items' skills, contain the term (case-folded, whitespace collapsed, exact).
+- Parse periods: precision `year`, `month` or `quarter`, with start and end values. An end of "present", "current", "now" or "ongoing" counts to today. Precision `label` or `unknown`, or an unparseable value, makes that experience unknown.
+- Merge overlapping intervals by month and report total years to one decimal, the minimum from the JD, and the number of matched experiences with unknown periods.
+
+**Education:** every approved `education` experience, with title and organization.
+
+**Sending facts:** each fact is a `facts` entry tied to a requirement and lists the handles of the passages it came from (for years, the passages of the evidence items naming the term). Those passages are added to the batch context ahead of packing. The judge may cite the fact's handles; it can't cite the fact itself.
+
+**Judge rules (v3):** a fact is computed from approved records; a total below the minimum can't be strong; unknown periods are not evidence.
+
+### D5. Batched judging
+- Requirements in JD order split into batches of `JD_FIT_REQUIREMENTS_PER_BATCH` (10), run at most 3 at a time within `JD_FIT_DEADLINE_MS`.
+- Each batch has its own context, one repair attempt and the existing validation.
+- Any batch failure fails the evaluation with its error code; no partial report.
+- `JD_FIT_MAX_REQUIREMENTS` rises to 40.
+
+### D6. Diagnostics
+Add the retrieval version (`hybrid-rrf-v1`), the facts version, batch count, experiences selected, whole and partial experiences, passages expanded, stale experience keys and context characters per batch. No passage or JD text.
+
+### D7. Evaluation harness (built first)
+**Measures per expected anchor:**
 
 | Measure | Meaning |
 |---|---|
-| `rank` | The anchor's rank in its requirement's search results, at search depth 30. |
-| `recall@8` | The share of anchors ranked within 8 (production depth). |
-| `recall@30` | The share of anchors ranked within 30. |
-| `reached_judge` | The share of anchors present in the evidence context after the trim, with production settings. |
-| `label_agreement` | The share of requirements whose label is in the fixture's expected set. |
+| `anchor_rank` | rank in the fused search list (depth 30); vector and keyword ranks also recorded |
+| `experience_selected` | the anchor's experience is among the requirement's selected experiences |
+| `reached_judge` | the anchor's passage is in its batch's context |
+| `label_agreement` | the assessed label is in the fixture's expected label set |
 
-Notes on these measures:
-- The eval adapter searches at depth 30 once, and recall@8 is scored from the first 8 of the same list. The production pipeline then runs with its own settings, so `reached_judge` reflects production behavior.
-- An expected label set allows more than one label (for example `strong` or `partial`) where reasonable reviewers would differ.
+**Ceiling mode** (`--ceiling`, eval only): every approved passage of the evaluated sources, grouped by experience, with no search and no budget, judged by the same v3 prompt in the same batches. On main, before D1-D6 exist, it runs with the v2 prompt and the same ungrouped passage format, so the baseline ceiling is comparable.
 
-**Ceiling run.** An evaluation-only adapter replaces search with every approved passage of the fixture corpus, in a fixed order, and lifts the character budget so nothing is trimmed. The same judge then labels the requirements. Its `label_agreement` and citation metrics are the ceiling that retrieval options are compared against. It never runs in production code paths.
+**Fixtures** (synthetic):
+- exact-term among similar passages
+- paraphrase with no shared key terms
+- years across overlapping periods, including an ongoing one and an imprecise one
+- degree backed by an education experience
+- a scale library of about 200 evidence items across about 7 documents with near-duplicate distractors
 
-### D2. Fixtures and corpus at realistic scale
-**New fixture kinds** (all synthetic):
-- **exact-term:** the requirement names a tool that appears verbatim in one passage, among many semantically similar passages.
-- **paraphrase:** the requirement shares no key terms with its evidence.
-- **aggregate:** "N+ years with X" across several experiences whose periods overlap, and "a degree in Y" backed by an education experience.
+Every requirement carries `expected_fit` (a non-empty label set); the fixture schema version is bumped.
 
-**Scale corpus.** About 200 evidence items across about 7 documents, shaped like the owner's files:
-- several projects and roles per document
-- repeated technologies across projects
-- near-duplicate distractor passages
-- goals and reflections next to contributions
+### Evaluation plan
+- **Baseline:** current main, with only the D7 harness added and no production change: `eval:rag:live --repeat 3 --decision` normal and `--ceiling`, on the existing fixtures plus the new ones.
+- **Candidates**, each cumulative and run the same way:
 
-It is seeded through the existing `rag-eval:corpus seed` path and torn down after each session. Expected passages follow the existing anchor rules: an exact, unique substring of one paragraph.
+  | Candidate | Adds |
+  |---|---|
+  | H | D1 key terms and D2 hybrid search, passages packed as today |
+  | X | H plus D3 experience expansion and the v3 judge |
+  | F | X plus D4 facts |
+  | B | F plus D5 batching |
 
-Each requirement carries `expected_fit` (a non-empty set of labels). The fixture schema version is bumped.
-
-### D3. Private real-corpus run
-`eval:rag:live -- --private <dir>` reads a real JD and an `anchors.json` from a private directory:
-- `anchors.json` maps each requirement to the owner's expected evidence logical IDs and an expected label set.
-- The run searches the owner's approved sources only, with no seeded `rag-eval__` sources present.
-- Output goes only to `.rag-eval/private/runs/`. Summaries carry counts, ranks and IDs, but no document or JD text, and they are never committed. This mirrors parse coverage `--private` from change 1.
-
-### Phase 1 decision rule
-All runs use `--repeat 3 --decision` and are compared with `eval:compare`.
-
-| Finding (scale corpus, confirmed by the private run) | Option |
-|---|---|
-| `reached_judge` clearly below `recall@8` | A (larger budget) |
-| `recall@30` clearly above `recall@8` | A (deeper search with a larger budget); E only if A breaks the cost or deadline bounds |
-| Exact-term requirements miss at depth 30 | C |
-| Aggregate requirements mislabelled, even in the ceiling run | B |
-| Many hits for one requirement come from one experience while anchors from other experiences miss | D |
-| Ceiling `label_agreement` well above every retrieval configuration after A–D | F |
-| Recall and label agreement already near the ceiling | Stop. No Phase 2. |
-
-Thresholds for "clearly" are set when the fixtures are written (Open Questions). The rule only picks options. Each chosen option is re-measured against the Phase 1 baseline before the next is considered.
-
-### D4. Option A: deeper search, larger context budget (proposed)
-**Changes:**
-- Raise `JD_FIT_MATCHES_PER_REQUIREMENT` and `JD_FIT_CONTEXT_CHARACTERS`. Candidates are 30 and about 60,000 characters, measured on cost, latency and label agreement.
-- Keep the round-robin packing, so the order of priority is unchanged.
-
-**Why first:** two configuration values with no new component. The judge already reads each requirement next to each passage, which is what a reranker would do.
-
-**Risk:** more distractors in the judge's input. That is measured by distractor precision and `label_agreement`.
-
-### D5. Option B: structured facts for aggregate requirements (proposed)
-**Requirement extraction (`jd-fit-requirements-v2`).** It adds `aggregate` to each requirement: null, or one of:
-- `{ kind: "years", term }`
-- `{ kind: "education", field? }`
-
-**Computing the fact.** Code computes it from the active approved revisions, the same data `passageContextFor` already reads:
-- **years:** the merged (non-overlapping) span of experience periods whose evidence items list `term` in grounded `skills` or `technologies`. Ongoing periods count up to today. Periods with unknown precision are reported as unknown, not guessed.
-- **education:** education experiences, with their titles and organizations.
-
-**Sending it to the judge.** Each fact is sent as a `facts` entry that lists the evidence handles it was derived from, and those passages are added to the context. The judge still cites passage handles, so the citation contract is unchanged.
-
-**Alternative:** let the judge add up periods from passage context. That's rejected because it relies on the judge seeing every relevant experience and doing date arithmetic.
-
-### D6. Option C: exact-term search (proposed)
-Two variants, chosen by Phase 1 numbers:
-
-**C1. Skills lookup.**
-- An exact, case-folded match from the requirement's key terms to grounded skill terms of approved evidence items.
-- Matching items are merged into the requirement's hits ahead of vector hits beyond the first few.
-- There is no migration, and it avoids the header over-weighting risk.
-- A small synonym list (for example "k8s" for "Kubernetes") is optional.
-
-**C2. Hybrid search.**
-- Add `fts tsvector GENERATED ALWAYS AS (to_tsvector('simple', embedding_text)) STORED` on `document_chunks` with a GIN index.
-- Run full-text (`websearch_to_tsquery`) and vector search over the same eligibility joins, take the top 30 of each, and fuse them as `1/(60 + rank)`.
-- Keep the function's signature and grants, and add a version string to diagnostics.
-- The `simple` configuration avoids stemming tool names. If headers over-weight repeated terms, index `child_text` plus skills only.
-
-**C1 is preferred if it closes the gap.** Its matching is exact, so it is cheap to test and needs no migration.
-
-### D7. Option D: diversity cap (proposed)
-At most `JD_FIT_MAX_HITS_PER_EXPERIENCE` (candidate: 3) of a requirement's hits come from one experience, applied after search and before packing. Remaining slots are filled in rank order from other experiences.
-
-### D8. Option E: reranking (proposed, last resort)
-**Flow:**
-- Retrieve 30 candidates per requirement.
-- Reorder them with one batched call, using either an LLM listwise reranker on the existing Gemini client or a hosted ranking model.
-- Keep the production depth for the judge.
-
-**Bounds:**
-- It is configuration-gated and disabled by default.
-- It has a fixed share of the deadline.
-- It falls back to retrieval order on failure.
-
-**When:** only when D4 can't be afforded.
-
-### D9. Option F: whole approved corpus to the judge (proposed, conditional)
-**Flow:**
-- Skip search when the active approved corpus fits under a configured character limit.
-- Pass every approved passage to the judge in a fixed order.
-- Above the limit, fall back to retrieval.
-
-**Cost:** it grows with the corpus, and it risks the judge overlooking passages in the middle of a long input.
-
-**When:** only if the ceiling clearly beats retrieval after A–D.
-
-### D10. Deferred
-- **Several queries per requirement.** This means multi-query, or a hypothetical résumé-style passage to search with. Requirement extraction already rewrites the query, and the embedding already uses query and document task types.
-- **Parent passage to the judge (small-to-big).** Change 1's passage context covers most of what it would add.
-
-Both are revisited after Phase 1.
+- **Deciding measures:** `label_agreement` (primary), `reached_judge`, `anchor_rank` at 8 and 30, citation validity, unsupported claims, distractor precision, latency and judge input tokens.
+- **Decision rule:**
+  - A candidate is kept if its `label_agreement` median is not below the previous step's, and citation validity and unsupported claims do not regress.
+  - The change is done when `label_agreement` is within 0.05 of the ceiling's median, or after B with the remaining gap recorded.
+  - Any candidate that regresses is reverted before the next is built.
+  - Each run is copied to `docs/evals/` with a row in its README, compared with `eval:compare`, and the choice is recorded in the jd-fit README.
 
 ## Risks / Trade-offs
 
-- **The synthetic scale corpus doesn't match real documents.** → Shape it on the diagnosed patterns, and confirm decisions with the private run. Never commit real text.
-- **Seeding about 200 items through the real parse pipeline is slow and costs model calls.** → Seed once per session, reuse it across repeats, and tear it down at the end.
-- **Expected labels are subjective.** → Use label sets, not single labels, and report agreement as a measure rather than a pass/fail gate until thresholds are agreed.
-- **The ceiling run is optimistic,** because it has no trim and no search noise. → It is used only as an upper bound, never as a target to ship.
-- **Option B's arithmetic is wrong when periods are imprecise.** → Unknown precision yields "unknown", and the judge rules treat unknown as not evidence.
-- **Option C2 needs a migration on `document_chunks`.** → A generated column needs no backfill. Rollback drops the column and index and restores the previous function.
+- **Header terms skew keyword ranking toward large experiences.** Mitigated by ranking experiences on their best passage, not hit count, and by the exact-term fixtures.
+- **Whole experiences crowd the budget.** Partial fallback (D3) and 48,000 characters per batch; measured by `reached_judge`.
+- **Period parsing undercounts years** when a term appears under a synonym or a period is imprecise. Unknowns are reported, never guessed; synonyms are a non-goal for now.
+- **More model calls per report** (up to 4 batches for 40 requirements). They run concurrently, within the existing deadline.
+- **The ceiling is optimistic.** It's used only as an upper bound, never shipped.
 
 ## Migration Plan
 
-- **Phase 1:** evaluation code only. No production data changes.
-- **Phase 2:**
-  - A, D and E are configuration only. Roll back by reverting the values.
-  - B is a prompt and contract version bump. Roll back by reverting the commit.
-  - C2 is one forward migration with a matching rollback migration.
+- One forward migration adds the column, index and two functions. The rollback migration drops them; the existing search function is untouched.
+- Prompt and contract versions bump (`jd-fit-requirements-v2`, `jd-fit-report-v3`). Rolling back a code commit restores the previous path.
+- No data backfill: the generated column is computed from existing rows.
 
 ## Open Questions
 
-- Thresholds for "clearly above" in the decision rule, and the minimum `label_agreement` that counts as near the ceiling. These are set with the fixtures.
-- The character limit for option F, if it is ever chosen.
+- Whether to add a small synonym list after the exact-term fixtures run.
+- Batch size (10) and experiences per requirement (3) are starting values, tuned by the candidate runs.

@@ -12,11 +12,15 @@ export const JD_FIT_REPORT_PROMPT_VERSION = "jd-fit-report-v3";
 export const JD_FIT_VALIDATION_VERSION = "jd-fit-validation-v1";
 
 export const JD_FIT_MAX_JD_CHARACTERS = readPositiveInt("JD_FIT_MAX_JD_CHARACTERS", 20_000);
-export const JD_FIT_MAX_REQUIREMENTS = readPositiveInt("JD_FIT_MAX_REQUIREMENTS", 20);
+export const JD_FIT_MAX_REQUIREMENTS = readPositiveInt("JD_FIT_MAX_REQUIREMENTS", 40);
+/** Requirements judged per classification request; batches run at most `JD_FIT_BATCH_CONCURRENCY` at a time (design D5). */
+export const JD_FIT_REQUIREMENTS_PER_BATCH = readPositiveInt("JD_FIT_REQUIREMENTS_PER_BATCH", 10);
+export const JD_FIT_BATCH_CONCURRENCY = 3;
 /** Hybrid hits kept per requirement before grouping by experience (design D3). */
 export const JD_FIT_MATCHES_PER_REQUIREMENT = readPositiveInt("JD_FIT_MATCHES_PER_REQUIREMENT", 30);
 /** Best-ranked experiences kept per requirement and sent whole (design D3). */
 export const JD_FIT_EXPERIENCES_PER_REQUIREMENT = readPositiveInt("JD_FIT_EXPERIENCES_PER_REQUIREMENT", 3);
+/** Character budget of each batch's evidence context. */
 export const JD_FIT_CONTEXT_CHARACTERS = readPositiveInt("JD_FIT_CONTEXT_CHARACTERS", 48_000);
 export const JD_FIT_DEADLINE_MS = readPositiveInt("JD_FIT_DEADLINE_MS", 120_000);
 export const JD_FIT_MAX_OUTPUT_TOKENS = readPositiveInt("JD_FIT_MAX_OUTPUT_TOKENS", 16_384);

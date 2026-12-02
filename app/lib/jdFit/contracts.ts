@@ -180,6 +180,15 @@ export const JdFitDiagnosticsSchema = z
         context_characters: countSchema,
         context_character_budget: z.number().int().positive(),
         context_truncated: z.boolean(),
+        facts_version: z.string().min(1),
+        fact_count: countSchema,
+        batch_count: countSchema,
+        experiences_selected: countSchema,
+        whole_experiences: countSchema,
+        partial_experiences: countSchema,
+        passages_expanded: countSchema,
+        stale_experience_count: countSchema,
+        batch_context_characters: z.array(countSchema),
       })
       .strict(),
     generation: z

@@ -9,8 +9,8 @@ JD-fit turns a pasted job description into a categorical, cited fit report again
 3. **Retrieval.** Each requirement goes to `searchApprovedExperienceEvidenceHybrid()` without a source list, so every eligible active indexed experience source is searched (`retrieval.ts`). The vector side ranks the retrieval query's embedding; the keyword side matches each key term as a phrase over the embedded text (unstemmed `simple` configuration, so tool names stay intact); the top 30 of each side are fused with reciprocal rank fusion, `1 / (60 + rank)` summed over the sides, and the best 30 are kept. A requirement with no key terms is ranked by vectors only. Lookups run at most four at a time.
 4. **Facts.** Years-of-experience requirements with a term, and education requirements, get a computed fact (`facts.ts`). `readActiveApprovedContent()` reads the approved records of every active indexed source, only when such a requirement exists. A years fact merges the periods of every experience whose technologies or evidence skills name the term exactly (case-folded, whitespace collapsed): year, month and quarter precision parse, an end of "Present", "current", "now" or "ongoing" counts to today, overlapping months count once, and a `label` or `unknown` period, or one that does not parse, is left out and counted as unknown. An education fact lists every approved education experience. Each fact is backed by passages: for years, the passages of the evidence items naming the term (or, when only the technologies name it, passages whose text does); for education, the whole experience. Those passages are read with the expansion below and packed ahead of it.
 5. **Context.** Each requirement's hits are grouped by experience (source, revision, logical experience) and the best three experiences are kept, ranked by their best hit, then hit count, then first appearance. One read, `readApprovedExperiencePassages()`, returns every active passage of those experiences; an experience whose revision is no longer active returns nothing and is dropped as stale. Experiences are packed into the character budget round-robin by experience rank across requirements, so each requirement gets its best experience before any gets a second; an experience that does not fit whole falls back to the requirement's own hit passages and is marked partial (`context.ts`). Each passage gets one handle, such as `E1`, however many requirements share it.
-6. **Labels and report.** Kept passages are labelled with their experience title, type and evidence kinds from approved content (see Citation Semantics). A second Gemini call labels each requirement and cites handles (`report.ts`). The v3 report prompt sends evidence grouped by experience: each experience (`X1`, `X2`, ...) gives its approved context once (title, type, organization, role, period, technologies), then each passage with its handle, evidence kinds, attribution, activity status and skills, read from the cited revision and sent as null or empty when unknown. Each requirement lists its candidate experiences and handles. The prompt tells the model that context describes a passage but is not evidence, that only passage handles are citable, that team-only or planned/ongoing-only passages cannot alone justify `strong`, that goal and scope passages are weaker than contributions and outcomes, and that a partial experience shows only some of its passages. Each requirement also carries its facts, with computed values and the handles of their backing passages: a fact is not evidence and cannot be cited, a years total below the JD's minimum cannot be `strong`, and experiences with unknown periods are not evidence of duration. If no approved evidence exists at all, no report call is made and every requirement is `missing`.
-7. **Validation.** Citations are checked deterministically (`validation.ts`). A completed but invalid report gets one repair attempt; anything still unsupported is downgraded, and a years requirement whose computed total is below its minimum is capped at `partial`.
+6. **Labels and report.** Requirements are judged in batches of 10 in JD order, at most three at a time; each batch gets its own context and budget, packed as in step 5, and a passage sent to two batches keeps one handle. Kept passages are labelled with their experience title, type and evidence kinds from approved content (see Citation Semantics). A Gemini call per batch labels each requirement and cites handles (`report.ts`); a batch with no evidence needs no call. If any batch fails, the evaluation fails with that batch's error and no report is returned. The v3 report prompt sends evidence grouped by experience: each experience (`X1`, `X2`, ...) gives its approved context once (title, type, organization, role, period, technologies), then each passage with its handle, evidence kinds, attribution, activity status and skills, read from the cited revision and sent as null or empty when unknown. Each requirement lists its candidate experiences and handles. The prompt tells the model that context describes a passage but is not evidence, that only passage handles are citable, that team-only or planned/ongoing-only passages cannot alone justify `strong`, that goal and scope passages are weaker than contributions and outcomes, and that a partial experience shows only some of its passages. Each requirement also carries its facts, with computed values and the handles of their backing passages: a fact is not evidence and cannot be cited, a years total below the JD's minimum cannot be `strong`, and experiences with unknown periods are not evidence of duration. If no approved evidence exists at all, no report call is made and every requirement is `missing`.
+7. **Validation.** Citations are checked deterministically per batch (`validation.ts`). A completed but invalid batch gets one repair attempt; anything still unsupported is downgraded, and a years requirement whose computed total is below its minimum is capped at `partial`.
 
 The overall deadline covers steps 2 to 6. Exceeding it returns `deadline-exceeded` and no partial report.
 
@@ -61,13 +61,15 @@ While the request runs, "Evaluate fit" is busy and a skeleton in the report's la
 | --- | --- | --- |
 | Model | `JD_FIT_MODEL`, then `GEMINI_GENERATION_MODEL` | `gemini-3.5-flash-lite` (an exact version; see the experience README decision record) |
 | JD size | `JD_FIT_MAX_JD_CHARACTERS` | 20,000 characters |
-| Requirements | `JD_FIT_MAX_REQUIREMENTS` | 20 |
+| Requirements | `JD_FIT_MAX_REQUIREMENTS` | 40 |
+| Requirements per batch | `JD_FIT_REQUIREMENTS_PER_BATCH` | 10 |
 | Matches per requirement | `JD_FIT_MATCHES_PER_REQUIREMENT` | 30 |
 | Experiences per requirement | `JD_FIT_EXPERIENCES_PER_REQUIREMENT` | 3 |
-| Context budget | `JD_FIT_CONTEXT_CHARACTERS` | 48,000 characters |
+| Context budget | `JD_FIT_CONTEXT_CHARACTERS` | 48,000 characters per batch |
 | Overall deadline | `JD_FIT_DEADLINE_MS` | 120,000 ms |
 | Output tokens per generation | `JD_FIT_MAX_OUTPUT_TOKENS` | 16,384 |
 | Retrieval concurrency | fixed | 4 |
+| Batch concurrency | fixed | 3 |
 | Search depth per side | fixed | 30 (hybrid search, retrieval version `hybrid-rrf-v1`) |
 | Prompt versions | fixed | `jd-fit-requirements-v2`, `jd-fit-report-v3` |
 | Facts version | fixed | `jd-fit-facts-v1` |
@@ -123,7 +125,7 @@ Successful response (HTTP 200):
   "diagnostics": {
     "model": "gemini-flash-lite-latest",
     "requirement_prompt_version": "jd-fit-requirements-v2",
-    "report_prompt_version": "jd-fit-report-v2",
+    "report_prompt_version": "jd-fit-report-v3",
     "validation_version": "jd-fit-validation-v1",
     "deadline_ms": 120000,
     "max_output_tokens": 16384,
@@ -132,7 +134,7 @@ Successful response (HTTP 200):
       "version": "hybrid-rrf-v1",
       "search_depth": 30,
       "key_term_count": 2,
-      "match_count": 8,
+      "match_count": 30,
       "match_threshold": -1,
       "concurrency": 4,
       "retrieved_count": 1,
@@ -140,8 +142,17 @@ Successful response (HTTP 200):
       "context_evidence_count": 1,
       "trimmed_evidence_count": 0,
       "context_characters": 39,
-      "context_character_budget": 16000,
-      "context_truncated": false
+      "context_character_budget": 48000,
+      "context_truncated": false,
+      "facts_version": "jd-fit-facts-v1",
+      "fact_count": 0,
+      "batch_count": 1,
+      "experiences_selected": 1,
+      "whole_experiences": 1,
+      "partial_experiences": 0,
+      "passages_expanded": 0,
+      "stale_experience_count": 0,
+      "batch_context_characters": [39]
     },
     "generation": { "requirement_repair_attempted": false, "report_generated": true, "report_repair_attempted": false },
     "validation": { "downgraded_claim_count": 0, "removed_citation_count": 0 }
@@ -150,6 +161,8 @@ Successful response (HTTP 200):
 ```
 
 When no approved evidence exists, `status` is `no_evidence`, every requirement is `missing`, and `diagnostics.generation.report_generated` is `false`.
+
+`diagnostics.retrieval` also records the facts version and fact count, the batch count, the distinct experiences selected, whole and partial experiences, passages added by expansion and stale experiences (each summed over batches), and the context characters of each batch. Context counts are summed over batches, except `context_evidence_count`, which counts distinct handles. Diagnostics never contain passage or JD text.
 
 Error response:
 

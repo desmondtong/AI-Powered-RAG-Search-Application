@@ -38,8 +38,8 @@
 
 ## 6. Candidate B: batched judging (D5, D6)
 
-- [ ] 6.1 Split requirements into batches of `JD_FIT_REQUIREMENTS_PER_BATCH`, run 3 at a time within the deadline, keep handles consistent, fail the whole evaluation on any batch failure, and raise `JD_FIT_MAX_REQUIREMENTS` to 40. Verify: `endToEnd.test.ts` covers 25 requirements, a shared passage and a failing batch
-- [ ] 6.2 Add the D6 diagnostics. Verify: a test shows the new fields and no passage or JD text
+- [x] 6.1 Split requirements into batches of `JD_FIT_REQUIREMENTS_PER_BATCH`, run 3 at a time within the deadline, keep handles consistent, fail the whole evaluation on any batch failure, and raise `JD_FIT_MAX_REQUIREMENTS` to 40. Verify: `endToEnd.test.ts` covers 25 requirements, a shared passage and a failing batch
+- [x] 6.2 Add the D6 diagnostics. Verify: a test shows the new fields and no passage or JD text
 - [ ] 6.3 Run candidate B and a final ceiling run, compare, record. Verify: as 3.4, and the remaining gap to the ceiling is stated
 
 ## 7. Integration

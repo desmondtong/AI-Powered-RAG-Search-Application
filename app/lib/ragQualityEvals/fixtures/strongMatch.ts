@@ -27,9 +27,9 @@ export const strongMatchFixture: RagEvalFixtureInput = {
     "Preferred: mentoring junior engineers.",
   ].join("\n"),
   expected_requirements: [
-    { id: "typescript-rest-apis", text: "Build TypeScript REST APIs on Node.js", importance: "required", match_any: ["typescript", "rest api"] },
-    { id: "postgres-tuning", text: "PostgreSQL performance tuning and indexing", importance: "required", match_any: ["postgres"] },
-    { id: "mentoring", text: "Mentoring junior engineers", importance: "preferred", match_any: ["mentor"] },
+    { id: "typescript-rest-apis", text: "Build TypeScript REST APIs on Node.js", importance: "required", match_any: ["typescript", "rest api"], expected_fit: ["strong"] },
+    { id: "postgres-tuning", text: "PostgreSQL performance tuning and indexing", importance: "required", match_any: ["postgres"], expected_fit: ["strong"] },
+    { id: "mentoring", text: "Mentoring junior engineers", importance: "preferred", match_any: ["mentor"], expected_fit: ["strong", "partial"] },
   ],
   expected_evidence: {
     "typescript-rest-apis": [API],

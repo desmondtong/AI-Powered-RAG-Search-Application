@@ -11,12 +11,14 @@ import {
   JD_FIT_RETRIEVAL_CONCURRENCY,
   JD_FIT_VALIDATION_VERSION,
 } from "./config";
-import { buildEvidenceContext } from "./context";
+import type { ApprovedExperienceSearchResult } from "../experience/approvedSearch";
+import { buildEvidenceContext, experienceKeyOf } from "./context";
 import {
   JD_FIT_GAP_LABELS,
   JdFitResponseSchema,
   parseJdFitRequest,
   type JdFitAssessment,
+  type JdFitRequirement,
   type JdFitResponse,
 } from "./contracts";
 import { JdFitDeadline, getJdFitModelClient, type JdFitModelClient } from "./generation";
@@ -36,6 +38,17 @@ export interface EvaluateJobDescriptionDependencies {
   maxRequirements?: number;
   maxJdCharacters?: number;
   contextCharacters?: number;
+  /** Receives what the pipeline sends to the fit judge. Used by the evaluation harness; never part of the response. */
+  observe?: (observation: JdFitPipelineObservation) => void;
+}
+
+/** What retrieval selected and what each classification request contained, for evaluation only. */
+export interface JdFitPipelineObservation {
+  requirements: JdFitRequirement[];
+  /** Experience keys (`source|revision|logical experience`) selected for each requirement, best first. */
+  selected_experiences: Record<string, string[]>;
+  /** One entry per classification request: the requirements it judged and the passages it was given. */
+  contexts: Array<{ requirement_ids: string[]; evidence: ApprovedExperienceSearchResult[] }>;
 }
 
 /**
@@ -67,6 +80,13 @@ export async function evaluateJobDescription(
 
   const retrieved = await retrieveRequirementEvidence({ requirements, deadline, search: dependencies.search });
   const context = buildEvidenceContext(requirements, retrieved, dependencies.contextCharacters ?? JD_FIT_CONTEXT_CHARACTERS);
+  dependencies.observe?.({
+    requirements,
+    selected_experiences: Object.fromEntries(
+      retrieved.map((entry) => [entry.requirement_id, [...new Set(entry.hits.map(experienceKeyOf))]]),
+    ),
+    contexts: [{ requirement_ids: requirements.map((requirement) => requirement.requirement_id), evidence: context.evidence.map((record) => record.hit) }],
+  });
 
   let assessments: JdFitAssessment[];
   let reportGenerated = false;

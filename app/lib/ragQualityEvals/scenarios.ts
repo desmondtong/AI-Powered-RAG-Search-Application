@@ -194,6 +194,28 @@ export const FAILING_EXAMPLES: FailingExample[] = [
         },
       }),
   },
+  {
+    id: "label-too-low",
+    category: "label-disagreement",
+    fixture_id: "strong-match",
+    requirement_id: "typescript-rest-apis",
+    run: () => runScenario("strong-match", { mutateFixture: (fixture) => void (fixture.offline.report[0].fit = "partial") }),
+  },
+  {
+    id: "passage-trimmed-before-judge",
+    category: "anchor-not-reached",
+    fixture_id: "strong-match",
+    requirement_id: "postgres-tuning",
+    run: () =>
+      runScenario("strong-match", {
+        // Simulates the context budget dropping the passage after retrieval found it.
+        tamper: (observation) => {
+          for (const context of observation.pipeline?.contexts ?? []) {
+            context.evidence = context.evidence.filter((hit) => !hit.child_text.startsWith("Tuned PostgreSQL"));
+          }
+        },
+      }),
+  },
   ...Object.entries(CONTRACT_TAMPERS).map(([id, tamper]) => ({
     id,
     category: "contract" as const,

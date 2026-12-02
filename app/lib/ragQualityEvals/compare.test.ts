@@ -42,6 +42,18 @@ describe("rag-eval run comparison", () => {
     assert.match(renderComparisonMarkdown(comparison), /1 regression\(s\) flagged[\s\S]*retrieval_recall for strong-match went from 0\.90 \/ 0\.95 \/ 1 to 0\.50 \/ 0\.55 \/ 0\.60/);
   });
 
+  it("compares stage measures and label agreement, including a ceiling run against a normal one", async () => {
+    const table = await baseTable();
+    assert.equal(table.directions.label_agreement, "higher-is-better");
+    assert.equal(table.fixtures["strong-match"].reached_judge, 1);
+    const baseline = summarizeRunSet([0.6, 0.7, 0.6].map((value) => withValues(table, "strong-match", { label_agreement: value })), "baseline");
+    const ceilingTable = { ...table, configuration: { ...table.configuration, ceiling: true } };
+    const ceiling = summarizeRunSet([1, 1, 0.9].map((value) => withValues(ceilingTable, "strong-match", { label_agreement: value })), "ceiling");
+    const comparison = compareRunSets(baseline, ceiling);
+    assert.equal(comparison.status, "compared");
+    assert.equal(comparison.fixtures["strong-match"].find((entry) => entry.metric === "label_agreement")!.change, "improved");
+  });
+
   it("reports runs with different fixture versions as not comparable, with no deltas", async () => {
     const table = await baseTable();
     const other = { ...table, comparability: { ...table.comparability, fixture_schema: "rag-eval-fixture-v0" } };

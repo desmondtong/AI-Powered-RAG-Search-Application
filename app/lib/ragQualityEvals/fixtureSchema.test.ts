@@ -44,6 +44,15 @@ describe("rag-eval fixture schema", () => {
     expectCode(noThresholds, "missing-thresholds");
   });
 
+  it("rejects a requirement with an empty or unknown expected fit set", () => {
+    const empty = sampleFixtureInput();
+    empty.expected_requirements[0].expected_fit = [];
+    expectCode(empty, "fixture-shape-invalid");
+    const unknown = sampleFixtureInput() as unknown as { expected_requirements: Array<{ expected_fit: string[] }> };
+    unknown.expected_requirements[0].expected_fit = ["excellent"];
+    expectCode(unknown, "fixture-shape-invalid");
+  });
+
   it("rejects unknown revision plans", () => {
     expectCode({ ...sampleFixtureInput(), revision_plan: { kind: "r3-unindexed" } }, "unknown-revision-plan");
   });

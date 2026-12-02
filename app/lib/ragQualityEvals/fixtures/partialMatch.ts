@@ -25,9 +25,9 @@ export const partialMatchFixture: RagEvalFixtureInput = {
     "Required: model warehouse tables with dbt.",
   ].join("\n"),
   expected_requirements: [
-    { id: "python-etl", text: "Build Python ETL pipelines", importance: "required", match_any: ["python", "etl"] },
-    { id: "airflow", text: "Operate Apache Airflow DAGs in production", importance: "required", match_any: ["airflow"] },
-    { id: "dbt", text: "Model warehouse tables with dbt", importance: "required", match_any: ["dbt"] },
+    { id: "python-etl", text: "Build Python ETL pipelines", importance: "required", match_any: ["python", "etl"], expected_fit: ["strong", "partial"] },
+    { id: "airflow", text: "Operate Apache Airflow DAGs in production", importance: "required", match_any: ["airflow"], expected_fit: ["partial", "weak"] },
+    { id: "dbt", text: "Model warehouse tables with dbt", importance: "required", match_any: ["dbt"], expected_fit: ["missing", "weak"] },
   ],
   expected_evidence: {
     "python-etl": [ETL],

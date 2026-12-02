@@ -19,8 +19,8 @@ export const activeVsLatestFixture: RagEvalFixtureInput = {
   },
   jd_text: ["Infrastructure Engineer", "Required: infrastructure as code with Terraform.", "Preferred: AWS networking (VPCs, subnets)."].join("\n"),
   expected_requirements: [
-    { id: "terraform", text: "Infrastructure as code with Terraform", importance: "required", match_any: ["terraform", "infrastructure as code"] },
-    { id: "aws-networking", text: "AWS networking (VPCs, subnets)", importance: "preferred", match_any: ["aws", "vpc", "network"] },
+    { id: "terraform", text: "Infrastructure as code with Terraform", importance: "required", match_any: ["terraform", "infrastructure as code"], expected_fit: ["strong", "partial"] },
+    { id: "aws-networking", text: "AWS networking (VPCs, subnets)", importance: "preferred", match_any: ["aws", "vpc", "network"], expected_fit: ["strong", "partial"] },
   ],
   expected_evidence: {
     terraform: [TERRAFORM],

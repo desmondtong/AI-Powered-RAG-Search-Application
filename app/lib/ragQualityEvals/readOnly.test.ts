@@ -103,6 +103,15 @@ describe("rag-eval read-only runner", () => {
     assert.deepEqual([...new Set(scripted.rpcCalls)], ["match_approved_experience_chunks"]);
   });
 
+  it("keeps the ceiling mode out of every production module", () => {
+    const appRoot = join(process.cwd(), "app");
+    const evalRoot = join(appRoot, "lib/ragQualityEvals");
+    for (const file of sourceFiles(appRoot)) {
+      if (file.startsWith(evalRoot)) continue;
+      assert.doesNotMatch(readFileSync(file, "utf8"), /ragQualityEvals\/ceiling|from "\.\/ceiling"/, `${relative(appRoot, file)} must not import the ceiling`);
+    }
+  });
+
   it("keeps runner modules free of corpus commands and mutation entry points", () => {
     const root = join(process.cwd(), "app/lib/ragQualityEvals");
     const mutationNames = SPIED.filter(([seam]) => !seam.startsWith("JD-fit live") && !seam.startsWith("database"))

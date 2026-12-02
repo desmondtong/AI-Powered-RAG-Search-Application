@@ -34,6 +34,7 @@ export function parseFlags(argv: string[]) {
     json: argv.includes("--json"),
     noWrite: argv.includes("--no-write"),
     decision: argv.includes("--decision"),
+    ceiling: argv.includes("--ceiling"),
     label: flagValue(argv, "label") ?? (argv.includes("--decision") ? "decision" : "adhoc"),
   };
 }

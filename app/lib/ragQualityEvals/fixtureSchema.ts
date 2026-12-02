@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { canonicalStringify } from "../experience/contracts";
 import { DEFAULT_SOURCE_BLOCK_MAX_UTF16_UNITS } from "../experience/extractionSnapshot";
+import { JD_FIT_FIT_LABELS } from "../jdFit/contracts";
 import { RAG_EVAL_FIXTURE_SCHEMA_VERSION } from "./versions";
 
 export type FixtureValidationCode =
@@ -71,6 +72,10 @@ export const ModeThresholdsSchema = z
   .strict();
 export type ModeThresholds = z.infer<typeof ModeThresholdsSchema>;
 
+/** Retrieval stress kinds a requirement can exercise (design D7). */
+export const STRESS_KINDS = ["exact-term", "paraphrase", "years", "education"] as const;
+export type StressKind = (typeof STRESS_KINDS)[number];
+
 const ExpectedRequirementSchema = z
   .object({
     id: idSchema,
@@ -78,6 +83,10 @@ const ExpectedRequirementSchema = z
     importance: z.enum(["required", "preferred"]),
     /** Case-insensitive phrases; an extracted requirement matches when its text contains any of them. */
     match_any: z.array(z.string().min(2)).min(1),
+    /** Fit labels a reasonable reviewer could give; the assessed label agrees when it is one of them. */
+    expected_fit: z.array(z.enum(JD_FIT_FIT_LABELS)).min(1, "expected_fit needs at least one label"),
+    /** The retrieval stress this requirement exercises, if any. */
+    stress: z.enum(STRESS_KINDS).optional(),
   })
   .strict();
 

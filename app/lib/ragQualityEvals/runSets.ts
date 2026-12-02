@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join } from "node:path";
 import { readRunDirectory, runDirectoryName, writeRunDirectory, RAG_EVAL_RUNS_DIR, type RawRun } from "./artifacts";
 import { RAG_EVAL_COUNT_METRICS, RAG_EVAL_METRICS } from "./fixtureSchema";
+import { RAG_EVAL_MEASURES } from "./metrics";
 import type { RunProvenance } from "./provenance";
 import type { RagEvalReport } from "./report";
 
@@ -52,14 +53,26 @@ export function ragEvalMetricTable(report: RagEvalReport): MetricTable {
     evaluation: `jd-fit-${report.mode}`,
     run_id: report.run_id,
     comparability: { fixture_schema: report.versions.fixture_schema, scorer: report.versions.runner },
-    directions: Object.fromEntries(RAG_EVAL_METRICS.map((name) => [name, RAG_EVAL_COUNT_METRICS.has(name) ? "lower-is-better" : "higher-is-better"])),
+    directions: {
+      ...Object.fromEntries(RAG_EVAL_METRICS.map((name) => [name, RAG_EVAL_COUNT_METRICS.has(name) ? "lower-is-better" : "higher-is-better"])),
+      ...Object.fromEntries(RAG_EVAL_MEASURES.map((name) => [name, "higher-is-better"])),
+    },
     fixtures: Object.fromEntries(
-      report.fixtures.map((fixture) => [fixture.fixture_id, Object.fromEntries(RAG_EVAL_METRICS.map((name) => [name, fixture.metrics[name].value]))]),
+      report.fixtures.map((fixture) => [
+        fixture.fixture_id,
+        {
+          ...Object.fromEntries(RAG_EVAL_METRICS.map((name) => [name, fixture.metrics[name].value])),
+          ...Object.fromEntries(RAG_EVAL_MEASURES.map((name) => [name, fixture.measures?.[name]?.value ?? null])),
+        },
+      ]),
     ),
-    aggregate: Object.fromEntries(RAG_EVAL_METRICS.map((name) => [name, report.aggregates[name].value])),
+    aggregate: {
+      ...Object.fromEntries(RAG_EVAL_METRICS.map((name) => [name, report.aggregates[name].value])),
+      ...Object.fromEntries(RAG_EVAL_MEASURES.map((name) => [name, report.measure_aggregates?.[name]?.value ?? null])),
+    },
     status: report.status,
     provenance: report.provenance,
-    configuration: { jd_fit: report.versions.jd_fit },
+    configuration: { jd_fit: report.versions.jd_fit, ceiling: report.ceiling ?? false },
   };
 }
 

@@ -8,9 +8,9 @@
 
 ## 2. Evaluation harness and baseline (D7)
 
-- [ ] 2.1 Add per-anchor `anchor_rank` (fused, with vector and keyword ranks; vector rank only while search is vector-only), `experience_selected` and `reached_judge` to metrics, reports and `eval:compare`. Verify: `metrics.test.ts` covers rank 12 not selected, reached through expansion, trimmed by budget and reached directly; `npm run test:rag-eval` passes
-- [ ] 2.2 Add `expected_fit` label sets to the fixture schema (bump its version) and every fixture, and `label_agreement` to metrics and reports. Verify: `fixtureSchema.test.ts` rejects an empty set; `metrics.test.ts` covers agreeing and disagreeing labels
-- [ ] 2.3 Add the eval-only `--ceiling` mode: every approved passage of the evaluated sources, no search, no budget, same judge prompt and format as production. Verify: `readOnly.test.ts` shows no production module imports it; a runner test shows ceiling reports are labelled
+- [x] 2.1 Add per-anchor `anchor_rank` (fused, with vector and keyword ranks; vector rank only while search is vector-only), `experience_selected` and `reached_judge` to metrics, reports and `eval:compare`. Verify: `metrics.test.ts` covers rank 12 not selected, reached through expansion, trimmed by budget and reached directly; `npm run test:rag-eval` passes
+- [x] 2.2 Add `expected_fit` label sets to the fixture schema (bump its version) and every fixture, and `label_agreement` to metrics and reports. Verify: `fixtureSchema.test.ts` rejects an empty set; `metrics.test.ts` covers agreeing and disagreeing labels
+- [x] 2.3 Add the eval-only `--ceiling` mode: every approved passage of the evaluated sources, no search, no budget, same judge prompt and format as production. Verify: `readOnly.test.ts` shows no production module imports it; a runner test shows ceiling reports are labelled
 - [ ] 2.4 Add exact-term, paraphrase, years (overlapping, ongoing, imprecise) and education fixtures, and the synthetic scale library of about 200 evidence items with near-duplicate distractors. Verify: `fixtures.test.ts` passes with every stress kind present
 - [ ] 2.5 Baseline on current production code: seed, run `eval:rag:live -- --repeat 3 --decision` normal and `--ceiling`, copy both runs to `docs/evals/` with rows in `docs/evals/README.md`, tear down. Verify: both run directories exist and the README rows name the commit
 

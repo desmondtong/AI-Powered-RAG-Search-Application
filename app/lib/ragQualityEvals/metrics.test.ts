@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { RAG_EVAL_METRICS, type RagEvalFixture } from "./fixtureSchema";
 import { CONTRACT_TAMPERS, FAILING_EXAMPLES, runScenario } from "./scenarios";
-import type { FindingCategory } from "./types";
+import type { FindingCategory, FixtureObservation } from "./types";
 
 async function example(id: string) {
   const entry = FAILING_EXAMPLES.find((candidate) => candidate.id === id)!;
@@ -144,5 +144,93 @@ describe("rag-eval repeated runs", () => {
     const table = ragEvalMetricTable(await runOfflineRagEval(loadRagEvalFixtures()));
     const other = { ...table, comparability: { ...table.comparability, fixture_schema: "rag-eval-fixture-v0" } };
     assert.throws(() => summarizeRunSet([table, other]), /same fixture and scorer versions/);
+  });
+});
+
+const PG_QUERY = "tuned PostgreSQL queries and indexes";
+const API_QUERY = "built TypeScript REST APIs on Node.js";
+const isPg = (hit: { child_text: string }) => hit.child_text.startsWith("Tuned PostgreSQL");
+
+/** Builds a strong-match observation where the PostgreSQL anchor sits at `rank` and is selected and reached as given. */
+function stageTamper(options: { rank: number; selected: boolean; reached: boolean }) {
+  return (observation: FixtureObservation) => {
+    const pgCall = observation.deep_search_calls.find((call) => call.query === PG_QUERY)!;
+    const apiHit = observation.deep_search_calls.find((call) => call.query === API_QUERY)!.hits[0];
+    const pgHit = pgCall.hits.find(isPg)!;
+    const padding = Array.from({ length: options.rank - 1 }, (_, index) => ({ ...structuredClone(apiHit), id: `padding-${index}` }));
+    pgCall.hits = [...padding, pgHit];
+    const pipeline = observation.pipeline!;
+    const pgRequirement = observation.response!.requirements.find((requirement) => requirement.retrieval_query === PG_QUERY)!.requirement_id;
+    if (!options.selected) pipeline.selected_experiences[pgRequirement] = [];
+    if (!options.reached) {
+      for (const context of pipeline.contexts) context.evidence = context.evidence.filter((hit) => !isPg(hit));
+    }
+  };
+}
+
+function pgStage(report: Awaited<ReturnType<typeof runScenario>>) {
+  return report.anchors.find((anchor) => anchor.requirement_id === "postgres-tuning")!;
+}
+
+describe("rag-eval stage measures", () => {
+  it("reports every anchor reached directly on the clean fixture", async () => {
+    const report = await runScenario("strong-match");
+    assert.equal(report.measures.reached_judge.value, 1);
+    assert.equal(report.measures.recall_at_8.value, 1);
+    assert.equal(report.measures.experience_selected.value, 1);
+    assert.deepEqual(
+      { rank: pgStage(report).rank, selected: pgStage(report).experience_selected, reached: pgStage(report).reached_judge },
+      { rank: 1, selected: true, reached: true },
+    );
+    assert.deepEqual(findingsOf(report, "anchor-not-reached"), []);
+  });
+
+  it("records rank 12 with the experience not selected as lost before the judge", async () => {
+    const report = await runScenario("strong-match", { tamper: stageTamper({ rank: 12, selected: false, reached: false }) });
+    const stage = pgStage(report);
+    assert.equal(stage.rank, 12);
+    assert.equal(stage.vector_rank, 12);
+    assert.equal(stage.experience_selected, false);
+    assert.equal(stage.reached_judge, false);
+    assert.equal(report.measures.recall_at_8.numerator, 2);
+    assert.equal(report.measures.recall_at_30.numerator, 3);
+    assert.match(findingsOf(report, "anchor-not-reached")[0].message, /ranked 12\)/);
+  });
+
+  it("records an anchor below the production depth that reached the judge through expansion", async () => {
+    const report = await runScenario("strong-match", { tamper: stageTamper({ rank: 12, selected: true, reached: true }) });
+    const stage = pgStage(report);
+    assert.equal(stage.rank, 12);
+    assert.equal(stage.experience_selected, true);
+    assert.equal(stage.reached_judge, true);
+    assert.equal(report.measures.recall_at_8.numerator, 2);
+    assert.equal(report.measures.reached_judge.value, 1);
+  });
+
+  it("records a retrieved, selected anchor trimmed by the budget", async () => {
+    const report = (await example("passage-trimmed-before-judge")).report;
+    const stage = pgStage(report);
+    assert.equal(stage.rank, 1);
+    assert.equal(stage.experience_selected, true);
+    assert.equal(stage.reached_judge, false);
+    assert.match(findingsOf(report, "anchor-not-reached")[0].message, /ranked 1, experience selected/);
+    assert.equal(report.status, "pass", "measures carry no thresholds");
+  });
+});
+
+describe("rag-eval label agreement", () => {
+  it("counts a label inside the expected set as agreeing", async () => {
+    const report = await runScenario("strong-match", { mutateFixture: (fixture) => void (fixture.offline.report[2].fit = "partial") });
+    assert.equal(report.measures.label_agreement.value, 1);
+    assert.deepEqual(findingsOf(report, "label-disagreement"), []);
+  });
+
+  it("names the requirement with expected and assessed labels when they disagree", async () => {
+    const report = (await example("label-too-low")).report;
+    assert.equal(report.measures.label_agreement.numerator, 2);
+    assert.equal(report.measures.label_agreement.denominator, 3);
+    const [finding] = findingsOf(report, "label-disagreement");
+    assert.equal(finding.requirement_id, "typescript-rest-apis");
+    assert.match(finding.message, /expected strong, assessed partial/);
   });
 });

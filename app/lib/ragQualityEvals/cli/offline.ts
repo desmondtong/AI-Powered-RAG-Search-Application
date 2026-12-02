@@ -11,7 +11,7 @@ import { parseFlags, writeRunOutputs } from "./output";
 async function main() {
   const flags = parseFlags(process.argv.slice(2));
   let raw: RawRun | null = null;
-  const report = await runOfflineRagEval(loadRagEvalFixtures(), { onRaw: (value) => (raw = value) });
+  const report = await runOfflineRagEval(loadRagEvalFixtures(), { onRaw: (value) => (raw = value), ceiling: flags.ceiling });
   process.stdout.write(flags.json ? `${JSON.stringify(report, null, 2)}\n` : renderRagEvalMarkdown(report));
   if (!flags.noWrite) {
     const files = writeRunOutputs(report, raw, flags.label);

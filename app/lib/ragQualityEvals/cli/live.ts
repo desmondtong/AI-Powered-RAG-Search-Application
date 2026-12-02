@@ -3,7 +3,8 @@
  * matches the project in NEXT_PUBLIC_SUPABASE_URL. Runs real JD-fit against the resident seeded corpus and only reads.
  *
  * Flags: `--repeat N` runs every fixture N times under one run identity; `--decision` refuses moving model aliases;
- * `--label NAME` names the run directory; `--json` and `--no-write` as before.
+ * `--label NAME` names the run directory; `--ceiling` runs the whole-library ceiling (no search, no context budget);
+ * `--json` and `--no-write` as before.
  */
 import type { RawRun } from "../artifacts";
 import { loadRagEvalFixtures } from "../fixtures";
@@ -32,6 +33,7 @@ async function main() {
       manifest,
       projectRef,
       decisionRun: flags.decision,
+      ceiling: flags.ceiling,
       warn: index === 0 ? (message) => process.stderr.write(`Warning: ${message}\n`) : undefined,
       onRaw: (value) => (raw = value),
     });

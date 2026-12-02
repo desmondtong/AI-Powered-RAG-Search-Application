@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { resolvePassageAnchor } from "./anchors";
 import { parseRagEvalFixture } from "./fixtureSchema";
+import { MEASURE_FINDING_CATEGORIES } from "./metrics";
 import { synthesizeOfflineCorpusEntry } from "./offlineExport";
 import { FAILING_EXAMPLES } from "./scenarios";
 import { FINDING_CATEGORIES } from "./types";
@@ -75,7 +76,7 @@ describe("rag-eval README: reports", () => {
       const example = FAILING_EXAMPLES.find((candidate) => candidate.id === entry.example)!;
       assert.equal(example.category, entry.category, entry.example);
       const report = await example.run();
-      assert.equal(report.status, "fail", entry.example);
+      if (!MEASURE_FINDING_CATEGORIES.includes(example.category)) assert.equal(report.status, "fail", entry.example);
       const findings = report.findings.filter((finding) => finding.category === entry.category);
       assert.ok(findings.length > 0, `${entry.example} produces ${entry.category}`);
       if (example.requirement_id) {

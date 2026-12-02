@@ -1,18 +1,19 @@
 import { createHash } from "node:crypto";
 import { canonicalStringify } from "../experience/contracts";
 import { JdFitError } from "../jdFit/contracts";
-import { evaluateJobDescription } from "../jdFit/evaluate";
+import { evaluateJobDescription, type JdFitPipelineObservation } from "../jdFit/evaluate";
 import type { JdFitModelClient } from "../jdFit/generation";
 import type { JdFitLabelLookup, JdFitSearch } from "../jdFit/retrieval";
 import { OFFLINE_CLOCK_MS, RagEvalConfigurationError, countingModelClient, createOfflineDependencies, recordingSearch } from "./adapters";
 import { identityKey } from "./anchors";
 import { corpusInputsFromIndex, transcribingModelClient, type RawFixtureRecord, type RawModelCall, type RawRun } from "./artifacts";
+import { CEILING_CONTEXT_CHARACTERS, ceilingSearch, offlineLibraryLister } from "./ceiling";
 import { buildOfflineCorpusIndex } from "./corpusIndex";
 import type { RagEvalFixture } from "./fixtureSchema";
 import { scoreFixture } from "./metrics";
 import { ModelCallRecorder, readGitProvenance, recordingModelClient, type GitProvenance } from "./provenance";
 import { buildRagEvalReport, type FixtureRunResult, type RagEvalReport } from "./report";
-import type { CorpusIndex, FixtureCorpus, FixtureObservation, RagEvalMode, SourceSelectionProbe } from "./types";
+import type { CorpusIndex, FixtureCorpus, FixtureObservation, RagEvalMode, RecordedSearchCall, SourceSelectionProbe } from "./types";
 import { DEFAULT_RETRY_POLICY, withTransientRetry, type RetryPolicy } from "./transient";
 import { RAG_EVAL_RUNNER_VERSION } from "./versions";
 
@@ -23,7 +24,12 @@ export interface FixtureRunDependencies {
   labelLookup?: JdFitLabelLookup;
   now?: () => number;
   model?: string;
+  /** JD-fit context budget override; the ceiling run lifts it so nothing is trimmed. */
+  contextCharacters?: number;
 }
+
+/** Depth at which each production search is repeated to rank expected anchors (design D7). */
+export const RAG_EVAL_DEEP_SEARCH_DEPTH = 30;
 
 export interface RunRagEvalInput {
   mode: RagEvalMode;
@@ -40,6 +46,8 @@ export interface RunRagEvalInput {
   onRaw?: (raw: RawRun) => void;
   /** Live runs retry a fixture after a transient provider error (503, 429); offline runs never retry. */
   retry?: RetryPolicy;
+  /** Marks a whole-library ceiling run in the report. The caller supplies the ceiling search and budget. */
+  ceiling?: boolean;
 }
 
 function errorSummary(error: unknown) {
@@ -67,14 +75,39 @@ async function probeSourceSelection(corpus: FixtureCorpus, dependencies: Fixture
   }
 }
 
+/** Repeats each recorded search at the evaluation depth. A failed repeat is recorded with no hits. */
+async function deepSearches(search: JdFitSearch, calls: RecordedSearchCall[]): Promise<RecordedSearchCall[]> {
+  const deep: RecordedSearchCall[] = [];
+  for (const call of calls) {
+    const options = { ...call.options, matchCount: Math.max(RAG_EVAL_DEEP_SEARCH_DEPTH, Number(call.options.matchCount) || 0) };
+    try {
+      deep.push({ query: call.query, options, hits: await search(call.query, options as Parameters<JdFitSearch>[1]) });
+    } catch {
+      deep.push({ query: call.query, options, hits: [] });
+    }
+  }
+  return deep;
+}
+
 /** Runs one fixture through `evaluateJobDescription` with injected, recorded dependencies. Never writes anything. */
 export async function observeFixture(corpus: FixtureCorpus, dependencies: FixtureRunDependencies): Promise<FixtureObservation> {
   const probe = await probeSourceSelection(corpus, dependencies);
   const recorder = recordingSearch(dependencies.search);
+  const observed: { pipeline: JdFitPipelineObservation | null } = { pipeline: null };
   try {
     const response = await evaluateJobDescription(
       { jdText: corpus.fixture.jd_text },
-      { client: dependencies.client, search: recorder.search, labelLookup: dependencies.labelLookup, now: dependencies.now, model: dependencies.model },
+      {
+        client: dependencies.client,
+        search: recorder.search,
+        labelLookup: dependencies.labelLookup,
+        now: dependencies.now,
+        model: dependencies.model,
+        contextCharacters: dependencies.contextCharacters,
+        observe: (observation) => {
+          observed.pipeline = observation;
+        },
+      },
     );
     return {
       fixture_id: corpus.fixture.fixture_id,
@@ -83,9 +116,20 @@ export async function observeFixture(corpus: FixtureCorpus, dependencies: Fixtur
       raw_response: JSON.parse(JSON.stringify(response)),
       error: null,
       search_calls: recorder.calls,
+      deep_search_calls: await deepSearches(dependencies.search, recorder.calls),
+      pipeline: observed.pipeline,
     };
   } catch (error) {
-    return { fixture_id: corpus.fixture.fixture_id, probe, response: null, raw_response: null, error: errorSummary(error), search_calls: recorder.calls };
+    return {
+      fixture_id: corpus.fixture.fixture_id,
+      probe,
+      response: null,
+      raw_response: null,
+      error: errorSummary(error),
+      search_calls: recorder.calls,
+      deep_search_calls: [],
+      pipeline: observed.pipeline,
+    };
   }
 }
 
@@ -123,11 +167,15 @@ export async function runRagEval(input: RunRagEvalInput): Promise<RagEvalReport>
     index: input.index,
     results,
     provenance: { git: input.git ?? readGitProvenance(), decision_run: input.decisionRun ?? false, models: recorder.snapshot() },
+    ceiling: input.ceiling ?? false,
   });
 }
 
 /** Deterministic run over synthesized exports with scripted model and search. No network, keys, Supabase, or Storage. */
-export async function runOfflineRagEval(fixtures: RagEvalFixture[], options: { runId?: string; git?: GitProvenance; onRaw?: (raw: RawRun) => void } = {}) {
+export async function runOfflineRagEval(
+  fixtures: RagEvalFixture[],
+  options: { runId?: string; git?: GitProvenance; onRaw?: (raw: RawRun) => void; ceiling?: boolean } = {},
+) {
   const index = buildOfflineCorpusIndex(fixtures);
   return runRagEval({
     mode: "offline",
@@ -135,9 +183,14 @@ export async function runOfflineRagEval(fixtures: RagEvalFixture[], options: { r
     git: options.git,
     onRaw: options.onRaw,
     clock: () => OFFLINE_CLOCK_MS,
-    runId: options.runId ?? offlineRunId(index),
-    dependenciesFor: (corpus) =>
-      createOfflineDependencies(corpus, index.revisions.get(identityKey(corpus.active))!.export, retainedExports(index)),
+    runId: options.runId ?? `${options.ceiling ? "ceiling-" : ""}${offlineRunId(index)}`,
+    ceiling: options.ceiling,
+    dependenciesFor: (corpus) => {
+      const activeExport = index.revisions.get(identityKey(corpus.active))!.export;
+      const dependencies = createOfflineDependencies(corpus, activeExport, retainedExports(index));
+      if (!options.ceiling) return dependencies;
+      return { ...dependencies, search: ceilingSearch(offlineLibraryLister([{ corpus, activeExport }])), contextCharacters: CEILING_CONTEXT_CHARACTERS };
+    },
   });
 }
 

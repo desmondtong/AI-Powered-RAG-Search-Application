@@ -37,12 +37,12 @@ A fixture lives in `fixtures/` as a TypeScript object validated by `fixtureSchem
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | Must equal the current fixture schema version (`rag-eval-fixture-v1`). Checked first. |
+| `schema_version` | Must equal the current fixture schema version (`rag-eval-fixture-v2`). Checked first. |
 | `fixture_id` | Unique lowercase kebab-case ID. Duplicates across the set are rejected. |
 | `experience.paragraphs` | Synthetic experience text, one paragraph per source block. Each paragraph is one trimmed line under 2,000 characters. |
 | `experience.file_stem` | Stem of the DOCX file `seed` uploads. |
 | `jd_text` | The job description passed to JD-fit. |
-| `expected_requirements` | Requirements a human would extract: `id`, `text`, `importance` (`required` or `preferred`), and `match_any` phrases. |
+| `expected_requirements` | Requirements a human would extract: `id`, `text`, `importance` (`required` or `preferred`), `match_any` phrases, `expected_fit` (the non-empty set of fit labels a careful reviewer would accept), and an optional `stress` kind (`exact-term`, `paraphrase`, `years` or `education`) naming what the requirement probes. |
 | `expected_evidence` | Requirement ID to passages that support it. |
 | `expected_gaps` | Requirement IDs the report must show as `weak` or `missing`. A gap cannot list expected evidence. |
 | `distractors` | Requirement ID to passages that look relevant but do not support it. |
@@ -96,7 +96,7 @@ The block below is validated by `readme.test.ts`.
 <!-- example-fixture:start -->
 ```json
 {
-  "schema_version": "rag-eval-fixture-v1",
+  "schema_version": "rag-eval-fixture-v2",
   "fixture_id": "readme-example",
   "title": "README example (synthetic)",
   "experience": {
@@ -109,8 +109,8 @@ The block below is validated by `readme.test.ts`.
   },
   "jd_text": "Required: Elixir services. Preferred: Kubernetes operations.",
   "expected_requirements": [
-    { "id": "elixir", "text": "Elixir services", "importance": "required", "match_any": ["elixir"] },
-    { "id": "kubernetes", "text": "Kubernetes operations", "importance": "preferred", "match_any": ["kubernetes"] }
+    { "id": "elixir", "text": "Elixir services", "importance": "required", "match_any": ["elixir"], "expected_fit": ["strong"] },
+    { "id": "kubernetes", "text": "Kubernetes operations", "importance": "preferred", "match_any": ["kubernetes"], "expected_fit": ["missing", "weak"] }
   ],
   "expected_evidence": { "elixir": ["Built an Elixir service that reconciles ledger entries"] },
   "expected_gaps": ["kubernetes"],
@@ -167,6 +167,24 @@ Every run returns a report object (`report.ts`), prints Markdown, writes `<mode>
 
 A requirement that was not extracted is excluded from retrieval recall and gap visibility, because the requirement miss already explains it. An expected passage no approved evidence covers is excluded from retrieval recall, because the coverage miss blames ingestion, not search.
 
+### Measures
+
+Measures sit beside the metrics. They have no thresholds; they show where evidence is lost between search and the judge and whether the final labels are right, and `eval:compare` reads them like metrics (higher is better).
+
+| Measure | Value | Finding behind it |
+| --- | --- | --- |
+| `label_agreement` | Extracted expected requirements whose every assessed fit is in `expected_fit`, over extracted expected requirements. | `label-disagreement` |
+| `recall_at_8` | Covered expected passages ranked within the production depth (8), over covered expected passages of extracted requirements. | |
+| `recall_at_30` | The same within the evaluation depth (30). Each recorded search is repeated at depth 30 to find the rank. | |
+| `experience_selected` | Covered expected passages whose experience JD-fit selected for the requirement. | |
+| `reached_judge` | Covered expected passages that were in the context sent to the judge for their requirement. | `anchor-not-reached` |
+
+Each fixture's `anchors` list gives every expected passage's stage: its rank (fused, plus vector and keyword ranks when search reports them), whether its experience was selected, and whether it reached the judge. A passage at rank 12 that was not selected, one reached through experience expansion, one trimmed by the context budget, and one reached directly all read differently here.
+
+### Ceiling runs
+
+`--ceiling` (offline and live) replaces search with the whole library of the evaluated sources in a fixed order and lifts the context budget, then runs the same judge prompt. Its label agreement bounds what any retrieval can reach. The report's mode line and `ceiling: true` mark it, and live ceiling run IDs start with `ceiling-`. Production code never imports `ceiling.ts`.
+
 ### Finding categories
 
 | Category | Points at | Fatal |
@@ -179,6 +197,8 @@ A requirement that was not extracted is excluded from retrieval recall and gap v
 | `citation-invalid` | Report: a positive claim cites no expected evidence, or a citation points outside the corpus, at another fixture's source, or outside retained blocks. | No |
 | `unsupported-positive-claim` | Report: an expected gap was reported as `strong` or `partial`. | No |
 | `gap-hidden` | Report: an expected gap is not listed in `gaps`. | No |
+| `label-disagreement` | Report: an assessed fit is outside the requirement's `expected_fit`. | No |
+| `anchor-not-reached` | Context: a covered expected passage never reached the judge; the message says whether search found it and whether its experience was selected. | No |
 | `wrong-revision` | Active-vs-latest: a hit or citation carries a revision other than the source's active one. | Yes |
 | `contract` | Upstream contract: `sourceIds` was accepted, retrieval received a source selection, a numeric score field appeared, or the response broke its schema. | Yes |
 | `run-error` | JD-fit threw instead of returning a report. | Yes |
@@ -204,6 +224,8 @@ Each example below is run by `readme.test.ts` and must produce the listed catego
   { "example": "expected-passage-not-retrieved", "category": "retrieval-miss", "what": "Search returns nothing for the PostgreSQL requirement." },
   { "example": "distractor-retrieved", "category": "distractor-hit", "what": "A conference talk is retrieved beside the real accessibility audit." },
   { "example": "passage-never-indexed", "category": "coverage-miss", "what": "No approved evidence covers the mentoring passage." },
+  { "example": "label-too-low", "category": "label-disagreement", "what": "Strong TypeScript API evidence is labelled partial." },
+  { "example": "passage-trimmed-before-judge", "category": "anchor-not-reached", "what": "The PostgreSQL passage is retrieved but dropped from the judge's context." },
   { "example": "latest-revision-cited", "category": "wrong-revision", "what": "Search returns the approved but unindexed R2." },
   { "example": "positive-claim-cites-wrong-passage", "category": "citation-invalid", "what": "A strong claim cites the on-call runbook instead of the API work." },
   { "example": "gap-reported-as-match", "category": "unsupported-positive-claim", "what": "Missing dbt experience is reported as partial." },
@@ -288,7 +310,7 @@ RAG_EVAL_LIVE=1 RAG_EVAL_ALLOWED_PROJECT_REF=<project-ref> npm run eval:rag:live
 3. **Evaluation.** Each fixture runs through `evaluateJobDescription` with the real JD-fit Gemini client and approved search, wrapped by the recording adapter. The `sourceIds` probe is rejected before any model or search call, so it costs nothing.
 4. **Report.** The report is marked `live: true` and written to `.rag-eval/live-report.json` and `.md`, which each run overwrites, and to its own run directory, which is kept.
 
-Flags: `-- --repeat N` runs every fixture N times under one run identity (see [Repeated runs](#repeated-runs)), `-- --decision` refuses moving model aliases (see [Decision runs](#decision-runs)), and `-- --label NAME` names the run directory.
+Flags: `-- --repeat N` runs every fixture N times under one run identity (see [Repeated runs](#repeated-runs)), `-- --decision` refuses moving model aliases (see [Decision runs](#decision-runs)), `-- --label NAME` names the run directory, and `-- --ceiling` runs the whole-library ceiling (see [Ceiling runs](#ceiling-runs)). Live search is scoped to the manifest's seeded sources, so other documents in the project never enter a run.
 
 A live run never seeds, deletes, or otherwise writes experience data. Running it twice against the same corpus is the normal pattern.
 

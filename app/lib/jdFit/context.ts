@@ -107,6 +107,11 @@ export function evidenceKey(hit: ApprovedExperienceSearchResult, span: RetainedS
   return `${hit.source_id}|${hit.revision_id}|${passage}`;
 }
 
+/** Identity of the experience a passage belongs to, within its revision. */
+export function experienceKeyOf(hit: Pick<ApprovedExperienceSearchResult, "source_id" | "revision_id" | "logical_experience_id">) {
+  return `${hit.source_id}|${hit.revision_id}|${hit.logical_experience_id}`;
+}
+
 /**
  * Deduplicates retrieved passages and fits them into the character budget deterministically: passages are taken
  * round-robin by rank across requirements in order, so every requirement keeps its best hits before any keeps more.

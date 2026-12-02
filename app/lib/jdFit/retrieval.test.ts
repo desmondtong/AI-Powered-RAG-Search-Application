@@ -236,7 +236,7 @@ describe("JD-fit experience selection and packing (design D3)", () => {
     const context = packed(["R1"], { R1: [library[1]] }, library);
     assert.deepEqual(context.evidence.map((record) => record.hit.id), ["1", "2", "3"]);
     assert.deepEqual(context.experiences?.map((group) => [group.label, group.handles, group.partial]), [["X1", ["E1", "E2", "E3"], false]]);
-    assert.deepEqual(context.handlesByRequirement.get("R1"), ["E1", "E2", "E3"]);
+    assert.deepEqual(context.handlesByRequirement.get("R1"), ["E2"], "only the passage search matched, not the expanded ones");
     assert.equal(context.experienceStats?.passages_expanded, 2);
   });
 
@@ -256,7 +256,7 @@ describe("JD-fit experience selection and packing (design D3)", () => {
     const context = packed(["R1"], { R1: [stale, fresh] }, [fresh]);
     assert.deepEqual(context.evidence.map((record) => record.hit.id), ["1"]);
     assert.equal(context.experienceStats?.stale_experience_count, 1);
-    assert.deepEqual(context.experiencesByRequirement?.get("R1"), ["X1"]);
+    assert.deepEqual(context.handlesByRequirement.get("R1"), ["E1"]);
   });
 
   it("packs round-robin so each requirement gets its best experience first, with one handle per shared passage", () => {

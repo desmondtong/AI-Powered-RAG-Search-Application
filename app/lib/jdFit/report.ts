@@ -52,8 +52,9 @@ const EXPERIENCE_GROUP_RULES = [
   "- Experience context describes where a passage comes from and helps you read it; it is not evidence on its own. Cite passage handles only, never an experience label.",
   "- A passage's attribution, activity status and kinds are its own; a team-only, planned or ongoing-only passage cannot alone justify strong, and goal or scope passages are weaker than contributions and outcomes.",
   "- partial: true means the experience did not fit whole and only some of its passages are shown; do not treat its other work as absent.",
-  "- candidate_experiences lists the experiences retrieval chose for a requirement; you may cite any provided handle that supports it. Retrieval can choose experiences that turn out to be unrelated.",
-  "- Label each requirement from the evidence that best supports it. Work in other experiences, or with other tools, is not evidence against a requirement: never lower a label because other passages show something different, and cite only the passages that support it.",
+  "- The evidence is one shared pool for every requirement in this request. Most passages are unrelated to any one requirement; a passage about other work, or other tools, says nothing about that requirement.",
+  "- retrieved_evidence_handles lists the passages search matched to a requirement, best match first. They are a starting point, not a verdict: a matched passage may turn out to be unrelated, and you may cite any provided handle that supports the requirement.",
+  "- Label each requirement from the evidence that best supports it, and cite only the passages that support it. Never lower a label because other passages show something different.",
   "- A null or empty context value means it is unknown, not that it is absent from the candidate's experience.",
 ];
 
@@ -73,11 +74,6 @@ export function belowMinimumRequirements(context: EvidenceContext) {
 }
 
 /** Evidence payload of the v3 prompt: experiences in packing order, each with its passages in document order. */
-function experienceKeyOfHandle(context: EvidenceContext, handle: string) {
-  const record = context.evidence.find((entry) => entry.handle === handle);
-  return record ? experienceKeyOf(record.hit) : "";
-}
-
 function experienceEvidencePayload(context: EvidenceContext, groups: ExperienceGroup[]) {
   const byHandle = new Map(context.evidence.map((record) => [record.handle, record]));
   return groups.map((group) => {
@@ -122,20 +118,14 @@ function derivedGroups(context: EvidenceContext): ExperienceGroup[] {
   return [...groups.values()];
 }
 
-/** The v3 report prompt: requirements with their candidate experiences, and evidence grouped by experience. */
+/** The v3 report prompt: requirements with the passages search matched to each, and evidence grouped by experience. */
 export function buildReportPrompt(requirements: JdFitRequirement[], context: EvidenceContext, repair?: JdFitRepairContext) {
   const groups = context.experiences ?? derivedGroups(context);
-  const labelsByKey = new Map(groups.map((group) => [group.key, group.label]));
   const requirementPayload = requirements.map((requirement) => ({
     requirement_id: requirement.requirement_id,
     text: requirement.text,
     importance: requirement.importance,
-    candidate_experiences:
-      context.experiencesByRequirement?.get(requirement.requirement_id) ??
-      [...new Set((context.handlesByRequirement.get(requirement.requirement_id) ?? []).map((handle) => labelsByKey.get(experienceKeyOfHandle(context, handle))))].filter(
-        (label): label is string => Boolean(label),
-      ),
-    candidate_evidence_handles: context.handlesByRequirement.get(requirement.requirement_id) ?? [],
+    retrieved_evidence_handles: context.handlesByRequirement.get(requirement.requirement_id) ?? [],
     facts: (context.facts ?? []).filter(({ fact }) => fact.requirement_id === requirement.requirement_id).map(({ fact, handles }) => factPayload(fact, handles)),
   }));
   return [

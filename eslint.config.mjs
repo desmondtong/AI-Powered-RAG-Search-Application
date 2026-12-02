@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     ".experience-test-build/**",
     ".jd-fit-test-build/**",
     ".rag-eval-test-build/**",
+    // Local eval output and scratch: run directories, worktrees, walkthrough scripts.
+    ".rag-eval/**",
     "next-env.d.ts",
   ]),
 ]);

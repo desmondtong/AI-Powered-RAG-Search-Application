@@ -1,0 +1,1934 @@
+{
+  "evaluation": "jd-fit-live",
+  "run_id": "20261202-0913-live-baseline",
+  "repeats": 3,
+  "status": "fail",
+  "comparability": {
+    "fixture_schema": "rag-eval-fixture-v2",
+    "scorer": "rag-eval-runner-v2"
+  },
+  "directions": {
+    "requirement_recall": "higher-is-better",
+    "unsupported_requirements": "lower-is-better",
+    "retrieval_recall": "higher-is-better",
+    "distractor_precision": "higher-is-better",
+    "ingestion_coverage": "higher-is-better",
+    "citation_validity": "higher-is-better",
+    "unsupported_positive_claims": "lower-is-better",
+    "gap_visibility": "higher-is-better",
+    "label_agreement": "higher-is-better",
+    "recall_at_8": "higher-is-better",
+    "recall_at_30": "higher-is-better",
+    "experience_selected": "higher-is-better",
+    "reached_judge": "higher-is-better"
+  },
+  "configuration": {
+    "jd_fit": {
+      "model": "gemini-3.5-flash-lite",
+      "requirement_prompt": "jd-fit-requirements-v1",
+      "report_prompt": "jd-fit-report-v2",
+      "validation": "jd-fit-validation-v1"
+    },
+    "ceiling": false
+  },
+  "provenance": [
+    {
+      "git": {
+        "commit": "6c70e4e3a61ae26435cfe2ea011377eaeccfe293",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 26
+        }
+      ]
+    },
+    {
+      "git": {
+        "commit": "6c70e4e3a61ae26435cfe2ea011377eaeccfe293",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 26
+        }
+      ]
+    },
+    {
+      "git": {
+        "commit": "6c70e4e3a61ae26435cfe2ea011377eaeccfe293",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 28
+        }
+      ]
+    }
+  ],
+  "fixtures": {
+    "active-vs-latest": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "distractor-heavy": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.3333,
+          0.3333,
+          0.3333
+        ],
+        "min": 0.3333,
+        "median": 0.3333,
+        "max": 0.3333
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "education": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.75,
+          0.75,
+          0.75
+        ],
+        "min": 0.75,
+        "median": 0.75,
+        "max": 0.75
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "exact-term": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.2857,
+          0.2857,
+          0.2857
+        ],
+        "min": 0.2857,
+        "median": 0.2857,
+        "max": 0.2857
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "missing-evidence": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "distractor_precision": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "ingestion_coverage": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "citation_validity": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "recall_at_30": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "experience_selected": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "reached_judge": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      }
+    },
+    "paraphrase": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "min": 0.5,
+        "median": 0.5,
+        "max": 0.5
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "partial-match": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "prompt-injection": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "scale-a": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "min": 0.5,
+        "median": 0.5,
+        "max": 0.5
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "scale-b": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          1,
+          0.6667,
+          0.6667
+        ],
+        "min": 0.6667,
+        "median": 0.6667,
+        "max": 1
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "scale-c": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.6667,
+          0.6667,
+          0.6667
+        ],
+        "min": 0.6667,
+        "median": 0.6667,
+        "max": 0.6667
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "strong-match": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "years": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          0.8,
+          1
+        ],
+        "min": 0.8,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          0.6667,
+          1,
+          1
+        ],
+        "min": 0.6667,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          0.8,
+          1
+        ],
+        "min": 0.8,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          0.8,
+          1
+        ],
+        "min": 0.8,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      }
+    }
+  },
+  "aggregate": {
+    "requirement_recall": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "unsupported_requirements": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "retrieval_recall": {
+      "values": [
+        1,
+        0.9667,
+        1
+      ],
+      "min": 0.9667,
+      "median": 1,
+      "max": 1
+    },
+    "distractor_precision": {
+      "values": [
+        0.6522,
+        0.6304,
+        0.6383
+      ],
+      "min": 0.6304,
+      "median": 0.6383,
+      "max": 0.6522
+    },
+    "ingestion_coverage": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "citation_validity": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "unsupported_positive_claims": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "gap_visibility": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "label_agreement": {
+      "values": [
+        0.9706,
+        1,
+        1
+      ],
+      "min": 0.9706,
+      "median": 1,
+      "max": 1
+    },
+    "recall_at_8": {
+      "values": [
+        1,
+        0.9667,
+        1
+      ],
+      "min": 0.9667,
+      "median": 1,
+      "max": 1
+    },
+    "recall_at_30": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "experience_selected": {
+      "values": [
+        1,
+        0.9667,
+        1
+      ],
+      "min": 0.9667,
+      "median": 1,
+      "max": 1
+    },
+    "reached_judge": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    }
+  }
+}

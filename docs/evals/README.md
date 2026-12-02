@@ -14,6 +14,8 @@ Evaluation runs whose numbers decide a default. Each folder is a run directory w
 | `20261201-1805-parse-coverage-p-v5` | Parse coverage | P on prompt v5 with tolerant quote resolution | content recall 1, 0 missed | Commit `b7c3b01`; the chosen configuration |
 | `20261201-1809-live-p` | Live JD-fit | Corpus parsed with P; judge context off | recall 1, unsupported claims 0, citation validity 0.91–1, distractor precision 0.69 | Distractor drop explained in the experience README decision record |
 | `20261201-1810-live-p-plus-j` | Live JD-fit | Corpus parsed with P; judge context on | same, citation validity 1 | Judge context kept |
+| `20261202-0913-live-baseline` | Live JD-fit | Retrieval baseline for `improve-approved-evidence-retrieval`: vector search, 8 matches, 16,000-character context, report prompt v2, 13 fixtures (with the stress and scale fixtures) | label agreement 1 (aggregate 0.97 / 1 / 1), citation validity 1, unsupported claims 0, distractor precision 0.64 | Commit `6c70e4e` |
+| `20261202-0909-live-baseline-ceiling` | Live JD-fit ceiling | Same commit, whole seeded library sent to the judge with no search or budget | label agreement 1 (aggregate 0.97 / 1 / 1) | Commit `6c70e4e`; the baseline already matches the ceiling on label agreement |
 
 Comparisons against baseline B and between candidates are in [`comparisons/`](comparisons/).
 

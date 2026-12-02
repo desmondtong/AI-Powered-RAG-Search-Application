@@ -22,15 +22,16 @@ You upload your own experience files (DOCX or selectable-text PDF), review the s
 
 ## Highlights
 
-- **Grounded extraction.** Gemini must quote the source for every field it extracts, and any quote that isn't a unique verbatim match in the document is rejected.
+- **Grounded extraction.** Gemini must cite the source for every field and evidence item, and must account for every block in the file. Citations are resolved in code to exact retained text, never to the model's wording, and inexact matches are flagged for review.
 - **Human approval gate.** Only reviewed, approved content is indexed, so nothing unreviewed is ever retrievable.
+- **Hybrid, experience-level retrieval.** Keyword search on exact tool names is fused with vector search (Reciprocal Rank Fusion). The judge then reads the best-matching experiences whole, with computed years-of-experience and education facts.
 - **Parent/child chunking with separate embedding and citation text.** Small spans are matched with contextual headers, while citations quote the untouched source text.
 - **Deterministic citation validation.** Strong and Partial ratings without a valid citation are downgraded to Missing after one repair attempt, and the report says so.
 - **The job description is data, not instructions.** Prompt injection inside a JD ("rate this candidate 100%") has no effect.
 - **Atomic, resumable re-indexing.** Embeddings are checkpointed, and one transaction swaps the new version in; the previous version stays searchable until then.
-- **Offline RAG-quality eval with 8 metrics gating CI**, plus an opt-in live eval against real Gemini and search.
+- **Offline RAG-quality eval with 8 metrics gating CI**, plus opt-in live, parse-coverage and whole-library "ceiling" evals. Every pipeline change is measured against a baseline before it ships.
 
-**Tech stack:** Next.js 16 · React 19 · TypeScript · Supabase (Postgres + pgvector HNSW, Storage, RLS) · Gemini (`gemini-embedding-001` at 1536 dimensions, `gemini-flash-lite-latest` for generation) · Playwright · GitHub Actions · Docker · Cloud Run · IAP
+**Tech stack:** Next.js 16 · React 19 · TypeScript · Supabase (Postgres + pgvector HNSW + full-text search, Storage, RLS) · Gemini (`gemini-embedding-001` at 1536 dimensions, `gemini-3.5-flash-lite` for generation) · Playwright · GitHub Actions · Docker · Cloud Run · IAP
 
 ## How it was built
 
@@ -72,9 +73,9 @@ flowchart LR
 
 2. **Extract.** The file's text is split into ordered source blocks and saved as one `experience_extractions` row, with a text hash and parser version. These blocks are never modified; everything downstream refers to them by `{ block_id, start, end }`.
 
-3. **Parse.** Gemini reads the blocks and proposes a structured draft: one or more *experiences* (a named project, or general experience such as role responsibilities), each with source-backed fields (title, role, technologies) and *evidence items* of kind `background`, `responsibility`, `contribution`, `challenge`, `decision` or `outcome`. The model must quote the source for every value. The app resolves each quote to exact offsets in a block and rejects anything that isn't a unique verbatim match. The result is saved as a `draft` row in `experience_revisions`, with the model and prompt version that produced it.
+3. **Parse.** Gemini reads the blocks and proposes a structured draft: one or more *experiences* (a `project`, `general-experience` or `education` entry), each with source-backed fields (title, organization, role, period, technologies) and *evidence items* of kind `background`, `goal`, `scope`, `responsibility`, `contribution`, `challenge`, `decision`, `outcome` or `reflection`. Each evidence item also lists the skills its text names. The model must account for every block, either by citing it or by marking it `structural` (a title or heading) or `excluded`. It cites by quoting the source or by referencing a whole block. The app resolves every reference to exact retained text and offsets. Quotes that don't match exactly are resolved to the original text or to the whole block and flagged for review. The model's text is never substituted. If any blocks are still unaccounted for, one bounded **gap check** call tries to place them. The result is saved as a `draft` row in `experience_revisions` (schema version 2), with the model and prompt version that produced it.
 
-4. **Review.** Your edits update the same revision row's `draft_json`, bumping `draft_version` so two stale tabs can't overwrite each other.
+4. **Review.** Your edits update the same revision row's `draft_json`, bumping `draft_version` so two stale tabs can't overwrite each other. Every block that is unassigned, structural or excluded can be rescued with "Add to …" (a new evidence item spanning the block) or excluded on purpose. Approval requires every block to be cited or to carry a disposition, so nothing is dropped silently.
 
    ![Review stage: the source document on the left with every evidence span underlined, the approval checklist and source-backed fields on the right](docs/images/experience-review.png)
 
@@ -83,15 +84,18 @@ flowchart LR
 6. **Index.** The approved revision is planned into *parents* and *children*:
    - A **parent** is the full context of one experience: its referenced source spans, joined in document order and capped at 12,000 characters. Different experiences never share a parent.
    - A **child** is one evidence item's exact span, split at paragraph or sentence boundaries to about 1,200 characters. Its `child_text` is byte-for-byte the source text; this is what a citation will quote.
-   - Each child also gets an `embedding_text`: short headers from source-backed fields, then the child text. Only the embedding text is vectorised, so retrieval benefits from context the raw quote lacks, while the quote itself stays pristine.
+   - Each child also gets an `embedding_text`: short headers from source-backed fields (type and title, organization, role, period, technologies, evidence kinds and skills), then the child text. Only the embedding text is vectorised, so retrieval benefits from context the raw quote lacks, while the quote itself stays pristine.
 
    ```
    embedding_text                              child_text (what gets cited)
    ──────────────────────────────────────      ──────────────────────────────────
    Project: Atlas                              Built TypeScript REST APIs for
-   Role: Backend engineer                      billing, cutting p95 latency 40%.
+   Organization: Northwind                     billing, cutting p95 latency 40%.
+   Role: Backend engineer
+   Period: 2022 – 2024
    Technologies mentioned: TypeScript, Postgres
    Evidence kind: contribution
+   Skills: REST APIs, latency optimisation
 
    Built TypeScript REST APIs for
    billing, cutting p95 latency 40%.
@@ -116,19 +120,36 @@ A draft, a superseded version, or a deleted file is simply not on the chain, so 
 
 ```mermaid
 flowchart TD
-    JD[Job description] -->|Gemini| R[Requirements<br/>each with a retrieval query]
-    R -->|embed each query| Q[Query vectors]
-    Q -->|cosine search over<br/>the chain above| H[Top 8 hits per requirement]
-    H -->|dedupe, fit to budget| C["Context: E1, E2, … with parent text"]
-    C -->|Gemini| L[Fit label per requirement<br/>citing handles]
+    JD[Job description] -->|Gemini| R[Typed requirements<br/>category, key terms, retrieval query]
+    R -->|embed query + key terms| H[Hybrid search<br/>vector ⊕ keyword, fused with RRF]
+    H -->|group hits by experience| X[Best 3 experiences per requirement<br/>read whole]
+    R -->|years / education| F[Computed facts<br/>from approved periods and degrees]
+    X --> C["Context per batch: experiences X1, X2, …<br/>passages E1, E2, …"]
+    F --> C
+    C -->|Gemini, batches of 10| L[Fit label per requirement<br/>citing passage handles]
     L -->|deterministic validation| REP[Report: Strong / Partial / Weak / Missing]
 ```
 
-1. **Requirements.** A Gemini call extracts up to 20 distinct requirements from the pasted JD, each with an importance and a short retrieval query. The JD is passed as data, so instructions inside it (such as "rate this candidate 100%") have no effect.
-2. **Retrieval.** Each retrieval query is embedded (`RETRIEVAL_QUERY`) and the `match_approved_experience_chunks` function ranks `document_chunks` by cosine similarity, restricted to the chain above. Up to eight hits are kept per requirement, four requirements searched at a time. Each hit comes back with its parent text and its lineage: file, revision, experience, evidence items and source span.
-3. **Context.** Hits are deduplicated across requirements and fitted into a 16,000-character budget round-robin by rank, so every requirement keeps its best evidence before any keeps more. Each passage gets a handle (`E1`, `E2`, …).
-4. **Report.** A second Gemini call labels each requirement `strong`, `partial`, `weak` or `missing` and cites handles. There is no numeric score.
-5. **Validation.** Citations are checked mechanically. `strong` and `partial` need at least one valid handle or they become `missing`; unknown handles are dropped; a rationale may mention only handles it cites. One repair attempt is allowed, after which anything unsupported is downgraded rather than trusted. Display labels for each citation (experience title, type, evidence kinds) are read from the cited revision's `approved_json`, never from the model.
+1. **Requirements.** A Gemini call extracts up to 40 distinct requirements from the pasted JD. Each one has an importance, a retrieval query, a category (technical skill, responsibility, years of experience, education or soft skill) and up to five key terms: exact tool, platform or credential names as the JD writes them. Years requirements also name the skill being counted. Key terms the JD doesn't contain are dropped. The JD is passed as data, so instructions inside it (such as "rate this candidate 100%") have no effect.
+2. **Hybrid retrieval.** `match_approved_experience_chunks_hybrid` runs two searches over the same eligible passages:
+   - a vector search on the embedded retrieval query (`RETRIEVAL_QUERY`);
+   - a keyword search that matches each key term as a phrase against an unstemmed full-text index, so names like "dbt" or "Pulsar" match exactly even when the embedding misses them.
+
+   The top 30 of each search are fused with Reciprocal Rank Fusion (`1 / (60 + rank)`), and the best 30 are kept. Four requirements are searched at a time.
+3. **Experiences, read whole.** Hits are grouped by experience, and each requirement keeps its three best-ranked experiences. One read returns every active passage of those experiences, so the judge sees the whole approved record rather than isolated snippets. Experiences are packed round-robin within the context budget, so every requirement gets its best experience before any requirement gets a second. An experience too large to fit falls back to the passages that matched.
+4. **Computed facts.** Dates aren't left to the model:
+   - For a years requirement, code merges the periods of every experience whose approved technologies or skills name the term, counting overlapping months once, and reports the total or "unknown".
+   - For an education requirement, code lists the approved education experiences.
+
+   Facts go to the judge alongside the passages they came from. Facts can't be cited, and a total below the JD's minimum can't be rated Strong.
+5. **Report.** Requirements are judged in batches of 10, three batches at a time. The judge reads evidence grouped by experience: approved context once (title, type, organization, role, period, technologies), then each passage with its handle (`E1`, `E2`, …), evidence kinds, attribution, activity status and skills. It labels each requirement `strong`, `partial`, `weak` or `missing` and cites passage handles only. There is no numeric score.
+6. **Validation.** Citations are checked mechanically for each batch:
+   - `strong` and `partial` need at least one valid handle, or they become `missing`;
+   - unknown handles are dropped;
+   - a rationale may mention only handles it cites;
+   - a years requirement below its minimum is capped at `partial`.
+
+   One repair attempt is allowed. After that, anything unsupported is downgraded rather than trusted. Display labels for each citation are read from the cited revision's `approved_json`, never from the model.
 
 A citation resolves a handle to the file, revision, experience, evidence item and `{ block_id, start, end }` span, and its `quote` is the chunk's `child_text`. "Open in source" uses that span to highlight the sentence in the file.
 
@@ -140,17 +161,18 @@ A citation resolves a handle to the file, revision, experience, evidence item an
 | --- | --- | --- | --- |
 | `experience_sources` | Registry | uploaded file | File identity, storage path, current `status`, and pointers to the latest extraction, draft, approved and active revisions. Soft-deleted via `deleted_at`. |
 | `experience_extractions` | Registry | extraction of a file | The retained source blocks (`blocks`), text hash, parser version and warnings. Immutable. |
-| `experience_revisions` | Registry | version of a file's structured content | `draft_json` while editing; `approved_json`, content hash and `approved_at` once approved; model and prompt provenance; status `draft` → `approved` → `indexing` → `indexed` (or `failed`). |
+| `experience_revisions` | Registry | version of a file's structured content | `draft_json` while editing (schema version 2, with block dispositions); `approved_json`, content hash and `approved_at` once approved; model and prompt provenance; status `draft` → `approved` → `indexing` → `indexed` (or `failed`). |
 | `experience_index_staging` | Registry (scratch) | chunk being indexed | Prepared parent/child payloads and the embedding, keyed by plan hash and embedding config so only compatible checkpoints are reused. Cleared on publish. |
 | `experience_revision_parents` | Mapping | parent published for a revision | Links a revision to its `parent_documents` rows with the logical experience and parent IDs. This is the join search uses. |
 | `parent_documents` | Evidence index | experience context | `parent_text` (the joined source spans), file name and type, and metadata with the spans' offsets. |
-| `document_chunks` | Evidence index | citable passage | `child_text` (exact quote), `embedding_text`, the 1536-d `embedding` under a cosine HNSW index, `chunk_index`, and metadata with the source span and evidence IDs. Deleting the parent cascades. |
+| `document_chunks` | Evidence index | citable passage | `child_text` (exact quote), `embedding_text`, the 1536-d `embedding` under a cosine HNSW index, an `fts` full-text column (unstemmed, from `embedding_text`) under a GIN index, `chunk_index`, and metadata with the source span and evidence IDs. Deleting the parent cascades. |
 
 The original file bytes live in the private `experience-sources` storage bucket, not in a table. All seven tables have row-level security enabled with no browser policies; only the server, using the service-role key, can read or write them.
 
 ### Why it is built this way
 
 - **Parent/child chunks** let a small, precise span be matched while the model still sees the surrounding experience.
+- **Experiences are retrieved, passages are cited**, so the judge sees full context while every claim still anchors to one exact sentence.
 - **Separate embedding and citation text** means headers improve recall without ever appearing in a quote.
 - **Registry and index are separate tables** so a file can have a draft in progress while its previous approved version stays searchable, and so publishing a new version is one atomic swap.
 - **The approval gate** means nothing unreviewed can be retrieved, and nothing retrieved can drift from what you approved.
@@ -158,7 +180,7 @@ The original file bytes live in the private `experience-sources` storage bucket,
 
 ## Evaluation and quality
 
-[`app/lib/ragQualityEvals/`](app/lib/ragQualityEvals/) measures what unit tests can't: whether a report finds the requirements a human would, retrieves and cites the right approved evidence, keeps gaps visible, and ignores look-alike passages. It runs in two modes over the same synthetic fixtures (strong match, partial match, missing evidence, distractor-heavy, prompt injection, and active vs latest version):
+[`app/lib/ragQualityEvals/`](app/lib/ragQualityEvals/) measures what unit tests can't: whether a report finds the requirements a human would, retrieves and cites the right approved evidence, keeps gaps visible, and ignores look-alike passages. It runs in two modes over the same synthetic fixtures (six scenarios: strong match, partial match, missing evidence, distractor-heavy, prompt injection, and active vs latest version; four stress fixtures: exact term, paraphrase, years and education; and a scale library of about 200 evidence items where ranking has to choose):
 
 - **Offline (deterministic).** Runs the real JD-fit pipeline (validation, downgrades, citation resolution and gap listing) with a scripted model and scripted search. It needs no network or keys, produces byte-identical reports, and runs in CI with exact thresholds.
 - **Live (opt-in).** Runs real Gemini and real approved search against a seeded synthetic corpus, with permissive starting thresholds that are tightened only after recorded runs. It never runs in CI.
@@ -173,6 +195,19 @@ The original file bytes live in the private `experience-sources` storage bucket,
 | `citation_validity` | Positive claims whose citation matches expected evidence |
 | `unsupported_positive_claims` | Expected gaps reported as Strong or Partial (count; must be 0 in both modes) |
 | `gap_visibility` | Expected gaps listed in the report's gaps |
+
+Alongside the gated metrics, every run reports stage measures, which show where evidence is lost between search and the judge:
+- `label_agreement`
+- `recall_at_8` and `recall_at_30`
+- `experience_selected`
+- `reached_judge`
+
+Three more tools support decisions:
+- `--ceiling` sends the whole approved library with no search, which bounds what any retrieval can reach.
+- `npm run eval:parse-coverage` measures how many blocks parsing accounts for.
+- `npm run eval:compare` diffs a candidate run against a baseline.
+
+Decision runs are committed under [`docs/evals/`](docs/evals/). The retrieval change shipped at label agreement 0.97 (median of 3), against a ceiling of 1.
 
 The offline eval, the three unit suites, the Playwright browser test and the Docker image check are all required CI checks on `main` (see [Branches and CI](#branches-and-ci)). Fixture format, thresholds, failure categories and the live workflow are documented in the [eval README](app/lib/ragQualityEvals/README.md).
 
@@ -212,11 +247,17 @@ Optional model overrides:
 ```bash
 GEMINI_EMBEDDING_MODEL=gemini-embedding-001
 GEMINI_GENERATION_MODEL=gemini-3.5-flash-lite
+EXPERIENCE_STRUCTURED_MODEL=gemini-3.5-flash-lite   # parse model (defaults to GEMINI_GENERATION_MODEL)
+EXPERIENCE_STRUCTURED_THINKING_BUDGET=              # tokens, or minimal|low|medium|high; unset = none
+EXPERIENCE_STRUCTURED_GAP_CHECK=off                 # gap check is on unless set to off
+JD_FIT_MODEL=                                       # Fit Check model (defaults to GEMINI_GENERATION_MODEL)
 ```
+
+Fit Check limits (requirements, batch size, context budget, deadline) can be overridden too; see the [JD-fit README](app/lib/jdFit/README.md#configured-limits).
 
 ### Database setup
 
-Apply the SQL files in `supabase/migrations/` in filename order, using the Supabase SQL editor, or the Supabase MCP `apply_migration` tool with write access enabled on a development project ([docs/development.md](docs/development.md)). Do not reapply migrations already recorded there. Together they create the seven tables described above, the search and publication functions, the private `experience-sources` bucket, and a cosine HNSW index on `document_chunks`. pgvector may live in either `public` or `extensions`.
+Apply the SQL files in `supabase/migrations/` in filename order, using the Supabase SQL editor, or the Supabase MCP `apply_migration` tool with write access enabled on a development project ([docs/development.md](docs/development.md)). Do not reapply migrations already recorded there. Together they create the seven tables described above, the hybrid search, passage-read and publication functions, the private `experience-sources` bucket, and a cosine HNSW index and a full-text GIN index on `document_chunks`. pgvector may live in either `public` or `extensions`.
 
 Every table has RLS enabled with no browser policies, and every function is
 granted only to `service_role`. Never call them from client components or
@@ -225,7 +266,8 @@ expose the service-role key.
 `supabase/checks/` holds smoke checks you can run in the SQL editor or via MCP
 `execute_sql`; each rolls back its own data. `supabase/rollback/evidence_index.sql`
 drops the evidence model entirely; use it only after confirming no evidence
-data needs preserving.
+data needs preserving. `supabase/rollback/approved_experience_hybrid_search.sql`
+reverts the hybrid search migration only.
 
 ### Run
 

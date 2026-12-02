@@ -31,9 +31,9 @@
 
 ## 5. Candidate F: computed facts (D4)
 
-- [ ] 5.1 Add the active-approved-content read helper. Verify: a test shows only active indexed revisions of nondeleted sources return
-- [ ] 5.2 `facts.ts`: term matching, period parsing, interval merging, unknown handling and education listing. Verify: tests cover overlap (5.0 years), imprecise, ongoing, below minimum and degree scenarios
-- [ ] 5.3 Send facts with their handles, add their passages to context ahead of packing, and add the v3 fact rules. Verify: `report.test.ts` shows facts are not citable and a below-minimum total cannot be strong
+- [x] 5.1 Add the active-approved-content read helper. Verify: a test shows only active indexed revisions of nondeleted sources return
+- [x] 5.2 `facts.ts`: term matching, period parsing, interval merging, unknown handling and education listing. Verify: tests cover overlap (5.0 years), imprecise, ongoing, below minimum and degree scenarios
+- [x] 5.3 Send facts with their handles, add their passages to context ahead of packing, and add the v3 fact rules. Verify: `report.test.ts` shows facts are not citable and a below-minimum total cannot be strong
 - [ ] 5.4 Run candidate F, compare with X and the ceiling, record. Verify: as 3.4
 
 ## 6. Candidate B: batched judging (D5, D6)

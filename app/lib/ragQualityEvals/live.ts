@@ -2,7 +2,7 @@ import { getExperienceRevisionExport, getExperienceSourceDetail, type Experience
 import type { StructuredExperienceExport } from "../experience/contracts";
 import { JD_FIT_MODEL } from "../jdFit/config";
 import { getJdFitModelClient, type JdFitModelClient } from "../jdFit/generation";
-import { searchApprovedExperienceEvidenceHybrid } from "../experience/approvedSearch";
+import { readActiveApprovedContent, searchApprovedExperienceEvidenceHybrid } from "../experience/approvedSearch";
 import type { JdFitSearch } from "../jdFit/retrieval";
 import { CEILING_CONTEXT_CHARACTERS, CEILING_EXPERIENCES_PER_REQUIREMENT, ceilingSearch, liveLibraryLister } from "./ceiling";
 import { RagEvalConfigurationError } from "./adapters";
@@ -204,6 +204,8 @@ export async function runLiveRagEval(input: RunLiveRagEvalInput): Promise<RagEva
         client: override.client ?? client ?? getJdFitModelClient(),
         search: override.search ?? search,
         readPassages: override.readPassages,
+        // Facts read only the seeded sources, like search, so the owner's own documents never enter a run.
+        readActiveContent: override.readActiveContent ?? (() => readActiveApprovedContent({ sourceIds })),
         labelLookup: override.labelLookup,
         now: override.now,
         model: override.model ?? jdFitModel,

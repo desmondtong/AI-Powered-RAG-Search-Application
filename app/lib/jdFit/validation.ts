@@ -81,12 +81,14 @@ export interface ValidatedAssessments {
 
 /**
  * Deterministically turns a parsed report into safe assessments: invalid citations are removed, positive claims
- * left without valid evidence become "missing", and no unsupported claim survives in rationale text.
+ * left without valid evidence become "missing", no unsupported claim survives in rationale text, and a years
+ * requirement whose computed total is below its minimum is never strong.
  */
 export function applySafeDowngrades(
   output: JdFitReportOutput,
   requirements: JdFitRequirement[],
   evidence: EvidenceRecord[],
+  options: { belowMinimum?: ReadonlySet<string> } = {},
 ): ValidatedAssessments {
   const byHandle = new Map(evidence.map((record) => [record.handle, record]));
   const firstByRequirement = new Map<string, ReportAssessment>();
@@ -137,6 +139,11 @@ export function applySafeDowngrades(
     if (fit === "missing" && handles.length > 0) {
       removedCitationCount += handles.length;
       handles = [];
+    }
+    // A computed years total below the JD's minimum caps the label at partial (design D4).
+    if (fit === "strong" && options.belowMinimum?.has(requirement.requirement_id)) {
+      fit = "partial";
+      downgraded = true;
     }
     if (downgraded) downgradedClaimCount += 1;
 

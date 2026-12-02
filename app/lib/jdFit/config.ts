@@ -25,4 +25,5 @@ export const JD_FIT_MATCH_THRESHOLD = -1;
 /** Hybrid search: vector and keyword candidates per side, fused with reciprocal rank fusion (design D2). */
 export const JD_FIT_RETRIEVAL_VERSION = "hybrid-rrf-v1";
 export const JD_FIT_SEARCH_DEPTH = 30;
+export const JD_FIT_FACTS_VERSION = "jd-fit-facts-v1";
 export const JD_FIT_MAX_RATIONALE_CHARACTERS = 1_200;

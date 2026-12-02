@@ -3,7 +3,10 @@ import { describe, it } from "node:test";
 import {
   searchApprovedExperienceEvidence,
   readApprovedExperiencePassages,
+  readActiveApprovedContent,
   searchApprovedExperienceEvidenceHybrid,
+  type ActiveApprovedContentClient,
+  type ActiveApprovedContentQuery,
   type ApprovedExperienceSearchClient,
 } from "./approvedSearch";
 
@@ -250,5 +253,77 @@ describe("approved experience passage read", () => {
     const client = new MockApprovedSearchClient();
     client.error = { message: "permission denied" };
     await assert.rejects(readApprovedExperiencePassages([{ revision_id: "r", logical_experience_id: "e" }], { client }), /permission denied/);
+  });
+});
+
+describe("active approved content read", () => {
+  type Row = Record<string, unknown>;
+  function tableClient(tables: Record<string, Row[]>) {
+    const calls: string[] = [];
+    const client: ActiveApprovedContentClient = {
+      from(table) {
+        return {
+          select(columns) {
+            calls.push(`${table}:${columns}`);
+            const filters: Array<(row: Row) => boolean> = [];
+            const query: ActiveApprovedContentQuery = {
+              is(column, value) {
+                filters.push((row) => (row[column] ?? null) === value);
+                return query;
+              },
+              in(column, values) {
+                filters.push((row) => values.includes(row[column] as string));
+                return query;
+              },
+              eq(column, value) {
+                filters.push((row) => row[column] === value);
+                return query;
+              },
+              then(resolve, reject) {
+                const data = (tables[table] ?? []).filter((row) => filters.every((filter) => filter(row)));
+                return Promise.resolve({ data, error: null }).then(resolve, reject);
+              },
+            };
+            return query;
+          },
+        };
+      },
+    };
+    return { client, calls };
+  }
+
+  const approved = { schema_version: "x" };
+  const tables = {
+    experience_sources: [
+      { id: "s1", active_revision_id: "r1", deleted_at: null },
+      { id: "s2", active_revision_id: "r2", deleted_at: "2026-11-01T00:00:00Z" },
+      { id: "s3", active_revision_id: "r3", deleted_at: null },
+      { id: "s4", active_revision_id: null, deleted_at: null },
+      { id: "s5", active_revision_id: "r5", deleted_at: null },
+    ],
+    experience_revisions: [
+      { id: "r1", source_id: "s1", status: "indexed", approved_content_hash: "h1", approved_json: approved },
+      { id: "r1-old", source_id: "s1", status: "indexed", approved_content_hash: "h0", approved_json: approved },
+      { id: "r2", source_id: "s2", status: "indexed", approved_content_hash: "h2", approved_json: approved },
+      { id: "r3", source_id: "s3", status: "publishing", approved_content_hash: "h3", approved_json: approved },
+      { id: "r5", source_id: "s5", status: "indexed", approved_content_hash: "h5", approved_json: approved },
+    ],
+  };
+
+  it("returns only the active indexed revision of each nondeleted source", async () => {
+    const { client, calls } = tableClient(tables);
+    const rows = await readActiveApprovedContent({ client });
+    assert.deepEqual(rows.map((row) => [row.source_id, row.revision_id, row.approved_content_hash]), [
+      ["s1", "r1", "h1"],
+      ["s5", "r5", "h5"],
+    ]);
+    assert.deepEqual(calls, ["experience_sources:id, active_revision_id", "experience_revisions:id, source_id, approved_content_hash, approved_json"]);
+  });
+
+  it("limits the read to the given sources and reads nothing for an empty selection", async () => {
+    const { client, calls } = tableClient(tables);
+    assert.deepEqual((await readActiveApprovedContent({ client, sourceIds: ["s5"] })).map((row) => row.source_id), ["s5"]);
+    assert.deepEqual(await readActiveApprovedContent({ client, sourceIds: [] }), []);
+    assert.equal(calls.length, 2);
   });
 });

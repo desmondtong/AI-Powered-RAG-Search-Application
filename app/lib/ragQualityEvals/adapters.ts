@@ -1,7 +1,7 @@
 import type { ApprovedExperienceSearchResult } from "../experience/approvedSearch";
 import type { StructuredExperienceExport } from "../experience/contracts";
 import type { JdFitModelClient, JdFitModelResponse } from "../jdFit/generation";
-import type { JdFitLabelLookup, JdFitPassageRead, JdFitSearch } from "../jdFit/retrieval";
+import type { JdFitActiveContentRead, JdFitLabelLookup, JdFitPassageRead, JdFitSearch } from "../jdFit/retrieval";
 import { jsonResponse, makeHit, passageReadFrom, scriptedSearch } from "../jdFit/testFixtures";
 import { resolvePassageAnchor } from "./anchors";
 import type { FixtureCorpus, RecordedSearchCall } from "./types";
@@ -146,6 +146,8 @@ export interface OfflineFixtureDependencies {
   search: JdFitSearch;
   /** Experience passage read over the fixture's named passages, so expansion never reaches Supabase. */
   readPassages: JdFitPassageRead;
+  /** Approved records for computed facts: the fixture's active revision only. */
+  readActiveContent: JdFitActiveContentRead;
   labelLookup: JdFitLabelLookup;
   now: () => number;
   model: string;
@@ -185,6 +187,14 @@ export function createOfflineDependencies(
     client: new FixtureScriptedModelClient(corpus.fixture.offline),
     search: scriptedSearch(resultsByQuery).search,
     readPassages: passageReadFrom(offlineFixtureLibrary(corpus, activeExport)),
+    readActiveContent: async () => [
+      {
+        source_id: corpus.active.source_id,
+        revision_id: corpus.active.revision_id,
+        approved_content_hash: corpus.active.approved_content_hash,
+        approved_json: structuredClone(activeExport.revision),
+      },
+    ],
     labelLookup: offlineLabelLookup(retainedExports),
     now: () => OFFLINE_CLOCK_MS,
     model: OFFLINE_MODEL,

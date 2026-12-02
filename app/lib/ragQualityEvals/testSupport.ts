@@ -9,7 +9,7 @@ import {
 } from "../experience/approvedSearch";
 import type { StructuredExperienceExport } from "../experience/contracts";
 import type { JdFitLabelLookup, JdFitPassageRead, JdFitSearch } from "../jdFit/retrieval";
-import { FixtureScriptedModelClient, offlineFixtureLibrary, offlineHitForPassage, offlineLabelLookup } from "./adapters";
+import { FixtureScriptedModelClient, createOfflineDependencies, offlineFixtureLibrary, offlineHitForPassage, offlineLabelLookup } from "./adapters";
 import { buildOfflineCorpusIndex } from "./corpusIndex";
 import { newManifest, type CorpusManifest } from "./manifest";
 import { synthesizeOfflineCorpusEntry } from "./offlineExport";
@@ -328,7 +328,8 @@ export function scriptedLiveDependencies(fixtures: RagEvalFixture[], labelClient
           },
         },
       });
-    return { client: new FixtureScriptedModelClient(corpus.fixture.offline), search, readPassages, labelLookup };
+    const readActiveContent = createOfflineDependencies(offlineCorpus, activeExport).readActiveContent;
+    return { client: new FixtureScriptedModelClient(corpus.fixture.offline), search, readPassages, readActiveContent, labelLookup };
   };
   return { dependenciesFor, rpcCalls };
 }

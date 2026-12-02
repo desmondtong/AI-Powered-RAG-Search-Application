@@ -3,7 +3,7 @@ import { canonicalStringify } from "../experience/contracts";
 import { JdFitError } from "../jdFit/contracts";
 import { evaluateJobDescription, type JdFitPipelineObservation } from "../jdFit/evaluate";
 import type { JdFitModelClient } from "../jdFit/generation";
-import type { JdFitLabelLookup, JdFitPassageRead, JdFitSearch } from "../jdFit/retrieval";
+import type { JdFitActiveContentRead, JdFitLabelLookup, JdFitPassageRead, JdFitSearch } from "../jdFit/retrieval";
 import { OFFLINE_CLOCK_MS, RagEvalConfigurationError, countingModelClient, createOfflineDependencies, recordingSearch } from "./adapters";
 import { identityKey } from "./anchors";
 import { corpusInputsFromIndex, transcribingModelClient, type RawFixtureRecord, type RawModelCall, type RawRun } from "./artifacts";
@@ -30,6 +30,8 @@ export interface FixtureRunDependencies {
   readPassages?: JdFitPassageRead;
   /** Experiences kept per requirement; the ceiling run lifts it so every experience reaches the judge. */
   experiencesPerRequirement?: number;
+  /** Approved records for computed facts. Offline runs must inject one; live runs scope it to the seeded sources. */
+  readActiveContent?: JdFitActiveContentRead;
 }
 
 /** Depth at which each production search is repeated to rank expected anchors (design D7). */
@@ -70,6 +72,7 @@ async function probeSourceSelection(corpus: FixtureCorpus, dependencies: Fixture
         client: counter.client,
         search: recorder.search,
         readPassages: dependencies.readPassages,
+        readActiveContent: dependencies.readActiveContent,
         labelLookup: dependencies.labelLookup,
         now: dependencies.now,
         model: dependencies.model,
@@ -112,6 +115,7 @@ export async function observeFixture(corpus: FixtureCorpus, dependencies: Fixtur
         client: dependencies.client,
         search: recorder.search,
         readPassages: dependencies.readPassages,
+        readActiveContent: dependencies.readActiveContent,
         labelLookup: dependencies.labelLookup,
         now: dependencies.now,
         model: dependencies.model,
@@ -159,9 +163,9 @@ export async function runRagEval(input: RunRagEvalInput): Promise<RagEvalReport>
     const dependencies = supplied.client
       ? { ...supplied, client: transcribingModelClient(recordingModelClient(supplied.client, recorder), modelCalls) }
       : supplied;
-    if (input.mode === "offline" && (!dependencies.client || !dependencies.search || !dependencies.labelLookup || !dependencies.readPassages)) {
+    if (input.mode === "offline" && (!dependencies.client || !dependencies.search || !dependencies.labelLookup || !dependencies.readPassages || !dependencies.readActiveContent)) {
       throw new RagEvalConfigurationError(
-        `${corpus.fixture.fixture_id}: deterministic evaluation requires an injected model client, search, passage read and label lookup; it never falls back to live services.`,
+        `${corpus.fixture.fixture_id}: deterministic evaluation requires an injected model client, search, passage read, approved-record read and label lookup; it never falls back to live services.`,
       );
     }
     const observation =

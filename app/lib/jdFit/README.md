@@ -5,8 +5,8 @@ JD-fit turns a pasted job description into a categorical, cited fit report again
 ## Pipeline
 
 1. **Request.** `POST /api/jd-fit` accepts `{ "jdText": string }` only. Any other field, including `sourceIds`, is rejected with `unsupported-request-field`. Requests from another origin are rejected before any work.
-2. **Requirements.** A dedicated Gemini call extracts distinct requirements (`requirements.ts`). The JD is passed as one JSON string between delimiter lines and treated as data, never as instructions.
-3. **Retrieval.** Each requirement's retrieval query goes to `searchApprovedExperienceEvidence()` without a source list, so every eligible active indexed experience source is searched (`retrieval.ts`). Lookups run at most four at a time.
+2. **Requirements.** A dedicated Gemini call extracts distinct requirements (`requirements.ts`). The JD is passed as one JSON string between delimiter lines and treated as data, never as instructions. Each requirement carries a `category` (technical skill, responsibility, years of experience, education or soft skill), up to five `key_terms` (exact tool, platform, method or credential names as the JD writes them) and, for years-of-experience requirements, `years` (`term` and `minimum`). Validation trims and dedupes key terms, drops any the JD does not contain, and drops `years` on other categories instead of failing.
+3. **Retrieval.** Each requirement goes to `searchApprovedExperienceEvidenceHybrid()` without a source list, so every eligible active indexed experience source is searched (`retrieval.ts`). The vector side ranks the retrieval query's embedding; the keyword side matches each key term as a phrase over the embedded text (unstemmed `simple` configuration, so tool names stay intact); the top 30 of each side are fused with reciprocal rank fusion, `1 / (60 + rank)` summed over the sides, and the best 8 are kept. A requirement with no key terms is ranked by vectors only. Lookups run at most four at a time.
 4. **Context.** Hits are deduplicated and fitted into the character budget round-robin by rank, so each requirement keeps its best hits first (`context.ts`). Each kept passage gets a handle such as `E1`.
 5. **Labels and report.** Kept passages are labelled with their experience title, type and evidence kinds from approved content (see Citation Semantics). A second Gemini call labels each requirement and cites handles (`report.ts`). With the v2 report prompt it also receives each passage's approved context: experience title, type, organization, period, evidence kinds, attribution and activity status, read from the cited revision and sent as null when unknown. The prompt tells the model that context describes a passage but is not evidence, that team-only or planned/ongoing-only passages cannot alone justify `strong`, and that goal and scope passages are weaker than contributions and outcomes. If no approved evidence exists at all, no report call is made and every requirement is `missing`.
 6. **Validation.** Citations are checked deterministically (`validation.ts`). A completed but invalid report gets one repair attempt; anything still unsupported is downgraded.
@@ -66,7 +66,8 @@ While the request runs, "Evaluate fit" is busy and a skeleton in the report's la
 | Overall deadline | `JD_FIT_DEADLINE_MS` | 120,000 ms |
 | Output tokens per generation | `JD_FIT_MAX_OUTPUT_TOKENS` | 16,384 |
 | Retrieval concurrency | fixed | 4 |
-| Prompt versions | fixed | `jd-fit-requirements-v1`, `jd-fit-report-v2` |
+| Search depth per side | fixed | 30 (hybrid search, retrieval version `hybrid-rrf-v1`) |
+| Prompt versions | fixed | `jd-fit-requirements-v2`, `jd-fit-report-v2` |
 | Validation version | fixed | `jd-fit-validation-v1` |
 
 ## API Contract
@@ -85,8 +86,8 @@ Successful response (HTTP 200):
 {
   "status": "evaluated",
   "requirements": [
-    { "requirement_id": "R1", "text": "TypeScript REST APIs", "importance": "required", "retrieval_query": "built TypeScript REST APIs" },
-    { "requirement_id": "R2", "text": "Kubernetes", "importance": "preferred", "retrieval_query": "Kubernetes operations" }
+    { "requirement_id": "R1", "text": "TypeScript REST APIs", "importance": "required", "retrieval_query": "built TypeScript REST APIs", "category": "technical-skill", "key_terms": ["TypeScript"], "years": null },
+    { "requirement_id": "R2", "text": "Kubernetes", "importance": "preferred", "retrieval_query": "Kubernetes operations", "category": "technical-skill", "key_terms": ["Kubernetes"], "years": null }
   ],
   "assessments": [
     {
@@ -118,13 +119,16 @@ Successful response (HTTP 200):
   "gaps": [{ "requirement_id": "R2", "text": "Kubernetes", "importance": "preferred", "fit": "missing" }],
   "diagnostics": {
     "model": "gemini-flash-lite-latest",
-    "requirement_prompt_version": "jd-fit-requirements-v1",
+    "requirement_prompt_version": "jd-fit-requirements-v2",
     "report_prompt_version": "jd-fit-report-v2",
     "validation_version": "jd-fit-validation-v1",
     "deadline_ms": 120000,
     "max_output_tokens": 16384,
     "requirement_count": 2,
     "retrieval": {
+      "version": "hybrid-rrf-v1",
+      "search_depth": 30,
+      "key_term_count": 2,
       "match_count": 8,
       "match_threshold": -1,
       "concurrency": 4,

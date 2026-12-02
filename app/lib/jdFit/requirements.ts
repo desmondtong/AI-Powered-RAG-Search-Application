@@ -5,7 +5,14 @@ import {
   JD_FIT_MODEL,
   JD_FIT_REQUIREMENT_PROMPT_VERSION,
 } from "./config";
-import { JdFitError, JdRequirementExtractionOutputSchema, type JdFitRequirement } from "./contracts";
+import {
+  JD_FIT_MAX_KEY_TERMS,
+  JD_FIT_REQUIREMENT_CATEGORIES,
+  JdFitError,
+  JdRequirementExtractionOutputSchema,
+  type JdFitRequirement,
+  type JdRequirementExtractionOutput,
+} from "./contracts";
 import {
   generateWithOneRepair,
   inertJson,
@@ -27,11 +34,19 @@ export const JD_REQUIREMENT_RESPONSE_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["text", "importance", "retrieval_query"],
+        required: ["text", "importance", "retrieval_query", "category", "key_terms", "years"],
         properties: {
           text: { type: "string" },
           importance: { type: "string", enum: ["required", "preferred"] },
           retrieval_query: { type: "string" },
+          category: { type: "string", enum: [...JD_FIT_REQUIREMENT_CATEGORIES] },
+          key_terms: { type: "array", items: { type: "string" } },
+          years: {
+            type: ["object", "null"],
+            additionalProperties: false,
+            required: ["term", "minimum"],
+            properties: { term: { type: "string" }, minimum: { type: "number" } },
+          },
         },
       },
     },
@@ -69,6 +84,9 @@ export function buildRequirementPrompt(jdText: string, repair?: JdFitRepairConte
     "- List each distinct skill, experience, qualification, or responsibility the role asks for. Merge duplicates. Do not invent requirements the text does not state.",
     '- importance is "preferred" when the text marks the item as preferred, nice to have, a bonus, or a plus; otherwise "required".',
     "- retrieval_query is a short search phrase, under 15 words, describing evidence of the requirement in a candidate's past work.",
+    '- category is one of: "technical-skill" (a tool, language, platform or method), "responsibility" (work the role does), "years-of-experience" (a minimum number of years with something), "education" (a degree, certificate or course), "soft-skill" (communication, leadership and similar).',
+    `- key_terms lists up to ${JD_FIT_MAX_KEY_TERMS} exact tool, platform, method or credential names as written in the job description, for example "Apache Airflow", "dbt", "AWS", "PMP". Copy them verbatim. Leave it empty when the requirement names none; never add generic words such as "experience" or "skills".`,
+    '- years is set only for "years-of-experience": term is what the years are counted with, as written (for example "Python" or "backend development"), and minimum is the stated minimum number of years (5 for "5+ years"). Otherwise years is null.',
     "- Return JSON only, matching the response schema. Do not include scores.",
     "",
     "BEGIN_JOB_DESCRIPTION_JSON",
@@ -135,7 +153,37 @@ export async function extractJdRequirements(input: ExtractJdRequirementsInput): 
       text: requirement.text.replace(/\s+/g, " "),
       importance: requirement.importance,
       retrieval_query: requirement.retrieval_query.replace(/\s+/g, " "),
+      ...typedFields(requirement, input.jdText),
     })),
     repairAttempted,
   };
+}
+
+function collapse(text: string) {
+  return text.replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Cleans the typed fields instead of failing on them: key terms are trimmed, deduped case-insensitively, kept only
+ * when the JD contains them, and capped; years are kept only on years-of-experience requirements whose term the JD
+ * contains. Key terms and years therefore come only from the JD text.
+ */
+export function typedFields(requirement: JdRequirementExtractionOutput["requirements"][number], jdText: string) {
+  const jd = collapse(jdText).toLowerCase();
+  const seen = new Set<string>();
+  const keyTerms: string[] = [];
+  for (const raw of requirement.key_terms) {
+    const term = collapse(raw);
+    const key = term.toLowerCase();
+    if (!term || seen.has(key) || !jd.includes(key)) continue;
+    seen.add(key);
+    keyTerms.push(term);
+    if (keyTerms.length === JD_FIT_MAX_KEY_TERMS) break;
+  }
+  const yearsTerm = requirement.years ? collapse(requirement.years.term) : "";
+  const years =
+    requirement.category === "years-of-experience" && requirement.years && yearsTerm && jd.includes(yearsTerm.toLowerCase())
+      ? { term: yearsTerm, minimum: requirement.years.minimum }
+      : null;
+  return { category: requirement.category, key_terms: keyTerms, years };
 }

@@ -2,6 +2,8 @@ import {
   JD_FIT_CONTEXT_CHARACTERS,
   JD_FIT_DEADLINE_MS,
   JD_FIT_MATCHES_PER_REQUIREMENT,
+  JD_FIT_RETRIEVAL_VERSION,
+  JD_FIT_SEARCH_DEPTH,
   JD_FIT_MATCH_THRESHOLD,
   JD_FIT_MAX_OUTPUT_TOKENS,
   JD_FIT_MAX_REQUIREMENTS,
@@ -135,6 +137,9 @@ export async function evaluateJobDescription(
       max_output_tokens: maxOutputTokens,
       requirement_count: requirements.length,
       retrieval: {
+        version: JD_FIT_RETRIEVAL_VERSION,
+        search_depth: JD_FIT_SEARCH_DEPTH,
+        key_term_count: requirements.reduce((sum, requirement) => sum + requirement.key_terms.length, 0),
         match_count: JD_FIT_MATCHES_PER_REQUIREMENT,
         match_threshold: JD_FIT_MATCH_THRESHOLD,
         concurrency: JD_FIT_RETRIEVAL_CONCURRENCY,

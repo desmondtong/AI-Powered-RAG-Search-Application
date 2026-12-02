@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import {
   readApprovedRevisionContent,
-  searchApprovedExperienceEvidence,
+  searchApprovedExperienceEvidenceHybrid,
   type ApprovedRevisionContentClient,
 } from "../experience/approvedSearch";
 import { JD_FIT_MAX_OUTPUT_TOKENS } from "./config";
@@ -111,9 +111,9 @@ describe("JD-fit isolation", () => {
       },
     };
     const search: JdFitSearch = (query, options) =>
-      searchApprovedExperienceEvidence(query, { ...options, client, embed: async () => Array.from({ length: 1536 }, () => 0.01) });
+      searchApprovedExperienceEvidenceHybrid(query, { matchCount: options.matchCount, keyTerms: options.keyTerms, candidateDepth: options.searchDepth, client, embed: async () => Array.from({ length: 1536 }, () => 0.01) });
     const model = new ScriptedModelClient({
-      requirements: [jsonResponse({ requirements: [{ text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API" }] })],
+      requirements: [jsonResponse({ requirements: [{ text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API", category: "technical-skill", key_terms: [], years: null }] })],
       report: [jsonResponse({ assessments: [{ requirement_id: "R1", fit: "strong", rationale: "E1 shows it.", evidence_handles: ["E1"] }] })],
     });
 
@@ -144,7 +144,7 @@ describe("JD-fit isolation", () => {
 
     const report = await evaluateJobDescription({ jdText: "Backend engineer" }, { client: model, search, labelLookup });
     assert.equal(report.status, "evaluated");
-    assert.deepEqual(rpcCalls, ["match_approved_experience_chunks"]);
+    assert.deepEqual(rpcCalls, ["match_approved_experience_chunks_hybrid"]);
     assert.deepEqual(tableCalls, [
       "from:experience_revisions",
       "select:id, source_id, approved_json",

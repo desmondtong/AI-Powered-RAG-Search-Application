@@ -2,7 +2,7 @@ import { getExperienceRevisionExport, getExperienceSourceDetail, type Experience
 import type { StructuredExperienceExport } from "../experience/contracts";
 import { JD_FIT_MODEL } from "../jdFit/config";
 import { getJdFitModelClient, type JdFitModelClient } from "../jdFit/generation";
-import { searchApprovedExperienceEvidence } from "../experience/approvedSearch";
+import { searchApprovedExperienceEvidenceHybrid } from "../experience/approvedSearch";
 import type { JdFitSearch } from "../jdFit/retrieval";
 import { CEILING_CONTEXT_CHARACTERS, ceilingSearch, liveLibraryLister } from "./ceiling";
 import { RagEvalConfigurationError } from "./adapters";
@@ -154,7 +154,13 @@ export interface RunLiveRagEvalInput {
  * enter a run, its scores or its raw outputs.
  */
 export function seededSourceSearch(sourceIds: readonly string[]): JdFitSearch {
-  return (query, options) => searchApprovedExperienceEvidence(query, { ...options, sourceIds: [...sourceIds] });
+  return (query, options) =>
+    searchApprovedExperienceEvidenceHybrid(query, {
+      matchCount: options.matchCount,
+      keyTerms: options.keyTerms,
+      candidateDepth: options.searchDepth,
+      sourceIds: [...sourceIds],
+    });
 }
 
 /** Every model this run depends on: JD-fit's, and the parse model recorded on each seeded revision. */

@@ -137,6 +137,91 @@ export async function searchApprovedExperienceEvidence(
   return ((Array.isArray(data) ? data : []) as ApprovedExperienceSearchRow[]).map(mapApprovedSearchRow);
 }
 
+export interface ApprovedExperienceHybridSearchOptions {
+  /** Exact terms matched as phrases on the keyword side; empty means vector ranking only. */
+  keyTerms?: string[];
+  /** Results returned after fusion. */
+  matchCount?: number;
+  /** Candidates taken from each side before fusion. */
+  candidateDepth?: number;
+  sourceIds?: string[];
+  client?: ApprovedExperienceSearchClient;
+  embed?: (input: string, taskType: "RETRIEVAL_QUERY") => Promise<number[]>;
+}
+
+export interface ApprovedExperienceHybridSearchResult extends ApprovedExperienceSearchResult {
+  /** Rank on the vector side, or null when the passage came only from keywords. */
+  vector_rank: number | null;
+  /** Rank on the keyword side, or null when no key term matched. */
+  keyword_rank: number | null;
+  /** Reciprocal rank fusion score: the sum of 1 / (60 + rank) over the sides that ranked the passage. */
+  fused_score: number;
+}
+
+const MAX_HYBRID_KEY_TERMS = 10;
+
+function normalizeKeyTerms(keyTerms: string[] | undefined) {
+  const seen = new Set<string>();
+  const terms: string[] = [];
+  for (const raw of keyTerms ?? []) {
+    if (typeof raw !== "string") throw new Error("keyTerms must contain only text.");
+    const term = raw.replace(/\s+/g, " ").trim();
+    if (!term || seen.has(term.toLowerCase())) continue;
+    seen.add(term.toLowerCase());
+    terms.push(term);
+  }
+  if (terms.length > MAX_HYBRID_KEY_TERMS) throw new Error(`keyTerms must hold at most ${MAX_HYBRID_KEY_TERMS} terms.`);
+  return terms;
+}
+
+function nullableRank(value: unknown) {
+  return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : null;
+}
+
+/**
+ * Hybrid approved search (design D2): the vector side ranks the query embedding, the keyword side matches each key
+ * term as a phrase over the embedded text, and the two rankings are fused with reciprocal rank fusion. Eligibility is
+ * the same as `searchApprovedExperienceEvidence`: active indexed revisions of nondeleted sources only.
+ */
+export async function searchApprovedExperienceEvidenceHybrid(
+  query: string,
+  options: ApprovedExperienceHybridSearchOptions = {},
+): Promise<ApprovedExperienceHybridSearchResult[]> {
+  requireText(query, "query");
+  const matchCount = normalizeMatchCount(options.matchCount);
+  const candidateDepth = normalizeMatchCount(options.candidateDepth ?? 30);
+  const keyTerms = normalizeKeyTerms(options.keyTerms);
+  const sourceIds = normalizeSourceIds(options.sourceIds);
+  if (sourceIds && sourceIds.length === 0) {
+    return [];
+  }
+
+  const embed = options.embed ?? createEmbedding;
+  const embedding = await embed(query.trim(), "RETRIEVAL_QUERY");
+  if (!Array.isArray(embedding) || embedding.length !== 1536 || !embedding.every((value) => Number.isFinite(value))) {
+    throw new Error("Query embedding must be a finite 1536-dimensional vector.");
+  }
+
+  const client = options.client ?? getSupabaseAdminClient();
+  const { data, error } = await client.rpc("match_approved_experience_chunks_hybrid", {
+    query_embedding: JSON.stringify(embedding),
+    key_terms: keyTerms,
+    match_count: matchCount,
+    source_ids: sourceIds,
+    candidate_depth: candidateDepth,
+  });
+  if (error) {
+    throw new Error(`Failed to search approved experience evidence: ${error.message ?? error.code ?? "unknown error"}`);
+  }
+
+  return ((Array.isArray(data) ? data : []) as Array<ApprovedExperienceSearchRow & Record<string, unknown>>).map((row) => ({
+    ...mapApprovedSearchRow(row),
+    vector_rank: nullableRank(row.vector_rank),
+    keyword_rank: nullableRank(row.keyword_rank),
+    fused_score: Number(row.fused_score),
+  }));
+}
+
 export interface ApprovedRevisionContentRow {
   id: string;
   source_id: string;

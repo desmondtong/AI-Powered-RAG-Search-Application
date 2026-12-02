@@ -1,10 +1,15 @@
 import {
   readApprovedRevisionContent,
-  searchApprovedExperienceEvidence,
+  searchApprovedExperienceEvidenceHybrid,
   type ApprovedExperienceSearchResult,
   type ApprovedRevisionContentRow,
 } from "../experience/approvedSearch";
-import { JD_FIT_MATCHES_PER_REQUIREMENT, JD_FIT_MATCH_THRESHOLD, JD_FIT_RETRIEVAL_CONCURRENCY } from "./config";
+import {
+  JD_FIT_MATCHES_PER_REQUIREMENT,
+  JD_FIT_MATCH_THRESHOLD,
+  JD_FIT_RETRIEVAL_CONCURRENCY,
+  JD_FIT_SEARCH_DEPTH,
+} from "./config";
 import { attachCitationLabels, type EvidenceRecord } from "./context";
 import { JdFitError, type JdFitRequirement } from "./contracts";
 import type { JdFitDeadline } from "./generation";
@@ -13,13 +18,17 @@ import type { JdFitDeadline } from "./generation";
 export interface JdFitSearchOptions {
   matchCount: number;
   matchThreshold: number;
+  /** The requirement's key terms for the keyword side of hybrid search; empty means vector ranking only. */
+  keyTerms: string[];
+  /** Candidates per side before fusion. */
+  searchDepth: number;
 }
 
 export type JdFitSearch = (query: string, options: JdFitSearchOptions) => Promise<ApprovedExperienceSearchResult[]>;
 
-/** Calls the ingestion-owned approved-search helper unchanged, without `sourceIds`. */
+/** Calls the ingestion-owned hybrid approved-search helper unchanged, without `sourceIds`. */
 export const approvedEvidenceSearch: JdFitSearch = (query, options) =>
-  searchApprovedExperienceEvidence(query, { matchCount: options.matchCount, matchThreshold: options.matchThreshold });
+  searchApprovedExperienceEvidenceHybrid(query, { matchCount: options.matchCount, keyTerms: options.keyTerms, candidateDepth: options.searchDepth });
 
 export interface RequirementEvidence {
   requirement_id: string;
@@ -32,6 +41,7 @@ export interface RetrieveRequirementEvidenceInput {
   search?: JdFitSearch;
   matchCount?: number;
   matchThreshold?: number;
+  searchDepth?: number;
   concurrency?: number;
 }
 
@@ -52,14 +62,15 @@ export async function mapWithConcurrency<T, R>(items: T[], limit: number, worker
 /** One approved-search lookup per requirement, at most `concurrency` at a time, within the overall deadline. */
 export async function retrieveRequirementEvidence(input: RetrieveRequirementEvidenceInput): Promise<RequirementEvidence[]> {
   const search = input.search ?? approvedEvidenceSearch;
-  const options: JdFitSearchOptions = {
+  const options = {
     matchCount: input.matchCount ?? JD_FIT_MATCHES_PER_REQUIREMENT,
     matchThreshold: input.matchThreshold ?? JD_FIT_MATCH_THRESHOLD,
+    searchDepth: input.searchDepth ?? JD_FIT_SEARCH_DEPTH,
   };
 
   return mapWithConcurrency(input.requirements, input.concurrency ?? JD_FIT_RETRIEVAL_CONCURRENCY, async (requirement) => {
     try {
-      const hits = await input.deadline.race(search(requirement.retrieval_query, { ...options }), "retrieval");
+      const hits = await input.deadline.race(search(requirement.retrieval_query, { ...options, keyTerms: [...requirement.key_terms] }), "retrieval");
       return { requirement_id: requirement.requirement_id, hits };
     } catch (error) {
       if (error instanceof JdFitError) {

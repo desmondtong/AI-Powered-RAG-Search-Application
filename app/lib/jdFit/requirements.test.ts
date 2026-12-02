@@ -10,13 +10,13 @@ const NORMAL_JD = "Senior Backend Engineer. Required: 5+ years TypeScript, REST 
 
 function requirementsOutput(count = 3) {
   const base = [
-    { text: "5+ years of TypeScript", importance: "required", retrieval_query: "TypeScript backend development" },
-    { text: "REST API design", importance: "required", retrieval_query: "designed REST APIs" },
-    { text: "Kubernetes", importance: "preferred", retrieval_query: "Kubernetes deployment operations" },
+    { text: "5+ years of TypeScript", importance: "required", retrieval_query: "TypeScript backend development", category: "technical-skill", key_terms: [], years: null },
+    { text: "REST API design", importance: "required", retrieval_query: "designed REST APIs", category: "technical-skill", key_terms: [], years: null },
+    { text: "Kubernetes", importance: "preferred", retrieval_query: "Kubernetes deployment operations", category: "technical-skill", key_terms: [], years: null },
   ];
   const items = [...base];
   for (let i = base.length; i < count; i += 1) {
-    items.push({ text: `Skill ${i}`, importance: "required", retrieval_query: `skill ${i}` });
+    items.push({ text: `Skill ${i}`, importance: "required", retrieval_query: `skill ${i}`, category: "technical-skill", key_terms: [], years: null });
   }
   return { requirements: items.slice(0, count) };
 }
@@ -36,7 +36,7 @@ describe("JD requirement extraction", () => {
         jsonResponse({
           requirements: [
             ...requirementsOutput().requirements,
-            { text: "  REST   API design ", importance: "required", retrieval_query: "dup" },
+            { text: "  REST   API design ", importance: "required", retrieval_query: "dup", category: "technical-skill", key_terms: [], years: null },
           ],
         }),
       ],
@@ -108,5 +108,90 @@ describe("JD requirement extraction", () => {
   it("reports a JD with no requirements", async () => {
     const client = new ScriptedModelClient({ requirements: [jsonResponse({ requirements: [] })] });
     await assert.rejects(extractJdRequirements({ jdText: NORMAL_JD, client, deadline: deadline() }), isCode("no-requirements"));
+  });
+});
+
+describe("JD typed requirement extraction (v2)", () => {
+  async function extractOne(jdText: string, item: Record<string, unknown>) {
+    const client = new ScriptedModelClient({ requirements: [jsonResponse({ requirements: [item] })] });
+    return (await extractJdRequirements({ jdText, client, deadline: deadline() })).requirements[0];
+  }
+
+  it("keeps key terms for a tool requirement", async () => {
+    const requirement = await extractOne("Required: experience orchestrating pipelines with Apache Airflow and dbt.", {
+      text: "Orchestrate pipelines with Apache Airflow and dbt",
+      importance: "required",
+      retrieval_query: "orchestrated data pipelines",
+      category: "technical-skill",
+      key_terms: ["Apache Airflow", "dbt"],
+      years: null,
+    });
+    assert.equal(requirement.category, "technical-skill");
+    assert.deepEqual(requirement.key_terms, ["Apache Airflow", "dbt"]);
+    assert.equal(requirement.years, null);
+  });
+
+  it("keeps the term and minimum for a years requirement", async () => {
+    const requirement = await extractOne("Required: 5+ years of Python.", {
+      text: "5+ years of Python",
+      importance: "required",
+      retrieval_query: "Python development",
+      category: "years-of-experience",
+      key_terms: ["Python"],
+      years: { term: "Python", minimum: 5 },
+    });
+    assert.equal(requirement.category, "years-of-experience");
+    assert.deepEqual(requirement.years, { term: "Python", minimum: 5 });
+  });
+
+  it("leaves key terms and years empty when the requirement names no exact term", async () => {
+    const requirement = await extractOne("Required: strong stakeholder communication.", {
+      text: "Strong stakeholder communication",
+      importance: "required",
+      retrieval_query: "communicated with stakeholders",
+      category: "soft-skill",
+      key_terms: [],
+      years: null,
+    });
+    assert.deepEqual([requirement.category, requirement.key_terms, requirement.years], ["soft-skill", [], null]);
+  });
+
+  it("trims and dedupes key terms, drops terms the JD does not contain, and caps them at five", async () => {
+    const requirement = await extractOne("Required: Kafka, Kafka Streams, Flink, Spark, Beam and Storm for stream processing.", {
+      text: "Stream processing",
+      importance: "required",
+      retrieval_query: "built stream processing jobs",
+      category: "technical-skill",
+      key_terms: ["  Kafka ", "kafka", "Kafka   Streams", "Pulsar", "", "Flink", "Spark", "Beam", "Storm"],
+      years: null,
+    });
+    assert.deepEqual(requirement.key_terms, ["Kafka", "Kafka Streams", "Flink", "Spark", "Beam"]);
+  });
+
+  it("drops years on another category or for a term the JD does not contain, instead of failing", async () => {
+    const offCategory = await extractOne("Required: 5+ years of Python.", {
+      text: "Python",
+      importance: "required",
+      retrieval_query: "Python",
+      category: "technical-skill",
+      key_terms: ["Python"],
+      years: { term: "Python", minimum: 5 },
+    });
+    assert.equal(offCategory.years, null);
+    const invented = await extractOne("Required: 5+ years of Python.", {
+      text: "5+ years of Python",
+      importance: "required",
+      retrieval_query: "Python",
+      category: "years-of-experience",
+      key_terms: [],
+      years: { term: "Golang", minimum: 5 },
+    });
+    assert.equal(invented.years, null);
+  });
+
+  it("asks for typed fields in the prompt and response schema", () => {
+    const prompt = buildRequirementPrompt("Required: dbt.");
+    assert.match(prompt, /key_terms lists up to 5 exact tool/);
+    assert.match(prompt, /years is set only for "years-of-experience"/);
   });
 });

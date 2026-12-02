@@ -193,6 +193,26 @@ Error details only include safe fields such as `stage`, `length`, `max`, `count`
 
 ## Implementation Notes
 
+### Retrieval decision (`improve-approved-evidence-retrieval`), 2026-12-02
+
+Candidates were built cumulatively and each run live three times (`eval:rag:live --repeat 3 --decision`) on 13 synthetic fixtures, with a whole-library ceiling run on the same commit. Runs and comparisons are in `docs/evals/` (see its README).
+
+| Step | Kept | Label agreement (median, range) | Notes |
+| --- | --- | --- | --- |
+| Baseline (`6c70e4e`) | — | 1 (0.97–1) | Vector search, 8 matches, 16,000 characters, report v2; distractor precision 0.64. Already equal to its ceiling, so the fixtures could not show label gains. |
+| H: typed requirements, hybrid search | yes | 0.97 | One scale-b requirement judged missing with its anchor at rank 1, a judge-side miss. |
+| X: experience grouping and expansion, report v3 | yes | 0.97 (0.91–0.97) | The judge lowered labels because other candidate experiences showed different tools. |
+| F: computed years and education facts | yes | 1 (0.94–1) | Every anchor reaches the judge; citation validity 1, unsupported claims 0. |
+| B: batches of 10, diagnostics | yes, with the B2 fix | 0.94 (0.94–0.97) | Same judge inputs as F gave different labels; the requirement payload framed every passage of a chosen experience as a candidate. |
+| B2: matched passages only, shared-pool rule (`96648e0`) | yes, shipped | 0.97 (0.97–1) | strong-match 1 in every repeat; one miss each in partial-match and years. |
+
+- **Gap to the ceiling:** the final ceiling (`96648e0`) scores 1 on every fixture and repeat; B2 is 0.03 below, inside the 0.05 rule, so the change is done.
+- **Against the baseline:** label agreement 1 → 0.97 median (the comparison marks it unchanged), retrieval recall and `recall_at_8` 0.97 → 1, `reached_judge` 1, citation validity 1 and unsupported claims 0 throughout.
+- **Trade-off:** distractor precision falls from 0.64 to 0.53 because 30 hits per requirement are kept instead of 8, and whole experiences are expanded. Distractors reach the judge more often; the shared-pool rule and the matched-handle list are what keep them from lowering labels.
+- **Judge variance:** with identical inputs, the judge labelled PostgreSQL partial in one run and missing in another, so single-repeat differences of one requirement are within noise.
+- **Open:** a synonym list and the batch size (10) and experiences per requirement (3) were not tuned; the remaining misses are judge-side, with every anchor reaching the judge.
+
+
 ### Precondition check (task 1.1), 2026-11-13
 
 - `add-structured-project-ingestion` is archived at `openspec/changes/archive/2026-11-13-add-structured-project-ingestion/`.

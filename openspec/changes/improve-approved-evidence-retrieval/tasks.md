@@ -40,13 +40,13 @@
 
 - [x] 6.1 Split requirements into batches of `JD_FIT_REQUIREMENTS_PER_BATCH`, run 3 at a time within the deadline, keep handles consistent, fail the whole evaluation on any batch failure, and raise `JD_FIT_MAX_REQUIREMENTS` to 40. Verify: `endToEnd.test.ts` covers 25 requirements, a shared passage and a failing batch
 - [x] 6.2 Add the D6 diagnostics. Verify: a test shows the new fields and no passage or JD text
-- [ ] 6.3 Run candidate B and a final ceiling run, compare, record. Verify: as 3.4, and the remaining gap to the ceiling is stated
+- [x] 6.3 Run candidate B and a final ceiling run, compare, record. Verify: as 3.4, and the remaining gap to the ceiling is stated
 
 ## 7. Integration
 
-- [ ] 7.1 Run `npm run lint`, `npx tsc --noEmit`, `npm run test:jd-fit`, `npm run test:experience`, `npm run test:rag-eval`, `npm run eval:rag` and `npm run build`. Verify: all pass
+- [x] 7.1 Run `npm run lint`, `npx tsc --noEmit`, `npm run test:jd-fit`, `npm run test:experience`, `npm run test:rag-eval`, `npm run eval:rag` and `npm run build`. Verify: all pass
 - [x] 7.2 Browser walkthrough of Fit Check: a JD with more than 20 requirements returns a report with unchanged citation captions, and the over-limit message shows the new limit. Verify: steps, URL and result recorded in the change notes
-- [ ] 7.3 Decision record in the jd-fit `README.md` (candidates kept, runs in `docs/evals/`, measures before and after, gap to ceiling), and update its retrieval section. Verify: `docs.test.ts` passes
+- [x] 7.3 Decision record in the jd-fit `README.md` (candidates kept, runs in `docs/evals/`, measures before and after, gap to ceiling), and update its retrieval section. Verify: `docs.test.ts` passes
 
 ## Workflow follow-up
 

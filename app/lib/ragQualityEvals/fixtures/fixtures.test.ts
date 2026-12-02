@@ -1,11 +1,25 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { resolvePassageAnchor } from "../anchors";
-import { parseRagEvalFixture } from "../fixtureSchema";
+import { STRESS_KINDS, parseRagEvalFixture } from "../fixtureSchema";
 import { synthesizeOfflineCorpusEntry } from "../offlineExport";
 import { RAG_EVAL_FIXTURE_INPUTS, loadRagEvalFixtures } from "./index";
 
-const REQUIRED_SCENARIOS = ["strong-match", "partial-match", "missing-evidence", "prompt-injection", "distractor-heavy", "active-vs-latest"];
+const REQUIRED_SCENARIOS = [
+  "strong-match",
+  "partial-match",
+  "missing-evidence",
+  "prompt-injection",
+  "distractor-heavy",
+  "active-vs-latest",
+  "exact-term",
+  "paraphrase",
+  "years",
+  "education",
+  "scale-a",
+  "scale-b",
+  "scale-c",
+];
 
 /** Patterns that would indicate real personal or internal data slipped into a fixture. */
 const REDACTION_PATTERNS: Array<[string, RegExp]> = [
@@ -20,6 +34,35 @@ describe("rag-eval synthetic fixtures", () => {
     const fixtures = loadRagEvalFixtures();
     assert.deepEqual(fixtures.map((fixture) => fixture.fixture_id).sort(), [...REQUIRED_SCENARIOS].sort());
     assert.equal(fixtures.filter((fixture) => fixture.revision_plan.kind === "active-r1-latest-r2-unindexed").length, 1);
+  });
+
+  it("has every stress kind with expected anchors and labels", () => {
+    const fixtures = loadRagEvalFixtures();
+    for (const kind of STRESS_KINDS) {
+      const stressed = fixtures.flatMap((fixture) =>
+        fixture.expected_requirements.filter((requirement) => requirement.stress === kind).map((requirement) => ({ fixture, requirement })),
+      );
+      assert.ok(stressed.length > 0, `a requirement exercises ${kind}`);
+      assert.ok(
+        stressed.some(({ fixture, requirement }) => (fixture.expected_evidence[requirement.id] ?? []).length > 0),
+        `a ${kind} requirement has expected anchors`,
+      );
+      for (const { requirement } of stressed) assert.ok(requirement.expected_fit.length > 0);
+    }
+  });
+
+  it("seeds a scale library of about two hundred evidence items with near-duplicate distractors", () => {
+    const fixtures = loadRagEvalFixtures();
+    const paragraphs = fixtures.reduce((sum, fixture) => sum + fixture.experience.paragraphs.length, 0);
+    assert.ok(paragraphs >= 180 && paragraphs <= 260, `corpus has ${paragraphs} paragraphs`);
+    const scale = fixtures.filter((fixture) => fixture.fixture_id.startsWith("scale-"));
+    assert.equal(scale.length, 3);
+    for (const fixture of scale) {
+      assert.ok(fixture.experience.paragraphs.length >= 35, `${fixture.fixture_id} is a long document`);
+      for (const requirement of fixture.expected_requirements) {
+        assert.ok(fixture.distractors[requirement.id].length >= 3, `${fixture.fixture_id}/${requirement.id} has near-duplicate distractors`);
+      }
+    }
   });
 
   it("states expected gaps and distractors explicitly in every fixture", () => {

@@ -51,6 +51,10 @@ A fixture lives in `fixtures/` as a TypeScript object validated by `fixtureSchem
 | `thresholds` | Per-mode thresholds, `offline` and `live`. Both are required. |
 | `offline` | Scripted requirement output, scripted search results keyed by retrieval query, and the scripted report. |
 
+### Stress fixtures and the scale library
+
+Besides the six scenario fixtures, four stress fixtures each exercise one retrieval weakness, named by the requirement's `stress` field: `exact-term` (the named platform among near-identical passages that name another), `paraphrase` (evidence that proves a requirement in different words), `years` (a skill across overlapping, ongoing and imprecise periods, one total below its minimum) and `education` (a degree backed by an education experience). The scale library (`fixtures/scaleLibrary.ts`) adds three long documents built from the same four achievement shapes, so every passage has near-duplicates; each asks for two exact terms only it contains. Seeded together, the corpus holds about two hundred evidence items, which is the scale live search runs at.
+
 ### Matching extracted requirements
 
 An extracted requirement matches an expected requirement when its text, lowercased, contains any `match_any` phrase. A matched requirement counts toward recall only when its importance also matches. Choose phrases that a reasonable extraction would use and that no other requirement in the same fixture would.

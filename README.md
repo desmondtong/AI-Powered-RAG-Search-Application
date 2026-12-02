@@ -43,14 +43,17 @@ I built this to learn RAG in depth. Next, I plan to evolve it into an agentic, m
 
 ## Pages
 
-The top bar has three destinations, a pill counting the indexed files, and an account avatar whose menu opens Settings.
+The top bar has four destinations, a pill counting the indexed files, and an account avatar whose menu opens Settings.
 
 - **Fit Check** (`/`). Paste a job description and choose "Evaluate fit". The report groups requirements as Strong, Partial, Weak or Missing and cites the exact sentence in your file for every claim. "Open in source" opens that sentence on the file's page.
 - **Experience** (`/experience`). Upload a DOCX or selectable-text PDF in the "Upload experience file" drop zone. Each file then has its own page, `/experience/[id]`, that walks it through six stages: Upload, Extract, Parse, Review, Approve and Index. Indexing starts only when you choose "Index now". The list's "How it works" link opens the stage explanation on the Help page.
+- **How it works** (`/how-it-works`). An interactive explainer of the whole RAG pipeline. It follows one synthetic sentence from upload to a cited claim across three acts (Ingest, Index, Retrieve and judge), with step-through figures for extraction, quote resolution, chunking, embedding, hybrid search with Reciprocal Rank Fusion, context packing, computed facts and validation. It reads no user data, and a test keeps its numbers equal to the pipeline's configuration.
 - **Help** (`/help`). How to use each feature: Fit Check, the six Experience stages and Settings, with an "On this page" list. New features add their how-to here.
 - **Settings** (`/settings`, from the account menu). Appearance: Auto (follows your device, the default), Light or Dark, saved in the browser.
 
 ![Experience list: two indexed files, each with its six-stage progress dots](docs/images/experience-list.png)
+
+![How it works: the hybrid search figure, where keyword search lifts the exact-term passage into the top results](docs/images/how-it-works.png)
 
 ## How the evidence index works
 
@@ -83,7 +86,7 @@ flowchart LR
 
 6. **Index.** The approved revision is planned into *parents* and *children*:
    - A **parent** is the full context of one experience: its referenced source spans, joined in document order and capped at 12,000 characters. Different experiences never share a parent.
-   - A **child** is one evidence item's exact span, split at paragraph or sentence boundaries to about 1,200 characters. Its `child_text` is byte-for-byte the source text; this is what a citation will quote.
+   - A **child** is one evidence item's exact span, kept whole up to 1,600 characters; a longer span is cut near 1,200 characters at the latest natural break before that point (usually a space, so a cut can fall mid-sentence). Its `child_text` is byte-for-byte the source text; this is what a citation will quote.
    - Each child also gets an `embedding_text`: short headers from source-backed fields (type and title, organization, role, period, technologies, evidence kinds and skills), then the child text. Only the embedding text is vectorised, so retrieval benefits from context the raw quote lacks, while the quote itself stays pristine.
 
    ```

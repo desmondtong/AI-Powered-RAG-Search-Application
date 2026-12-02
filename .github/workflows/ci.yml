@@ -29,6 +29,7 @@ jobs:
       - run: npm run test:experience
       - run: npm run test:jd-fit
       - run: npm run test:rag-eval
+      - run: npm run test:pipeline-explainer
       - name: Offline retrieval-quality eval
         run: npm run eval:rag
       - name: Validate OpenSpec specs and changes

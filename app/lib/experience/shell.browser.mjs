@@ -271,14 +271,20 @@ try {
       const page = await newPage();
       await page.goto(url("/"));
       const nav = primaryNav(page);
-      for (const name of ["Fit Check", "Experience", "Help"]) await nav.getByRole("link", { name, exact: true }).waitFor();
+      const DESTINATIONS = ["Fit Check", "Experience", "How it works", "Help"];
+      assert.deepEqual(
+        await nav.getByRole("link").evaluateAll((links) => links.map((link) => link.textContent.trim())),
+        DESTINATIONS,
+        "four destinations in order; How it works keeps its name while showing an icon",
+      );
+      for (const name of DESTINATIONS) await nav.getByRole("link", { name, exact: true }).waitFor();
       const pill = page.locator("header p[aria-live]");
       await pill.getByText("3", { exact: true }).waitFor();
       assert.match(await pill.textContent(), /3 files indexed/, "the full wording stays for assistive technology");
       await page.getByRole("button", { name: "Account", exact: true }).waitFor();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 375), "no horizontal scroll at 375 px");
       for (const locator of [
-        ...["Fit Check", "Experience", "Help"].map((name) => nav.getByRole("link", { name, exact: true })),
+        ...DESTINATIONS.map((name) => nav.getByRole("link", { name, exact: true })),
         pill,
         page.getByRole("button", { name: "Account", exact: true }),
       ]) {
@@ -295,6 +301,7 @@ try {
     await page.locator("header").getByText("3 files indexed", { exact: true }).filter({ visible: true }).waitFor();
     await page.locator("header").getByText("JD Fit Check", { exact: true }).waitFor({ state: "visible" });
     await primaryNav(page).getByRole("link", { name: "Fit Check", exact: true }).and(page.locator('[aria-current="page"]')).waitFor();
+    await primaryNav(page).getByText("How it works", { exact: true }).waitFor({ state: "visible" });
   });
 
   const SECTIONS = ["Fit Check", "Experience", "Settings"];
@@ -366,7 +373,8 @@ try {
     await page.goto(url("/experience"));
     await page.getByRole("heading", { level: 1, name: "Experience" }).waitFor();
     assert.equal(await page.getByText("Text is pulled out and frozen as the source of every citation.").count(), 0);
-    await page.getByRole("link", { name: "How it works", exact: true }).click();
+    // The top bar also has a "How it works" destination; this is the list's link to Help.
+    await visibleMain(page).getByRole("link", { name: "How it works", exact: true }).click();
     await page.waitForURL(url("/help#experience"));
     await page.getByRole("heading", { name: "Experience", level: 2 }).waitFor();
   });

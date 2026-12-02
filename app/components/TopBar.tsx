@@ -4,17 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { NAV, PRODUCT_NAME, indexedPill } from "@/app/lib/experience/workspace/copy";
+import { PipelineIcon } from "./icons";
 import { useLeaveGuard } from "./LeaveGuardProvider";
 import { useWorkspaceSummary } from "./WorkspaceSummaryProvider";
 
 const DESTINATIONS = [
   { href: "/", label: NAV.fitCheck, matches: (path: string) => path === "/" },
   { href: "/experience", label: NAV.experience, matches: (path: string) => path === "/experience" || path.startsWith("/experience/") },
+  // Phones show an icon for this destination so four fit at 375 px; the label stays its accessible name.
+  { href: "/how-it-works", label: NAV.howItWorks, matches: (path: string) => path === "/how-it-works", compact: true },
   { href: "/help", label: NAV.help, matches: (path: string) => path === "/help" },
 ] as const;
 
 /**
- * The application top bar: wordmark, three destinations, the indexed-file pill and the account slot. `account` is
+ * The application top bar: wordmark, four destinations, the indexed-file pill and the account slot. `account` is
  * rendered by the root layout (a Suspense-wrapped server read of the IAP identity) and placed at the right end.
  */
 export default function TopBar({ account }: { account?: ReactNode }) {
@@ -49,7 +52,14 @@ export default function TopBar({ account }: { account?: ReactNode }) {
                   current ? "border-cobalt text-cobalt" : "border-transparent text-ink-secondary hover:text-ink"
                 }`}
               >
-                {destination.label}
+                {"compact" in destination && destination.compact ? (
+                  <>
+                    <PipelineIcon size={18} className="sm:hidden" />
+                    <span className="sr-only sm:not-sr-only">{destination.label}</span>
+                  </>
+                ) : (
+                  destination.label
+                )}
               </Link>
             );
           })}

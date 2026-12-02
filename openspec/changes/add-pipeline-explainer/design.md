@@ -151,6 +151,17 @@ The Review, Approve and Open in source schematics are built from the same vocabu
 
 Not applicable. The change touches no prompt, model, model setting, response schema, chunking, embedding, search or scorer. It reads configuration defaults and runs the existing planners on synthetic text only. No baseline or candidate runs are needed.
 
+### D10. Decisions made during implementation
+
+- **No `<ViewTransition>` (revises D2).** While a view transition plays, the browser covers the page with its snapshot overlay, so clicks on Next during a step's animation were dropped; the browser test caught it. Step movement is CSS only: transitions on colour, opacity, size and transform, plus short entrance keyframes. Step updates are functional, so quick repeated clicks are never lost. No animation library was needed.
+- **Snapshot CLI (revises D5).** The generator is a TypeScript CLI, `app/lib/pipelineExplainer/cli/snapshot.ts`, compiled with the explainer's test `tsconfig` like the rag-eval CLIs: `npm run explainer:snapshot`. It refuses to run without a Gemini key. With `-- --example-only` it refreshes only the deterministic part, keeping any existing embeddings.
+- **Real pipeline output in the snapshot.** `example` in `snapshot.json` comes from the real extraction, `resolveQuoteReferencesTolerantly`, the parent and child planners and the header builder (`examplePipeline.ts`). `snapshot.test.ts` re-runs them and fails if the committed copy differs. It also checks that the figure's chunking model reproduces the real split.
+- **Hybrid search ranks (revises D5).** The hybrid figure uses authored vector ranks over eight short synthetic passages, so it works without the embedding snapshot and shows the exact-term case clearly. Its keyword side applies the SQL rule (each key term matched as a whole-token phrase). The figure's "Go deeper" panel says the vector ranks are illustrative.
+- **Context packing honesty.** `context.ts` packs in priority order but does not guarantee every requirement keeps its best experience at every budget: a large first experience can crowd out the next. The figure's model has the same behaviour, and the test checks the budgets the spec scenario describes rather than claiming a guarantee.
+- **Chunk cuts.** The real splitter takes the latest break of any kind before the target, which is usually a space, not a sentence end. The spec, the page and the README say so; the README's earlier "split at paragraph or sentence boundaries" was corrected.
+- **Two "How it works" links on `/experience` (D8).** The Experience list keeps its existing "How it works" link to `/help#experience` (jd-fit-workspace-ui), and the top bar now has a destination with the same name. They sit in different landmarks (Primary navigation and main), and the shell browser test scopes the list link to `main`. Renaming the list link would change an existing requirement, so it is left for a separate decision.
+- **Local browser runs.** This container's preinstalled Chromium matches a different Playwright version than the project pins, so the browser suite ran with `PLAYWRIGHT_MODULE_PATH` pointing at the preinstalled Playwright. CI installs its own browser and is unaffected.
+
 ## Risks / Trade-offs
 
 - **[Figures drift from the pipeline as it evolves]** → The D6 drift test covers numbers and header rules. Prose cannot be tested mechanically, so the explainer README tells future changes to the pipeline to check the page. The proposal template rule about evaluations already makes pipeline changes visible.

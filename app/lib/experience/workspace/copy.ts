@@ -18,6 +18,7 @@ function plural(count: number, one: string, many: string) {
 export const NAV = {
   fitCheck: "Fit Check",
   experience: "Experience",
+  howItWorks: "How it works",
   help: "Help",
 } as const;
 

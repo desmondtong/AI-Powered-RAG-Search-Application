@@ -23,6 +23,8 @@ Evaluation runs whose numbers decide a default. Each folder is a run directory w
 | `20261202-0935-live-candidate-f` | Live JD-fit | F: X2 plus computed years and education facts | label agreement 1 (0.94–1), citation validity 1, unsupported claims 0, every anchor reaches the judge; distractor precision 0.53 | Commit `cac0e9c` (eval-only commit, `006f52a` plus the rule); comparisons `live-x2-vs-f`, `live-baseline-vs-f` |
 | `20261202-0940-live-candidate-b` | Live JD-fit | B: F plus batches of 10 and D6 diagnostics; every fixture fits one batch | label agreement 0.94 (0.94–0.97); strong-match and partial-match vary with identical judge inputs | Commit `542184a`; comparisons `live-f-vs-b`, `live-baseline-vs-b` |
 | `20261202-0940-live-final-ceiling` | Live JD-fit ceiling | Final ceiling at `542184a` | label agreement 1 on every fixture and repeat | Commit `542184a`; comparison `live-b-vs-final-ceiling`; gap to B 0.06 |
+| `20261202-0951-live-candidate-b2` | Live JD-fit | B2: B with each requirement listing only its matched passages (`retrieved_evidence_handles`) and the shared-pool judge rule | label agreement 0.97 (0.97–1); strong-match 1 in every repeat; one miss each in partial-match (Airflow judged missing) and years (Kotlin judged partial); citation validity 1, unsupported claims 0, distractor precision 0.53 | Commit `96648e0`; comparison `live-b-vs-b2`; the chosen configuration |
+| `20261202-0951-live-final-ceiling-2` | Live JD-fit ceiling | Final ceiling at `96648e0` | label agreement 1 on every fixture and repeat | Commit `96648e0`; comparison `live-b2-vs-final-ceiling-2`; gap to B2 0.03, within the 0.05 rule |
 
 Comparisons against baseline B and between candidates are in [`comparisons/`](comparisons/).
 

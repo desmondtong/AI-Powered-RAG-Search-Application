@@ -71,7 +71,7 @@ Each requirement adds:
 - An experience that doesn't fit whole falls back to its hit passages only, marked partial.
 - Budget `JD_FIT_CONTEXT_CHARACTERS` rises to 48,000 per batch.
 
-**Judge payload (`jd-fit-report-v3`):** evidence grouped by experience: approved context once (title, type, organization, role, period, technologies), then each passage with its handle, kinds, attribution, activity status and skills. Each requirement lists its candidate experiences.
+**Judge payload (`jd-fit-report-v3`):** evidence grouped by experience: approved context once (title, type, organization, role, period, technologies), then each passage with its handle, kinds, attribution, activity status and skills. Each requirement lists `retrieved_evidence_handles`: its facts' backing passages, then the passages search matched to it. Expanded passages are citable but not listed, and the prompt says the evidence is one shared pool where most passages are unrelated to any one requirement. (Listing every passage of a chosen experience as a candidate led the judge to read unrelated work as evidence against a requirement; see the B2 run.)
 
 **Handles** are assigned once per report, so a passage used by two batches keeps one handle. Validation checks each batch's citations against that batch's handles.
 

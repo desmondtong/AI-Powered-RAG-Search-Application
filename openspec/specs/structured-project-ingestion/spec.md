@@ -236,7 +236,7 @@ The system SHALL return HTTP 409 with a stable stale-candidate classification an
 - **THEN** the system reports the relevant conflict rather than treating every SQLSTATE `40001` as candidate staleness or blindly retrying the request
 
 ### Requirement: Approved active evidence search boundary
-The system SHALL expose an ingestion-owned retrieval contract that searches only active approved indexed revisions. An explicitly supplied source selection SHALL constrain candidates before top-K retrieval; unknown or ineligible selected sources SHALL NOT widen the search.
+The system SHALL expose an ingestion-owned retrieval contract that searches only active approved indexed revisions. An explicitly supplied source selection SHALL constrain candidates before top-K retrieval; unknown or ineligible selected sources SHALL NOT widen the search. The contract SHALL also offer reads of every active passage of selected experiences and of the approved content of every active indexed source, under the same eligibility rules.
 
 #### Scenario: Unapproved or standalone evidence exists
 - **WHEN** retrieval is invoked through the ingestion-owned contract
@@ -253,6 +253,18 @@ The system SHALL expose an ingestion-owned retrieval contract that searches only
 #### Scenario: Selection is explicitly empty or stale
 - **WHEN** the caller supplies an empty selection or selects sources that are no longer eligible
 - **THEN** the system returns no matches or an explicit eligibility error rather than searching all sources
+
+#### Scenario: Hybrid search is invoked
+- **WHEN** retrieval fuses keyword and vector rankings
+- **THEN** both rankings consider only the same eligible passages, and results carry the same lineage as vector search
+
+#### Scenario: Passages of an experience are read
+- **WHEN** the caller requests the passages of an experience whose revision is active
+- **THEN** every active passage of that experience is returned in parent and chunk order with full lineage, and an experience whose revision is not active returns nothing
+
+#### Scenario: Active approved content is read
+- **WHEN** the caller requests approved content for all active indexed sources
+- **THEN** only active indexed approved revisions of nondeleted sources are returned
 
 ### Requirement: Reproducible revision export
 The system SHALL expose the retained structured revision, source-reference resolution, canonical hash, and parser/model/prompt/schema/chunking/embedding configuration versions for trusted downstream consumers. Logical IDs SHALL survive permitted retries and retained exports of the same frozen revision; retained history SHALL NOT authorize publication of an outdated revision.

@@ -41,6 +41,13 @@ Retrieval SHALL group each requirement's ranked passages by experience, select a
 - **WHEN** a selected experience's revision is replaced before its passages are read
 - **THEN** no passages of the replaced revision are sent, and diagnostics count the stale experience
 
+### Requirement: Matched passages listed per requirement
+The classification request SHALL list, for each requirement, only the handles of its facts' backing passages and of the passages search matched to it. Passages added by expansion SHALL be citable by any requirement in the batch but not listed as matched.
+
+#### Scenario: Expanded passages are not listed as matched
+- **WHEN** one passage of a selected experience matches a requirement and the experience is expanded to five passages
+- **THEN** the requirement lists only the matched passage's handle, and the other four are sent as citable evidence without being listed for it
+
 ### Requirement: Computed facts for years and education requirements
 For years-of-experience requirements the system SHALL compute, from active approved records, the merged duration of experiences whose technologies or evidence skills include the term, and for education requirements it SHALL list approved education experiences. Facts SHALL be sent with the handles of the passages they derive from and SHALL NOT be citable themselves.
 

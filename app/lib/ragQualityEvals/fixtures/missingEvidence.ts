@@ -19,8 +19,8 @@ export const missingEvidenceFixture: RagEvalFixtureInput = {
   },
   jd_text: ["Embedded Hardware Engineer", "Required: FPGA design in Verilog.", "Required: firmware in C on a real-time operating system (RTOS)."].join("\n"),
   expected_requirements: [
-    { id: "verilog-fpga", text: "FPGA design in Verilog", importance: "required", match_any: ["verilog", "fpga"] },
-    { id: "rtos-firmware", text: "Firmware in C on an RTOS", importance: "required", match_any: ["rtos", "real-time operating system", "firmware"] },
+    { id: "verilog-fpga", text: "FPGA design in Verilog", importance: "required", match_any: ["verilog", "fpga"], expected_fit: ["missing", "weak"] },
+    { id: "rtos-firmware", text: "Firmware in C on an RTOS", importance: "required", match_any: ["rtos", "real-time operating system", "firmware"], expected_fit: ["missing", "weak"] },
   ],
   expected_evidence: {},
   expected_gaps: ["verilog-fpga", "rtos-firmware"],

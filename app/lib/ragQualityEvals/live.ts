@@ -2,7 +2,9 @@ import { getExperienceRevisionExport, getExperienceSourceDetail, type Experience
 import type { StructuredExperienceExport } from "../experience/contracts";
 import { JD_FIT_MODEL } from "../jdFit/config";
 import { getJdFitModelClient, type JdFitModelClient } from "../jdFit/generation";
-import { approvedEvidenceSearch, type JdFitSearch } from "../jdFit/retrieval";
+import { searchApprovedExperienceEvidence } from "../experience/approvedSearch";
+import type { JdFitSearch } from "../jdFit/retrieval";
+import { CEILING_CONTEXT_CHARACTERS, ceilingSearch, liveLibraryLister } from "./ceiling";
 import { RagEvalConfigurationError } from "./adapters";
 import { buildCorpusIndex, type FixtureCorpusInput } from "./corpusIndex";
 import { hashFixtureCorpusContent, type RagEvalFixture } from "./fixtureSchema";
@@ -142,6 +144,17 @@ export interface RunLiveRagEvalInput {
   retry?: RetryPolicy;
   /** The JD-fit model this run uses; defaults to `JD_FIT_MODEL`. */
   jdFitModel?: string;
+  /** Whole-library ceiling run (design D7): no search, no context budget. */
+  ceiling?: boolean;
+}
+
+/**
+ * JD-fit's approved search, limited to the seeded evaluation sources. JD-fit itself passes no source selection; the
+ * harness adds it underneath so other approved sources in the project (for example the owner's own documents) never
+ * enter a run, its scores or its raw outputs.
+ */
+export function seededSourceSearch(sourceIds: readonly string[]): JdFitSearch {
+  return (query, options) => searchApprovedExperienceEvidence(query, { ...options, sourceIds: [...sourceIds] });
 }
 
 /** Every model this run depends on: JD-fit's, and the parse model recorded on each seeded revision. */
@@ -166,13 +179,15 @@ export async function runLiveRagEval(input: RunLiveRagEvalInput): Promise<RagEva
   const clock = input.clock ?? Date.now;
   const overrides = input.dependenciesFor;
   const client = overrides ? input.client : (input.client ?? getJdFitModelClient());
-  const search = input.search ?? approvedEvidenceSearch;
+  const sourceIds = index.fixtures.map((corpus) => corpus.source_id);
+  const search = input.search ?? (input.ceiling ? ceilingSearch(liveLibraryLister(sourceIds)) : seededSourceSearch(sourceIds));
   const startedAt = clock();
   return runRagEval({
     mode: "live",
     index,
     clock,
-    runId: `live-${new Date(startedAt).toISOString().replace(/[-:.]/g, "")}`,
+    runId: `live-${input.ceiling ? "ceiling-" : ""}${new Date(startedAt).toISOString().replace(/[-:.]/g, "")}`,
+    ceiling: input.ceiling,
     git: input.git,
     decisionRun: input.decisionRun,
     onRaw: input.onRaw,
@@ -185,6 +200,7 @@ export async function runLiveRagEval(input: RunLiveRagEvalInput): Promise<RagEva
         labelLookup: override.labelLookup,
         now: override.now,
         model: override.model ?? jdFitModel,
+        contextCharacters: input.ceiling ? CEILING_CONTEXT_CHARACTERS : undefined,
       };
     },
   });

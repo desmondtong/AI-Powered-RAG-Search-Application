@@ -51,8 +51,8 @@ export function sampleFixtureInput(): RagEvalFixture {
     },
     jd_text: "Required: design TypeScript REST APIs. Preferred: Kafka streaming.",
     expected_requirements: [
-      { id: "ts-apis", text: "Design TypeScript REST APIs", importance: "required", match_any: ["typescript rest", "rest api"] },
-      { id: "kafka", text: "Kafka streaming", importance: "preferred", match_any: ["kafka"] },
+      { id: "ts-apis", text: "Design TypeScript REST APIs", importance: "required", match_any: ["typescript rest", "rest api"], expected_fit: ["strong"] },
+      { id: "kafka", text: "Kafka streaming", importance: "preferred", match_any: ["kafka"], expected_fit: ["missing", "weak"] },
     ],
     expected_evidence: { "ts-apis": ["Designed TypeScript REST APIs for invoice reconciliation"] },
     expected_gaps: ["kafka"],

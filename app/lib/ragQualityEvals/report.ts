@@ -1,6 +1,6 @@
 import { identityKey } from "./anchors";
 import { RAG_EVAL_COUNT_METRICS, RAG_EVAL_METRICS, type RagEvalMetric } from "./fixtureSchema";
-import { OFFLINE_HARNESS_METRICS, type FixtureScore } from "./metrics";
+import { OFFLINE_HARNESS_METRICS, RAG_EVAL_MEASURES, type AnchorStage, type FixtureScore, type RagEvalMeasure } from "./metrics";
 import type { RunProvenance } from "./provenance";
 import {
   FINDING_CATEGORIES,
@@ -65,7 +65,16 @@ export interface FixtureReport {
   };
   cited_revisions: CitedRevision[];
   metrics: FixtureMetrics;
+  /** Unthresholded measures (design D7): label agreement and where expected evidence was lost. */
+  measures: Record<RagEvalMeasure, MeasureValue>;
+  anchors: AnchorStage[];
   findings: Finding[];
+}
+
+export interface MeasureValue {
+  value: number | null;
+  numerator: number;
+  denominator: number;
 }
 
 export interface AggregateMetric {
@@ -93,9 +102,12 @@ export interface RagEvalReport {
   /** Exact code and models behind the run, so later runs can be compared and reproduced. */
   provenance: RunProvenance;
   harness_check_note: string | null;
+  /** True for a whole-library ceiling run: no search, no context budget. An upper bound, never a production path. */
+  ceiling: boolean;
   status: "pass" | "fail";
   fixtures: FixtureReport[];
   aggregates: Record<RagEvalMetric, AggregateMetric>;
+  measure_aggregates: Record<RagEvalMeasure, MeasureValue>;
   finding_counts: Record<FindingCategory, number>;
   failures: ReportFailure[];
 }
@@ -167,8 +179,18 @@ function fixtureReport(result: FixtureRunResult, index: CorpusIndex): FixtureRep
     },
     cited_revisions: citedRevisions(observation, index),
     metrics: score.metrics,
+    measures: measureValues(score.measures),
+    anchors: score.anchors,
     findings,
   };
+}
+
+function ratio(numerator: number, denominator: number): MeasureValue {
+  return { value: denominator > 0 ? Math.round((numerator / denominator) * 10_000) / 10_000 : null, numerator, denominator };
+}
+
+function measureValues(tallies: FixtureScore["measures"]) {
+  return Object.fromEntries(RAG_EVAL_MEASURES.map((name) => [name, ratio(tallies[name].numerator, tallies[name].denominator)])) as Record<RagEvalMeasure, MeasureValue>;
 }
 
 function failuresFor(report: FixtureReport): ReportFailure[] {
@@ -199,6 +221,7 @@ export interface BuildReportInput {
   index: CorpusIndex;
   results: FixtureRunResult[];
   provenance: RunProvenance;
+  ceiling?: boolean;
 }
 
 export function buildRagEvalReport(input: BuildReportInput): RagEvalReport {
@@ -216,6 +239,15 @@ export function buildRagEvalReport(input: BuildReportInput): RagEvalReport {
   for (const fixture of fixtures) {
     for (const finding of fixture.findings) findingCounts[finding.category] += 1;
   }
+  const measureAggregates = Object.fromEntries(
+    RAG_EVAL_MEASURES.map((name) => [
+      name,
+      ratio(
+        input.results.reduce((sum, result) => sum + result.score.measures[name].numerator, 0),
+        input.results.reduce((sum, result) => sum + result.score.measures[name].denominator, 0),
+      ),
+    ]),
+  ) as Record<RagEvalMeasure, MeasureValue>;
   const diagnostics = input.results.find((result) => result.observation.response)?.observation.response?.diagnostics;
   const failures = fixtures.flatMap(failuresFor);
   return {
@@ -244,9 +276,11 @@ export function buildRagEvalReport(input: BuildReportInput): RagEvalReport {
       input.mode === "offline"
         ? "Offline extraction and retrieval metrics are harness checks over scripted inputs. They prove the scorer, not model or ranking quality."
         : null,
+    ceiling: input.ceiling ?? false,
     status: fixtures.every((fixture) => fixture.status === "pass") ? "pass" : "fail",
     fixtures,
     aggregates,
+    measure_aggregates: measureAggregates,
     finding_counts: findingCounts,
     failures,
   };
@@ -272,7 +306,7 @@ export function renderRagEvalMarkdown(report: RagEvalReport) {
   const lines: string[] = [];
   lines.push(`# RAG quality eval: ${report.status.toUpperCase()}`);
   lines.push("");
-  lines.push(`- Mode: ${report.mode}${report.live ? " (live, non-deterministic evidence)" : " (deterministic)"}`);
+  lines.push(`- Mode: ${report.mode}${report.live ? " (live, non-deterministic evidence)" : " (deterministic)"}${report.ceiling ? ", **ceiling run** (whole library, no search, no budget)" : ""}`);
   lines.push(`- Run: ${report.run_id}, ${report.started_at} to ${report.finished_at}`);
   lines.push(`- Versions: fixtures ${report.versions.fixture_schema}, runner ${report.versions.runner}, report ${report.versions.report_schema}`);
   if (report.versions.jd_fit) {
@@ -291,6 +325,19 @@ export function renderRagEvalMarkdown(report: RagEvalReport) {
     lines.push(`| ${fixture.fixture_id} | ${fixture.status} | ${RAG_EVAL_METRICS.map((name) => `${formatMetric(name, fixture.metrics[name])}${fixture.metrics[name].pass ? "" : " ✗"}`).join(" | ")} |`);
   }
   lines.push(`| all | ${report.status} | ${RAG_EVAL_METRICS.map((name) => formatMetric(name, report.aggregates[name])).join(" | ")} |`);
+  lines.push("");
+  lines.push("## Measures");
+  lines.push("");
+  lines.push("Not thresholded. recall_at_8 and recall_at_30 rank expected passages in the search repeated at depth 30; reached_judge counts passages in the classification request.");
+  lines.push("");
+  const measureHeader = ["Fixture", ...RAG_EVAL_MEASURES];
+  lines.push(`| ${measureHeader.join(" | ")} |`);
+  lines.push(`| ${measureHeader.map(() => "---").join(" | ")} |`);
+  const formatMeasure = (value: MeasureValue) => (value.value === null ? "n/a" : `${value.value.toFixed(2)} (${value.numerator}/${value.denominator})`);
+  for (const fixture of report.fixtures) {
+    lines.push(`| ${fixture.fixture_id} | ${RAG_EVAL_MEASURES.map((name) => formatMeasure(fixture.measures[name])).join(" | ")} |`);
+  }
+  lines.push(`| all | ${RAG_EVAL_MEASURES.map((name) => formatMeasure(report.measure_aggregates[name])).join(" | ")} |`);
   lines.push("");
   if (report.failures.length > 0) {
     lines.push("## Failures");

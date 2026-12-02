@@ -30,3 +30,17 @@ describe("rag-eval deterministic runner", () => {
     assert.notEqual(base.run_id, edited.run_id);
   });
 });
+
+describe("rag-eval ceiling runs", () => {
+  it("labels ceiling reports and gives the judge the whole library", async () => {
+    const fixtures = loadRagEvalFixtures().filter((fixture) => fixture.fixture_id === "distractor-heavy");
+    const normal = await runOfflineRagEval(fixtures);
+    const ceiling = await runOfflineRagEval(fixtures, { ceiling: true });
+    assert.equal(normal.ceiling, false);
+    assert.equal(ceiling.ceiling, true);
+    assert.match(renderRagEvalMarkdown(ceiling), /ceiling run/);
+    assert.doesNotMatch(renderRagEvalMarkdown(normal), /ceiling run/);
+    assert.equal(ceiling.fixtures[0].measures.reached_judge.value, 1);
+    assert.deepEqual(ceiling.versions, normal.versions);
+  });
+});

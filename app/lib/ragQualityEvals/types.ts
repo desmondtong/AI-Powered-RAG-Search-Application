@@ -1,6 +1,7 @@
 import type { ApprovedExperienceSearchResult } from "../experience/approvedSearch";
 import type { StructuredExperienceExport } from "../experience/contracts";
 import type { JdFitResponse } from "../jdFit/contracts";
+import type { JdFitPipelineObservation } from "../jdFit/evaluate";
 import type { PassageAnchor, RevisionIdentity } from "./anchors";
 import type { RagEvalFixture, RagEvalMetric } from "./fixtureSchema";
 
@@ -15,6 +16,8 @@ export const FINDING_CATEGORIES = [
   "citation-invalid",
   "unsupported-positive-claim",
   "gap-hidden",
+  "label-disagreement",
+  "anchor-not-reached",
   "wrong-revision",
   "contract",
   "run-error",
@@ -93,4 +96,8 @@ export interface FixtureObservation {
   raw_response: unknown;
   error: { code: string; message: string } | null;
   search_calls: RecordedSearchCall[];
+  /** The same searches repeated at the evaluation depth, so anchor ranks are known below the production cut. */
+  deep_search_calls: RecordedSearchCall[];
+  /** What retrieval selected and what the judge was given; null when JD-fit stopped before retrieval. */
+  pipeline: JdFitPipelineObservation | null;
 }

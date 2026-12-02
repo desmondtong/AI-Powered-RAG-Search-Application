@@ -22,6 +22,31 @@ export const OFFLINE_HARNESS_METRICS: ReadonlySet<RagEvalMetric> = new Set([
   "ingestion_coverage",
 ]);
 
+/**
+ * Measures reported beside the thresholded metrics (design D7). They locate where evidence is lost and how often the
+ * assessed label is acceptable; they are compared between runs but never fail a run.
+ */
+export const RAG_EVAL_MEASURES = ["label_agreement", "recall_at_8", "recall_at_30", "experience_selected", "reached_judge"] as const;
+export type RagEvalMeasure = (typeof RAG_EVAL_MEASURES)[number];
+
+/** Production search depth that recall@8 mirrors. */
+export const PRODUCTION_DEPTH = 8;
+
+/** Finding categories behind measures. Measures have no thresholds, so these findings explain a run without failing it. */
+export const MEASURE_FINDING_CATEGORIES: readonly FindingCategory[] = ["label-disagreement", "anchor-not-reached"];
+
+/** Where one expected anchor stood at each pipeline stage. */
+export interface AnchorStage {
+  requirement_id: string;
+  passage: string;
+  /** 1-based rank in the deep search list, or null when not returned at the evaluation depth. */
+  rank: number | null;
+  vector_rank: number | null;
+  keyword_rank: number | null;
+  experience_selected: boolean;
+  reached_judge: boolean;
+}
+
 const SCORE_KEY = /(^|_)(score|scores|rating|ratings|percent|percentage|fit_pct)($|_)/i;
 
 interface Tally {
@@ -160,6 +185,86 @@ export interface FixtureScore {
   findings: Finding[];
   metrics: FixtureMetrics;
   tallies: Record<RagEvalMetric, Tally>;
+  measures: Record<RagEvalMeasure, Tally>;
+  anchors: AnchorStage[];
+}
+
+function numericRank(hit: unknown, field: "vector_rank" | "keyword_rank") {
+  const value = (hit as Record<string, unknown>)[field];
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+/** Scores label agreement and per-anchor stage measures for one fixture. */
+function scoreMeasures(
+  corpus: FixtureCorpus,
+  observation: FixtureObservation,
+  extractedFor: (expectedId: string) => JdFitRequirement[],
+  findings: FindingList,
+) {
+  const m = Object.fromEntries(RAG_EVAL_MEASURES.map((name) => [name, tally()])) as Record<RagEvalMeasure, Tally>;
+  const anchors: AnchorStage[] = [];
+  const response = observation.response;
+  if (!response) return { measures: m, anchors };
+  const pipeline = observation.pipeline;
+  const deepByQuery = new Map<string, FixtureObservation["deep_search_calls"][number]["hits"]>();
+  for (const call of observation.deep_search_calls) {
+    if (!deepByQuery.has(call.query)) deepByQuery.set(call.query, call.hits);
+  }
+
+  for (const requirement of corpus.fixture.expected_requirements) {
+    const found = extractedFor(requirement.id);
+    if (found.length === 0) continue;
+
+    m.label_agreement.denominator += 1;
+    const assessed = found.map((entry) => response.assessments.find((item) => item.requirement_id === entry.requirement_id)?.fit ?? null);
+    if (assessed.every((fit) => fit !== null && requirement.expected_fit.includes(fit))) {
+      m.label_agreement.numerator += 1;
+    } else {
+      findings.add(
+        "label-disagreement",
+        requirement.id,
+        `"${requirement.text}" expected ${requirement.expected_fit.join(" or ")}, assessed ${assessed.map((fit) => fit ?? "none").join(", ")}.`,
+      );
+    }
+
+    for (const anchor of corpus.expected.get(requirement.id) ?? []) {
+      if (!anchor.covered) continue;
+      let best: { rank: number; hit: unknown } | null = null;
+      for (const entry of found) {
+        const hits = deepByQuery.get(entry.retrieval_query) ?? [];
+        const index = hits.findIndex((hit) => hitMatchesAnchor(hit, anchor));
+        if (index >= 0 && (!best || index + 1 < best.rank)) best = { rank: index + 1, hit: hits[index] };
+      }
+      const experienceKeys = new Set(anchor.experience_logical_ids.map((id) => `${anchor.source_id}|${anchor.revision_id}|${id}`));
+      const selected = found.some((entry) => (pipeline?.selected_experiences[entry.requirement_id] ?? []).some((key) => experienceKeys.has(key)));
+      const reached = found.some((entry) =>
+        (pipeline?.contexts ?? [])
+          .filter((context) => context.requirement_ids.includes(entry.requirement_id))
+          .some((context) => context.evidence.some((hit) => hitMatchesAnchor(hit, anchor))),
+      );
+      const stage: AnchorStage = {
+        requirement_id: requirement.id,
+        passage: shortText(anchor.passage),
+        rank: best?.rank ?? null,
+        vector_rank: best ? numericRank(best.hit, "vector_rank") ?? (numericRank(best.hit, "keyword_rank") === null ? best.rank : null) : null,
+        keyword_rank: best ? numericRank(best.hit, "keyword_rank") : null,
+        experience_selected: selected,
+        reached_judge: reached,
+      };
+      anchors.push(stage);
+      for (const name of ["recall_at_8", "recall_at_30", "experience_selected", "reached_judge"] as const) m[name].denominator += 1;
+      if (stage.rank !== null && stage.rank <= PRODUCTION_DEPTH) m.recall_at_8.numerator += 1;
+      if (stage.rank !== null) m.recall_at_30.numerator += 1;
+      if (selected) m.experience_selected.numerator += 1;
+      if (reached) {
+        m.reached_judge.numerator += 1;
+      } else {
+        const where = stage.rank === null ? "not found at the evaluation depth" : `ranked ${stage.rank}${selected ? ", experience selected" : ""}`;
+        findings.add("anchor-not-reached", requirement.id, `Expected passage "${stage.passage}" did not reach the judge (${where}).`);
+      }
+    }
+  }
+  return { measures: m, anchors };
 }
 
 /** Scores one fixture run. Findings come first; metrics are computed from the same tallies. */
@@ -186,10 +291,12 @@ export function scoreFixture(corpus: FixtureCorpus, index: CorpusIndex, observat
   }
 
   const response = observation.response;
+  let measured: ReturnType<typeof scoreMeasures> = scoreMeasures(corpus, observation, () => [], findings);
   if (response) {
     const extracted = response.requirements;
     const matches = new Map(extracted.map((requirement) => [requirement.requirement_id, matchExpectedRequirements(requirement, fixture.expected_requirements)]));
     const extractedFor = (expectedId: string) => extracted.filter((requirement) => matches.get(requirement.requirement_id)!.some((entry) => entry.id === expectedId));
+    measured = scoreMeasures(corpus, observation, extractedFor, findings);
 
     // Requirement extraction.
     for (const requirement of fixture.expected_requirements) {
@@ -313,5 +420,5 @@ export function scoreFixture(corpus: FixtureCorpus, index: CorpusIndex, observat
     }
   }
 
-  return { findings: findings.items, metrics, tallies: t };
+  return { findings: findings.items, metrics, tallies: t, measures: measured.measures, anchors: measured.anchors };
 }

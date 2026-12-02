@@ -25,8 +25,8 @@ export const distractorHeavyFixture: RagEvalFixtureInput = {
   },
   jd_text: ["Frontend Engineer", "Required: run WCAG accessibility audits and fix the findings.", "Required: React performance profiling and optimization."].join("\n"),
   expected_requirements: [
-    { id: "wcag-audits", text: "Run WCAG accessibility audits and fix the findings", importance: "required", match_any: ["wcag", "accessibility"] },
-    { id: "react-performance", text: "React performance profiling and optimization", importance: "required", match_any: ["react perf", "react rendering", "profil"] },
+    { id: "wcag-audits", text: "Run WCAG accessibility audits and fix the findings", importance: "required", match_any: ["wcag", "accessibility"], expected_fit: ["strong", "partial"] },
+    { id: "react-performance", text: "React performance profiling and optimization", importance: "required", match_any: ["react perf", "react rendering", "profil"], expected_fit: ["strong", "partial"] },
   ],
   expected_evidence: {
     "wcag-audits": [AUDIT],

@@ -20,6 +20,8 @@ export interface PassageAnchor extends RevisionIdentity {
   end: number;
   /** Logical evidence IDs whose resolved source refs overlap the span. Diagnostic only; never used to match. */
   evidence_logical_ids: string[];
+  /** Logical experience IDs whose resolved source refs overlap the span; used to score experience selection. */
+  experience_logical_ids: string[];
   /** Whether any approved evidence item covers the span, i.e. whether the passage could have become a chunk. */
   covered: boolean;
 }
@@ -106,10 +108,12 @@ export function resolvePassageAnchor(exportDoc: StructuredExperienceExport, inpu
   const { block_id, start } = matches[0];
   const end = start + passage.length;
   const evidenceIds = new Set<string>();
+  const experienceIds = new Set<string>();
   for (const reference of exportDoc.resolved_source_refs) {
-    if (!reference.logical_evidence_id) continue;
-    if (reference.source_refs.some((span) => span.block_id === block_id && overlaps(span.start, span.end, start, end))) {
+    if (!reference.source_refs.some((span) => span.block_id === block_id && overlaps(span.start, span.end, start, end))) continue;
+    if (reference.logical_evidence_id) {
       evidenceIds.add(reference.logical_evidence_id);
+      experienceIds.add(reference.logical_experience_id);
     }
   }
   return {
@@ -119,6 +123,7 @@ export function resolvePassageAnchor(exportDoc: StructuredExperienceExport, inpu
     start,
     end,
     evidence_logical_ids: [...evidenceIds].sort(),
+    experience_logical_ids: [...experienceIds].sort(),
     covered: evidenceIds.size > 0,
   };
 }

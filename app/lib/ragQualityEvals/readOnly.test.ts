@@ -100,7 +100,7 @@ describe("rag-eval read-only runner", () => {
     assert.ok(harness.client.calls.length > 0, "live mode read the retained rows");
 
     assert.ok(scripted.rpcCalls.length > 0);
-    assert.deepEqual([...new Set(scripted.rpcCalls)], ["match_approved_experience_chunks"]);
+    assert.deepEqual([...new Set(scripted.rpcCalls)], ["match_approved_experience_chunks_hybrid", "read_approved_experience_passages"]);
   });
 
   it("keeps the ceiling mode out of every production module", () => {

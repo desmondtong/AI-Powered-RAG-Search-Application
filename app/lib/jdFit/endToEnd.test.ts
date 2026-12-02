@@ -56,7 +56,7 @@ describe("JD-fit end to end (synthetic)", () => {
         headers: { "content-type": "application/json", origin: "http://localhost:3000" },
         body: JSON.stringify({ jdText: INJECTED_JD }),
       }),
-      { client, search: searched.search },
+      { client, search: searched.search, readPassages: searched.readPassages },
     );
 
     assert.equal(response.status, 200);

@@ -1,7 +1,9 @@
 import {
+  readApprovedExperiencePassages,
   readApprovedRevisionContent,
   searchApprovedExperienceEvidenceHybrid,
   type ApprovedExperienceSearchResult,
+  type ApprovedExperienceRef,
   type ApprovedRevisionContentRow,
 } from "../experience/approvedSearch";
 import {
@@ -10,7 +12,7 @@ import {
   JD_FIT_RETRIEVAL_CONCURRENCY,
   JD_FIT_SEARCH_DEPTH,
 } from "./config";
-import { attachCitationLabels, type EvidenceRecord } from "./context";
+import { attachCitationLabels, experienceKeyOf, type EvidenceRecord, type SelectedExperience } from "./context";
 import { JdFitError, type JdFitRequirement } from "./contracts";
 import type { JdFitDeadline } from "./generation";
 
@@ -81,6 +83,42 @@ export async function retrieveRequirementEvidence(input: RetrieveRequirementEvid
       });
     }
   });
+}
+
+/** Reads every active passage of the given experiences; a stale experience returns nothing. */
+export type JdFitPassageRead = (experiences: ApprovedExperienceRef[]) => Promise<ApprovedExperienceSearchResult[]>;
+
+/** Calls the ingestion-owned passage read helper unchanged. */
+export const approvedExperiencePassageRead: JdFitPassageRead = (experiences) => readApprovedExperiencePassages(experiences);
+
+/**
+ * Expands the selected experiences in one read within the deadline. Passages are grouped by experience key in the
+ * order the read returns them; an experience the read does not return is stale and maps to no passages.
+ */
+export async function expandSelectedExperiences(
+  selected: ReadonlyMap<string, SelectedExperience[]>,
+  deadline: JdFitDeadline,
+  read: JdFitPassageRead = approvedExperiencePassageRead,
+): Promise<Map<string, ApprovedExperienceSearchResult[]>> {
+  const refs = new Map<string, ApprovedExperienceRef>();
+  for (const experiences of selected.values()) {
+    for (const experience of experiences) {
+      if (!refs.has(experience.key)) refs.set(experience.key, { revision_id: experience.revision_id, logical_experience_id: experience.logical_experience_id });
+    }
+  }
+  const byKey = new Map<string, ApprovedExperienceSearchResult[]>([...refs.keys()].map((key) => [key, []]));
+  if (refs.size === 0) return byKey;
+  let passages: ApprovedExperienceSearchResult[];
+  try {
+    passages = await deadline.race(read([...refs.values()]), "experience-read");
+  } catch (error) {
+    if (error instanceof JdFitError) throw error;
+    throw new JdFitError("retrieval-failed", "Approved experience evidence could not be read.", 502, { stage: "experience-read" });
+  }
+  for (const passage of passages) {
+    byKey.get(experienceKeyOf(passage))?.push(passage);
+  }
+  return byKey;
 }
 
 /** Read-only lookup of approved content for revisions retrieval already returned. */

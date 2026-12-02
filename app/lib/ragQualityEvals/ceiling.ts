@@ -2,7 +2,7 @@ import { searchApprovedExperienceEvidence, type ApprovedExperienceSearchResult }
 import type { StructuredExperienceExport } from "../experience/contracts";
 import { retainedSourceSpan } from "../jdFit/context";
 import type { JdFitSearch } from "../jdFit/retrieval";
-import { offlineHitForPassage } from "./adapters";
+import { offlineFixtureLibrary } from "./adapters";
 import type { FixtureCorpus } from "./types";
 
 /**
@@ -11,6 +11,9 @@ import type { FixtureCorpus } from "./types";
  * is lifted so nothing is trimmed. The same judge then labels the requirements, which bounds what retrieval can reach.
  */
 export const CEILING_CONTEXT_CHARACTERS = Number.MAX_SAFE_INTEGER;
+
+/** Every experience the library holds is kept for every requirement, so the judge sees the same grouped v3 prompt. */
+export const CEILING_EXPERIENCES_PER_REQUIREMENT = Number.MAX_SAFE_INTEGER;
 
 /** Upper bound on passages per source when listing a library through approved search. */
 const LIBRARY_PASSAGES_PER_SOURCE = 100;
@@ -53,17 +56,5 @@ export function liveLibraryLister(sourceIds: readonly string[], search = searchA
 
 /** Offline library: every passage a fixture names (scripted search results, expected evidence and distractors). */
 export function offlineLibraryLister(corpora: ReadonlyArray<{ corpus: FixtureCorpus; activeExport: StructuredExperienceExport }>) {
-  return async () => {
-    const passages: ApprovedExperienceSearchResult[] = [];
-    for (const { corpus, activeExport } of corpora) {
-      const fixture = corpus.fixture;
-      const named = new Set([
-        ...Object.values(fixture.offline.search).flat(),
-        ...Object.values(fixture.expected_evidence).flat(),
-        ...Object.values(fixture.distractors).flat(),
-      ]);
-      for (const passage of named) passages.push(offlineHitForPassage(corpus, activeExport, passage));
-    }
-    return passages;
-  };
+  return async () => corpora.flatMap(({ corpus, activeExport }) => offlineFixtureLibrary(corpus, activeExport));
 }

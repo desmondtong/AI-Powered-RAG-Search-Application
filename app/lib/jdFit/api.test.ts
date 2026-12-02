@@ -43,7 +43,7 @@ describe("POST /api/jd-fit", () => {
   it("returns a successful cited report", async () => {
     const client = new ScriptedModelClient({ requirements: [jsonResponse(requirementsOutput)], report: [jsonResponse(reportOutput)] });
     const searched = evidenceSearch();
-    const response = await handleJdFitRequest(request({ jdText: "Backend engineer" }), { client, search: searched.search });
+    const response = await handleJdFitRequest(request({ jdText: "Backend engineer" }), { client, search: searched.search, readPassages: searched.readPassages });
 
     assert.equal(response.status, 200);
     const report = JdFitResponseSchema.parse(await response.json());
@@ -57,7 +57,7 @@ describe("POST /api/jd-fit", () => {
   it("rejects an empty JD before any model or search call", async () => {
     const client = new ScriptedModelClient({});
     const searched = evidenceSearch();
-    const response = await handleJdFitRequest(request({ jdText: "   " }), { client, search: searched.search });
+    const response = await handleJdFitRequest(request({ jdText: "   " }), { client, search: searched.search, readPassages: searched.readPassages });
     assert.equal(response.status, 400);
     assert.equal((await errorOf(response)).code, "jd-required");
     assert.equal(client.calls.length + searched.calls.length, 0);
@@ -74,6 +74,7 @@ describe("POST /api/jd-fit", () => {
     const response = await handleJdFitRequest(request({ jdText: "Backend engineer", sourceIds: [] }), {
       client,
       search: searched.search,
+      readPassages: searched.readPassages,
     });
     assert.equal(response.status, 400);
     const error = await errorOf(response);

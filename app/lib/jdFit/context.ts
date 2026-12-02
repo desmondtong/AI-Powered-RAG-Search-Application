@@ -1,5 +1,5 @@
 import type { ApprovedExperienceSearchResult, ApprovedRevisionContentRow } from "../experience/approvedSearch";
-import { JD_FIT_CONTEXT_CHARACTERS } from "./config";
+import { JD_FIT_CONTEXT_CHARACTERS, JD_FIT_EXPERIENCES_PER_REQUIREMENT } from "./config";
 import {
   JD_FIT_EVIDENCE_KINDS,
   JD_FIT_EXPERIENCE_TYPES,
@@ -33,20 +33,26 @@ export interface PassageContext {
   experience_title: string | null;
   experience_type: JdFitExperienceType | null;
   organization: string | null;
+  role: string | null;
   period: string | null;
+  technologies: string[];
   evidence_kinds: JdFitEvidenceKind[];
   attribution: string[];
   activity_status: string[];
+  skills: string[];
 }
 
 export const UNRESOLVED_PASSAGE_CONTEXT: PassageContext = Object.freeze({
   experience_title: null,
   experience_type: null,
   organization: null,
+  role: null,
   period: null,
+  technologies: [],
   evidence_kinds: [],
   attribution: [],
   activity_status: [],
+  skills: [],
 }) as PassageContext;
 
 export interface CitationLabels {
@@ -75,10 +81,33 @@ export interface EvidenceContextStats {
   context_truncated: boolean;
 }
 
+/** One experience sent to the judge: its approved context once, then its passages (design D3). */
+export interface ExperienceGroup {
+  /** Prompt label such as X1, assigned in packing order. */
+  label: string;
+  key: string;
+  /** Handles of the experience's passages in the context, in document order. */
+  handles: string[];
+  /** True when the experience did not fit whole and only its retrieved passages were sent. */
+  partial: boolean;
+}
+
+export interface ExperienceContextStats {
+  experiences_selected: number;
+  whole_experiences: number;
+  partial_experiences: number;
+  passages_expanded: number;
+  stale_experience_count: number;
+}
+
 export interface EvidenceContext {
   evidence: EvidenceRecord[];
   handlesByRequirement: Map<string, string[]>;
   stats: EvidenceContextStats;
+  /** Present when evidence was selected and expanded by experience; passages are then grouped for the judge. */
+  experiences?: ExperienceGroup[];
+  experiencesByRequirement?: Map<string, string[]>;
+  experienceStats?: ExperienceContextStats;
 }
 
 /** Reads the retained span anchor ingestion stores on every published child chunk. */
@@ -197,10 +226,189 @@ export function buildEvidenceContext(
   };
 }
 
+/** One experience chosen for a requirement, with the requirement's hits in it. */
+export interface SelectedExperience {
+  key: string;
+  source_id: string;
+  revision_id: string;
+  logical_experience_id: string;
+  /** 1-based position of the experience's best hit in the requirement's ranked list. */
+  best_rank: number;
+  hits: ApprovedExperienceSearchResult[];
+}
+
+/**
+ * Groups a requirement's ranked hits by experience and keeps the best `limit`: by best hit rank, then more hits, then
+ * first appearance (design D3).
+ */
+export function selectExperiences(hits: readonly ApprovedExperienceSearchResult[], limit = JD_FIT_EXPERIENCES_PER_REQUIREMENT): SelectedExperience[] {
+  const groups = new Map<string, SelectedExperience & { first: number }>();
+  hits.forEach((hit, index) => {
+    const key = experienceKeyOf(hit);
+    const group = groups.get(key);
+    if (group) {
+      group.hits.push(hit);
+      return;
+    }
+    groups.set(key, {
+      key,
+      source_id: hit.source_id,
+      revision_id: hit.revision_id,
+      logical_experience_id: hit.logical_experience_id,
+      best_rank: index + 1,
+      hits: [hit],
+      first: index,
+    });
+  });
+  return [...groups.values()]
+    .sort((a, b) => a.best_rank - b.best_rank || b.hits.length - a.hits.length || a.first - b.first)
+    .slice(0, Math.max(0, limit))
+    .map((group): SelectedExperience => ({
+      key: group.key,
+      source_id: group.source_id,
+      revision_id: group.revision_id,
+      logical_experience_id: group.logical_experience_id,
+      best_rank: group.best_rank,
+      hits: group.hits,
+    }));
+}
+
+export interface BuildExperienceContextInput {
+  requirements: JdFitRequirement[];
+  /** Selected experiences per requirement ID, best first. */
+  selected: ReadonlyMap<string, SelectedExperience[]>;
+  /** Every active passage of each selected experience, in document order; a stale experience has none. */
+  passagesByExperience: ReadonlyMap<string, ApprovedExperienceSearchResult[]>;
+  characterBudget?: number;
+  /** Handle numbering continues from here, so handles stay unique across batches of one report. */
+  handleOffset?: number;
+}
+
+/**
+ * Packs whole experiences into the budget (design D3). Round-robin over experience rank across requirements in order,
+ * so each requirement gets its best experience before any gets a second. An experience that does not fit whole falls
+ * back to the requirement's own hit passages in it and is marked partial. Passages shared by several experiences'
+ * selections are included once.
+ */
+export function buildExperienceContext(input: BuildExperienceContextInput): EvidenceContext {
+  const budget = input.characterBudget ?? JD_FIT_CONTEXT_CHARACTERS;
+  const included = new Map<string, EvidenceRecord>();
+  const groups = new Map<string, ExperienceGroup & { passageKeys: string[] }>();
+  const stale = new Set<string>();
+  let characters = 0;
+  let retrievedCount = 0;
+  const distinctHits = new Set<string>();
+
+  const anchored = (passages: readonly ApprovedExperienceSearchResult[]) =>
+    passages
+      .map((hit) => ({ hit, span: retainedSourceSpan(hit) }))
+      .filter((entry): entry is { hit: ApprovedExperienceSearchResult; span: RetainedSourceSpan } => Boolean(entry.span && entry.hit.child_text?.trim()))
+      .map((entry) => ({ ...entry, key: evidenceKey(entry.hit, entry.span) }));
+
+  for (const requirement of input.requirements) {
+    for (const experience of input.selected.get(requirement.requirement_id) ?? []) {
+      for (const hit of experience.hits) {
+        retrievedCount += 1;
+        const span = retainedSourceSpan(hit);
+        if (span) distinctHits.add(evidenceKey(hit, span));
+      }
+    }
+  }
+
+  const include = (entry: { hit: ApprovedExperienceSearchResult; span: RetainedSourceSpan; key: string }) => {
+    if (included.has(entry.key)) return true;
+    if (characters + entry.hit.child_text.length > budget) return false;
+    characters += entry.hit.child_text.length;
+    included.set(entry.key, {
+      handle: `E${(input.handleOffset ?? 0) + included.size + 1}`,
+      key: entry.key,
+      hit: entry.hit,
+      span: entry.span,
+      evidenceLogicalIds: evidenceLogicalIds(entry.hit),
+    });
+    return true;
+  };
+
+  const maxRank = Math.max(0, ...input.requirements.map((requirement) => input.selected.get(requirement.requirement_id)?.length ?? 0));
+  for (let rank = 0; rank < maxRank; rank += 1) {
+    for (const requirement of input.requirements) {
+      const experience = input.selected.get(requirement.requirement_id)?.[rank];
+      if (!experience) continue;
+      const passages = anchored(input.passagesByExperience.get(experience.key) ?? []);
+      if (passages.length === 0) {
+        stale.add(experience.key);
+        continue;
+      }
+      let group = groups.get(experience.key);
+      if (group && !group.partial) continue;
+      const missing = passages.filter((entry) => !included.has(entry.key));
+      const cost = missing.reduce((sum, entry) => sum + entry.hit.child_text.length, 0);
+      const whole = characters + cost <= budget;
+      const chosen = whole ? missing : anchored(experience.hits).filter((entry) => passages.some((passage) => passage.key === entry.key));
+      const added = chosen.filter((entry) => include(entry));
+      if (!group && (whole || added.length > 0)) {
+        group = { label: `X${groups.size + 1}`, key: experience.key, handles: [], partial: !whole, passageKeys: passages.map((entry) => entry.key) };
+        groups.set(experience.key, group);
+      } else if (group && whole) {
+        group.partial = false;
+      }
+    }
+  }
+
+  for (const group of groups.values()) {
+    group.handles = group.passageKeys.map((key) => included.get(key)?.handle).filter((handle): handle is string => Boolean(handle));
+  }
+
+  const handlesByRequirement = new Map<string, string[]>();
+  const experiencesByRequirement = new Map<string, string[]>();
+  for (const requirement of input.requirements) {
+    const handles: string[] = [];
+    const labels: string[] = [];
+    for (const experience of input.selected.get(requirement.requirement_id) ?? []) {
+      const group = groups.get(experience.key);
+      if (!group) continue;
+      labels.push(group.label);
+      for (const handle of group.handles) if (!handles.includes(handle)) handles.push(handle);
+    }
+    handlesByRequirement.set(requirement.requirement_id, handles);
+    experiencesByRequirement.set(requirement.requirement_id, labels);
+  }
+
+  const evidence = [...included.values()];
+  const expanded = evidence.filter((record) => !distinctHits.has(record.key)).length;
+  const groupList = [...groups.values()].map((group): ExperienceGroup => ({ label: group.label, key: group.key, handles: group.handles, partial: group.partial }));
+  const trimmed = Math.max(0, distinctHits.size - evidence.filter((record) => distinctHits.has(record.key)).length);
+  return {
+    evidence,
+    handlesByRequirement,
+    experiences: groupList,
+    experiencesByRequirement,
+    stats: {
+      retrieved_count: retrievedCount,
+      deduped_evidence_count: distinctHits.size,
+      context_evidence_count: evidence.length,
+      trimmed_evidence_count: trimmed,
+      context_characters: characters,
+      context_character_budget: budget,
+      context_truncated: trimmed > 0 || groupList.some((group) => group.partial),
+    },
+    experienceStats: {
+      experiences_selected: new Set(input.requirements.flatMap((requirement) => (input.selected.get(requirement.requirement_id) ?? []).map((experience) => experience.key))).size,
+      whole_experiences: groupList.filter((group) => !group.partial).length,
+      partial_experiences: groupList.filter((group) => group.partial).length,
+      passages_expanded: expanded,
+      stale_experience_count: stale.size,
+    },
+  };
+}
+
 interface RevisionLabelIndex {
   sourceId: string;
-  experiences: Map<string, { title: string | null; type: JdFitExperienceType; organization: string | null; period: string | null }>;
-  evidence: Map<string, { kind: JdFitEvidenceKind; order: number; attribution: string | null; activity_status: string | null }>;
+  experiences: Map<
+    string,
+    { title: string | null; type: JdFitExperienceType; organization: string | null; role: string | null; period: string | null; technologies: string[] }
+  >;
+  evidence: Map<string, { kind: JdFitEvidenceKind; order: number; attribution: string | null; activity_status: string | null; skills: string[] }>;
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -229,6 +437,10 @@ function periodValue(period: unknown): string | null {
   return start ?? end;
 }
 
+function stringList(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string" && entry.trim().length > 0) : [];
+}
+
 function stringOrNull(value: unknown) {
   return typeof value === "string" && value ? value : null;
 }
@@ -251,7 +463,9 @@ export function buildCitationLabelIndex(rows: readonly ApprovedRevisionContentRo
         title: titleValue(experience.title),
         type: experience.type,
         organization: titleValue(experience.organization),
+        role: titleValue(experience.role),
         period: periodValue(experience.period),
+        technologies: stringList(asRecord(experience.technologies)?.value),
       });
       for (const rawItem of Array.isArray(experience.evidence_items) ? experience.evidence_items : []) {
         const item = asRecord(rawItem);
@@ -261,6 +475,7 @@ export function buildCitationLabelIndex(rows: readonly ApprovedRevisionContentRo
           order: order++,
           attribution: stringOrNull(item.attribution),
           activity_status: stringOrNull(item.activity_status),
+          skills: stringList(item.skills),
         });
       }
     }
@@ -304,10 +519,13 @@ export function passageContextFor(record: EvidenceRecord, index: ReadonlyMap<str
     experience_title: experience.title,
     experience_type: experience.type,
     organization: experience.organization,
+    role: experience.role,
     period: experience.period,
+    technologies: [...experience.technologies],
     evidence_kinds: [...new Set(items.map((item) => item.kind))],
     attribution: distinct(items.map((item) => item.attribution)),
     activity_status: distinct(items.map((item) => item.activity_status)),
+    skills: distinct(items.flatMap((item) => item.skills)),
   };
 }
 

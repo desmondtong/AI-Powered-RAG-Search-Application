@@ -2,8 +2,9 @@
  * Deliberately failing evaluation scenarios, used by the metric tests and by the README's failing examples. Each
  * runs one fixture through the real offline pipeline with one thing broken, then scores and reports it.
  */
-import type { JdFitSearch } from "../jdFit/retrieval";
-import { makeHit } from "../jdFit/testFixtures";
+import type { ApprovedExperienceSearchResult } from "../experience/approvedSearch";
+import type { JdFitPassageRead, JdFitSearch } from "../jdFit/retrieval";
+import { makeHit, passageReadFrom } from "../jdFit/testFixtures";
 import { createOfflineDependencies } from "./adapters";
 import { identityKey, resolvePassageAnchor } from "./anchors";
 import { buildCorpusIndex, buildOfflineCorpusIndex } from "./corpusIndex";
@@ -19,6 +20,8 @@ export interface ScenarioOptions {
   mutateFixture?: (fixture: RagEvalFixture) => void;
   buildIndex?: (fixtures: RagEvalFixture[]) => CorpusIndex;
   wrapSearch?: (search: JdFitSearch, corpus: FixtureCorpus, index: CorpusIndex) => JdFitSearch;
+  /** Replaces the experience passage read, for scenarios whose search returns passages the fixture read cannot. */
+  wrapReadPassages?: (read: JdFitPassageRead) => JdFitPassageRead;
   tamper?: (observation: FixtureObservation) => void;
 }
 
@@ -29,7 +32,8 @@ export async function runScenario(fixtureId: string, options: ScenarioOptions = 
   const corpus = index.fixtures[0];
   const deps = createOfflineDependencies(corpus, index.revisions.get(identityKey(corpus.active))!.export, retainedExports(index));
   const search = options.wrapSearch ? options.wrapSearch(deps.search, corpus, index) : deps.search;
-  const observation = await observeFixture(corpus, { ...deps, search });
+  const readPassages = options.wrapReadPassages ? options.wrapReadPassages(deps.readPassages) : deps.readPassages;
+  const observation = await observeFixture(corpus, { ...deps, search, readPassages });
   options.tamper?.(observation);
   const score = scoreFixture(corpus, index, observation, "offline");
   const report = buildRagEvalReport({ mode: "offline", runId: "scenario", startedAt: 0, finishedAt: 0, index, results: [{ corpus, observation, score }], provenance: { git: { commit: null, dirty: null }, decision_run: false, models: [] } });
@@ -132,12 +136,14 @@ export const FAILING_EXAMPLES: FailingExample[] = [
     category: "wrong-revision",
     fixture_id: "active-vs-latest",
     requirement_id: "terraform",
-    run: () =>
-      runScenario("active-vs-latest", {
-        // Simulates a search that wrongly returns the approved-but-unindexed R2.
+    run: () => {
+      // Simulates a search and a passage read that wrongly return the approved-but-unindexed R2.
+      const returned: ApprovedExperienceSearchResult[] = [];
+      return runScenario("active-vs-latest", {
+        wrapReadPassages: () => (experiences) => passageReadFrom(returned)(experiences),
         wrapSearch: (search, corpus, index) => async (query, options) => {
           const r2 = [...index.revisions.values()].find((revision) => revision.role === "latest-unindexed")!.export;
-          return (await search(query, options)).map((hit) => {
+          const hits = (await search(query, options)).map((hit) => {
             const anchor = resolvePassageAnchor(r2, { passage: hit.child_text });
             return makeHit({
               chunkRowId: hit.id,
@@ -152,8 +158,11 @@ export const FAILING_EXAMPLES: FailingExample[] = [
               fileName: corpus.file_name,
             });
           });
+          returned.push(...hits);
+          return hits;
         },
-      }),
+      });
+    },
   },
   {
     id: "positive-claim-cites-wrong-passage",

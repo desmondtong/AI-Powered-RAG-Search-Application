@@ -4,7 +4,7 @@ import { JD_FIT_MODEL } from "../jdFit/config";
 import { getJdFitModelClient, type JdFitModelClient } from "../jdFit/generation";
 import { searchApprovedExperienceEvidenceHybrid } from "../experience/approvedSearch";
 import type { JdFitSearch } from "../jdFit/retrieval";
-import { CEILING_CONTEXT_CHARACTERS, ceilingSearch, liveLibraryLister } from "./ceiling";
+import { CEILING_CONTEXT_CHARACTERS, CEILING_EXPERIENCES_PER_REQUIREMENT, ceilingSearch, liveLibraryLister } from "./ceiling";
 import { RagEvalConfigurationError } from "./adapters";
 import { buildCorpusIndex, type FixtureCorpusInput } from "./corpusIndex";
 import { hashFixtureCorpusContent, type RagEvalFixture } from "./fixtureSchema";
@@ -203,10 +203,12 @@ export async function runLiveRagEval(input: RunLiveRagEvalInput): Promise<RagEva
       return {
         client: override.client ?? client ?? getJdFitModelClient(),
         search: override.search ?? search,
+        readPassages: override.readPassages,
         labelLookup: override.labelLookup,
         now: override.now,
         model: override.model ?? jdFitModel,
         contextCharacters: input.ceiling ? CEILING_CONTEXT_CHARACTERS : undefined,
+        experiencesPerRequirement: input.ceiling ? CEILING_EXPERIENCES_PER_REQUIREMENT : undefined,
       };
     },
   });

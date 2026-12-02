@@ -1,6 +1,7 @@
 import {
   JD_FIT_CONTEXT_CHARACTERS,
   JD_FIT_DEADLINE_MS,
+  JD_FIT_EXPERIENCES_PER_REQUIREMENT,
   JD_FIT_MATCHES_PER_REQUIREMENT,
   JD_FIT_RETRIEVAL_VERSION,
   JD_FIT_SEARCH_DEPTH,
@@ -14,7 +15,7 @@ import {
   JD_FIT_VALIDATION_VERSION,
 } from "./config";
 import type { ApprovedExperienceSearchResult } from "../experience/approvedSearch";
-import { buildEvidenceContext, experienceKeyOf } from "./context";
+import { buildExperienceContext, selectExperiences, type SelectedExperience } from "./context";
 import {
   JD_FIT_GAP_LABELS,
   JdFitResponseSchema,
@@ -26,13 +27,21 @@ import {
 import { JdFitDeadline, getJdFitModelClient, type JdFitModelClient } from "./generation";
 import { generateFitReport } from "./report";
 import { extractJdRequirements, normalizeJdText } from "./requirements";
-import { resolveCitationLabels, retrieveRequirementEvidence, type JdFitLabelLookup, type JdFitSearch } from "./retrieval";
+import {
+  expandSelectedExperiences,
+  resolveCitationLabels,
+  retrieveRequirementEvidence,
+  type JdFitLabelLookup,
+  type JdFitPassageRead,
+  type JdFitSearch,
+} from "./retrieval";
 import { noEvidenceAssessments } from "./validation";
 
 export interface EvaluateJobDescriptionDependencies {
   client?: JdFitModelClient;
   search?: JdFitSearch;
   labelLookup?: JdFitLabelLookup;
+  readPassages?: JdFitPassageRead;
   now?: () => number;
   deadlineMs?: number;
   model?: string;
@@ -40,6 +49,8 @@ export interface EvaluateJobDescriptionDependencies {
   maxRequirements?: number;
   maxJdCharacters?: number;
   contextCharacters?: number;
+  /** Experiences kept per requirement; the evaluation ceiling lifts it so every experience is sent. */
+  experiencesPerRequirement?: number;
   /** Receives what the pipeline sends to the fit judge. Used by the evaluation harness; never part of the response. */
   observe?: (observation: JdFitPipelineObservation) => void;
 }
@@ -81,12 +92,18 @@ export async function evaluateJobDescription(
   const requirements = extracted.requirements;
 
   const retrieved = await retrieveRequirementEvidence({ requirements, deadline, search: dependencies.search });
-  const context = buildEvidenceContext(requirements, retrieved, dependencies.contextCharacters ?? JD_FIT_CONTEXT_CHARACTERS);
+  const experienceLimit = dependencies.experiencesPerRequirement ?? JD_FIT_EXPERIENCES_PER_REQUIREMENT;
+  const selected = new Map<string, SelectedExperience[]>(retrieved.map((entry) => [entry.requirement_id, selectExperiences(entry.hits, experienceLimit)]));
+  const passagesByExperience = await expandSelectedExperiences(selected, deadline, dependencies.readPassages);
+  const context = buildExperienceContext({
+    requirements,
+    selected,
+    passagesByExperience,
+    characterBudget: dependencies.contextCharacters ?? JD_FIT_CONTEXT_CHARACTERS,
+  });
   dependencies.observe?.({
     requirements,
-    selected_experiences: Object.fromEntries(
-      retrieved.map((entry) => [entry.requirement_id, [...new Set(entry.hits.map(experienceKeyOf))]]),
-    ),
+    selected_experiences: Object.fromEntries([...selected].map(([requirementId, experiences]) => [requirementId, experiences.map((experience) => experience.key)])),
     contexts: [{ requirement_ids: requirements.map((requirement) => requirement.requirement_id), evidence: context.evidence.map((record) => record.hit) }],
   });
 

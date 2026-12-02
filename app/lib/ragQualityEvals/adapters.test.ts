@@ -39,9 +39,9 @@ describe("rag-eval offline adapters", () => {
     assert.equal(deps.now(), OFFLINE_CLOCK_MS);
     assert.ok(deps.client instanceof FixtureScriptedModelClient);
     const prompt = [
-      "TASK_VERSION: jd-fit-report-v1",
+      "TASK_VERSION: jd-fit-report-v3",
       "BEGIN_EVIDENCE_JSON",
-      JSON.stringify([{ handle: "E7", source_file_name: "x", text: "Tuned PostgreSQL queries and added composite indexes" }]),
+      JSON.stringify([{ experience: "X1", source_file_name: "x", passages: [{ handle: "E7", text: "Tuned PostgreSQL queries and added composite indexes" }] }]),
       "END_EVIDENCE_JSON",
     ].join("\n");
     const response = await deps.client.models.generateContent({ model: "m", contents: prompt, config: {} });

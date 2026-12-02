@@ -3,12 +3,13 @@ import { RAG_EVAL_FIXTURE_SCHEMA_VERSION } from "./versions";
 import type { ApprovedExperienceSearchResult } from "../experience/approvedSearch";
 import {
   readApprovedRevisionContent,
-  searchApprovedExperienceEvidence,
+  readApprovedExperiencePassages,
+  searchApprovedExperienceEvidenceHybrid,
   type ApprovedRevisionContentClient,
 } from "../experience/approvedSearch";
 import type { StructuredExperienceExport } from "../experience/contracts";
-import type { JdFitLabelLookup, JdFitSearch } from "../jdFit/retrieval";
-import { FixtureScriptedModelClient, offlineHitForPassage, offlineLabelLookup } from "./adapters";
+import type { JdFitLabelLookup, JdFitPassageRead, JdFitSearch } from "../jdFit/retrieval";
+import { FixtureScriptedModelClient, offlineFixtureLibrary, offlineHitForPassage, offlineLabelLookup } from "./adapters";
 import { buildOfflineCorpusIndex } from "./corpusIndex";
 import { newManifest, type CorpusManifest } from "./manifest";
 import { synthesizeOfflineCorpusEntry } from "./offlineExport";
@@ -262,7 +263,7 @@ export function liveCorpusHarness(fixtures: RagEvalFixture[]) {
 
 /**
  * Per-fixture scripted dependencies that still go through the real approved-search helper: the RPC client answers
- * `match_approved_experience_chunks` with the scripted hits for the query and records every RPC name.
+ * `match_approved_experience_chunks_hybrid` with the scripted hits and `read_approved_experience_passages` with the fixture's named passages, for the query and records every RPC name.
  */
 /**
  * Scripted model and search for live-mode tests. Citation labels are read through `labelClient` (for example the
@@ -279,9 +280,34 @@ export function scriptedLiveDependencies(fixtures: RagEvalFixture[], labelClient
     const activeExport = [...index.revisions.values()].find((revision) => revision.fixture_id === corpus.fixture.fixture_id && revision.role === "active")!.export;
     const hitsFor = (query: string): ApprovedExperienceSearchResult[] =>
       (corpus.fixture.offline.search[query] ?? []).map((passage) => offlineHitForPassage(offlineCorpus, activeExport, passage));
+    const library = offlineFixtureLibrary(offlineCorpus, activeExport);
+    const rpcRows = (hits: ApprovedExperienceSearchResult[]) =>
+      hits.map((hit) => ({
+        ...hit,
+        parent_source_document_id: hit.parent.source_document_id,
+        parent_source_file_name: hit.parent.source_file_name,
+        parent_source_file_type: hit.parent.source_file_type,
+        parent_text: hit.parent.parent_text,
+        parent_metadata: hit.parent.metadata,
+        parent_created_at: hit.parent.created_at,
+        parent_updated_at: hit.parent.updated_at,
+      }));
+    const readPassages: JdFitPassageRead = (experiences) =>
+      readApprovedExperiencePassages(experiences, {
+        client: {
+          rpc: async (name: string, args: { revision_ids: string[]; logical_experience_ids: string[] }) => {
+            rpcCalls.push(name);
+            const wanted = args.revision_ids.map((revisionId, index) => `${revisionId}|${args.logical_experience_ids[index]}`);
+            const rows = wanted.flatMap((key) => library.filter((passage) => `${passage.revision_id}|${passage.logical_experience_id}` === key));
+            return { data: rpcRows(rows), error: null };
+          },
+        },
+      });
     const search: JdFitSearch = (query, options) =>
-      searchApprovedExperienceEvidence(query, {
-        ...options,
+      searchApprovedExperienceEvidenceHybrid(query, {
+        matchCount: options.matchCount,
+        keyTerms: options.keyTerms,
+        candidateDepth: options.searchDepth,
         embed: async () => Array.from({ length: 1536 }, () => 0.01),
         client: {
           rpc: async (name: string) => {
@@ -302,7 +328,7 @@ export function scriptedLiveDependencies(fixtures: RagEvalFixture[], labelClient
           },
         },
       });
-    return { client: new FixtureScriptedModelClient(corpus.fixture.offline), search, labelLookup };
+    return { client: new FixtureScriptedModelClient(corpus.fixture.offline), search, readPassages, labelLookup };
   };
   return { dependenciesFor, rpcCalls };
 }

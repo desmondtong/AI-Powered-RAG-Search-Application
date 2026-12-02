@@ -8,7 +8,7 @@ import { JdFitDeadline, type JdFitModelResponse } from "./generation";
 import { evaluateJobDescription } from "./evaluate";
 import { buildReportPrompt, generateFitReport } from "./report";
 import { resolveCitationLabels, type JdFitLabelLookup } from "./retrieval";
-import { ScriptedModelClient, jsonResponse, makeHit } from "./testFixtures";
+import { ScriptedModelClient, jsonResponse, makeHit, passageReadFrom } from "./testFixtures";
 import { NOT_ASSESSED_RATIONALE, REMOVED_CLAIM_RATIONALE, applySafeDowngrades, findReportIssues } from "./validation";
 
 const requirements: JdFitRequirement[] = [
@@ -284,8 +284,9 @@ describe("JD-fit citation context labels", () => {
       requirements: [jsonResponse({ requirements: [{ text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API", category: "technical-skill", key_terms: [], years: null }] })],
       report: [jsonResponse({ assessments: [{ requirement_id: "R1", fit: "strong", rationale: "E1 shows it.", evidence_handles: ["E1"] }] })],
     });
-    const search = async () => [makeHit({ chunkRowId: "c1", text: "Built TypeScript REST APIs." })];
-    const report = await evaluateJobDescription({ jdText: "Backend engineer" }, { client: model, search, labelLookup: lookup });
+    const hit = makeHit({ chunkRowId: "c1", text: "Built TypeScript REST APIs." });
+    const search = async () => [hit];
+    const report = await evaluateJobDescription({ jdText: "Backend engineer" }, { client: model, search, readPassages: passageReadFrom([hit]), labelLookup: lookup });
     const citation = report.assessments[0].citations[0];
     assert.equal(report.status, "evaluated");
     assert.equal(citation.experience_title, null);
@@ -308,12 +309,16 @@ function richExperience(type: string) {
     type,
     title: { value: "Bachelor of Computing", source_refs: [{ block_id: "b1", start: 0, end: 5 }] },
     organization: { value: "Example University", source_refs: [{ block_id: "b1", start: 0, end: 5 }] },
+    role: { value: "Student", source_refs: [{ block_id: "b1", start: 0, end: 5 }] },
+    technologies: { value: ["Java", "SQL"], source_refs: [{ block_id: "b1", start: 0, end: 5 }] },
     period: {
       start: { value: "2015", source_refs: [{ block_id: "b1", start: 0, end: 4 }] },
       end: { value: "2019", source_refs: [{ block_id: "b1", start: 0, end: 4 }] },
       precision: "year",
     },
-    evidence_items: [{ logical_id: "exp-atlas:ev-1", kind: "reflection", summary: "Learned it.", source_refs: [], attribution: "team", activity_status: "planned" }],
+    evidence_items: [
+      { logical_id: "exp-atlas:ev-1", kind: "reflection", summary: "Learned it.", source_refs: [], attribution: "team", activity_status: "planned", skills: ["Project planning"] },
+    ],
   };
 }
 
@@ -332,32 +337,49 @@ describe("JD-fit passage context for the fit judge", () => {
       experience_title: "Bachelor of Computing",
       experience_type: "education",
       organization: "Example University",
+      role: "Student",
       period: "2015 – 2019",
+      technologies: ["Java", "SQL"],
       evidence_kinds: ["reflection"],
       attribution: ["team"],
       activity_status: ["planned"],
+      skills: ["Project planning"],
     });
   });
 
-  it("sends each passage's context and the v2 rules", async () => {
+  it("sends experience context once, each passage's own fields, and the v3 rules", async () => {
     const lookup: JdFitLabelLookup = async () => [approvedRow(R1, [richExperience("project")])];
     const context = labelContext(makeHit({ chunkRowId: "c1", text: "Planned the rollout with the team." }));
     await resolveCitationLabels({ evidence: context.evidence, deadline: new JdFitDeadline(120_000), lookup });
 
     const on = buildReportPrompt(labelRequirements, context);
-    assert.match(on, /TASK_VERSION: jd-fit-report-v2/);
-    assert.match(on, /attribution is only team, or whose activity status is only planned or ongoing, cannot alone justify strong/);
-    assert.match(on, /kind goal or scope describe intentions or coverage/);
+    assert.match(on, /TASK_VERSION: jd-fit-report-v3/);
+    assert.match(on, /team-only, planned or ongoing-only passage cannot alone justify strong/);
+    assert.match(on, /goal or scope passages are weaker than contributions and outcomes/);
+    assert.match(on, /Cite passage handles only, never an experience label/);
     const onEvidence = JSON.parse(on.split("BEGIN_EVIDENCE_JSON\n")[1].split("\nEND_EVIDENCE_JSON")[0]);
+    assert.equal(onEvidence[0].experience, "X1");
+    assert.equal(onEvidence[0].partial, false);
     assert.deepEqual(onEvidence[0].context, {
-      experience_title: "Bachelor of Computing",
-      experience_type: "project",
+      title: "Bachelor of Computing",
+      type: "project",
       organization: "Example University",
+      role: "Student",
       period: "2015 – 2019",
-      evidence_kinds: ["reflection"],
-      attribution: ["team"],
-      activity_status: ["planned"],
+      technologies: ["Java", "SQL"],
     });
+    assert.deepEqual(onEvidence[0].passages, [
+      {
+        handle: "E1",
+        text: "Planned the rollout with the team.",
+        evidence_kinds: ["reflection"],
+        attribution: ["team"],
+        activity_status: ["planned"],
+        skills: ["Project planning"],
+      },
+    ]);
+    const requirementsPayload = JSON.parse(on.split("BEGIN_REQUIREMENTS_JSON\n")[1].split("\nEND_REQUIREMENTS_JSON")[0]);
+    assert.deepEqual(requirementsPayload[0].candidate_experiences, ["X1"]);
 
   });
 
@@ -369,23 +391,50 @@ describe("JD-fit passage context for the fit judge", () => {
       requirements: [jsonResponse({ requirements: [{ text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API", category: "technical-skill", key_terms: [], years: null }] })],
       report: [jsonResponse({ assessments: [{ requirement_id: "R1", fit: "partial", rationale: "E1 shows some of it.", evidence_handles: ["E1"] }] })],
     });
-    const search = async () => [makeHit({ chunkRowId: "c1", text: "Built TypeScript REST APIs." })];
-    const report = await evaluateJobDescription({ jdText: "Backend engineer" }, { client: model, search, labelLookup: lookup });
+    const hit = makeHit({ chunkRowId: "c1", text: "Built TypeScript REST APIs." });
+    const search = async () => [hit];
+    const report = await evaluateJobDescription({ jdText: "Backend engineer" }, { client: model, search, readPassages: passageReadFrom([hit]), labelLookup: lookup });
     assert.equal(report.status, "evaluated");
     const prompt = model.phaseCalls("report")[0].contents;
-    assert.match(prompt, /TASK_VERSION: jd-fit-report-v2/);
+    assert.match(prompt, /TASK_VERSION: jd-fit-report-v3/);
     {
       const evidence = JSON.parse(prompt.split("BEGIN_EVIDENCE_JSON\n")[1].split("\nEND_EVIDENCE_JSON")[0]);
-      assert.deepEqual(evidence[0].context, {
-        experience_title: null,
-        experience_type: null,
-        organization: null,
-        period: null,
+      assert.deepEqual(evidence[0].context, { title: null, type: null, organization: null, role: null, period: null, technologies: [] });
+      assert.deepEqual(evidence[0].passages[0], {
+        handle: "E1",
+        text: "Built TypeScript REST APIs.",
         evidence_kinds: [],
         attribution: [],
         activity_status: [],
+        skills: [],
       });
     }
     assert.equal(report.assessments[0].citations[0].quote, "Built TypeScript REST APIs.");
+  });
+});
+
+describe("JD-fit grouped evidence (report v3)", () => {
+  it("sends several passages of one experience under one experience entry with its context once", async () => {
+    const first = makeHit({ chunkRowId: "c1", text: "Built the billing API.", logicalChunkId: "chunk-1", blockId: "b1" });
+    const second = makeHit({ chunkRowId: "c2", text: "Cut billing latency by half.", logicalChunkId: "chunk-2", blockId: "b2" });
+    const lookup: JdFitLabelLookup = async () => [approvedRow(R1, [richExperience("project")])];
+    const model = new ScriptedModelClient({
+      requirements: [jsonResponse({ requirements: [{ text: "Billing APIs", importance: "required", retrieval_query: "billing API", category: "technical-skill", key_terms: [], years: null }] })],
+      report: [jsonResponse({ assessments: [{ requirement_id: "R1", fit: "strong", rationale: "E1 and E2 show it.", evidence_handles: ["E1", "E2"] }] })],
+    });
+    const report = await evaluateJobDescription(
+      { jdText: "Billing engineer" },
+      { client: model, search: async () => [first], readPassages: passageReadFrom([first, second]), labelLookup: lookup },
+    );
+    const prompt = model.phaseCalls("report")[0].contents;
+    const evidence = JSON.parse(prompt.split("BEGIN_EVIDENCE_JSON\n")[1].split("\nEND_EVIDENCE_JSON")[0]);
+    assert.equal(evidence.length, 1, "one experience entry");
+    assert.equal((prompt.match(/Bachelor of Computing/g) ?? []).length, 1, "context sent once");
+    assert.deepEqual(evidence[0].passages.map((passage: { handle: string; text: string }) => [passage.handle, passage.text]), [
+      ["E1", "Built the billing API."],
+      ["E2", "Cut billing latency by half."],
+    ]);
+    assert.deepEqual(report.assessments[0].citations.map((citation) => citation.quote), ["Built the billing API.", "Cut billing latency by half."]);
+    assert.equal(report.diagnostics.report_prompt_version, "jd-fit-report-v3");
   });
 });

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   searchApprovedExperienceEvidence,
+  readApprovedExperiencePassages,
   searchApprovedExperienceEvidenceHybrid,
   type ApprovedExperienceSearchClient,
 } from "./approvedSearch";
@@ -212,5 +213,42 @@ describe("hybrid approved experience search", () => {
     assert.deepEqual(empty, []);
     assert.equal(embedded, false);
     assert.equal(client.calls.length, 0);
+  });
+});
+
+describe("approved experience passage read", () => {
+  it("reads the named experiences in one call and keeps the returned order and lineage", async () => {
+    const client = new MockApprovedSearchClient();
+    const passages = await readApprovedExperiencePassages(
+      [
+        { revision_id: "revision-1", logical_experience_id: "experience-1" },
+        { revision_id: "revision-2", logical_experience_id: "experience-9" },
+      ],
+      { client },
+    );
+    assert.equal(client.calls.length, 1);
+    assert.equal(client.calls[0].functionName, "read_approved_experience_passages");
+    assert.deepEqual(client.calls[0].args, {
+      revision_ids: ["revision-1", "revision-2"],
+      logical_experience_ids: ["experience-1", "experience-9"],
+    });
+    assert.deepEqual(
+      passages.map((passage) => [passage.id, passage.logical_experience_id, passage.logical_chunk_id, passage.parent.parent_text]),
+      [["chunk-1", "experience-1", "logical-chunk-1", "Project parent context"]],
+    );
+  });
+
+  it("returns nothing for a stale experience and makes no call for an empty list", async () => {
+    const stale: ApprovedExperienceSearchClient = { rpc: async () => ({ data: [], error: null }) };
+    assert.deepEqual(await readApprovedExperiencePassages([{ revision_id: "old-revision", logical_experience_id: "experience-1" }], { client: stale }), []);
+    const client = new MockApprovedSearchClient();
+    assert.deepEqual(await readApprovedExperiencePassages([], { client }), []);
+    assert.equal(client.calls.length, 0);
+  });
+
+  it("surfaces read errors", async () => {
+    const client = new MockApprovedSearchClient();
+    client.error = { message: "permission denied" };
+    await assert.rejects(readApprovedExperiencePassages([{ revision_id: "r", logical_experience_id: "e" }], { client }), /permission denied/);
   });
 });

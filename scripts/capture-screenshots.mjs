@@ -155,14 +155,23 @@ function citation(handle, evidenceIndex) {
   };
 }
 
+// Typed as requirement prompt v2 returns them (category, key terms, years), so the report passes the current contract.
 const REQUIREMENTS = [
-  ["Build TypeScript REST APIs on Node.js", "required", "built TypeScript REST APIs on Node.js"],
-  ["PostgreSQL performance tuning and indexing", "required", "tuned PostgreSQL queries and indexes"],
-  ["Own production on-call and incident response", "required", "on-call rotation and incident response"],
-  ["Run services on Kubernetes", "required", "deployed services to Kubernetes"],
-  ["Mentor junior engineers", "preferred", "mentored junior engineers"],
-  ["Build event-driven systems with Kafka", "preferred", "Kafka event streaming"],
-].map(([text, importance, query], index) => ({ requirement_id: `R${index + 1}`, text, importance, retrieval_query: query }));
+  ["Build TypeScript REST APIs on Node.js", "required", "built TypeScript REST APIs on Node.js", "technical-skill", ["TypeScript", "Node.js"]],
+  ["PostgreSQL performance tuning and indexing", "required", "tuned PostgreSQL queries and indexes", "technical-skill", ["PostgreSQL"]],
+  ["Own production on-call and incident response", "required", "on-call rotation and incident response", "responsibility", []],
+  ["Run services on Kubernetes", "required", "deployed services to Kubernetes", "technical-skill", ["Kubernetes"]],
+  ["Mentor junior engineers", "preferred", "mentored junior engineers", "soft-skill", []],
+  ["Build event-driven systems with Kafka", "preferred", "Kafka event streaming", "technical-skill", ["Kafka"]],
+].map(([text, importance, query, category, keyTerms], index) => ({
+  requirement_id: `R${index + 1}`,
+  text,
+  importance,
+  retrieval_query: query,
+  category,
+  key_terms: keyTerms,
+  years: null,
+}));
 
 const ASSESSMENTS = [
   { fit: "strong", rationale: "The cited passage shows TypeScript REST APIs built on Node.js for production integrations.", citations: [citation("E1", 0)] },
@@ -183,23 +192,35 @@ const JD_FIT_REPORT = {
   }),
   diagnostics: {
     model: "gemini-flash-lite-latest",
-    requirement_prompt_version: "jd-fit-requirements-v1",
-    report_prompt_version: "jd-fit-report-v1",
+    requirement_prompt_version: "jd-fit-requirements-v2",
+    report_prompt_version: "jd-fit-report-v3",
     validation_version: "jd-fit-validation-v1",
-    deadline_ms: 60_000,
-    max_output_tokens: 8192,
+    deadline_ms: 120_000,
+    max_output_tokens: 16_384,
     requirement_count: REQUIREMENTS.length,
     retrieval: {
-      match_count: 8,
-      match_threshold: 0,
+      version: "hybrid-rrf-v1",
+      search_depth: 30,
+      key_term_count: 6,
+      match_count: 30,
+      match_threshold: -1,
       concurrency: 4,
       retrieved_count: 24,
       deduped_evidence_count: 7,
       context_evidence_count: 7,
       trimmed_evidence_count: 0,
       context_characters: 3120,
-      context_character_budget: 16_000,
+      context_character_budget: 48_000,
       context_truncated: false,
+      facts_version: "jd-fit-facts-v1",
+      fact_count: 0,
+      batch_count: 1,
+      experiences_selected: 1,
+      whole_experiences: 1,
+      partial_experiences: 0,
+      passages_expanded: 2,
+      stale_experience_count: 0,
+      batch_context_characters: [3120],
     },
     generation: { requirement_repair_attempted: false, report_generated: true, report_repair_attempted: true },
     validation: { downgraded_claim_count: 1, removed_citation_count: 1 },
@@ -423,6 +444,20 @@ async function captureStills(browser, baseUrl) {
     await shot(page, "experience-list.png");
     await finish();
   }
+  {
+    // How it works: the hybrid search figure on the exact-term requirement, where keyword search earns its place.
+    const { page, finish } = await newSession(browser, baseUrl, "indexed");
+    await page.goto(url(baseUrl, "/how-it-works#hybrid-search"));
+    await page.waitForLoadState("networkidle");
+    const figure = page.locator('figure[data-figure="hybrid-search"]');
+    await figure.getByRole("radio", { name: "R3 · Event streaming with Apache Kafka" }).check();
+    await pause(page, 800);
+    await figure.scrollIntoViewIfNeeded();
+    const file = path.join(outDir, "how-it-works.png");
+    await figure.screenshot({ path: file });
+    console.log("  wrote docs/images/how-it-works.png");
+    await finish();
+  }
 }
 
 async function recordFlow(browser, baseUrl, name, stage, flow) {
@@ -545,7 +580,8 @@ async function main() {
   }
   if (!["127.0.0.1", "localhost"].includes(baseUrl.hostname)) throw new Error("Capture needs a loopback server");
 
-  const browser = await chromium.launch({ headless: true });
+  // PLAYWRIGHT_CHROMIUM_PATH: a preinstalled browser, when the pinned Playwright's own download is not available.
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined });
   try {
     await captureStills(browser, baseUrl);
     if (hasFfmpeg) await captureGifs(browser, baseUrl);

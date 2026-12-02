@@ -52,7 +52,8 @@ const EXPERIENCE_GROUP_RULES = [
   "- Experience context describes where a passage comes from and helps you read it; it is not evidence on its own. Cite passage handles only, never an experience label.",
   "- A passage's attribution, activity status and kinds are its own; a team-only, planned or ongoing-only passage cannot alone justify strong, and goal or scope passages are weaker than contributions and outcomes.",
   "- partial: true means the experience did not fit whole and only some of its passages are shown; do not treat its other work as absent.",
-  "- candidate_experiences lists the experiences retrieval chose for a requirement; you may cite any provided handle that supports it.",
+  "- candidate_experiences lists the experiences retrieval chose for a requirement; you may cite any provided handle that supports it. Retrieval can choose experiences that turn out to be unrelated.",
+  "- Label each requirement from the evidence that best supports it. Work in other experiences, or with other tools, is not evidence against a requirement: never lower a label because other passages show something different, and cite only the passages that support it.",
   "- A null or empty context value means it is unknown, not that it is absent from the candidate's experience.",
 ];
 

@@ -289,8 +289,11 @@ export interface BuildExperienceContextInput {
   /** Every active passage of each selected experience, in document order; a stale experience has none. */
   passagesByExperience: ReadonlyMap<string, ApprovedExperienceSearchResult[]>;
   characterBudget?: number;
-  /** Handle numbering continues from here, so handles stay unique across batches of one report. */
-  handleOffset?: number;
+  /**
+   * Handles already assigned in this report, by evidence key. Shared across batches so a passage keeps one handle
+   * however many batches send it (design D5); new passages get the next number and are added.
+   */
+  handleRegistry?: Map<string, string>;
   /** Computed facts for these requirements; their backing passages are packed ahead of the round-robin. */
   facts?: readonly JdFitFact[];
 }
@@ -326,12 +329,22 @@ export function buildExperienceContext(input: BuildExperienceContextInput): Evid
     }
   }
 
+  const registry = input.handleRegistry ?? new Map<string, string>();
+  const assignHandle = (key: string) => {
+    let handle = registry.get(key);
+    if (!handle) {
+      handle = `E${registry.size + 1}`;
+      registry.set(key, handle);
+    }
+    return handle;
+  };
+
   const include = (entry: { hit: ApprovedExperienceSearchResult; span: RetainedSourceSpan; key: string }) => {
     if (included.has(entry.key)) return true;
     if (characters + entry.hit.child_text.length > budget) return false;
     characters += entry.hit.child_text.length;
     included.set(entry.key, {
-      handle: `E${(input.handleOffset ?? 0) + included.size + 1}`,
+      handle: assignHandle(entry.key),
       key: entry.key,
       hit: entry.hit,
       span: entry.span,

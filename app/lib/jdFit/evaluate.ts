@@ -1,5 +1,8 @@
 import {
+  JD_FIT_BATCH_CONCURRENCY,
   JD_FIT_CONTEXT_CHARACTERS,
+  JD_FIT_FACTS_VERSION,
+  JD_FIT_REQUIREMENTS_PER_BATCH,
   JD_FIT_DEADLINE_MS,
   JD_FIT_EXPERIENCES_PER_REQUIREMENT,
   JD_FIT_MATCHES_PER_REQUIREMENT,
@@ -15,7 +18,7 @@ import {
   JD_FIT_VALIDATION_VERSION,
 } from "./config";
 import type { ApprovedExperienceSearchResult } from "../experience/approvedSearch";
-import { buildExperienceContext, selectExperiences, type SelectedExperience } from "./context";
+import { buildExperienceContext, selectExperiences, type EvidenceContext, type SelectedExperience } from "./context";
 import { computeFacts, needsFacts, type JdFitFact } from "./facts";
 import {
   JD_FIT_GAP_LABELS,
@@ -40,6 +43,37 @@ import {
 } from "./retrieval";
 import { noEvidenceAssessments } from "./validation";
 
+/** Requirements in JD order, split into consecutive batches of at most `size`. */
+export function requirementBatches<T>(requirements: readonly T[], size: number): T[][] {
+  const batches: T[][] = [];
+  for (let index = 0; index < requirements.length; index += Math.max(1, size)) batches.push(requirements.slice(index, index + Math.max(1, size)));
+  return batches;
+}
+
+/**
+ * Runs tasks at most `limit` at a time and returns results in task order. If any task fails, the first failure in
+ * task order is thrown once every started task has settled, so no partial result escapes.
+ */
+async function runInOrder<T>(tasks: Array<() => Promise<T>>, limit: number): Promise<T[]> {
+  const settled: Array<PromiseSettledResult<T>> = new Array(tasks.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < tasks.length) {
+      const index = next;
+      next += 1;
+      try {
+        settled[index] = { status: "fulfilled", value: await tasks[index]() };
+      } catch (reason) {
+        settled[index] = { status: "rejected", reason };
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(Math.max(1, limit), tasks.length) }, worker));
+  const failed = settled.find((result) => result.status === "rejected");
+  if (failed) throw (failed as PromiseRejectedResult).reason;
+  return settled.map((result) => (result as PromiseFulfilledResult<T>).value);
+}
+
 export interface EvaluateJobDescriptionDependencies {
   client?: JdFitModelClient;
   search?: JdFitSearch;
@@ -56,6 +90,8 @@ export interface EvaluateJobDescriptionDependencies {
   contextCharacters?: number;
   /** Experiences kept per requirement; the evaluation ceiling lifts it so every experience is sent. */
   experiencesPerRequirement?: number;
+  /** Requirements per classification request (design D5). */
+  requirementsPerBatch?: number;
   /** Receives what the pipeline sends to the fit judge. Used by the evaluation harness; never part of the response. */
   observe?: (observation: JdFitPipelineObservation) => void;
 }
@@ -111,17 +147,22 @@ export async function evaluateJobDescription(
     );
   }
   const passagesByExperience = await expandSelectedExperiences(toRead, deadline, dependencies.readPassages);
-  const context = buildExperienceContext({
-    requirements,
-    selected,
-    passagesByExperience,
-    characterBudget: dependencies.contextCharacters ?? JD_FIT_CONTEXT_CHARACTERS,
-    facts,
-  });
+
+  // Batches in JD order (design D5). Each gets its own context and budget; the handle registry is shared, so a passage
+  // sent to two batches keeps one handle.
+  const characterBudget = dependencies.contextCharacters ?? JD_FIT_CONTEXT_CHARACTERS;
+  const handleRegistry = new Map<string, string>();
+  const batches = requirementBatches(requirements, dependencies.requirementsPerBatch ?? JD_FIT_REQUIREMENTS_PER_BATCH).map((batch) => ({
+    requirements: batch,
+    context: buildExperienceContext({ requirements: batch, selected, passagesByExperience, characterBudget, facts, handleRegistry }),
+  }));
   dependencies.observe?.({
     requirements,
     selected_experiences: Object.fromEntries([...selected].map(([requirementId, experiences]) => [requirementId, experiences.map((experience) => experience.key)])),
-    contexts: [{ requirement_ids: requirements.map((requirement) => requirement.requirement_id), evidence: context.evidence.map((record) => record.hit) }],
+    contexts: batches.map(({ requirements: batch, context }) => ({
+      requirement_ids: batch.map((requirement) => requirement.requirement_id),
+      evidence: context.evidence.map((record) => record.hit),
+    })),
   });
 
   let assessments: JdFitAssessment[];
@@ -129,20 +170,29 @@ export async function evaluateJobDescription(
   let reportRepairAttempted = false;
   let downgradedClaimCount = 0;
   let removedCitationCount = 0;
-  const noEvidence = context.evidence.length === 0;
+  const noEvidence = batches.every(({ context }) => context.evidence.length === 0);
 
   if (noEvidence) {
     assessments = noEvidenceAssessments(requirements);
   } else {
-    await resolveCitationLabels({ evidence: context.evidence, deadline, lookup: dependencies.labelLookup });
-    const report = await generateFitReport({ requirements, context, client, deadline, model, maxOutputTokens });
-    assessments = report.assessments;
-    reportGenerated = true;
-    reportRepairAttempted = report.repairAttempted;
-    downgradedClaimCount = report.downgradedClaimCount;
-    removedCitationCount = report.removedCitationCount;
+    await resolveCitationLabels({ evidence: batches.flatMap(({ context }) => context.evidence), deadline, lookup: dependencies.labelLookup });
+    // A batch with no evidence needs no model call. Any failed batch fails the evaluation with its own error.
+    const reports = await runInOrder(
+      batches.map(({ requirements: batch, context }) => async () =>
+        context.evidence.length === 0
+          ? { assessments: noEvidenceAssessments(batch), repairAttempted: false, downgradedClaimCount: 0, removedCitationCount: 0, generated: false }
+          : { ...(await generateFitReport({ requirements: batch, context, client, deadline, model, maxOutputTokens })), generated: true },
+      ),
+      JD_FIT_BATCH_CONCURRENCY,
+    );
+    assessments = reports.flatMap((report) => report.assessments);
+    reportGenerated = reports.some((report) => report.generated);
+    reportRepairAttempted = reports.some((report) => report.repairAttempted);
+    downgradedClaimCount = reports.reduce((sum, report) => sum + report.downgradedClaimCount, 0);
+    removedCitationCount = reports.reduce((sum, report) => sum + report.removedCitationCount, 0);
   }
   deadline.requireRemaining("response");
+  const contexts = batches.map(({ context }) => context);
 
   const requirementById = new Map(requirements.map((requirement) => [requirement.requirement_id, requirement]));
   const gaps = assessments
@@ -177,7 +227,16 @@ export async function evaluateJobDescription(
         match_count: JD_FIT_MATCHES_PER_REQUIREMENT,
         match_threshold: JD_FIT_MATCH_THRESHOLD,
         concurrency: JD_FIT_RETRIEVAL_CONCURRENCY,
-        ...context.stats,
+        ...combinedContextStats(contexts, characterBudget),
+        facts_version: JD_FIT_FACTS_VERSION,
+        fact_count: facts.length,
+        batch_count: batches.length,
+        experiences_selected: new Set([...selected.values()].flat().map((experience) => experience.key)).size,
+        whole_experiences: sumStat(contexts, "whole_experiences"),
+        partial_experiences: sumStat(contexts, "partial_experiences"),
+        passages_expanded: sumStat(contexts, "passages_expanded"),
+        stale_experience_count: sumStat(contexts, "stale_experience_count"),
+        batch_context_characters: contexts.map((context) => context.stats.context_characters),
       },
       generation: {
         requirement_repair_attempted: extracted.repairAttempted,
@@ -190,4 +249,21 @@ export async function evaluateJobDescription(
       },
     },
   });
+}
+
+function sumStat(contexts: EvidenceContext[], name: "whole_experiences" | "partial_experiences" | "passages_expanded" | "stale_experience_count") {
+  return contexts.reduce((sum, context) => sum + (context.experienceStats?.[name] ?? 0), 0);
+}
+
+/** Context counts across batches: per-requirement counts summed, distinct passages counted once by handle. */
+function combinedContextStats(contexts: EvidenceContext[], characterBudget: number) {
+  return {
+    retrieved_count: contexts.reduce((sum, context) => sum + context.stats.retrieved_count, 0),
+    deduped_evidence_count: contexts.reduce((sum, context) => sum + context.stats.deduped_evidence_count, 0),
+    context_evidence_count: new Set(contexts.flatMap((context) => context.evidence.map((record) => record.handle))).size,
+    trimmed_evidence_count: contexts.reduce((sum, context) => sum + context.stats.trimmed_evidence_count, 0),
+    context_characters: contexts.reduce((sum, context) => sum + context.stats.context_characters, 0),
+    context_character_budget: characterBudget,
+    context_truncated: contexts.some((context) => context.stats.context_truncated),
+  };
 }

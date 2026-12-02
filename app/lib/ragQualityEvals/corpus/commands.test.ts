@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import * as evidenceServer from "../../evidenceServer";
 import { RagEvalConfigurationError } from "../adapters";
 import { hashFixtureCorpusContent } from "../fixtureSchema";
-import { loadRagEvalFixtures } from "../fixtures";
+import { RAG_EVAL_FIXTURE_INPUTS, loadRagEvalFixtures } from "../fixtures";
 import { memoryManifestStore, newManifest } from "../manifest";
 import { fixtureFileName } from "../offlineExport";
 import { RAG_EVAL_FIXTURE_SCHEMA_VERSION } from "../versions";
@@ -239,7 +239,7 @@ describe("rag-eval corpus teardown and reset", () => {
     fake.addExisting("someone-elses-upload.docx");
     const result = await resetCorpus(context);
     assert.equal(fake.sources.size, 0);
-    assert.equal(result.results.length, 7);
+    assert.equal(result.results.length, RAG_EVAL_FIXTURE_INPUTS.length + 1);
     assert.ok(result.results.some((entry) => entry.fixture_id === null), "non-corpus sources are deleted too");
     assert.equal(result.manifest_removed, true);
     assert.equal(store.read(), null);

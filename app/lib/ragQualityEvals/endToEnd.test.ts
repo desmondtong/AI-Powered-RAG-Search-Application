@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { RAG_EVAL_METRICS } from "./fixtureSchema";
-import { loadRagEvalFixtures } from "./fixtures";
+import { RAG_EVAL_FIXTURE_INPUTS, loadRagEvalFixtures } from "./fixtures";
 import { runOfflineRagEval } from "./runner";
 import { FAILING_EXAMPLES } from "./scenarios";
 import { FINDING_CATEGORIES } from "./types";
@@ -10,7 +10,7 @@ describe("rag-eval deterministic suite, end to end", () => {
   it("passes over every synthetic fixture and measures every metric somewhere", async () => {
     const report = await runOfflineRagEval(loadRagEvalFixtures());
     assert.equal(report.status, "pass", JSON.stringify(report.failures, null, 2));
-    assert.equal(report.fixtures.length, 6);
+    assert.equal(report.fixtures.length, RAG_EVAL_FIXTURE_INPUTS.length);
     for (const name of RAG_EVAL_METRICS) {
       assert.ok(report.fixtures.some((fixture) => fixture.metrics[name].applicable), `${name} is measured by at least one fixture`);
     }

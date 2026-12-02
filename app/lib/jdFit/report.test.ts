@@ -12,10 +12,10 @@ import { ScriptedModelClient, jsonResponse, makeHit } from "./testFixtures";
 import { NOT_ASSESSED_RATIONALE, REMOVED_CLAIM_RATIONALE, applySafeDowngrades, findReportIssues } from "./validation";
 
 const requirements: JdFitRequirement[] = [
-  { requirement_id: "R1", text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API" },
-  { requirement_id: "R2", text: "Team leadership", importance: "required", retrieval_query: "led a team" },
-  { requirement_id: "R3", text: "Data pipelines", importance: "preferred", retrieval_query: "data pipeline" },
-  { requirement_id: "R4", text: "Kubernetes", importance: "preferred", retrieval_query: "Kubernetes" },
+  { requirement_id: "R1", text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API", category: "technical-skill", key_terms: [], years: null },
+  { requirement_id: "R2", text: "Team leadership", importance: "required", retrieval_query: "led a team", category: "technical-skill", key_terms: [], years: null },
+  { requirement_id: "R3", text: "Data pipelines", importance: "preferred", retrieval_query: "data pipeline", category: "technical-skill", key_terms: [], years: null },
+  { requirement_id: "R4", text: "Kubernetes", importance: "preferred", retrieval_query: "Kubernetes", category: "technical-skill", key_terms: [], years: null },
 ];
 
 const context = buildEvidenceContext(requirements, [
@@ -190,7 +190,7 @@ function experience(logicalId: string, type: string, title: string | null, items
 }
 
 const labelRequirements: JdFitRequirement[] = [
-  { requirement_id: "R1", text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API" },
+  { requirement_id: "R1", text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API", category: "technical-skill", key_terms: [], years: null },
 ];
 
 function labelContext(hit: ReturnType<typeof makeHit>) {
@@ -281,7 +281,7 @@ describe("JD-fit citation context labels", () => {
       throw new Error("read failed");
     };
     const model = new ScriptedModelClient({
-      requirements: [jsonResponse({ requirements: [{ text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API" }] })],
+      requirements: [jsonResponse({ requirements: [{ text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API", category: "technical-skill", key_terms: [], years: null }] })],
       report: [jsonResponse({ assessments: [{ requirement_id: "R1", fit: "strong", rationale: "E1 shows it.", evidence_handles: ["E1"] }] })],
     });
     const search = async () => [makeHit({ chunkRowId: "c1", text: "Built TypeScript REST APIs." })];
@@ -366,7 +366,7 @@ describe("JD-fit passage context for the fit judge", () => {
       throw new Error("read failed");
     };
     const model = new ScriptedModelClient({
-      requirements: [jsonResponse({ requirements: [{ text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API" }] })],
+      requirements: [jsonResponse({ requirements: [{ text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API", category: "technical-skill", key_terms: [], years: null }] })],
       report: [jsonResponse({ assessments: [{ requirement_id: "R1", fit: "partial", rationale: "E1 shows some of it.", evidence_handles: ["E1"] }] })],
     });
     const search = async () => [makeHit({ chunkRowId: "c1", text: "Built TypeScript REST APIs." })];

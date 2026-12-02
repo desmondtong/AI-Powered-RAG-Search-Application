@@ -19,13 +19,13 @@ describe("rag-eval offline adapters", () => {
     const corpus = index.fixtures.find((entry) => entry.fixture.fixture_id === "distractor-heavy")!;
     const deps = createOfflineDependencies(corpus, index.revisions.get(identityKey(corpus.active))!.export);
     const recorder = recordingSearch(deps.search);
-    const options = { matchCount: 8, matchThreshold: -1 };
+    const options = { matchCount: 8, matchThreshold: -1, keyTerms: [], searchDepth: 30 };
     const hits = await recorder.search("WCAG accessibility audits", options);
     options.matchCount = 99;
-    await recorder.search("unscripted query", { matchCount: 8, matchThreshold: -1 });
+    await recorder.search("unscripted query", { matchCount: 8, matchThreshold: -1, keyTerms: [], searchDepth: 30 });
 
     assert.equal(recorder.calls.length, 2);
-    assert.deepEqual(recorder.calls[0].options, { matchCount: 8, matchThreshold: -1 });
+    assert.deepEqual(recorder.calls[0].options, { matchCount: 8, matchThreshold: -1, keyTerms: [], searchDepth: 30 });
     assert.equal(recorder.calls[0].hits, hits);
     assert.equal(hits.length, 2);
     assert.ok(hits.every((hit) => sameRevision(hit, corpus.active)), "scripted hits carry the active revision identity");

@@ -18,8 +18,8 @@ function request(body: unknown, headers: Record<string, string> = {}) {
 
 const requirementsOutput = {
   requirements: [
-    { text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API" },
-    { text: "Kubernetes", importance: "preferred", retrieval_query: "Kubernetes" },
+    { text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API", category: "technical-skill", key_terms: [], years: null },
+    { text: "Kubernetes", importance: "preferred", retrieval_query: "Kubernetes", category: "technical-skill", key_terms: [], years: null },
   ],
 };
 
@@ -50,7 +50,7 @@ describe("POST /api/jd-fit", () => {
     assert.equal(report.status, "evaluated");
     assert.equal(report.assessments[0].citations[0].quote, "Built TypeScript REST APIs.");
     assert.deepEqual(report.gaps.map((gap) => gap.requirement_id), ["R2"]);
-    assert.equal(report.diagnostics.requirement_prompt_version, "jd-fit-requirements-v1");
+    assert.equal(report.diagnostics.requirement_prompt_version, "jd-fit-requirements-v2");
     assert.equal(searched.calls.length, 2);
   });
 

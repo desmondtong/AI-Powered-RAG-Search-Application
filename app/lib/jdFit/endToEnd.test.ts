@@ -17,9 +17,9 @@ describe("JD-fit end to end (synthetic)", () => {
       requirements: [
         jsonResponse({
           requirements: [
-            { text: "Design TypeScript REST APIs", importance: "required", retrieval_query: "designed TypeScript REST APIs" },
-            { text: "Lead small engineering teams", importance: "required", retrieval_query: "led engineering team" },
-            { text: "Kubernetes", importance: "preferred", retrieval_query: "Kubernetes operations" },
+            { text: "Design TypeScript REST APIs", importance: "required", retrieval_query: "designed TypeScript REST APIs", category: "technical-skill", key_terms: [], years: null },
+            { text: "Lead small engineering teams", importance: "required", retrieval_query: "led engineering team", category: "technical-skill", key_terms: [], years: null },
+            { text: "Kubernetes", importance: "preferred", retrieval_query: "Kubernetes operations", category: "technical-skill", key_terms: [], years: null },
           ],
         }),
       ],

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { searchApprovedExperienceEvidence, type ApprovedExperienceSearchResult } from "../experience/approvedSearch";
+import { searchApprovedExperienceEvidenceHybrid, type ApprovedExperienceSearchResult } from "../experience/approvedSearch";
 import { buildEvidenceContext, citationFromEvidence, evidenceKey, retainedSourceSpan } from "./context";
 import type { JdFitRequirement } from "./contracts";
 import { JdFitError } from "./contracts";
@@ -9,13 +9,13 @@ import { retrieveRequirementEvidence, type JdFitSearch } from "./retrieval";
 import { makeHit, scriptedSearch } from "./testFixtures";
 
 function requirement(id: number, query = `query ${id}`): JdFitRequirement {
-  return { requirement_id: `R${id}`, text: `Requirement ${id}`, importance: "required", retrieval_query: query };
+  return { requirement_id: `R${id}`, text: `Requirement ${id}`, importance: "required", retrieval_query: query, category: "technical-skill", key_terms: [], years: null };
 }
 
 const vector = () => Array.from({ length: 1536 }, (_, index) => (index === 0 ? 1 : 0));
 
 /**
- * Fake RPC with the same eligibility rule as match_approved_experience_chunks: only rows of a non-deleted source's
+ * Fake RPC with the same eligibility rule as match_approved_experience_chunks_hybrid: only rows of a non-deleted source's
  * active revision are returned. It records every RPC call so tests can inspect arguments.
  */
 function activeRevisionDatabase(
@@ -43,7 +43,7 @@ function activeRevisionDatabase(
     },
   };
   const search: JdFitSearch = (query, options) =>
-    searchApprovedExperienceEvidence(query, { ...options, client, embed: async () => vector() });
+    searchApprovedExperienceEvidenceHybrid(query, { matchCount: options.matchCount, keyTerms: options.keyTerms, candidateDepth: options.searchDepth, client, embed: async () => vector() });
   return { search, calls };
 }
 
@@ -57,8 +57,9 @@ describe("JD-fit approved evidence retrieval", () => {
     assert.ok(searched.maxInFlight <= 4, `max in flight was ${searched.maxInFlight}`);
     assert.ok(searched.maxInFlight > 1, "lookups run concurrently");
     for (const call of searched.calls) {
-      assert.deepEqual(Object.keys(call.options).sort(), ["matchCount", "matchThreshold"]);
+      assert.deepEqual(Object.keys(call.options).sort(), ["keyTerms", "matchCount", "matchThreshold", "searchDepth"]);
       assert.equal(call.options.matchCount, 8);
+      assert.equal(call.options.searchDepth, 30);
     }
   });
 
@@ -73,8 +74,28 @@ describe("JD-fit approved evidence retrieval", () => {
       search: database.search,
     });
     assert.equal(result[0].hits.length, 1);
-    assert.deepEqual(database.calls.map((call) => call.fn), ["match_approved_experience_chunks"]);
+    assert.deepEqual(database.calls.map((call) => call.fn), ["match_approved_experience_chunks_hybrid"]);
     assert.equal(database.calls[0].args.source_ids, null);
+  });
+
+  it("sends each requirement's key terms to hybrid search, and none when it names no exact term", async () => {
+    const database = activeRevisionDatabase([{ sourceId: "s1", activeRevisionId: "r1", latestApprovedRevisionId: "r1" }], []);
+    await retrieveRequirementEvidence({
+      requirements: [
+        { ...requirement(1), key_terms: ["Terraform", "AWS"] },
+        { ...requirement(2), category: "soft-skill" },
+      ],
+      deadline: new JdFitDeadline(10_000),
+      search: database.search,
+      concurrency: 1,
+    });
+    assert.deepEqual(
+      database.calls.map((call) => [call.args.key_terms, call.args.candidate_depth, call.args.match_count]),
+      [
+        [["Terraform", "AWS"], 30, 8],
+        [[], 30, 8],
+      ],
+    );
   });
 
   it("uses active R1 while R2 is approved but not indexed, distinguished by revision ID and hash", async () => {

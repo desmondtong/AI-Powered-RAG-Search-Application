@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   searchApprovedExperienceEvidence,
+  searchApprovedExperienceEvidenceHybrid,
   type ApprovedExperienceSearchClient,
 } from "./approvedSearch";
 
@@ -154,6 +155,62 @@ describe("approved experience search", () => {
       () => searchApprovedExperienceEvidence("query", { client, embed: async () => [1, 2, 3] }),
       /finite 1536-dimensional vector/,
     );
+    assert.equal(client.calls.length, 0);
+  });
+});
+
+describe("hybrid approved experience search", () => {
+  class RankedClient implements ApprovedExperienceSearchClient {
+    readonly inner = new MockApprovedSearchClient();
+    ranks: Record<string, unknown> = { vector_rank: 12, keyword_rank: 1, fused_score: 1 / 72 + 1 / 61 };
+    get calls() {
+      return this.inner.calls;
+    }
+    async rpc(functionName: string, args: Record<string, unknown>) {
+      const result = await this.inner.rpc(functionName, args);
+      return { data: (result.data ?? []).map((row) => ({ ...row, ...this.ranks })), error: result.error };
+    }
+  }
+
+  it("calls the hybrid RPC with phrase terms, depth and count, and returns both ranks with the fused score", async () => {
+    const client = new RankedClient();
+    const results = await searchApprovedExperienceEvidenceHybrid("operate Terraform", {
+      client,
+      embed: async () => vector(),
+      keyTerms: ["  Terraform ", "terraform", "AWS   VPC"],
+      matchCount: 8,
+      candidateDepth: 30,
+    });
+    assert.equal(client.calls[0].functionName, "match_approved_experience_chunks_hybrid");
+    assert.deepEqual(client.calls[0].args.key_terms, ["Terraform", "AWS VPC"]);
+    assert.equal(client.calls[0].args.candidate_depth, 30);
+    assert.equal(client.calls[0].args.match_count, 8);
+    assert.equal(client.calls[0].args.source_ids, null);
+    assert.equal(results[0].vector_rank, 12);
+    assert.equal(results[0].keyword_rank, 1);
+    assert.ok(Math.abs(results[0].fused_score - (1 / 72 + 1 / 61)) < 1e-12);
+    assert.equal(results[0].logical_experience_id, "experience-1");
+  });
+
+  it("sends no terms when there are none, so ranking is vector only, and maps a missing keyword rank to null", async () => {
+    const client = new RankedClient();
+    client.ranks = { vector_rank: 1, keyword_rank: null, fused_score: 1 / 61 };
+    const results = await searchApprovedExperienceEvidenceHybrid("communication", { client, embed: async () => vector() });
+    assert.deepEqual(client.calls[0].args.key_terms, []);
+    assert.equal(client.calls[0].args.candidate_depth, 30);
+    assert.equal(results[0].keyword_rank, null);
+  });
+
+  it("rejects too many terms and returns nothing for an empty source selection without embedding", async () => {
+    const client = new RankedClient();
+    await assert.rejects(
+      searchApprovedExperienceEvidenceHybrid("x", { client, embed: async () => vector(), keyTerms: Array.from({ length: 11 }, (_, index) => `t${index}`) }),
+      /at most 10 terms/,
+    );
+    let embedded = false;
+    const empty = await searchApprovedExperienceEvidenceHybrid("x", { client, sourceIds: [], embed: async () => ((embedded = true), vector()) });
+    assert.deepEqual(empty, []);
+    assert.equal(embedded, false);
     assert.equal(client.calls.length, 0);
   });
 });

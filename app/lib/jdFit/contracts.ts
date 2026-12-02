@@ -58,12 +58,29 @@ export type JdFitRequest = z.infer<typeof JdFitRequestSchema>;
 const requirementIdSchema = z.string().regex(/^R[1-9]\d*$/);
 const evidenceHandleSchema = z.string().regex(/^E[1-9]\d*$/);
 
+/** Requirement categories (design D1). */
+export const JD_FIT_REQUIREMENT_CATEGORIES = ["technical-skill", "responsibility", "years-of-experience", "education", "soft-skill"] as const;
+export type JdFitRequirementCategory = (typeof JD_FIT_REQUIREMENT_CATEGORIES)[number];
+export const JD_FIT_MAX_KEY_TERMS = 5;
+
+const yearsSchema = z
+  .object({
+    term: z.string().min(1),
+    minimum: z.number().nonnegative(),
+  })
+  .strict();
+
 export const JdFitRequirementSchema = z
   .object({
     requirement_id: requirementIdSchema,
     text: z.string().min(1),
     importance: z.enum(["required", "preferred"]),
     retrieval_query: z.string().min(1),
+    category: z.enum(JD_FIT_REQUIREMENT_CATEGORIES),
+    /** Exact tool, platform, method or credential names as written in the JD; drives the keyword side of search. */
+    key_terms: z.array(z.string().min(1)).max(JD_FIT_MAX_KEY_TERMS),
+    /** For years-of-experience requirements only: the term the years are counted for and the stated minimum. */
+    years: yearsSchema.nullable(),
   })
   .strict();
 export type JdFitRequirement = z.infer<typeof JdFitRequirementSchema>;
@@ -150,6 +167,9 @@ export const JdFitDiagnosticsSchema = z
     requirement_count: countSchema,
     retrieval: z
       .object({
+        version: z.string().min(1),
+        search_depth: z.number().int().positive(),
+        key_term_count: countSchema,
         match_count: z.number().int().positive(),
         match_threshold: z.number(),
         concurrency: z.number().int().positive(),
@@ -231,6 +251,11 @@ export const JdRequirementExtractionOutputSchema = z.object({
       text: z.string().trim().min(1).max(500),
       importance: z.enum(["required", "preferred"]),
       retrieval_query: z.string().trim().min(1).max(300),
+      category: z.enum(JD_FIT_REQUIREMENT_CATEGORIES),
+      key_terms: z.array(z.string().max(200)).max(20),
+      years: z
+        .object({ term: z.string().max(200), minimum: z.number().nonnegative().max(60) })
+        .nullable(),
     }),
   ),
 });

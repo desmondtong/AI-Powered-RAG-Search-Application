@@ -90,7 +90,10 @@ export class FixtureScriptedModelClient implements JdFitModelClient {
       const phase = request.contents.includes("TASK_VERSION: jd-fit-report") ? "report" : "requirements";
       this.calls.push({ phase, model: request.model });
       if (phase === "requirements") {
-        return jsonResponse({ requirements: this.script.requirements });
+        // Fixture scripts predate typed requirements; untyped entries extract as technical skills with no key terms.
+        return jsonResponse({
+          requirements: this.script.requirements.map((requirement) => ({ category: "technical-skill", key_terms: [], years: null, ...requirement })),
+        });
       }
       const handles = evidenceHandlesByText(request.contents);
       return jsonResponse({

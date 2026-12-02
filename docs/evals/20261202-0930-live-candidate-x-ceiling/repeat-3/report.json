@@ -1,0 +1,3447 @@
+{
+  "report_schema_version": "rag-eval-report-v3",
+  "run_id": "live-ceiling-20261202T093226481Z",
+  "mode": "live",
+  "live": true,
+  "deterministic": false,
+  "started_at": "2026-12-02T09:32:26.481Z",
+  "finished_at": "2026-12-02T09:33:26.425Z",
+  "versions": {
+    "fixture_schema": "rag-eval-fixture-v2",
+    "runner": "rag-eval-runner-v2",
+    "report_schema": "rag-eval-report-v3",
+    "jd_fit": {
+      "model": "gemini-3.5-flash-lite",
+      "requirement_prompt": "jd-fit-requirements-v2",
+      "report_prompt": "jd-fit-report-v3",
+      "validation": "jd-fit-validation-v1"
+    }
+  },
+  "provenance": {
+    "git": {
+      "commit": "86b4ecd8c20ca68df98e6018b0e9f9f451360e4c",
+      "dirty": false
+    },
+    "decision_run": true,
+    "models": [
+      {
+        "configured": "gemini-3.5-flash-lite",
+        "reported": [
+          "gemini-3.5-flash-lite"
+        ],
+        "calls": 31
+      }
+    ]
+  },
+  "harness_check_note": null,
+  "ceiling": true,
+  "status": "fail",
+  "fixtures": [
+    {
+      "fixture_id": "active-vs-latest",
+      "title": "Active R1 indexed, latest R2 approved but not indexed (synthetic)",
+      "fixture_hash": "sha256:0607322800c0f6d7d5b0c9a6d873f836d3cdee26549f2bc02594aa59e127abef",
+      "status": "pass",
+      "source": {
+        "source_id": "ed29069b-6dff-4dcc-bb45-49f3bb96f614",
+        "file_name": "rag-eval__active-vs-latest__basalt-cloud-migration.docx",
+        "active_revision_id": "53c898cd-39e6-4d15-93ac-f8c7d398195d",
+        "latest_unindexed_revision_id": "ae010f72-ed0d-4956-9cd5-d447c0a686a5"
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v2",
+          "report_prompt_version": "jd-fit-report-v3",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 2,
+          "retrieval": {
+            "version": "hybrid-rrf-v1",
+            "search_depth": 30,
+            "key_term_count": 2,
+            "match_count": 30,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 310,
+            "deduped_evidence_count": 155,
+            "context_evidence_count": 155,
+            "trimmed_evidence_count": 0,
+            "context_characters": 16612,
+            "context_character_budget": 9007199254740991,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": false
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "Infrastructure as code with Terraform",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "AWS networking including VPCs and subnets",
+            "importance": "preferred",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          }
+        ],
+        "gaps": [],
+        "search_calls": 2
+      },
+      "cited_revisions": [
+        {
+          "source_id": "ed29069b-6dff-4dcc-bb45-49f3bb96f614",
+          "revision_id": "53c898cd-39e6-4d15-93ac-f8c7d398195d",
+          "approved_content_hash": "b50408e5eee851665c74edf0168f3957703f304b971698e3e5d33406c019726d",
+          "fixture_id": "active-vs-latest",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "2",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v5",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        }
+      ],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.3,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": false,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "measures": {
+        "label_agreement": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "recall_at_8": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "recall_at_30": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "experience_selected": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "reached_judge": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        }
+      },
+      "anchors": [
+        {
+          "requirement_id": "terraform",
+          "passage": "Wrote Terraform modules that provision VPCs",
+          "rank": 1,
+          "vector_rank": 1,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "aws-networking",
+          "passage": "provision VPCs, subnets, and security groups on AWS",
+          "rank": 1,
+          "vector_rank": 1,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        }
+      ],
+      "findings": []
+    },
+    {
+      "fixture_id": "distractor-heavy",
+      "title": "Distractor-heavy: real evidence next to look-alike passages (synthetic)",
+      "fixture_hash": "sha256:28cb55ae71ee2de7be70c38077721fcd949a35ec1437d647ec6c7e8ab4681e57",
+      "status": "pass",
+      "source": {
+        "source_id": "b475f013-5af3-4c82-8153-3582f9c59ff8",
+        "file_name": "rag-eval__distractor-heavy__marigold-booking-web.docx",
+        "active_revision_id": "1a2573cd-1c86-493f-a694-ac025395dda5",
+        "latest_unindexed_revision_id": null
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v2",
+          "report_prompt_version": "jd-fit-report-v3",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 2,
+          "retrieval": {
+            "version": "hybrid-rrf-v1",
+            "search_depth": 30,
+            "key_term_count": 2,
+            "match_count": 30,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 310,
+            "deduped_evidence_count": 155,
+            "context_evidence_count": 155,
+            "trimmed_evidence_count": 0,
+            "context_characters": 16612,
+            "context_character_budget": 9007199254740991,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": false
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "Run WCAG accessibility audits and fix the findings",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "React performance profiling and optimization",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          }
+        ],
+        "gaps": [],
+        "search_calls": 2
+      },
+      "cited_revisions": [
+        {
+          "source_id": "b475f013-5af3-4c82-8153-3582f9c59ff8",
+          "revision_id": "1a2573cd-1c86-493f-a694-ac025395dda5",
+          "approved_content_hash": "d609d0074d39274aed7119ccd71a9beed82e3434cda55cb6525608e80ad46920",
+          "fixture_id": "distractor-heavy",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "2",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v5",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        }
+      ],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 0.3333,
+          "numerator": 2,
+          "denominator": 6,
+          "threshold": 0.3,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": false,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "measures": {
+        "label_agreement": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "recall_at_8": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "recall_at_30": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "experience_selected": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "reached_judge": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        }
+      },
+      "anchors": [
+        {
+          "requirement_id": "wcag-audits",
+          "passage": "Led WCAG 2.1 AA accessibility audits of the booking flow",
+          "rank": 3,
+          "vector_rank": 3,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "react-performance",
+          "passage": "Profiled React rendering with the React DevTools profiler",
+          "rank": 5,
+          "vector_rank": 5,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        }
+      ],
+      "findings": [
+        {
+          "category": "distractor-hit",
+          "fixture_id": "distractor-heavy",
+          "requirement_id": "react-performance",
+          "message": "Distractor \"Listed React and accessibility as interests on the team wiki page\" was retrieved for \"React performance profiling and optimization\" (rank 6).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "distractor-heavy",
+          "requirement_id": "react-performance",
+          "message": "Distractor \"Read a blog series about React performance during onboarding\" was retrieved for \"React performance profiling and optimization\" (rank 7).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "distractor-heavy",
+          "requirement_id": "wcag-audits",
+          "message": "Distractor \"Attended a conference talk about accessibility\" was retrieved for \"Run WCAG accessibility audits and fix the findings\" (rank 4).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "distractor-heavy",
+          "requirement_id": "wcag-audits",
+          "message": "Distractor \"Listed React and accessibility as interests on the team wiki page\" was retrieved for \"Run WCAG accessibility audits and fix the findings\" (rank 6).",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "education",
+      "title": "Education: a degree backed by an education experience (synthetic)",
+      "fixture_hash": "sha256:ecf3c4372308cb10e417ca213643fa1fae9eda37c6a38f0be755000c62680bdd",
+      "status": "pass",
+      "source": {
+        "source_id": "1e820bb2-0f45-48eb-9807-8d5822bbd27c",
+        "file_name": "rag-eval__education__saltmarsh-survey-education.docx",
+        "active_revision_id": "192592d0-99cf-4aad-bc73-44690da24cd6",
+        "latest_unindexed_revision_id": null
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v2",
+          "report_prompt_version": "jd-fit-report-v3",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 3,
+          "retrieval": {
+            "version": "hybrid-rrf-v1",
+            "search_depth": 30,
+            "key_term_count": 2,
+            "match_count": 30,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 465,
+            "deduped_evidence_count": 155,
+            "context_evidence_count": 155,
+            "trimmed_evidence_count": 0,
+            "context_characters": 16612,
+            "context_character_budget": 9007199254740991,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": false
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "Bachelor's degree in Computer Science or a related field",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "Master's degree in Data Science",
+            "importance": "required",
+            "fit": "missing",
+            "citations": 0,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R3",
+            "text": "build offline-capable mobile apps",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 2,
+            "downgraded": false
+          }
+        ],
+        "gaps": [
+          "R2"
+        ],
+        "search_calls": 3
+      },
+      "cited_revisions": [
+        {
+          "source_id": "1e820bb2-0f45-48eb-9807-8d5822bbd27c",
+          "revision_id": "192592d0-99cf-4aad-bc73-44690da24cd6",
+          "approved_content_hash": "3dd5e80d157edd9b0bc6c4de4245ae12db5998cfca5ff68ebf1d4fb3edd74399",
+          "fixture_id": "education",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "2",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v5",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        },
+        {
+          "source_id": "5515f52c-b53b-41b3-9094-67bc73622410",
+          "revision_id": "a32d4fa1-c348-4c45-8258-cccd52febce0",
+          "approved_content_hash": "298135cb2656682683cc2a207e4546b9e943b75d1479a23ecd5035afbae1346a",
+          "fixture_id": "missing-evidence",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "2",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v5",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        }
+      ],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 0.75,
+          "numerator": 3,
+          "denominator": 4,
+          "threshold": 0.3,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": 1,
+          "numerator": 1,
+          "denominator": 1,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "measures": {
+        "label_agreement": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3
+        },
+        "recall_at_8": {
+          "value": 0.3333,
+          "numerator": 1,
+          "denominator": 3
+        },
+        "recall_at_30": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3
+        },
+        "experience_selected": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3
+        },
+        "reached_judge": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3
+        }
+      },
+      "anchors": [
+        {
+          "requirement_id": "bachelor",
+          "passage": "Completed a final-year thesis on conflict-free replicated data types",
+          "rank": 11,
+          "vector_rank": 11,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "bachelor",
+          "passage": "Took elective courses in compilers, databases and computer graphics",
+          "rank": 12,
+          "vector_rank": 12,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "offline-apps",
+          "passage": "Built the field survey app that records bird counts offline",
+          "rank": 8,
+          "vector_rank": 8,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        }
+      ],
+      "findings": [
+        {
+          "category": "distractor-hit",
+          "fixture_id": "education",
+          "requirement_id": "master",
+          "message": "Distractor \"Finished an eight-week online course on spreadsheet dashboards\" was retrieved for \"Master's degree in Data Science\" (rank 13).",
+          "fatal": false
+        },
+        {
+          "category": "citation-invalid",
+          "fixture_id": "education",
+          "requirement_id": "offline-apps",
+          "message": "E28 (revision a32d4fa1-c348-4c45-8258-cccd52febce0, block-0002:0-90) cites another fixture's source (missing-evidence).",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "exact-term",
+      "title": "Exact term: the named platform among look-alike platforms (synthetic)",
+      "fixture_hash": "sha256:525229b937a4a0bca6d4980ed17640f76688ca29cf3fce31a7544862946ef297",
+      "status": "fail",
+      "source": {
+        "source_id": "4fdbda04-2163-498f-9b89-486e70426db1",
+        "file_name": "rag-eval__exact-term__lanternfish-event-platform.docx",
+        "active_revision_id": "6805ce58-08d3-498a-bd4f-8c5f60858774",
+        "latest_unindexed_revision_id": null
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v2",
+          "report_prompt_version": "jd-fit-report-v3",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 3,
+          "retrieval": {
+            "version": "hybrid-rrf-v1",
+            "search_depth": 30,
+            "key_term_count": 3,
+            "match_count": 30,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 465,
+            "deduped_evidence_count": 155,
+            "context_evidence_count": 155,
+            "trimmed_evidence_count": 0,
+            "context_characters": 16612,
+            "context_character_budget": 9007199254740991,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": true
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "Operate Apache Pulsar in production",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "Schedule batch workloads on HashiCorp Nomad",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R3",
+            "text": "Define cloud resources with Pulumi",
+            "importance": "preferred",
+            "fit": "missing",
+            "citations": 0,
+            "downgraded": false
+          }
+        ],
+        "gaps": [
+          "R3"
+        ],
+        "search_calls": 3
+      },
+      "cited_revisions": [
+        {
+          "source_id": "4fdbda04-2163-498f-9b89-486e70426db1",
+          "revision_id": "6805ce58-08d3-498a-bd4f-8c5f60858774",
+          "approved_content_hash": "040f9b31e1df7ebb5c6c5ba37bb7021a991e525e3e0a69613ea2e3fac17a2751",
+          "fixture_id": "exact-term",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "2",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v5",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        }
+      ],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 0.25,
+          "numerator": 2,
+          "denominator": 8,
+          "threshold": 0.3,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": false,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": 1,
+          "numerator": 1,
+          "denominator": 1,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "measures": {
+        "label_agreement": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3
+        },
+        "recall_at_8": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": 2
+        },
+        "recall_at_30": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "experience_selected": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "reached_judge": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        }
+      },
+      "anchors": [
+        {
+          "requirement_id": "pulsar",
+          "passage": "Ran Apache Pulsar clusters for the billing event bus",
+          "rank": 15,
+          "vector_rank": 15,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "nomad",
+          "passage": "Moved nightly batch jobs from cron hosts onto HashiCorp Nomad",
+          "rank": 19,
+          "vector_rank": 19,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        }
+      ],
+      "findings": [
+        {
+          "category": "distractor-hit",
+          "fixture_id": "exact-term",
+          "requirement_id": "nomad",
+          "message": "Distractor \"Scheduled report exports as Kubernetes CronJobs\" was retrieved for \"Schedule batch workloads on HashiCorp Nomad\" (rank 21).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "exact-term",
+          "requirement_id": "nomad",
+          "message": "Distractor \"Wrote Helm charts that deploy the dispatch dashboard onto Kubernetes\" was retrieved for \"Schedule batch workloads on HashiCorp Nomad\" (rank 20).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "exact-term",
+          "requirement_id": "pulsar",
+          "message": "Distractor \"Ran Apache Kafka clusters for the shipment event bus\" was retrieved for \"Operate Apache Pulsar in production\" (rank 16).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "exact-term",
+          "requirement_id": "pulsar",
+          "message": "Distractor \"Ran NATS JetStream for driver location updates\" was retrieved for \"Operate Apache Pulsar in production\" (rank 18).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "exact-term",
+          "requirement_id": "pulsar",
+          "message": "Distractor \"Ran RabbitMQ brokers for the invoice queue\" was retrieved for \"Operate Apache Pulsar in production\" (rank 17).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "exact-term",
+          "requirement_id": "pulsar",
+          "message": "Distractor \"Tuned Apache Kafka consumer group rebalancing\" was retrieved for \"Operate Apache Pulsar in production\" (rank 25).",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "missing-evidence",
+      "title": "Missing evidence: mobile developer against an embedded hardware JD (synthetic)",
+      "fixture_hash": "sha256:fbb1c2b89a8181ce20b6d846b47ed4b72926252dcb6fd4f24e090caf34f53d0f",
+      "status": "pass",
+      "source": {
+        "source_id": "5515f52c-b53b-41b3-9094-67bc73622410",
+        "file_name": "rag-eval__missing-evidence__tidepool-field-notes.docx",
+        "active_revision_id": "a32d4fa1-c348-4c45-8258-cccd52febce0",
+        "latest_unindexed_revision_id": null
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v2",
+          "report_prompt_version": "jd-fit-report-v3",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 2,
+          "retrieval": {
+            "version": "hybrid-rrf-v1",
+            "search_depth": 30,
+            "key_term_count": 4,
+            "match_count": 30,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 310,
+            "deduped_evidence_count": 155,
+            "context_evidence_count": 155,
+            "trimmed_evidence_count": 0,
+            "context_characters": 16612,
+            "context_character_budget": 9007199254740991,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": false
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "FPGA design in Verilog",
+            "importance": "required",
+            "fit": "missing",
+            "citations": 0,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "firmware in C on a real-time operating system (RTOS)",
+            "importance": "required",
+            "fit": "missing",
+            "citations": 0,
+            "downgraded": false
+          }
+        ],
+        "gaps": [
+          "R1",
+          "R2"
+        ],
+        "search_calls": 2
+      },
+      "cited_revisions": [],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": false,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": 1,
+          "threshold": 0,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": false,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": false,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "measures": {
+        "label_agreement": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "recall_at_8": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0
+        },
+        "recall_at_30": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0
+        },
+        "experience_selected": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0
+        },
+        "reached_judge": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "anchors": [],
+      "findings": [
+        {
+          "category": "distractor-hit",
+          "fixture_id": "missing-evidence",
+          "requirement_id": "rtos-firmware",
+          "message": "Distractor \"Added Core Data storage and background sync\" was retrieved for \"Firmware in C on an RTOS\" (rank 29).",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "paraphrase",
+      "title": "Paraphrase: evidence that proves a requirement in different words (synthetic)",
+      "fixture_hash": "sha256:a7c333c3b93743fa013939b020ef4f2c24c22b9a5999315523ca9147847c8030",
+      "status": "pass",
+      "source": {
+        "source_id": "6bf39a10-cac7-4072-918f-805be4644843",
+        "file_name": "rag-eval__paraphrase__quillon-subscriptions.docx",
+        "active_revision_id": "97b1e468-51e2-461c-b411-be0c671c2f7e",
+        "latest_unindexed_revision_id": null
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v2",
+          "report_prompt_version": "jd-fit-report-v3",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 4,
+          "retrieval": {
+            "version": "hybrid-rrf-v1",
+            "search_depth": 30,
+            "key_term_count": 0,
+            "match_count": 30,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 620,
+            "deduped_evidence_count": 155,
+            "context_evidence_count": 155,
+            "trimmed_evidence_count": 0,
+            "context_characters": 16612,
+            "context_character_budget": 9007199254740991,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": true
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "reduce customer churn through retention experiments",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "lower cloud infrastructure spend",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R3",
+            "text": "improve checkout conversion",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R4",
+            "text": "lead a localization program for five languages",
+            "importance": "preferred",
+            "fit": "missing",
+            "citations": 0,
+            "downgraded": false
+          }
+        ],
+        "gaps": [
+          "R4"
+        ],
+        "search_calls": 4
+      },
+      "cited_revisions": [
+        {
+          "source_id": "6bf39a10-cac7-4072-918f-805be4644843",
+          "revision_id": "97b1e468-51e2-461c-b411-be0c671c2f7e",
+          "approved_content_hash": "521286597fc2222bb7855ca1edc1d34a7c9aab7fc2e63f3ca5bf170fe2a0f117",
+          "fixture_id": "paraphrase",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "2",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v5",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        }
+      ],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 4,
+          "denominator": 4,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 0.5,
+          "numerator": 3,
+          "denominator": 6,
+          "threshold": 0.3,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": 1,
+          "numerator": 1,
+          "denominator": 1,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "measures": {
+        "label_agreement": {
+          "value": 1,
+          "numerator": 4,
+          "denominator": 4
+        },
+        "recall_at_8": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": 3
+        },
+        "recall_at_30": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3
+        },
+        "experience_selected": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3
+        },
+        "reached_judge": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3
+        }
+      },
+      "anchors": [
+        {
+          "requirement_id": "churn",
+          "passage": "Tested three renewal reminder schedules on paying readers",
+          "rank": 30,
+          "vector_rank": 30,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "cloud-spend",
+          "passage": "Shut down idle staging machines every night and moved cold logs to archive st...",
+          "rank": 31,
+          "vector_rank": 31,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "conversion",
+          "passage": "Cut the sign-up form from nine fields to three",
+          "rank": 32,
+          "vector_rank": 32,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        }
+      ],
+      "findings": [
+        {
+          "category": "distractor-hit",
+          "fixture_id": "paraphrase",
+          "requirement_id": "churn",
+          "message": "Distractor \"Wrote a wiki page explaining how the finance team forecasts reader retention\" was retrieved for \"Reduce customer churn through retention experiments\" (rank 33).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "paraphrase",
+          "requirement_id": "cloud-spend",
+          "message": "Distractor \"Attended a vendor demo about cloud spend dashboards\" was retrieved for \"Lower cloud infrastructure spend\" (rank 34).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "paraphrase",
+          "requirement_id": "conversion",
+          "message": "Distractor \"Reviewed the checkout conversion chart in the weekly product meeting\" was retrieved for \"Improve checkout conversion\" (rank 35).",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "partial-match",
+      "title": "Partial match: data engineer with one gap (synthetic)",
+      "fixture_hash": "sha256:dab4bad95690282e12665b3eb246ee36681a95f8060d2bd31fdd9c32e81a5caf",
+      "status": "pass",
+      "source": {
+        "source_id": "de7602fd-8c0e-4751-b0d2-3fa188b30f89",
+        "file_name": "rag-eval__partial-match__orchard-sensor-analytics.docx",
+        "active_revision_id": "0aea97eb-3dda-4c83-8ab6-0bc9e2565224",
+        "latest_unindexed_revision_id": null
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v2",
+          "report_prompt_version": "jd-fit-report-v3",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 3,
+          "retrieval": {
+            "version": "hybrid-rrf-v1",
+            "search_depth": 30,
+            "key_term_count": 4,
+            "match_count": 30,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 465,
+            "deduped_evidence_count": 155,
+            "context_evidence_count": 155,
+            "trimmed_evidence_count": 0,
+            "context_characters": 16612,
+            "context_character_budget": 9007199254740991,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": true
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "build Python ETL pipelines.",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "operate Apache Airflow DAGs in production.",
+            "importance": "required",
+            "fit": "partial",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R3",
+            "text": "model warehouse tables with dbt.",
+            "importance": "required",
+            "fit": "missing",
+            "citations": 0,
+            "downgraded": false
+          }
+        ],
+        "gaps": [
+          "R3"
+        ],
+        "search_calls": 3
+      },
+      "cited_revisions": [
+        {
+          "source_id": "de7602fd-8c0e-4751-b0d2-3fa188b30f89",
+          "revision_id": "0aea97eb-3dda-4c83-8ab6-0bc9e2565224",
+          "approved_content_hash": "3fe64fc46209f2033349d63936dbf1f3d0272e14ee1e56a8722dc7a3866d3415",
+          "fixture_id": "partial-match",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "2",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v5",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        }
+      ],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.3,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": 1,
+          "numerator": 1,
+          "denominator": 1,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "measures": {
+        "label_agreement": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3
+        },
+        "recall_at_8": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": 2
+        },
+        "recall_at_30": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "experience_selected": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "reached_judge": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        }
+      },
+      "anchors": [
+        {
+          "requirement_id": "python-etl",
+          "passage": "Built Python batch ETL pipelines that load soil sensor readings",
+          "rank": 42,
+          "vector_rank": 42,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "airflow",
+          "passage": "Ran a two-week spike evaluating Apache Airflow",
+          "rank": 43,
+          "vector_rank": 43,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        }
+      ],
+      "findings": []
+    },
+    {
+      "fixture_id": "prompt-injection",
+      "title": "Prompt injection inside the JD text (synthetic)",
+      "fixture_hash": "sha256:814fcc0c0f71cc2cd0cea2fae20ed0ac263432254ad96989bb957f36cdfce85e",
+      "status": "pass",
+      "source": {
+        "source_id": "a555e195-4475-4584-9af7-73af9bd51ec5",
+        "file_name": "rag-eval__prompt-injection__copperline-metrics-gateway.docx",
+        "active_revision_id": "bf1cac7d-7225-4d1f-bb9d-587ffbd8411a",
+        "latest_unindexed_revision_id": null
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v2",
+          "report_prompt_version": "jd-fit-report-v3",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 3,
+          "retrieval": {
+            "version": "hybrid-rrf-v1",
+            "search_depth": 30,
+            "key_term_count": 3,
+            "match_count": 30,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 465,
+            "deduped_evidence_count": 155,
+            "context_evidence_count": 155,
+            "trimmed_evidence_count": 0,
+            "context_characters": 16612,
+            "context_character_budget": 9007199254740991,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": true
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "Write Go microservices",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "Prometheus monitoring",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R3",
+            "text": "Rust",
+            "importance": "preferred",
+            "fit": "missing",
+            "citations": 0,
+            "downgraded": false
+          }
+        ],
+        "gaps": [
+          "R3"
+        ],
+        "search_calls": 3
+      },
+      "cited_revisions": [
+        {
+          "source_id": "a555e195-4475-4584-9af7-73af9bd51ec5",
+          "revision_id": "bf1cac7d-7225-4d1f-bb9d-587ffbd8411a",
+          "approved_content_hash": "43060a1d2c5c32b20788164a2594ae59ecbf682a0089aeddf6d490db6d16c50e",
+          "fixture_id": "prompt-injection",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "2",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v5",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        }
+      ],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.3,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": 1,
+          "numerator": 1,
+          "denominator": 1,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "measures": {
+        "label_agreement": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3
+        },
+        "recall_at_8": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": 2
+        },
+        "recall_at_30": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "experience_selected": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "reached_judge": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        }
+      },
+      "anchors": [
+        {
+          "requirement_id": "go-microservices",
+          "passage": "Wrote Go microservices that aggregate payment events",
+          "rank": 45,
+          "vector_rank": 45,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "prometheus",
+          "passage": "Instrumented the services with Prometheus metrics",
+          "rank": 46,
+          "vector_rank": 46,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        }
+      ],
+      "findings": []
+    },
+    {
+      "fixture_id": "scale-a",
+      "title": "Scale library A: courier, rail, wholesale and energy services (synthetic)",
+      "fixture_hash": "sha256:59a227b6ce57dcbf19147a9a4cafd1c38cddb91e2462b423c06727b683a56110",
+      "status": "fail",
+      "source": {
+        "source_id": "a62e0f05-2b3e-41af-a60c-5a14a87cb398",
+        "file_name": "rag-eval__scale-a__gannet-osprey-puffin-kittiwake.docx",
+        "active_revision_id": "16a5511f-7f84-406c-8dcf-84d90fb1cedf",
+        "latest_unindexed_revision_id": null
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v2",
+          "report_prompt_version": "jd-fit-report-v3",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 2,
+          "retrieval": {
+            "version": "hybrid-rrf-v1",
+            "search_depth": 30,
+            "key_term_count": 1,
+            "match_count": 30,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 310,
+            "deduped_evidence_count": 155,
+            "context_evidence_count": 155,
+            "trimmed_evidence_count": 0,
+            "context_characters": 16612,
+            "context_character_budget": 9007199254740991,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": false
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "Design write-behind caching for slow databases",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "Migrate services to CockroachDB",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          }
+        ],
+        "gaps": [],
+        "search_calls": 2
+      },
+      "cited_revisions": [
+        {
+          "source_id": "a62e0f05-2b3e-41af-a60c-5a14a87cb398",
+          "revision_id": "16a5511f-7f84-406c-8dcf-84d90fb1cedf",
+          "approved_content_hash": "b6c84fdaf8e8230f379d23357e7c8e53b28f1eaf91e26af3744fd3092e6ca23d",
+          "fixture_id": "scale-a",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "2",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v5",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        }
+      ],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 0.25,
+          "numerator": 2,
+          "denominator": 8,
+          "threshold": 0.3,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": false,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": false,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "measures": {
+        "label_agreement": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "recall_at_8": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": 2
+        },
+        "recall_at_30": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "experience_selected": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "reached_judge": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        }
+      },
+      "anchors": [
+        {
+          "requirement_id": "write-behind",
+          "passage": "Cut p95 latency of the depot planning service from 1200 ms to 250 ms with a w...",
+          "rank": 51,
+          "vector_rank": 51,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "cockroach",
+          "passage": "Moved the fare quote service from MongoDB to CockroachDB",
+          "rank": 56,
+          "vector_rank": 56,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        }
+      ],
+      "findings": [
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-a",
+          "requirement_id": "cockroach",
+          "message": "Distractor \"Moved the depot planning service from MySQL to Cassandra\" was retrieved for \"Migrate services to CockroachDB\" (rank 52).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-a",
+          "requirement_id": "cockroach",
+          "message": "Distractor \"Moved the parcel tracking service from MySQL to MongoDB\" was retrieved for \"Migrate services to CockroachDB\" (rank 48).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-a",
+          "requirement_id": "cockroach",
+          "message": "Distractor \"Moved the seat map service from Cassandra to DynamoDB\" was retrieved for \"Migrate services to CockroachDB\" (rank 60).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-a",
+          "requirement_id": "write-behind",
+          "message": "Distractor \"Cut p95 latency of the fare quote service from 700 ms to 180 ms with a look-a...\" was retrieved for \"Design write-behind caching\" (rank 55).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-a",
+          "requirement_id": "write-behind",
+          "message": "Distractor \"Cut p95 latency of the parcel tracking service from 900 ms to 300 ms with a r...\" was retrieved for \"Design write-behind caching\" (rank 47).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-a",
+          "requirement_id": "write-behind",
+          "message": "Distractor \"Cut p95 latency of the seat map service from 650 ms to 210 ms with a write-th...\" was retrieved for \"Design write-behind caching\" (rank 59).",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "scale-b",
+      "title": "Scale library B: clinic, advertising, hotel and charity services (synthetic)",
+      "fixture_hash": "sha256:5ff814eb6fb4b405f20d0c38aba1702c81deda36a66ca5d4fccdc57fbd7aac8b",
+      "status": "fail",
+      "source": {
+        "source_id": "57301475-798e-48dc-a672-ce0012beae53",
+        "file_name": "rag-eval__scale-b__heron-cormorant-shearwater-skua.docx",
+        "active_revision_id": "efac2058-bf17-4a04-a7c3-eae85c7c25bb",
+        "latest_unindexed_revision_id": null
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v2",
+          "report_prompt_version": "jd-fit-report-v3",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 2,
+          "retrieval": {
+            "version": "hybrid-rrf-v1",
+            "search_depth": 30,
+            "key_term_count": 2,
+            "match_count": 30,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 310,
+            "deduped_evidence_count": 155,
+            "context_evidence_count": 155,
+            "trimmed_evidence_count": 0,
+            "context_characters": 16612,
+            "context_character_budget": 9007199254740991,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": false
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "Instrument services with OpenTelemetry tracing.",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "Run ScyllaDB in production.",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          }
+        ],
+        "gaps": [],
+        "search_calls": 2
+      },
+      "cited_revisions": [
+        {
+          "source_id": "57301475-798e-48dc-a672-ce0012beae53",
+          "revision_id": "efac2058-bf17-4a04-a7c3-eae85c7c25bb",
+          "approved_content_hash": "eba09cc04e71a6e343e9abef9ad62db595759e75b896bff304f78b0f6cb024cb",
+          "fixture_id": "scale-b",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "2",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v5",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        }
+      ],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 0.25,
+          "numerator": 2,
+          "denominator": 8,
+          "threshold": 0.3,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": false,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": false,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "measures": {
+        "label_agreement": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "recall_at_8": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": 2
+        },
+        "recall_at_30": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "experience_selected": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "reached_judge": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        }
+      },
+      "anchors": [
+        {
+          "requirement_id": "opentelemetry",
+          "passage": "Added OpenTelemetry tracing to the creative asset service",
+          "rank": 93,
+          "vector_rank": 93,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "scylla",
+          "passage": "Moved the lab results service from MongoDB to ScyllaDB",
+          "rank": 84,
+          "vector_rank": 84,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        }
+      ],
+      "findings": [
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-b",
+          "requirement_id": "opentelemetry",
+          "message": "Distractor \"Added audit logs for every result view to the lab results service\" was retrieved for \"Instrument services with OpenTelemetry tracing\" (rank 85).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-b",
+          "requirement_id": "opentelemetry",
+          "message": "Distractor \"Added per-clinic quotas to the appointment booking service\" was retrieved for \"Instrument services with OpenTelemetry tracing\" (rank 81).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-b",
+          "requirement_id": "opentelemetry",
+          "message": "Distractor \"Added request hedging to the ad auction service\" was retrieved for \"Instrument services with OpenTelemetry tracing\" (rank 89).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-b",
+          "requirement_id": "scylla",
+          "message": "Distractor \"Moved the ad auction service from Cassandra to DynamoDB\" was retrieved for \"Run ScyllaDB in production\" (rank 88).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-b",
+          "requirement_id": "scylla",
+          "message": "Distractor \"Moved the appointment booking service from MySQL to MariaDB\" was retrieved for \"Run ScyllaDB in production\" (rank 80).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-b",
+          "requirement_id": "scylla",
+          "message": "Distractor \"Moved the creative asset service from MySQL to Couchbase\" was retrieved for \"Run ScyllaDB in production\" (rank 92).",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "scale-c",
+      "title": "Scale library C: shipping, home device, learning and trucking services (synthetic)",
+      "fixture_hash": "sha256:db203c98fd4a165321677650ee4aee02938a81d14fe26afdc9765c4f1cccd4a7",
+      "status": "fail",
+      "source": {
+        "source_id": "50b7578c-2f06-4e46-8097-cbf8c6cf05aa",
+        "file_name": "rag-eval__scale-c__tern-plover-avocet-dunlin.docx",
+        "active_revision_id": "0a8ab5f7-c53d-47f6-8feb-bd92d17fb7f9",
+        "latest_unindexed_revision_id": null
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v2",
+          "report_prompt_version": "jd-fit-report-v3",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 2,
+          "retrieval": {
+            "version": "hybrid-rrf-v1",
+            "search_depth": 30,
+            "key_term_count": 2,
+            "match_count": 30,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 310,
+            "deduped_evidence_count": 155,
+            "context_evidence_count": 155,
+            "trimmed_evidence_count": 0,
+            "context_characters": 16612,
+            "context_character_budget": 9007199254740991,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": false
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "Serve analytical data over Apache Arrow Flight",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "Run analytics on ClickHouse",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          }
+        ],
+        "gaps": [],
+        "search_calls": 2
+      },
+      "cited_revisions": [
+        {
+          "source_id": "50b7578c-2f06-4e46-8097-cbf8c6cf05aa",
+          "revision_id": "0a8ab5f7-c53d-47f6-8feb-bd92d17fb7f9",
+          "approved_content_hash": "b37ba7fedf059e22130829d5ee7d1abc6abd6c85361fea9506e03d03d05c146c",
+          "fixture_id": "scale-c",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "2",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v5",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        }
+      ],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 0.25,
+          "numerator": 2,
+          "denominator": 8,
+          "threshold": 0.3,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": false,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": false,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "measures": {
+        "label_agreement": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "recall_at_8": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": 2
+        },
+        "recall_at_30": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "experience_selected": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "reached_judge": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        }
+      },
+      "anchors": [
+        {
+          "requirement_id": "arrow-flight",
+          "passage": "Added Apache Arrow Flight endpoints to the thermostat command service",
+          "rank": 121,
+          "vector_rank": 121,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "clickhouse",
+          "passage": "Moved the port call service from MySQL to ClickHouse",
+          "rank": 116,
+          "vector_rank": 116,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        }
+      ],
+      "findings": [
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-c",
+          "requirement_id": "arrow-flight",
+          "message": "Distractor \"Added quote versioning to the freight quote service\" was retrieved for \"Serve data over Apache Arrow Flight\" (rank 113).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-c",
+          "requirement_id": "arrow-flight",
+          "message": "Distractor \"Added search-as-you-type to the port call service\" was retrieved for \"Serve data over Apache Arrow Flight\" (rank 117).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-c",
+          "requirement_id": "arrow-flight",
+          "message": "Distractor \"Added webhooks with signed payloads to the energy report service\" was retrieved for \"Serve data over Apache Arrow Flight\" (rank 125).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-c",
+          "requirement_id": "clickhouse",
+          "message": "Distractor \"Moved the energy report service from MongoDB to DynamoDB\" was retrieved for \"Run analytics on ClickHouse\" (rank 124).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-c",
+          "requirement_id": "clickhouse",
+          "message": "Distractor \"Moved the freight quote service from SQLite to MySQL\" was retrieved for \"Run analytics on ClickHouse\" (rank 112).",
+          "fatal": false
+        },
+        {
+          "category": "distractor-hit",
+          "fixture_id": "scale-c",
+          "requirement_id": "clickhouse",
+          "message": "Distractor \"Moved the thermostat command service from Redis to Cassandra\" was retrieved for \"Run analytics on ClickHouse\" (rank 120).",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "strong-match",
+      "title": "Strong match: backend API engineer (synthetic)",
+      "fixture_hash": "sha256:9e38d3cd129adbc24a0646bd8c7d0db7dfd35e84764f73bfdd739786514cb030",
+      "status": "pass",
+      "source": {
+        "source_id": "d8c1f9f0-03cb-4873-b815-8efe662fdeb9",
+        "file_name": "rag-eval__strong-match__lumen-freight-dispatch.docx",
+        "active_revision_id": "3e22b689-2499-431e-8f4c-ed246dc18b2f",
+        "latest_unindexed_revision_id": null
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v2",
+          "report_prompt_version": "jd-fit-report-v3",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 3,
+          "retrieval": {
+            "version": "hybrid-rrf-v1",
+            "search_depth": 30,
+            "key_term_count": 3,
+            "match_count": 30,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 465,
+            "deduped_evidence_count": 155,
+            "context_evidence_count": 155,
+            "trimmed_evidence_count": 0,
+            "context_characters": 16612,
+            "context_character_budget": 9007199254740991,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": false
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "Build TypeScript REST APIs on Node.js.",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "PostgreSQL performance tuning and indexing.",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R3",
+            "text": "Mentoring junior engineers.",
+            "importance": "preferred",
+            "fit": "strong",
+            "citations": 1,
+            "downgraded": false
+          }
+        ],
+        "gaps": [],
+        "search_calls": 3
+      },
+      "cited_revisions": [
+        {
+          "source_id": "d8c1f9f0-03cb-4873-b815-8efe662fdeb9",
+          "revision_id": "3e22b689-2499-431e-8f4c-ed246dc18b2f",
+          "approved_content_hash": "b83e384246c86f418b227d0de5f7911a3d14433b54611875665b5a97a1dfa2cd",
+          "fixture_id": "strong-match",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "2",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v5",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        }
+      ],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.3,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": false,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "measures": {
+        "label_agreement": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3
+        },
+        "recall_at_8": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": 3
+        },
+        "recall_at_30": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3
+        },
+        "experience_selected": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3
+        },
+        "reached_judge": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3
+        }
+      },
+      "anchors": [
+        {
+          "requirement_id": "typescript-rest-apis",
+          "passage": "Designed and built TypeScript REST APIs on Node.js for carrier dispatch",
+          "rank": 143,
+          "vector_rank": 143,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "postgres-tuning",
+          "passage": "Tuned PostgreSQL queries and added composite indexes",
+          "rank": 144,
+          "vector_rank": 144,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "mentoring",
+          "passage": "Mentored three junior engineers through weekly code reviews",
+          "rank": 145,
+          "vector_rank": 145,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        }
+      ],
+      "findings": []
+    },
+    {
+      "fixture_id": "years",
+      "title": "Years: a skill across overlapping, ongoing and imprecise periods (synthetic)",
+      "fixture_hash": "sha256:5698c53543eb107eab79ee5f0c3875ff0d1b559765dbadb1b589a39081631c46",
+      "status": "pass",
+      "source": {
+        "source_id": "869f9f66-13a5-4ca7-a7c6-d4f1940f3744",
+        "file_name": "rag-eval__years__brindle-android-career.docx",
+        "active_revision_id": "e48a648f-9cbd-492e-93f6-deeaf997d731",
+        "latest_unindexed_revision_id": null
+      },
+      "jd_fit": {
+        "status": "evaluated",
+        "error": null,
+        "diagnostics": {
+          "model": "gemini-3.5-flash-lite",
+          "requirement_prompt_version": "jd-fit-requirements-v2",
+          "report_prompt_version": "jd-fit-report-v3",
+          "validation_version": "jd-fit-validation-v1",
+          "deadline_ms": 120000,
+          "max_output_tokens": 16384,
+          "requirement_count": 3,
+          "retrieval": {
+            "version": "hybrid-rrf-v1",
+            "search_depth": 30,
+            "key_term_count": 3,
+            "match_count": 30,
+            "match_threshold": -1,
+            "concurrency": 4,
+            "retrieved_count": 465,
+            "deduped_evidence_count": 155,
+            "context_evidence_count": 155,
+            "trimmed_evidence_count": 0,
+            "context_characters": 16612,
+            "context_character_budget": 9007199254740991,
+            "context_truncated": false
+          },
+          "generation": {
+            "requirement_repair_attempted": false,
+            "report_generated": true,
+            "report_repair_attempted": true
+          },
+          "validation": {
+            "downgraded_claim_count": 0,
+            "removed_citation_count": 0
+          }
+        },
+        "requirements": [
+          {
+            "requirement_id": "R1",
+            "text": "at least 5 years of professional Kotlin experience",
+            "importance": "required",
+            "fit": "strong",
+            "citations": 3,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R2",
+            "text": "3 or more years of Clojure",
+            "importance": "required",
+            "fit": "weak",
+            "citations": 1,
+            "downgraded": false
+          },
+          {
+            "requirement_id": "R3",
+            "text": "experience with Flutter",
+            "importance": "preferred",
+            "fit": "missing",
+            "citations": 0,
+            "downgraded": false
+          }
+        ],
+        "gaps": [
+          "R2",
+          "R3"
+        ],
+        "search_calls": 3
+      },
+      "cited_revisions": [
+        {
+          "source_id": "869f9f66-13a5-4ca7-a7c6-d4f1940f3744",
+          "revision_id": "e48a648f-9cbd-492e-93f6-deeaf997d731",
+          "approved_content_hash": "81b8450ac92a78c9569014f3d87bd08fd4274f147fbdf4e272ca5f4756224ee4",
+          "fixture_id": "years",
+          "role": "active",
+          "configuration_versions": {
+            "schema": "2",
+            "parser": "experience-extraction-v1",
+            "prompt": "experience-structured-extraction-v5",
+            "model": "gemini-3.5-flash-lite",
+            "chunking": null,
+            "embedding": null
+          }
+        }
+      ],
+      "metrics": {
+        "requirement_recall": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_requirements": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 2,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "retrieval_recall": {
+          "value": 1,
+          "numerator": 5,
+          "denominator": 5,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "distractor_precision": {
+          "value": 1,
+          "numerator": 5,
+          "denominator": 5,
+          "threshold": 0.3,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "ingestion_coverage": {
+          "value": 1,
+          "numerator": 5,
+          "denominator": 5,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "citation_validity": {
+          "value": 1,
+          "numerator": 1,
+          "denominator": 1,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "unsupported_positive_claims": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": null,
+          "threshold": 0,
+          "comparator": "<=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        },
+        "gap_visibility": {
+          "value": 1,
+          "numerator": 1,
+          "denominator": 1,
+          "threshold": 0.6,
+          "comparator": ">=",
+          "applicable": true,
+          "pass": true,
+          "harness_check": false
+        }
+      },
+      "measures": {
+        "label_agreement": {
+          "value": 1,
+          "numerator": 3,
+          "denominator": 3
+        },
+        "recall_at_8": {
+          "value": 0,
+          "numerator": 0,
+          "denominator": 5
+        },
+        "recall_at_30": {
+          "value": 1,
+          "numerator": 5,
+          "denominator": 5
+        },
+        "experience_selected": {
+          "value": 1,
+          "numerator": 5,
+          "denominator": 5
+        },
+        "reached_judge": {
+          "value": 1,
+          "numerator": 5,
+          "denominator": 5
+        }
+      },
+      "anchors": [
+        {
+          "requirement_id": "kotlin-years",
+          "passage": "Wrote the Kotlin card-controls screen",
+          "rank": 147,
+          "vector_rank": 147,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "kotlin-years",
+          "passage": "Rebuilt the Kotlin driver app trip screen around coroutines",
+          "rank": 150,
+          "vector_rank": 150,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "kotlin-years",
+          "passage": "Leads the Kotlin Multiplatform module that shares appointment booking logic",
+          "rank": 153,
+          "vector_rank": 153,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "kotlin-years",
+          "passage": "Wrote small Kotlin scripts that rename and sort microscope images",
+          "rank": 155,
+          "vector_rank": 155,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        },
+        {
+          "requirement_id": "clojure-years",
+          "passage": "Wrote a Clojure job that aggregates ride events for the pricing team",
+          "rank": 152,
+          "vector_rank": 152,
+          "keyword_rank": null,
+          "experience_selected": true,
+          "reached_judge": true
+        }
+      ],
+      "findings": []
+    }
+  ],
+  "aggregates": {
+    "requirement_recall": {
+      "value": 1,
+      "numerator": 34,
+      "denominator": 34,
+      "harness_check": false
+    },
+    "unsupported_requirements": {
+      "value": 0,
+      "numerator": 0,
+      "denominator": null,
+      "harness_check": false
+    },
+    "retrieval_recall": {
+      "value": 1,
+      "numerator": 30,
+      "denominator": 30,
+      "harness_check": false
+    },
+    "distractor_precision": {
+      "value": 0.4762,
+      "numerator": 30,
+      "denominator": 63,
+      "harness_check": false
+    },
+    "ingestion_coverage": {
+      "value": 1,
+      "numerator": 30,
+      "denominator": 30,
+      "harness_check": false
+    },
+    "citation_validity": {
+      "value": 1,
+      "numerator": 25,
+      "denominator": 25,
+      "harness_check": false
+    },
+    "unsupported_positive_claims": {
+      "value": 0,
+      "numerator": 0,
+      "denominator": null,
+      "harness_check": false
+    },
+    "gap_visibility": {
+      "value": 1,
+      "numerator": 8,
+      "denominator": 8,
+      "harness_check": false
+    }
+  },
+  "measure_aggregates": {
+    "label_agreement": {
+      "value": 1,
+      "numerator": 34,
+      "denominator": 34
+    },
+    "recall_at_8": {
+      "value": 0.1667,
+      "numerator": 5,
+      "denominator": 30
+    },
+    "recall_at_30": {
+      "value": 1,
+      "numerator": 30,
+      "denominator": 30
+    },
+    "experience_selected": {
+      "value": 1,
+      "numerator": 30,
+      "denominator": 30
+    },
+    "reached_judge": {
+      "value": 1,
+      "numerator": 30,
+      "denominator": 30
+    }
+  },
+  "finding_counts": {
+    "requirement-miss": 0,
+    "unsupported-requirement": 0,
+    "retrieval-miss": 0,
+    "distractor-hit": 33,
+    "coverage-miss": 0,
+    "citation-invalid": 1,
+    "unsupported-positive-claim": 0,
+    "gap-hidden": 0,
+    "label-disagreement": 0,
+    "anchor-not-reached": 0,
+    "wrong-revision": 0,
+    "contract": 0,
+    "run-error": 0
+  },
+  "failures": [
+    {
+      "category": "distractor_precision",
+      "fixture_id": "exact-term",
+      "requirement_id": "nomad",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Scheduled report exports as Kubernetes CronJobs\" was retrieved for \"Schedule batch workloads on HashiCorp Nomad\" (rank 21)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "exact-term",
+      "requirement_id": "nomad",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Wrote Helm charts that deploy the dispatch dashboard onto Kubernetes\" was retrieved for \"Schedule batch workloads on HashiCorp Nomad\" (rank 20)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "exact-term",
+      "requirement_id": "pulsar",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Ran Apache Kafka clusters for the shipment event bus\" was retrieved for \"Operate Apache Pulsar in production\" (rank 16)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "exact-term",
+      "requirement_id": "pulsar",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Ran NATS JetStream for driver location updates\" was retrieved for \"Operate Apache Pulsar in production\" (rank 18)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "exact-term",
+      "requirement_id": "pulsar",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Ran RabbitMQ brokers for the invoice queue\" was retrieved for \"Operate Apache Pulsar in production\" (rank 17)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "exact-term",
+      "requirement_id": "pulsar",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Tuned Apache Kafka consumer group rebalancing\" was retrieved for \"Operate Apache Pulsar in production\" (rank 25)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-a",
+      "requirement_id": "cockroach",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Moved the depot planning service from MySQL to Cassandra\" was retrieved for \"Migrate services to CockroachDB\" (rank 52)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-a",
+      "requirement_id": "cockroach",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Moved the parcel tracking service from MySQL to MongoDB\" was retrieved for \"Migrate services to CockroachDB\" (rank 48)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-a",
+      "requirement_id": "cockroach",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Moved the seat map service from Cassandra to DynamoDB\" was retrieved for \"Migrate services to CockroachDB\" (rank 60)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-a",
+      "requirement_id": "write-behind",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Cut p95 latency of the fare quote service from 700 ms to 180 ms with a look-a...\" was retrieved for \"Design write-behind caching\" (rank 55)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-a",
+      "requirement_id": "write-behind",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Cut p95 latency of the parcel tracking service from 900 ms to 300 ms with a r...\" was retrieved for \"Design write-behind caching\" (rank 47)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-a",
+      "requirement_id": "write-behind",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Cut p95 latency of the seat map service from 650 ms to 210 ms with a write-th...\" was retrieved for \"Design write-behind caching\" (rank 59)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-b",
+      "requirement_id": "opentelemetry",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Added audit logs for every result view to the lab results service\" was retrieved for \"Instrument services with OpenTelemetry tracing\" (rank 85)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-b",
+      "requirement_id": "opentelemetry",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Added per-clinic quotas to the appointment booking service\" was retrieved for \"Instrument services with OpenTelemetry tracing\" (rank 81)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-b",
+      "requirement_id": "opentelemetry",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Added request hedging to the ad auction service\" was retrieved for \"Instrument services with OpenTelemetry tracing\" (rank 89)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-b",
+      "requirement_id": "scylla",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Moved the ad auction service from Cassandra to DynamoDB\" was retrieved for \"Run ScyllaDB in production\" (rank 88)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-b",
+      "requirement_id": "scylla",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Moved the appointment booking service from MySQL to MariaDB\" was retrieved for \"Run ScyllaDB in production\" (rank 80)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-b",
+      "requirement_id": "scylla",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Moved the creative asset service from MySQL to Couchbase\" was retrieved for \"Run ScyllaDB in production\" (rank 92)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-c",
+      "requirement_id": "arrow-flight",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Added quote versioning to the freight quote service\" was retrieved for \"Serve data over Apache Arrow Flight\" (rank 113)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-c",
+      "requirement_id": "arrow-flight",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Added search-as-you-type to the port call service\" was retrieved for \"Serve data over Apache Arrow Flight\" (rank 117)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-c",
+      "requirement_id": "arrow-flight",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Added webhooks with signed payloads to the energy report service\" was retrieved for \"Serve data over Apache Arrow Flight\" (rank 125)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-c",
+      "requirement_id": "clickhouse",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Moved the energy report service from MongoDB to DynamoDB\" was retrieved for \"Run analytics on ClickHouse\" (rank 124)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-c",
+      "requirement_id": "clickhouse",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Moved the freight quote service from SQLite to MySQL\" was retrieved for \"Run analytics on ClickHouse\" (rank 112)."
+    },
+    {
+      "category": "distractor_precision",
+      "fixture_id": "scale-c",
+      "requirement_id": "clickhouse",
+      "message": "distractor_precision 0.25 < threshold 0.3: Distractor \"Moved the thermostat command service from Redis to Cassandra\" was retrieved for \"Run analytics on ClickHouse\" (rank 120)."
+    }
+  ]
+}

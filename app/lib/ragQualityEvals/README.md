@@ -187,7 +187,7 @@ Each fixture's `anchors` list gives every expected passage's stage: its rank (fu
 
 ### Ceiling runs
 
-`--ceiling` (offline and live) replaces search with the whole library of the evaluated sources in a fixed order and lifts the context budget, then runs the same judge prompt. Its label agreement bounds what any retrieval can reach. The report's mode line and `ceiling: true` mark it, and live ceiling run IDs start with `ceiling-`. Production code never imports `ceiling.ts`.
+`--ceiling` (offline and live) replaces search with the whole library of the evaluated sources in a fixed order and lifts the context budget and the experiences-per-requirement limit, then runs the same grouped judge prompt (`jd-fit-report-v3`). Its label agreement bounds what any retrieval can reach. The report's mode line and `ceiling: true` mark it, and live ceiling run IDs start with `ceiling-`. Production code never imports `ceiling.ts`.
 
 ### Finding categories
 
@@ -314,7 +314,7 @@ RAG_EVAL_LIVE=1 RAG_EVAL_ALLOWED_PROJECT_REF=<project-ref> npm run eval:rag:live
 3. **Evaluation.** Each fixture runs through `evaluateJobDescription` with the real JD-fit Gemini client and approved search, wrapped by the recording adapter. The `sourceIds` probe is rejected before any model or search call, so it costs nothing.
 4. **Report.** The report is marked `live: true` and written to `.rag-eval/live-report.json` and `.md`, which each run overwrites, and to its own run directory, which is kept.
 
-Flags: `-- --repeat N` runs every fixture N times under one run identity (see [Repeated runs](#repeated-runs)), `-- --decision` refuses moving model aliases (see [Decision runs](#decision-runs)), `-- --label NAME` names the run directory, and `-- --ceiling` runs the whole-library ceiling (see [Ceiling runs](#ceiling-runs)). Live search is scoped to the manifest's seeded sources, so other documents in the project never enter a run.
+Flags: `-- --repeat N` runs every fixture N times under one run identity (see [Repeated runs](#repeated-runs)), `-- --decision` refuses moving model aliases (see [Decision runs](#decision-runs)), `-- --label NAME` names the run directory, and `-- --ceiling` runs the whole-library ceiling (see [Ceiling runs](#ceiling-runs)). Live search and the approved-record read for computed facts are scoped to the manifest's seeded sources, so other documents in the project never enter a run. Offline runs serve experience expansion from each fixture's named passages and facts from its active revision export, so they never reach Supabase.
 
 A live run never seeds, deletes, or otherwise writes experience data. Running it twice against the same corpus is the normal pattern.
 

@@ -19,7 +19,7 @@
 - [x] 3.1 Requirement extraction v2 (`jd-fit-requirements-v2`): `category`, `key_terms`, `years`, with validation that trims and dedupes terms and drops `years` off its category. Verify: `requirements.test.ts` covers the three typed-extraction scenarios and the cleanup rules
 - [x] 3.2 Migration: generated `fts` column and GIN index on `document_chunks`, `match_approved_experience_chunks_hybrid` and `read_approved_experience_passages` with existing eligibility joins and grants, plus a rollback migration; apply to the Supabase project. Verify: SQL checks show eligibility on both functions, phrase matching for a multi-word term, vector-only results with no terms; advisors show no new warnings
 - [x] 3.3 Add the hybrid search helper to `approvedSearch.ts` and switch JD-fit retrieval to it with each requirement's key terms (depth 30, top 8 kept for H), with retrieval version `hybrid-rrf-v1` in diagnostics. Verify: `approvedSearch.test.ts` and `retrieval.test.ts` cover the hybrid scenarios; `npm run test:jd-fit` passes
-- [ ] 3.4 Run candidate H like the baseline and compare with `eval:compare`; copy to `docs/evals/` with a README row. Verify: the comparison is recorded and H is kept or reverted under the decision rule
+- [x] 3.4 Run candidate H like the baseline and compare with `eval:compare`; copy to `docs/evals/` with a README row. Verify: the comparison is recorded and H is kept or reverted under the decision rule
 
 ## 4. Candidate X: experience expansion and report v3 (D3)
 
@@ -27,14 +27,14 @@
 - [x] 4.2 Group hits by experience, select the top `JD_FIT_EXPERIENCES_PER_REQUIREMENT`, expand, and pack round-robin with partial fallback within the raised budget; handles assigned once per report. Verify: `context.test` cases cover one-passage expansion, partial fallback, a stale experience and deterministic packing
 - [x] 4.3 Report prompt v3 (`jd-fit-report-v3`): evidence grouped by experience with role, technologies and per-passage skills. Verify: `report.test.ts` covers the "Several passages share an experience" scenario and context-null fallback
 - [x] 4.4 Switch the ceiling mode to the v3 grouped format. Verify: a runner test shows ceiling and normal runs use the same prompt version
-- [ ] 4.5 Run candidate X, compare with H and the ceiling, record. Verify: as 3.4
+- [x] 4.5 Run candidate X, compare with H and the ceiling, record. Verify: as 3.4
 
 ## 5. Candidate F: computed facts (D4)
 
 - [x] 5.1 Add the active-approved-content read helper. Verify: a test shows only active indexed revisions of nondeleted sources return
 - [x] 5.2 `facts.ts`: term matching, period parsing, interval merging, unknown handling and education listing. Verify: tests cover overlap (5.0 years), imprecise, ongoing, below minimum and degree scenarios
 - [x] 5.3 Send facts with their handles, add their passages to context ahead of packing, and add the v3 fact rules. Verify: `report.test.ts` shows facts are not citable and a below-minimum total cannot be strong
-- [ ] 5.4 Run candidate F, compare with X and the ceiling, record. Verify: as 3.4
+- [x] 5.4 Run candidate F, compare with X and the ceiling, record. Verify: as 3.4
 
 ## 6. Candidate B: batched judging (D5, D6)
 
@@ -45,9 +45,16 @@
 ## 7. Integration
 
 - [ ] 7.1 Run `npm run lint`, `npx tsc --noEmit`, `npm run test:jd-fit`, `npm run test:experience`, `npm run test:rag-eval`, `npm run eval:rag` and `npm run build`. Verify: all pass
-- [ ] 7.2 Browser walkthrough of Fit Check: a JD with more than 20 requirements returns a report with unchanged citation captions, and the over-limit message shows the new limit. Verify: steps, URL and result recorded in the change notes
+- [x] 7.2 Browser walkthrough of Fit Check: a JD with more than 20 requirements returns a report with unchanged citation captions, and the over-limit message shows the new limit. Verify: steps, URL and result recorded in the change notes
 - [ ] 7.3 Decision record in the jd-fit `README.md` (candidates kept, runs in `docs/evals/`, measures before and after, gap to ceiling), and update its retrieval section. Verify: `docs.test.ts` passes
 
 ## Workflow follow-up
 
 - Archive the change as the last commit on the branch, then open the PR and rebase-merge once CI is green.
+
+## Notes
+
+### 7.2 Browser walkthrough (2026-12-02, commit 542184a, `http://localhost:3000/`)
+
+1. Pasted a synthetic 25-requirement JD (TypeScript APIs, PostgreSQL, Kotlin and Python years, a CS degree, and others) into Fit Check and pressed "Evaluate fit". Result: "25 requirements · 15 files searched · 16.4 s", 21 strong, 1 partial, 1 weak, 2 missing. Citation captions keep the "file name · experience title · evidence kinds" form, and "Open in source" links keep `/experience/<id>?cite=<block>:<start>:<end>&rev=<revision>`.
+2. Pasted a synthetic 45-requirement JD. Result: "The job description has 45 requirements; the limit is 40. Shorten the job description and try again."

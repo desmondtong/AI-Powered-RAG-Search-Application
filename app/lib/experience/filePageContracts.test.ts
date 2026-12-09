@@ -126,8 +126,8 @@ describe("experience file page contracts", () => {
     const page = read(FILE_PAGE);
     assert.match(page, /`\/api\/experiences\/\$\{sourceId\}\/draft-from-approved`/);
     assert.match(page, /approved_revision_id: latestApprovedId/);
-    assert.match(page, /editApprovedLabel\(/);
-    assert.match(page, /EDIT_APPROVED_NOTE/);
+    assert.match(page, /ACTION_LABELS\["edit-approved"\]/);
+    assert.match(page, /editApprovedNote\(/);
   });
 });
 

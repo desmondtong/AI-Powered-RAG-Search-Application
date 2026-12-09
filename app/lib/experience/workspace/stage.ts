@@ -3,7 +3,6 @@ import {
   FAILURE,
   STAGE_COPY,
   STAGE_NAMES,
-  editApprovedLabel,
   formatTimestamp,
   type ActionId,
   type StageCopy,
@@ -104,7 +103,7 @@ function commonOverflow(source: SourceSummary, detail: SourceDetail | null | und
   const items: StageAction[] = [...extra];
   if (canEditApproved(source, detail)) {
     const labels = describeRevisions(source, detail);
-    items.push(action("edit-approved", editApprovedLabel((labels.latestApproved?.versionNumber ?? 0) + 1)));
+    items.push(action("edit-approved"));
   }
   if (["draft", "indexed"].includes(source.status) && has(source, "parse")) {
     items.push(action("reparse"));
@@ -190,7 +189,8 @@ export function toStageView(source: SourceSummary, detail?: SourceDetail | null)
         };
       }
       const started = (counts?.draftVersion ?? 1) > 1;
-      const name = draftLabel(labels.latestApproved?.versionNumber);
+      // A first draft has no version yet, so it is "Ready for review" rather than "Draft for version 1".
+      const name = labels.latestApproved ? draftLabel(labels.latestApproved.versionNumber) : null;
       const copy = started ? STAGE_COPY.draftStarted(name) : STAGE_COPY.draftNew(name, counts);
       return {
         steps: steps(doneThrough(2, "current")),
@@ -234,8 +234,12 @@ export function toStageView(source: SourceSummary, detail?: SourceDetail | null)
     }
     case "indexed": {
       const version = labels.searchable?.versionNumber ?? labels.latestApproved?.versionNumber ?? 1;
-      const since = formatTimestamp(source.updated_at) || "indexing finished";
-      const copy = STAGE_COPY.indexed(version, onPage && counts ? { experiences: counts.experiences, evidence: counts.evidence, since } : null);
+      // The searchable version's approval time does not drift when the source row is updated later.
+      const approvedAt = (labels.searchable ?? labels.latestApproved)?.approvedAt || null;
+      const copy = STAGE_COPY.indexed(
+        version,
+        onPage && counts ? { experiences: counts.experiences, evidence: counts.evidence, approvedAt } : null,
+      );
       return {
         steps: steps(doneThrough(5), { 5: "Indexed" }),
         label: copy.label,
@@ -246,11 +250,8 @@ export function toStageView(source: SourceSummary, detail?: SourceDetail | null)
         secondary: null,
         overflow: commonOverflow(source, detail),
         stepIndex: null,
-        metaFact: onPage
-          ? labels.latestApproved?.approvedAt
-            ? `Approved ${labels.latestApproved.approvedAt}`
-            : null
-          : dated("Indexed", source.updated_at),
+        // The page's helper already states the approval date once; list rows carry their date on the meta line.
+        metaFact: onPage ? null : dated("Indexed", source.updated_at),
       };
     }
     case "failed": {

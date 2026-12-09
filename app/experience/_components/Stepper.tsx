@@ -16,8 +16,9 @@ const DOT: Record<StepState, string> = {
   current: "bg-cobalt ring-2 ring-evidence-border ring-offset-2 ring-offset-card",
   running: "bg-cobalt animate-pulse",
   failed: "bg-red",
-  upcoming: "bg-hairline",
-  neutral: "bg-hairline",
+  // Not-started stages are hollow rings in a token that keeps 3:1 against card and ground in both themes.
+  upcoming: "border-[1.5px] border-step-upcoming",
+  neutral: "border-[1.5px] border-step-upcoming opacity-60",
 };
 
 /** Compact six-dot stepper for list rows. The step names and states are available to screen readers. */
@@ -43,7 +44,7 @@ const PILL: Record<StepState, string> = {
   current: "border-cobalt bg-evidence-wash text-evidence-text",
   running: "border-cobalt bg-evidence-wash text-evidence-text",
   failed: "border-red-border bg-red-wash text-red",
-  upcoming: "border-hairline bg-card text-ink-muted",
+  upcoming: "border-step-upcoming bg-card text-ink-muted",
   neutral: "border-hairline bg-subtle text-ink-muted",
 };
 

@@ -54,7 +54,7 @@ export const HOW_IT_WORKS: ReadonlyArray<{ name: StageName; description: string 
   { name: "Parse", description: "Projects and evidence are proposed, each tied to a sentence in the text." },
   { name: "Review", description: "You check and fix the proposal, keeping only what the file says." },
   { name: "Approve", description: "The reviewed version is frozen; indexing it is a separate step you start." },
-  { name: "Index", description: "Embeddings are prepared and the file becomes searchable in Fit Check, replacing any earlier indexed version." },
+  { name: "Index", description: "Its passages are prepared for search and the file becomes searchable in Fit Check, replacing any earlier indexed version." },
 ];
 
 export const EXPERIENCE_PAGE = {
@@ -96,8 +96,9 @@ export const ACTION_LABELS = {
 
 export type ActionId = keyof typeof ACTION_LABELS;
 
-export function editApprovedLabel(nextVersion: number) {
-  return `Edit · starts draft for version ${nextVersion}`;
+/** The Edit control's description: the version note lives here, never in the button label. */
+export function editApprovedNote(nextVersion: number) {
+  return `Starts a draft for version ${nextVersion}. Your searchable version stays unchanged until the new draft is approved and indexed.`;
 }
 
 /** One stage's copy. The keys carry the class: a helper is either an instruction or a fact, never both. */
@@ -125,11 +126,14 @@ export const STAGE_COPY = {
   extracting: { label: "Extracting text", instruction: LEAVE },
   extracted: { label: "Text extracted", instruction: "Continue processing to find the projects in it." },
   parsing: { label: "Finding projects and evidence", instruction: LEAVE },
-  draftNew: (draftName: string, counts: { experiences: number; evidence: number; warnings: number; unassigned: number } | null): StageCopy =>
-    counts
-      ? { label: `${draftName} · ready for review`, fact: draftFact(counts.experiences, counts.evidence, counts.warnings, counts.unassigned) }
-      : { label: `${draftName} · ready for review`, instruction: REVIEW_INSTRUCTION },
-  draftStarted: (draftName: string): StageCopy => ({ label: `${draftName} · in review`, instruction: REVIEW_INSTRUCTION }),
+  /** `draftName` is null for a file's first draft: no version exists yet, so none is named. */
+  draftNew: (draftName: string | null, counts: { experiences: number; evidence: number; warnings: number; unassigned: number } | null): StageCopy => {
+    const label = draftName ? `${draftName} · ready for review` : "Ready for review";
+    return counts
+      ? { label, fact: draftFact(counts.experiences, counts.evidence, counts.warnings, counts.unassigned) }
+      : { label, instruction: REVIEW_INSTRUCTION };
+  },
+  draftStarted: (draftName: string | null): StageCopy => ({ label: draftName ? `${draftName} · in review` : "In review", instruction: REVIEW_INSTRUCTION }),
   indexedWithDraft: (version: number): StageCopy => ({
     label: `Indexed · version ${version} · new draft in review`,
     fact: "The indexed version stays searchable until the new draft is approved and indexed.",
@@ -142,10 +146,13 @@ export const STAGE_COPY = {
     label: version === null ? "Indexing" : `Indexing version ${version}`,
     instruction: "Indexing stopped part-way; continue indexing to finish.",
   }),
-  indexed: (version: number, onPage: { experiences: number; evidence: number; since: string } | null): StageCopy => ({
+  /** `approvedAt` is the searchable version's approval time: stable, unlike the source's last update. */
+  indexed: (version: number, onPage: { experiences: number; evidence: number; approvedAt: string | null } | null): StageCopy => ({
     label: `Indexed · version ${version}`,
     fact: onPage
-      ? `${plural(onPage.experiences, "experience", "experiences")} and ${plural(onPage.evidence, "evidence item", "evidence items")}, searchable since ${onPage.since}.`
+      ? `${plural(onPage.experiences, "experience", "experiences")} and ${plural(onPage.evidence, "evidence item", "evidence items")}${
+          onPage.approvedAt ? `, approved ${onPage.approvedAt}` : ""
+        }.`
       : undefined,
   }),
   failed: (stage: string): StageCopy => ({ label: `${stage} failed` }),
@@ -258,16 +265,16 @@ export const UNTITLED_EXPERIENCE = {
 } as const;
 
 export function indexingProgress(prepared: number, total: number) {
-  return `Indexing · ${prepared} of ${total} chunks prepared`;
+  return `Making it searchable · ${prepared} of ${total} passages ready`;
 }
 
 export const INDEXING = {
   keepOpen: "Keep this page open until it finishes.",
   stalled: "Indexing stopped making progress. Choose Continue indexing to try again.",
-  starting: "Indexing · preparing chunks",
+  starting: "Making it searchable · preparing passages",
+  progressLabel: "Passages ready",
 } as const;
 
-export const EDIT_APPROVED_NOTE = "Your searchable version stays unchanged until the new draft is approved and indexed.";
 
 export function conflictCopy(input: { latest: number | null; notIndexed: number | null; searchable: number | null }) {
   const latest = input.latest === null ? "a newer version" : `version ${input.latest}`;
@@ -313,8 +320,11 @@ export const LEAVE_GUARD = {
 } as const;
 
 export const FAILURE = {
-  title: (stage: string) => `${stage} failed`,
   fallback: "Something went wrong in this stage.",
+  details: "Details",
+  code: (code: string) => `Error code: ${code}`,
+  copy: "Copy code",
+  copied: "Copied",
 } as const;
 
 export const CITATION = {

@@ -110,7 +110,7 @@ describe("stage view mapping", () => {
     const view = toStageView(summary, draftDetail(summary));
     assert.deepEqual(states(view), ["done", "done", "done", "current", "upcoming", "upcoming"]);
     assert.equal(view.primary?.label, "Start review");
-    assert.match(view.label, /Draft for version 1/);
+    assert.equal(view.label, "Ready for review", "a first draft names no version");
     assert.equal(view.helper, "We found 2 experiences and 3 evidence items, with 2 extraction warnings and 2 unassigned blocks to check.");
     assert.ok(ids(view).includes("reparse"));
     assert.notEqual(view.primary?.id, "reparse");
@@ -152,7 +152,7 @@ describe("stage view mapping", () => {
       assert.doesNotMatch(JSON.stringify(view), /Try a job description|try-jd/, "the notice is the only shortcut to Fit Check");
       assert.equal(view.label, "Indexed · version 2");
       const edit = view.overflow.find((item) => item.id === "edit-approved");
-      assert.equal(edit?.label, "Edit · starts draft for version 3");
+      assert.equal(edit?.label, "Edit");
     }
   });
 
@@ -187,13 +187,22 @@ describe("stage view mapping", () => {
     }
   });
 
-  it("indexed file page: one fact with counts and time, and the version only in the label", () => {
+  it("indexed file page: one fact with counts and the approval date, and the version only in the label", () => {
     const summary = source("indexed", { active_revision_id: R1, latest_approved_revision_id: R1, active_version_number: 2, latest_approved_version_number: 2 });
-    const view = toStageView(summary, draftDetail(summary));
+    const detail = { ...draftDetail(summary), approved_versions: [{ revision_id: R1, version_number: 2, approved_at: "2026-11-03T09:00:00+00:00" }] };
+    const view = toStageView(summary, detail);
     assert.equal(view.label, "Indexed · version 2");
-    assert.match(view.helper, /^2 experiences and 3 evidence items, searchable since Nov 1[45], 2026/);
+    assert.match(view.helper, /^2 experiences and 3 evidence items, approved Nov [23], 2026/);
     assert.doesNotMatch(view.helper, /version/i);
-    assert.equal((view.helper.match(/searchable since/g) ?? []).length, 1);
+    assert.equal(view.metaFact, null, "the date is stated once, in the helper");
+  });
+
+  it("indexed file page: the date does not drift when the source row is updated later", () => {
+    const summary = source("indexed", { active_revision_id: R1, latest_approved_revision_id: R1, active_version_number: 2, latest_approved_version_number: 2 });
+    const detail = { ...draftDetail(summary), approved_versions: [{ revision_id: R1, version_number: 2, approved_at: "2026-11-03T09:00:00+00:00" }] };
+    const before = toStageView(summary, detail).helper;
+    const later = { ...summary, updated_at: "2026-12-09T10:00:00+00:00" };
+    assert.equal(toStageView(later, { ...detail, source: later }).helper, before);
   });
 
   it("indexed with a newer draft: Review (new draft) is current and the searchable version is named", () => {

@@ -117,8 +117,8 @@
 ### D10. Shell, accessibility and tokens (F20–F22, F29–F31, F41, F42)
 
 - **Page shell.**
-  - A `PageHeader` component or container class fixes the heading column (the current 1040 px).
-  - The file page's 1536 px workspace sits below it, full width.
+  - `PageShell` uses the top bar's 1536 px container for every page, so each heading starts on the wordmark's left edge. Headings and single-column content are held to a 1040 px column.
+  - The file page's review and approved workspaces use the full container below the header.
 - **Tokens.**
   - Light `--ink-muted` is darkened until it reaches 4.5:1 on both ground and card. The starting point is `#5f6e83`, measured before committing.
   - The stepper's upcoming dot becomes a 1.5 px ring in a token that reaches at least 3:1 in both themes.

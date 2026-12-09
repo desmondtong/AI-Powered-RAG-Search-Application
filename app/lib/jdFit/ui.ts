@@ -22,7 +22,7 @@ export const FIT_LABEL_DISPLAY: Record<JdFitFitLabel, { text: string; className:
   strong: { text: "Strong", className: "bg-fit-strong-wash text-fit-strong", tileClassName: "border-fit-strong" },
   partial: { text: "Partial", className: "bg-fit-partial-wash text-fit-partial", tileClassName: "border-fit-partial" },
   weak: { text: "Weak", className: "bg-fit-weak-wash text-fit-weak", tileClassName: "border-fit-weak" },
-  missing: { text: "Missing", className: "bg-fit-missing-wash text-fit-missing", tileClassName: "border-fit-missing" },
+  missing: { text: "Not in your files yet", className: "border border-fit-none-border text-fit-none", tileClassName: "border-fit-none-border" },
 };
 
 export interface FitGroup {

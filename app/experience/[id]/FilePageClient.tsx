@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLeaveGuard, type LeaveChoice } from "@/app/components/LeaveGuardProvider";
 import { useNotice } from "@/app/components/NoticeProvider";
 import { useWorkspaceSummary } from "@/app/components/WorkspaceSummaryProvider";
+import { PAGE_COLUMN, PAGE_CONTAINER } from "@/app/components/PageShell";
 import { BoltIcon, CloseIcon } from "@/app/components/icons";
 import { autostartKey } from "@/app/lib/experience/uploadUi";
 import { parseCiteParam, quoteFromBlocks, resolveCitation, type CitationResolution } from "@/app/lib/experience/workspace/citation";
@@ -588,7 +589,8 @@ export default function FilePageClient({ sourceId, cite, rev }: { sourceId: stri
   // ---- Render ----------------------------------------------------------------------------------------------
   if (!detail || !source || !view || !effectiveSource) {
     return (
-      <main className="mx-auto w-full max-w-[1040px] px-4 py-8 sm:px-6">
+      <main className={`${PAGE_CONTAINER} py-8`}>
+        <div className={PAGE_COLUMN}>
         {loading ? (
           <p className="rounded-panel border border-hairline bg-card p-6 text-body-md text-ink-secondary">Loading this file…</p>
         ) : (
@@ -602,6 +604,7 @@ export default function FilePageClient({ sourceId, cite, rev }: { sourceId: stri
             </div>
           </div>
         )}
+        </div>
       </main>
     );
   }
@@ -764,7 +767,9 @@ export default function FilePageClient({ sourceId, cite, rev }: { sourceId: stri
     : null;
 
   return (
-    <main className={`mx-auto w-full px-4 py-6 sm:px-6 ${showReview || citation || approvedView.status !== "idle" ? "max-w-[1536px]" : "max-w-[1040px]"}`}>
+    <main className={`${PAGE_CONTAINER} py-8`}>
+      {/* Pages without a wide workspace keep the shared heading column; review and approved views use the full container. */}
+      <div className={showReview || citation || approvedView.status !== "idle" ? "" : PAGE_COLUMN}>
       <p aria-live="polite" className="sr-only">
         {view.label}
       </p>
@@ -984,6 +989,7 @@ export default function FilePageClient({ sourceId, cite, rev }: { sourceId: stri
           onClose={closePopover}
         />
       )}
+      </div>
     </main>
   );
 }

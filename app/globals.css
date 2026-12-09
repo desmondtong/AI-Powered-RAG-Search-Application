@@ -24,7 +24,9 @@
 
   --ink: light-dark(#111827, #e4e8ee);
   --ink-secondary: light-dark(#475569, #98a5b7);
-  --ink-muted: light-dark(#64748b, #7d8a9c); /* dark AA on card, ground and subtle; design value #657285 was 3.57:1 on card */
+  /* AA on ground, card and subtle in both themes: light 4.80 / 5.19 / 5.01, dark 5.35 / 4.97 / 4.61.
+     Light was #64748b (4.40:1 on ground); dark design value #657285 was 3.57:1 on card. */
+  --ink-muted: light-dark(#5f6e83, #7d8a9c);
   --ink-subtle: light-dark(#94a3b8, #657285);
 
   --cobalt: light-dark(#1f3a93, #6f8be8);
@@ -52,6 +54,9 @@
   --red-wash: light-dark(#fee2e2, rgba(229, 107, 111, 0.14));
   --red-border: light-dark(#fecaca, rgba(229, 107, 111, 0.3));
 
+  /* Upcoming stepper stage ring: non-text 3:1 on card and ground (light 3.52 / 3.25, dark 3.57 / 3.84). */
+  --step-upcoming: light-dark(#7a8aa0, #657285);
+
   --disabled-bg: light-dark(#e2e8f0, #181f2c);
   --disabled-text: light-dark(#94a3b8, #657285);
 
@@ -61,8 +66,10 @@
   --fit-partial-wash: light-dark(#fef3c7, rgba(224, 160, 69, 0.12));
   --fit-weak: light-dark(#475569, #98a5b7);
   --fit-weak-wash: light-dark(#e6eaf0, rgba(152, 165, 183, 0.12));
-  --fit-missing: light-dark(#991b1b, #e56b6f);
-  --fit-missing-wash: light-dark(#fee2e2, rgba(229, 107, 111, 0.12));
+  /* "Not in your files yet" is neutral, not a grade: outlined ink-secondary text (7.58:1 on card light, 6.97:1 dark).
+     Red stays reserved for destructive and failed states; sand means unassigned text in review. */
+  --fit-none: light-dark(#475569, #98a5b7);
+  --fit-none-border: light-dark(#94a3b8, #3a475b);
 }
 
 :root[data-theme="light"] {
@@ -125,8 +132,9 @@
   --color-fit-partial-wash: var(--fit-partial-wash);
   --color-fit-weak: var(--fit-weak);
   --color-fit-weak-wash: var(--fit-weak-wash);
-  --color-fit-missing: var(--fit-missing);
-  --color-fit-missing-wash: var(--fit-missing-wash);
+  --color-fit-none: var(--fit-none);
+  --color-fit-none-border: var(--fit-none-border);
+  --color-step-upcoming: var(--step-upcoming);
 
   --shadow-raised: var(--raised-shadow);
 
@@ -191,6 +199,24 @@ h4 {
   mark {
     background: transparent;
     color: inherit;
+  }
+}
+
+/*
+ * Touch targets: on coarse pointers, a transparent ::after grows the hit area to at least 44 x 44 px around the
+ * control's centre without changing its drawn size. The element must be positioned (add `relative` when it is not).
+ */
+@utility hit-44 {
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      translate: -50% -50%;
+    }
   }
 }
 

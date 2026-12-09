@@ -4,14 +4,14 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-09T15-26-37Z__app.m
 
 ## 1. Branch and shared foundations
 
-- [ ] 1.1 Cut branch `address-workspace-design-critique` from main and commit this change's planning artifacts on it. Verify that `git status` is clean, and that `.impeccable/` stays untracked because it is ignored by its own `.gitignore` (D1).
-- [ ] 1.2 Add `app/lib/experience/workspace/labels.ts`, which maps evidence kinds, attributions, activity statuses and experience types to plain-language labels and one-line kind hints (D6, F6). Verify with a new `labels.test.ts` covering every value in `valueLists.ts` (`npm run test:experience`).
-- [ ] 1.3 Adjust tokens in `app/globals.css` (D10, F20, F21):
+- [x] 1.1 Cut branch `address-workspace-design-critique` from main and commit this change's planning artifacts on it. Verify that `git status` is clean, and that `.impeccable/` stays untracked because it is ignored by its own `.gitignore` (D1).
+- [x] 1.2 Add `app/lib/experience/workspace/labels.ts`, which maps evidence kinds, attributions, activity statuses and experience types to plain-language labels and one-line kind hints (D6, F6). Verify with a new `labels.test.ts` covering every value in `valueLists.ts` (`npm run test:experience`).
+- [x] 1.3 Adjust tokens in `app/globals.css` (D10, F20, F21):
   - darken light `--ink-muted` to at least 4.5:1 on ground and card
   - add an upcoming-step ring token at 3:1 or better in both themes
   - add the neutral `--fit-none-*` pair
   Verify by recording each measured ratio in a CSS comment.
-- [ ] 1.4 Add the `.hit-44` coarse-pointer hit-area utility and a shared page-header container at 1040 px (D10, F22, F29). Then apply the container to `/`, `/experience`, `/experience/[id]`, `/settings` and `/help`. Verify in the browser at 1440 px that the H1 left edge is identical on all five pages.
+- [x] 1.4 Add the `.hit-44` coarse-pointer hit-area utility and a shared page-header container at 1040 px (D10, F22, F29). Then apply the container to `/`, `/experience`, `/experience/[id]`, `/settings` and `/help`. Verify in the browser at 1440 px that the H1 left edge is identical on all five pages.
 
 ## 2. Pipeline copy, stage model and errors
 

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useNotice } from "@/app/components/NoticeProvider";
+import { PAGE_COLUMN, PageShell } from "@/app/components/PageShell";
 import { useWorkspaceSummary } from "@/app/components/WorkspaceSummaryProvider";
 import { EXPERIENCE_PAGE } from "@/app/lib/experience/workspace/copy";
 import DropZone from "./_components/DropZone";
@@ -19,10 +20,16 @@ export default function ExperienceListPage() {
   useStageTransitions(status === "ready" ? sources : null, notice);
 
   return (
-    <main className="mx-auto w-full max-w-[1040px] px-4 py-8 sm:px-6">
-      <header className="mb-6">
-        <h1 className="font-heading text-headline-xl text-ink">{EXPERIENCE_PAGE.title}</h1>
-      </header>
+    <PageShell
+      title={EXPERIENCE_PAGE.title}
+      aside={
+        // The six-stage explanation lives on the Help page; the list only links to it, beside the heading.
+        <Link href="/help#experience" className="text-body-md font-semibold text-cobalt hover:text-cobalt-hover hover:underline">
+          {EXPERIENCE_PAGE.howItWorks}
+        </Link>
+      }
+    >
+      <div className={PAGE_COLUMN}>
 
       <DropZone />
 
@@ -49,12 +56,7 @@ export default function ExperienceListPage() {
         )}
       </section>
 
-      {/* The six-stage explanation lives on the Help page; the list only links to it. */}
-      <p className="mt-8 text-body-md">
-        <Link href="/help#experience" className="font-semibold text-cobalt hover:text-cobalt-hover hover:underline">
-          {EXPERIENCE_PAGE.howItWorks}
-        </Link>
-      </p>
-    </main>
+      </div>
+    </PageShell>
   );
 }

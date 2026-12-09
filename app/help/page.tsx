@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PAGE_COLUMN, PageShell } from "@/app/components/PageShell";
 import { HELP_PAGE, HELP_SECTIONS, type HelpBlock } from "@/app/lib/experience/workspace/help";
 
 export const metadata: Metadata = { title: HELP_PAGE.title };
@@ -40,12 +41,8 @@ function Block({ block }: { block: HelpBlock }) {
  */
 export default function HelpPage() {
   return (
-    <main className="mx-auto w-full max-w-[1040px] px-4 py-8 sm:px-6">
-      <header className="mb-6">
-        <h1 className="font-heading text-headline-xl text-ink">{HELP_PAGE.title}</h1>
-      </header>
-
-      <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10">
+    <PageShell title={HELP_PAGE.title}>
+      <div className={`${PAGE_COLUMN} lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10`}>
         {/* Sticky beside the sections on wide screens (top bar is h-14); stacked above them on narrow ones. */}
         <nav aria-labelledby="help-toc-title" className="mb-6 lg:sticky lg:top-22 lg:mb-0 lg:self-start">
           <h2 id="help-toc-title" className="mb-2 text-label-caps uppercase text-ink-muted">
@@ -80,6 +77,6 @@ export default function HelpPage() {
           ))}
         </div>
       </div>
-    </main>
+    </PageShell>
   );
 }

@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { ACTION_LABELS, EXPLANATIONS, HOW_IT_WORKS, NOTICES, STAGE_COPY, indexedPill } from "./copy";
+import {
+  ACTION_LABELS,
+  EXPLANATIONS,
+  HOW_IT_WORKS,
+  NOTICES,
+  STAGE_COPY,
+  indexedPill,
+  INDEXING,
+  indexingProgress,
+  editApprovedNote,
+} from "./copy";
 import { toStageView } from "./stage";
 import type { CanonicalRevision, SourceDetail, SourceSummary } from "./types";
 
@@ -122,7 +132,9 @@ describe("copy classes", () => {
       STAGE_COPY.approved(1),
       STAGE_COPY.indexing(1),
       STAGE_COPY.indexed(1, null),
-      STAGE_COPY.indexed(1, { experiences: 1, evidence: 2, since: "Nov 14, 2026" }),
+      STAGE_COPY.indexed(1, { experiences: 1, evidence: 2, approvedAt: "Nov 14, 2026" }),
+      STAGE_COPY.draftNew(null, null),
+      STAGE_COPY.draftStarted(null),
       STAGE_COPY.cleanupPending,
       STAGE_COPY.unavailable,
     ];
@@ -145,6 +157,23 @@ describe("copy classes", () => {
     assert.equal(NOTICES.tryJd, "Try a job description");
     assert.equal(ACTION_LABELS["start-processing"], "Start processing");
     assert.equal(ACTION_LABELS["continue-processing"], "Continue processing");
+  });
+
+  it("a first draft names no version, and later drafts name the next one", () => {
+    assert.equal(STAGE_COPY.draftNew(null, null).label, "Ready for review");
+    assert.equal(STAGE_COPY.draftStarted(null).label, "In review");
+    assert.equal(STAGE_COPY.draftNew("Draft for version 3", null).label, "Draft for version 3 · ready for review");
+  });
+
+  it("keeps internal indexing terms out of user copy", () => {
+    const copy = [indexingProgress(12, 30), INDEXING.starting, INDEXING.progressLabel, ...HOW_IT_WORKS.map((stage) => stage.description)].join(" ");
+    assert.doesNotMatch(copy, /embedding|chunk/i);
+    assert.equal(indexingProgress(12, 30), "Making it searchable · 12 of 30 passages ready");
+  });
+
+  it("the Edit control is labelled Edit, with the version note as its description", () => {
+    assert.equal(ACTION_LABELS["edit-approved"], "Edit");
+    assert.match(editApprovedNote(3), /^Starts a draft for version 3\./);
   });
 
   it("the top-bar pill does not restate that indexed files are searchable", () => {

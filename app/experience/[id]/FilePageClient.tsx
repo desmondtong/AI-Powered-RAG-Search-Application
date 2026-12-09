@@ -13,14 +13,13 @@ import {
   ACTION_LABELS,
   CITATION,
   DELETE_CONFIRM,
-  EDIT_APPROVED_NOTE,
   INDEXING,
   LEAVE_GUARD,
   NOTICES,
   PROCESSING,
   REVIEW,
   REVIEW_GUIDANCE,
-  editApprovedLabel,
+  editApprovedNote,
   fileTypeLabel,
   formatFileSize,
   formatTimestamp,
@@ -673,16 +672,16 @@ export default function FilePageClient({ sourceId, cite, rev }: { sourceId: stri
         <>
           {/* Tooltips are visual only, so the same note is the button's description for assistive technology. */}
           <span id="edit-approved-note" className="sr-only">
-            {EDIT_APPROVED_NOTE}
+            {editApprovedNote((revisions?.latestApproved?.versionNumber ?? 0) + 1)}
           </span>
-          <Hint label={EDIT_APPROVED_NOTE}>
+          <Hint label={editApprovedNote((revisions?.latestApproved?.versionNumber ?? 0) + 1)}>
             <Button
               onClick={() => runAction("edit-approved")}
               busy={actionBusy === "edit-approved"}
               disabled={busy}
               aria-describedby="edit-approved-note"
             >
-              {actionBusy === "edit-approved" ? "Creating draft…" : editApprovedLabel((revisions?.latestApproved?.versionNumber ?? 0) + 1)}
+              {actionBusy === "edit-approved" ? "Creating draft…" : ACTION_LABELS["edit-approved"]}
             </Button>
           </Hint>
         </>
@@ -693,14 +692,9 @@ export default function FilePageClient({ sourceId, cite, rev }: { sourceId: stri
 
   const failedStep = view.steps.find((step) => step.state === "failed");
   const processing = runner.running || source.status === "extracting" || source.status === "parsing";
-  // One sentence at most: the stage helper, or the instruction for work this page itself is doing.
-  const guidance = showReview
-    ? REVIEW_GUIDANCE
-    : indexing.running
-      ? INDEXING.keepOpen
-      : view.tone === "failed" && view.primary
-        ? `Choose ${view.primary.label} to run this stage again.`
-        : view.helper;
+  // One sentence at most: the stage helper, or the instruction for work this page itself is doing. A failure is
+  // stated once, by the inset below the header, so the header adds no sentence of its own.
+  const guidance = showReview ? REVIEW_GUIDANCE : indexing.running ? INDEXING.keepOpen : view.tone === "failed" ? "" : view.helper;
 
   // Type, size and one dated fact. The searchable version is added only when the label does not already name a version.
   const metaParts = [
@@ -727,7 +721,7 @@ export default function FilePageClient({ sourceId, cite, rev }: { sourceId: stri
             <div
               className="mt-2 h-1.5 overflow-hidden rounded-full bg-card"
               role="progressbar"
-              aria-label="Chunks prepared"
+              aria-label={INDEXING.progressLabel}
               aria-valuemin={0}
               aria-valuemax={progress.total_chunks}
               aria-valuenow={progress.prepared_chunks}
@@ -796,7 +790,7 @@ export default function FilePageClient({ sourceId, cite, rev }: { sourceId: stri
       />
 
       {view.tone === "failed" && failedStep && !runner.busy && (
-        <FailureInset stageName={failedStep.name} message={source.failure?.message ?? ""} code={source.failure?.code} />
+        <FailureInset message={source.failure?.message ?? ""} code={source.failure?.code} />
       )}
 
       {indexing.conflict && (

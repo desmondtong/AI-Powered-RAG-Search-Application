@@ -15,7 +15,7 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-09T15-26-37Z__app.m
 
 ## 2. Pipeline copy, stage model and errors
 
-- [ ] 2.1 Update `copy.ts` and `stage.ts`:
+- [x] 2.1 Update `copy.ts` and `stage.ts`:
   - "Ready for review" for a first draft (F19)
   - "Edit" label, with the version note moved to its description (F36)
   - "N of M passages ready" instead of embeddings/chunks (F35)

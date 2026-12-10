@@ -36,18 +36,6 @@ export function groupSources(sources: readonly SourceSummary[]): ListGroup[] {
   return ORDER.filter((id) => buckets.get(id)!.length > 0).map((id) => ({ id, ...GROUP_COPY[id], items: buckets.get(id)! }));
 }
 
-/** "5 need you · 2 in progress · 2 indexed": the counts of the groups that are present. */
-export function groupSummary(groups: readonly ListGroup[]): string {
-  return groups
-    .map(({ id, items }) => {
-      const n = items.length;
-      if (id === "needs-you") return `${n} ${n === 1 ? "needs" : "need"} you`;
-      if (id === "in-progress") return `${n} in progress`;
-      return `${n} indexed`;
-    })
-    .join(" · ");
-}
-
 /** Where a row's primary goes: review actions open the workspace directly instead of the file page's start screen. */
 export function primaryHref(source: Pick<SourceSummary, "id">, view: Pick<StageView, "primary">): string {
   if (view.primary?.id === "upload-different") return "/experience";

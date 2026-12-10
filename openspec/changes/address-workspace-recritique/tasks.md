@@ -50,8 +50,8 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-10T02-51-05Z__app.m
 
 ## 9. P2: list and pipeline (F17, F18)
 
-- [ ] 9.1 "Process all" after a batch upload and "Index all approved" on the list, both sequential with progress and Stop, using the leave guard (F17). Verify with `uploadUi.test.ts` queue logic and a mocked `shell.browser.mjs` step.
-- [ ] 9.2 One primary per group, drop the summary line, content counts on indexed rows when available (F18). Verify with `listGroups.test.ts` and `shell.browser.mjs`.
+- [x] 9.1 "Process all" after a batch upload and "Index all approved" on the list, both sequential with progress and Stop, using the leave guard (F17). Verify with `uploadUi.test.ts` queue logic and a mocked `shell.browser.mjs` step.
+- [x] 9.2 One primary per group, drop the summary line, content counts on indexed rows when available (F18). Verify with `listGroups.test.ts` and `shell.browser.mjs`.
 
 ## 10. P3: consistency, help and polish
 

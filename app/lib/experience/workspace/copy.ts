@@ -77,8 +77,37 @@ export const DROP_ZONE = {
   batchState: { waiting: "Waiting", uploading: "Uploading…", done: "Uploaded", failed: "Not uploaded" },
   batchDone: (uploaded: number, total: number) =>
     uploaded === total
-      ? `Uploaded ${total} files. Open each one to start processing.`
-      : `Uploaded ${uploaded} of ${total} files. Open each uploaded one to start processing.`,
+      ? `Uploaded ${total} files. Choose Process all to extract and parse them.`
+      : `Uploaded ${uploaded} of ${total} files. Choose Process all to extract and parse the uploaded ones.`,
+} as const;
+
+/** "3 experiences · 12 evidence" for an indexed row. */
+export function contentCounts(experiences: number, evidence: number): string {
+  return `${experiences} ${experiences === 1 ? "experience" : "experiences"} · ${evidence} evidence`;
+}
+
+/** "Process all" and "Index all approved" on the Experience list (design D8, F17). */
+export const BATCH = {
+  processAll: "Process all",
+  indexAll: (count: number) => `Index all ${count} approved`,
+  processTitle: "Processing",
+  indexTitle: "Indexing",
+  stop: "Stop",
+  stopping: "Stopping after this step…",
+  state: {
+    waiting: "Waiting",
+    extracting: "Extracting…",
+    parsing: "Finding projects…",
+    indexing: "Indexing…",
+    done: "Done",
+    failed: "Stopped with an error",
+    "not-started": "Not started",
+  },
+  processDone: (done: number, total: number) => `Processed ${done} of ${total} files. Review each draft next.`,
+  indexDone: (done: number, total: number) => `Indexed ${done} of ${total} files.`,
+  leaveTitle: "Leave while files are processing?",
+  leaveBody: "The file running now finishes its step; the rest wait for you to come back.",
+  leave: "Leave",
 } as const;
 
 export const ACTION_LABELS = {

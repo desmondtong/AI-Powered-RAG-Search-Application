@@ -41,6 +41,9 @@ export interface SourceSummary {
   created_at?: string;
   updated_at?: string;
   actions?: string[];
+  /** Counts for the indexed revision, when the list payload carries them (F18). */
+  experience_count?: number | null;
+  evidence_count?: number | null;
 }
 
 export interface SourceSpan {

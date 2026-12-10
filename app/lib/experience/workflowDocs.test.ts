@@ -35,7 +35,7 @@ describe("experience browser workflow documentation", () => {
     const copy = read("app/lib/experience/workspace/copy.ts");
     const searchPage = read("app/page.tsx");
 
-    assert.match(listPage, /<DropZone \/>/);
+    assert.match(listPage, /<DropZone batch=\{batch\} \/>/);
     assert.match(read("app/experience/_components/ExperienceRow.tsx"), /`\/experience\/\$\{source\.id\}`/);
     assert.match(dropZone, /router\.push\(`\/experience\/\$\{sourceId\}`\)/);
     assert.match(filePage, /toStageView\(/);

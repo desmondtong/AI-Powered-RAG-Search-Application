@@ -13,6 +13,7 @@ import {
   NOTICES,
   fileTypeLabel,
   formatFileSize,
+  contentCounts,
   formatTimestamp,
 } from "@/app/lib/experience/workspace/copy";
 import { autostartKey } from "@/app/lib/experience/uploadUi";
@@ -38,7 +39,16 @@ export const TONE_TEXT: Record<StageTone, string> = {
  * button and an overflow menu. The whole row opens the file page; a primary button appears only while the file is
  * waiting on the user, and every stage action runs on the file page.
  */
-export default function ExperienceRow({ source, onChanged }: { source: SourceSummary; onChanged: () => Promise<unknown> }) {
+export default function ExperienceRow({
+  source,
+  onChanged,
+  primary: isPrimary = true,
+}: {
+  source: SourceSummary;
+  onChanged: () => Promise<unknown>;
+  /** Only the first row of "Needs you" shows its action as a primary button (F18). */
+  primary?: boolean;
+}) {
   const view = toStageView(source);
   const href = `/experience/${source.id}`;
   const router = useRouter();
@@ -111,7 +121,11 @@ export default function ExperienceRow({ source, onChanged }: { source: SourceSum
   // A draft's review instruction is stated once by its group, not on every row.
   const helper = source.status === "draft" ? "" : view.helper;
   const dated = view.metaFact ?? (source.updated_at ? `Updated ${formatTimestamp(source.updated_at)}` : "");
-  const meta = [fileTypeLabel(source.file_type, source.file_name), formatFileSize(source.file_size), dated]
+  const counts =
+    typeof source.experience_count === "number" && typeof source.evidence_count === "number"
+      ? contentCounts(source.experience_count, source.evidence_count)
+      : null;
+  const meta = [counts ?? fileTypeLabel(source.file_type, source.file_name), counts ? null : formatFileSize(source.file_size), dated]
     .filter(Boolean)
     .join(" · ");
 
@@ -131,11 +145,11 @@ export default function ExperienceRow({ source, onChanged }: { source: SourceSum
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {view.primary?.id === "retry-delete" ? (
-            <Button variant="primary" onClick={() => setConfirming("retry-delete")} disabled={busy}>
+            <Button variant={isPrimary ? "primary" : "secondary"} onClick={() => setConfirming("retry-delete")} disabled={busy}>
               {view.primary.label}
             </Button>
           ) : view.primary ? (
-            <ButtonLink href={primaryHref} variant="primary">
+            <ButtonLink href={primaryHref} variant={isPrimary ? "primary" : "secondary"}>
               {view.primary.label}
               <ArrowIcon size={16} />
             </ButtonLink>

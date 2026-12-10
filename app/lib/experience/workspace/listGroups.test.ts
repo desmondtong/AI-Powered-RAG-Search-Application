@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { groupSources, groupSummary, primaryHref } from "./listGroups";
+import { groupSources, primaryHref } from "./listGroups";
 import { toStageView } from "./stage";
 import type { SourceSummary } from "./types";
 
@@ -31,12 +31,6 @@ describe("experience list groups", () => {
         ["indexed", ["a"]],
       ],
     );
-  });
-
-  it("summarises the groups that are present", () => {
-    assert.equal(groupSummary(groupSources(sources)), "3 need you · 1 in progress · 1 indexed");
-    assert.equal(groupSummary(groupSources([sources[1]])), "1 needs you");
-    assert.equal(groupSummary(groupSources([])), "");
   });
 
   it("gives each group exactly one helper sentence", () => {

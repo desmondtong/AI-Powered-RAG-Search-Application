@@ -76,7 +76,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "A draft shows your file on the left and the experiences found in it on the right. Nothing becomes searchable until you approve and index it.",
+        text: "A draft shows your file beside the experiences found in it; on a phone they are the Document and Experiences tabs. Nothing becomes searchable until you approve and index it.",
       },
       {
         kind: "steps",

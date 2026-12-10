@@ -104,7 +104,7 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-09T15-26-37Z__app.m
   - upload, then review (with collapse, gate, warnings and phone tabs), then approve, then index (with the leave guard and the Searchable now panel)
   - Fit Check: verdict, bar filter, citation, back to report, reload restore
   Record the command, URL, steps, observations and screenshots in the implementation summary.
-- [ ] 8.3 Refresh the README images with `npm run capture:screenshots`, after updating its mocks for the new report layout. Verify that `docs/images/*.png` show the new UI.
+- [x] 8.3 Refresh the README images with `npm run capture:screenshots`, after updating its mocks for the new report layout. Verify that `docs/images/*.png` show the new UI.
 - [ ] 8.4 Re-run `/impeccable critique` on `app`. Verify that the trend line rises above 23/40, and that each original F1–F42 is marked fixed or explained in the snapshot's "Since Last Run" list.
 
 ## Workflow follow-up

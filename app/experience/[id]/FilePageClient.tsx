@@ -457,23 +457,47 @@ export default function FilePageClient({
   const [emphasised, setEmphasised] = useState<string | null>(null);
   const [selectionHint, setSelectionHint] = useState<string | null>(null);
 
+  // Touch screens (F31): a selection inside the document shows a floating "Attach to …" bar just under it.
+  const [touchBar, setTouchBar] = useState<{ top: number; left: number } | null>(null);
+
   // Remember the last selection inside the document so the keyboard "Attach selection" control can use it.
   useEffect(() => {
     if (!showReview) return;
+    const coarse = window.matchMedia("(pointer: coarse)");
+    const place = () => {
+      const selection = window.getSelection();
+      const range = selection && selection.rangeCount > 0 && !selection.isCollapsed ? selection.getRangeAt(0) : null;
+      if (!coarse.matches || !range || !documentRef.current?.contains(range.commonAncestorContainer)) {
+        setTouchBar(null);
+        return;
+      }
+      const rect = range.getBoundingClientRect();
+      const barSpace = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--approve-bar-height")) || 0;
+      setTouchBar({
+        top: Math.max(64, Math.min(rect.bottom + 8, window.innerHeight - barSpace - 56)),
+        left: Math.max(8, Math.min(rect.left, window.innerWidth - 232)),
+      });
+    };
     const onChange = () => {
       const selection = window.getSelection();
-      if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return;
-      const range = selection.getRangeAt(0);
-      if (documentRef.current?.contains(range.commonAncestorContainer)) lastRange.current = range.cloneRange();
+      if (selection && selection.rangeCount > 0 && !selection.isCollapsed) {
+        const range = selection.getRangeAt(0);
+        if (documentRef.current?.contains(range.commonAncestorContainer)) lastRange.current = range.cloneRange();
+      }
+      place();
     };
     document.addEventListener("selectionchange", onChange);
-    return () => document.removeEventListener("selectionchange", onChange);
+    window.addEventListener("scroll", place, { passive: true });
+    return () => {
+      document.removeEventListener("selectionchange", onChange);
+      window.removeEventListener("scroll", place);
+    };
   }, [showReview]);
 
   const openPopoverFor = (range: Range | null, fromControl: boolean) => {
     const container = documentRef.current;
     if (!container || !range || range.collapsed) {
-      if (fromControl) setSelectionHint("Select text in one block of the document first.");
+      if (fromControl) setSelectionHint(REVIEW.selectFirst);
       return;
     }
     const result = rangeToSpan(container, range, (blockId) => blocksById.get(blockId)?.text);
@@ -484,7 +508,7 @@ export default function FilePageClient({
     } else if (result.reason === "cross-block") {
       setPopover({ kind: "cross-block", anchor });
     } else if (fromControl) {
-      setSelectionHint("Select text in one block of the document first.");
+      setSelectionHint(REVIEW.selectFirst);
     }
   };
 
@@ -1458,6 +1482,29 @@ export default function FilePageClient({
       ) : null}
 
       {assign && draft && <BlockAssignPopover state={assign} draft={draft} onAdd={addFromBlock} onClose={closeAssign} />}
+
+      {touchBar && !popover && (
+        <div
+          role="toolbar"
+          aria-label={REVIEW.selectionBar}
+          style={{ top: touchBar.top, left: touchBar.left }}
+          className="fixed z-40 flex gap-1.5 rounded-panel border border-hairline bg-raised p-1.5 shadow-raised"
+        >
+          <Button className="min-h-10 px-3 py-1.5" onClick={() => openPopoverFor(lastRange.current, true)}>
+            {REVIEW.attachTo}
+          </Button>
+          <Button
+            variant="ghost"
+            className="min-h-10 px-3 py-1.5"
+            onClick={() => {
+              window.getSelection()?.removeAllRanges();
+              setTouchBar(null);
+            }}
+          >
+            {REVIEW.cancel}
+          </Button>
+        </div>
+      )}
 
       {picker && <PassagePicker state={picker} blocks={blocks} onPick={pickPassage} onClose={() => setPicker(null)} />}
 

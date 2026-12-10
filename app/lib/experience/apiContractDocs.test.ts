@@ -19,6 +19,7 @@ describe("experience API contract documentation", () => {
       "PATCH /api/experiences/[id]/draft",
       "POST /api/experiences/[id]/approve",
       "POST /api/experiences/[id]/draft-from-approved",
+      "POST /api/experiences/[id]/version",
       "GET /api/experiences/[id]/revisions/[revisionId]/export",
       "GET /api/experiences/[id]/file",
       "DELETE /api/experiences/[id]",
@@ -36,6 +37,10 @@ describe("experience API contract documentation", () => {
       "cleanup-pending",
       "source-storage-delete-failed",
       "cross-origin-rejected",
+      "same-file",
+      "duplicate-source",
+      "source-busy",
+      "source-changed",
     ]) {
       assert.match(readme, new RegExp(errorCode));
     }

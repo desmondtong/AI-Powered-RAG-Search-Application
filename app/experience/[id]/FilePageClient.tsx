@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLeaveGuard, type LeaveChoice } from "@/app/components/LeaveGuardProvider";
 import { useNotice } from "@/app/components/NoticeProvider";
 import { useWorkspaceSummary } from "@/app/components/WorkspaceSummaryProvider";
@@ -206,7 +206,8 @@ export default function FilePageClient({
   const [actionError, setActionError] = useState<string | null>(null);
   /** "Upload new version" found the file under another source; the error links to it. */
   const [duplicateOf, setDuplicateOf] = useState<{ id: string; name: string } | null>(null);
-  const versionInput = useRef<HTMLInputElement>(null);
+  // Looked up by id when chosen, so no ref is read while rendering the menu.
+  const versionInputId = useId();
   const [exportDoc, setExportDoc] = useState<{ title: string; doc: AcceptedRevisionExport } | null>(null);
   const [confirming, setConfirming] = useState<Confirming>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -660,22 +661,6 @@ export default function FilePageClient({
     requestAnimationFrame(() => scrollToId(spanAnchorId(CITATION_KEY)));
   }, [citation]);
 
-  // ---- "Technical details": the accepted JSON at the end of the rail (F12) ---------------------------------------
-  const technicalDetails =
-    source && canInspectJson(source) ? (
-      <div className="mt-4">
-        <Disclosure title={REVIEW.technicalDetails} className="bg-card">
-          {exportDoc ? (
-            <AcceptedJsonPanel title={exportDoc.title} exportDoc={exportDoc.doc} onClose={() => setExportDoc(null)} />
-          ) : (
-            <Button busy={actionBusy === "inspect-json"} onClick={() => void loadExport(source.latest_approved_revision_id ?? source.active_revision_id)}>
-              {REVIEW.showAcceptedJson}
-            </Button>
-          )}
-        </Disclosure>
-      </div>
-    ) : null;
-
   // ---- Lifecycle actions -----------------------------------------------------------------------------------
   const latestApprovedId = source?.latest_approved_revision_id ?? null;
 
@@ -698,6 +683,22 @@ export default function FilePageClient({
       setActionBusy(null);
     }
   };
+
+  // ---- "Technical details": the accepted JSON at the end of the rail (F12) ---------------------------------------
+  const technicalDetails =
+    source && canInspectJson(source) ? (
+      <div className="mt-4">
+        <Disclosure title={REVIEW.technicalDetails} className="bg-card">
+          {exportDoc ? (
+            <AcceptedJsonPanel title={exportDoc.title} exportDoc={exportDoc.doc} onClose={() => setExportDoc(null)} />
+          ) : (
+            <Button busy={actionBusy === "inspect-json"} onClick={() => void loadExport(source.latest_approved_revision_id ?? source.active_revision_id)}>
+              {REVIEW.showAcceptedJson}
+            </Button>
+          )}
+        </Disclosure>
+      </div>
+    ) : null;
 
   /** "Edit · starts draft for version N+1": a new draft from the latest approved revision. The searchable version is unchanged. */
   const createDraftFromApproved = async () => {
@@ -811,7 +812,7 @@ export default function FilePageClient({
         void loadExport(latestApprovedId ?? source?.active_revision_id);
         break;
       case "upload-version":
-        versionInput.current?.click();
+        (document.getElementById(versionInputId) as HTMLInputElement | null)?.click();
         break;
       case "delete":
         setDeleteError(null);
@@ -1011,7 +1012,7 @@ export default function FilePageClient({
       )}
       {actionBusy === "upload-version" && <p className="text-body-md text-ink-secondary">{NEW_VERSION.uploading}</p>}
       <input
-        ref={versionInput}
+        id={versionInputId}
         type="file"
         accept={DROP_ZONE.accept}
         className="sr-only"

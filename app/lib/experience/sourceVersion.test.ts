@@ -20,7 +20,8 @@ class FakeClient {
   from(table: string) {
     assert.equal(table, "experience_sources");
     const rows = this.rows;
-    const client = this;
+    const updates = this.updates;
+    const beforeUpdate = () => this.beforeUpdate?.();
     const filters: Filter[] = [];
     let patch: Row | null = null;
     let max: number | null = null;
@@ -45,10 +46,10 @@ class FakeClient {
         return builder;
       },
       then(resolve: (value: { data: Row[]; error: null }) => void) {
-        if (patch) client.beforeUpdate?.();
+        if (patch) beforeUpdate();
         let matched = rows.filter((row) => filters.every((filter) => (row[filter.key] ?? null) === filter.value));
         if (patch) {
-          client.updates.push(patch);
+          updates.push(patch);
           for (const row of matched) Object.assign(row, patch);
           matched = matched.map((row) => ({ id: row.id }));
         }

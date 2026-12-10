@@ -546,6 +546,23 @@ try {
       const approveBox = await approveButton(page).boundingBox();
       const toastBox = await toast.boundingBox();
       assert.ok(toastBox && approveBox && toastBox.y + toastBox.height <= approveBox.y, `notice ends above Approve: ${JSON.stringify({ toastBox, approveBox })}`);
+      // F31: a touch selection in the document shows a floating "Attach to …" bar under it.
+      await tab("Document").click();
+      await page.evaluate(() => {
+        const text = document.querySelector('[data-block-text][data-block-id="block-0003"]')?.firstChild;
+        const node = text?.nodeType === Node.TEXT_NODE ? text : text?.firstChild;
+        const range = document.createRange();
+        range.setStart(node, 0);
+        range.setEnd(node, 8);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      });
+      const bar = page.getByRole("toolbar", { name: "Selected text" });
+      await bar.waitFor();
+      await bar.getByRole("button", { name: "Attach to …" }).click();
+      await page.getByRole("dialog", { name: "Attach text from Paragraph 3" }).waitFor();
+      await page.keyboard.press("Escape");
     },
     { contextOptions: { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true } },
   );

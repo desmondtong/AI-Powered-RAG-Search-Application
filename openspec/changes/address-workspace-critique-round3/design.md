@@ -113,8 +113,8 @@
 The first re-critique of this change (30/40, 39 new findings) found that highlights were named by their model summary, hiding the source text from screen readers, that the approved document was almost all highlight, that the gate showed four status signals at once, and that a repeated Cmd/Ctrl+Enter skipped the unchecked-approval confirmation. Fixes:
 
 - **Highlights:** `aria-describedby` on each `mark` instead of `aria-label`. The description spans sit in a `hidden` sibling after `[data-block-text]`, because `Range.toString()` would count hidden text inside it and shift selection offsets.
-- **Approved view:** a `quiet` DocumentPane prop draws cited text with a dotted evidence underline on the plain ground; the emphasised span (from a source link or card) and Fit Check citations keep their full treatment.
-- **Gate:** `reviewHeadline(progress, remaining)` returns one line per state; the pill and "N of M checked" appear only while blocked, and the bar track uses `hairline-strong` so an empty bar is visible.
+- **Approved view:** a `quiet` DocumentPane prop draws cited text with a 2 px dotted cobalt underline on the plain ground (cobalt clears 3:1 for a control in both themes; the paler evidence border measured about 2.4:1), with the evidence wash on hover; the emphasised span (from a source link or card) and Fit Check citations keep their full treatment.
+- **Gate:** `reviewHeadline(progress, remaining)` returns one line per state; the pill and "N of M checked" appear only while blocked. The bar keeps a pale `hairline` track with a cobalt fill while unchecked, so an empty bar reads as empty (a `hairline-strong` track read as a full grey bar in the second re-critique).
 - **Shortcut:** while the confirmation is open the shortcut does nothing; only "Approve anyway" confirms.
 
 ## Evaluation plan

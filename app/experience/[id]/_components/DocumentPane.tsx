@@ -211,7 +211,7 @@ const DocumentPane = forwardRef<
                       : showsCitation
                         ? "border-b border-hairline-strong bg-transparent text-ink-secondary"
                         : quiet && !isEmphasised
-                          ? "border-b border-dotted border-evidence-border bg-transparent text-ink"
+                          ? "border-b-2 border-dotted border-cobalt bg-transparent text-ink hover:bg-evidence-wash"
                           : "border-b-2 border-evidence-border bg-evidence-wash text-evidence-text";
                     return (
                       <mark

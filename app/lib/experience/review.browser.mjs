@@ -750,7 +750,8 @@ try {
     // Re-critique F2: cited text reads plain with a dotted underline; a source link brings back the full highlight.
     const cited = page.locator('mark[data-evidence-key]').first();
     assert.match((await cited.getAttribute("class")) ?? "", /border-dotted/);
-    assert.doesNotMatch((await cited.getAttribute("class")) ?? "", /bg-evidence-wash/);
+    assert.doesNotMatch((await cited.getAttribute("class")) ?? "", /(^|\s)bg-evidence-wash/, "no resting wash");
+    assert.equal(await cited.evaluate((element) => getComputedStyle(element).borderBottomStyle), "dotted");
     // F11: on a phone the approved view opens on Experiences; a source link switches to the Document tab.
     await page.setViewportSize({ width: 390, height: 844 });
     const tab = (name) => page.getByRole("tab", { name });

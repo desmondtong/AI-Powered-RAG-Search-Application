@@ -88,7 +88,7 @@
 - **Micro-labels (F13):** `Type`, `Whose work`, `Status` in `text-label-sm text-ink-muted` before each pill.
 - **Read-only items (F14):** an evidence item shows its summary, source quote and labelled pills; "Edit" switches that one item into the current inline editors, "Done" returns. Items with errors open in edit mode.
 - **Keyboard (F15):** document highlights use roving tabindex (one tab stop; arrows move between highlights). Skip links "Skip to experiences" and "Skip to checklist" sit first in the workspace. `Cmd/Ctrl+S` saves the draft, `Cmd/Ctrl+Enter` presses Approve (and its confirm), both shown in the buttons' `aria-keyshortcuts` and tooltips on fine pointers.
-- **Phone header (F16):** below `lg` the review header becomes a 48 px sticky bar: file name, stage, and the overflow menu. The stepper and description move into a disclosure.
+- **Review header (F16):** the review header becomes a sticky bar (48 px on phones, 56 px from `lg`): file name, stage, save state, Save draft and the overflow menu. The stepper and description move into a disclosure. The re-critique found that a desktop-only full header let Save draft and "Unsaved changes" scroll away, so the bar applies at every width.
 - **Structural blocks (F19):** "Add to …" is hidden on structural blocks; they keep "Exclude".
 - **Touch attach (F31):** on coarse pointers a selection inside the document shows a floating bar anchored under it with "Attach to …" and "Cancel".
 

@@ -413,12 +413,16 @@ The review workspace SHALL be operable with few keystrokes. Document highlights 
 - **WHEN** the gate has no blockers and the user presses Cmd/Ctrl+Enter
 - **THEN** Approve is activated, including the unchecked confirmation when it applies
 
-### Requirement: Compact review header on phones
-Below the side-by-side breakpoint the review stage SHALL use a compact sticky header showing the file name, the stage label and the overflow menu, with the stepper and helper behind a disclosure.
+### Requirement: Compact review header
+At every width the review stage SHALL use a compact sticky header showing the file name, the stage label, the save state, Save draft and the overflow menu, with the stepper and helper behind a disclosure, so the save state stays in view while the review scrolls.
 
 #### Scenario: Review on a phone
 - **WHEN** a draft is open in review at 390 × 844
 - **THEN** the header takes at most 64 px, and the document shows more than three blocks above the approve bar
+
+#### Scenario: Review on a wide screen
+- **WHEN** the user edits a draft at 1440 × 900 and scrolls to the end of the document
+- **THEN** the header with "Unsaved changes" and Save draft is still visible at the top
 
 ### Requirement: Batch processing
 After two or more files are uploaded together, the upload status list SHALL offer "Process all", which extracts and parses each new file in turn through the existing endpoints with per-file progress and a Stop control. When two or more files are approved and not indexed, the list SHALL offer "Index all approved", which runs the existing index sequence for each in turn.

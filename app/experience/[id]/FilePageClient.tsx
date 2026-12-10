@@ -1359,7 +1359,7 @@ export default function FilePageClient({
             </div>
             {/* Wide screens: the rail scrolls on its own and the gate stays pinned below it. */}
             <div className="min-w-0 lg:col-span-4">
-              <div className="flex flex-col gap-4 lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)]">
+              <div className="flex flex-col gap-4 lg:sticky lg:top-32 lg:h-[calc(100vh-9rem)]">
                 <div
                   id="review-panel-experiences"
                   tabIndex={-1}

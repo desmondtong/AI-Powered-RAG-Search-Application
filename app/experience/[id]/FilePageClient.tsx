@@ -10,6 +10,7 @@ import { PAGE_COLUMN, PAGE_CONTAINER } from "@/app/components/PageShell";
 import { ArrowIcon, BoltIcon, CloseIcon } from "@/app/components/icons";
 import { autostartKey } from "@/app/lib/experience/uploadUi";
 import { postNewVersion } from "@/app/lib/experience/workspace/newVersion";
+import { likelyBlockId } from "@/app/lib/experience/workspace/passages";
 import { browserStorage, findRecentCheck } from "@/app/lib/jdFit/recentChecks";
 import { parseCiteParam, quoteFromBlocks, resolveCitation, type CitationResolution } from "@/app/lib/experience/workspace/citation";
 import {
@@ -65,6 +66,7 @@ import DocumentPane, { CITATION_KEY, blockAnchorId, spanAnchorId } from "./_comp
 import { evidenceAnchorId } from "./_components/EvidenceCard";
 import ExperienceRail, { experienceAnchorId } from "./_components/ExperienceRail";
 import FailureInset from "./_components/FailureInset";
+import PassagePicker, { type PassagePickerState } from "./_components/PassagePicker";
 import SpanPopover, { type PopoverState } from "./_components/SpanPopover";
 import BlockAssignPopover, { type BlockAssignState } from "./_components/BlockAssignPopover";
 import StageHeader from "./_components/StageHeader";
@@ -86,9 +88,13 @@ type EvidenceRef = { experienceIndex: number; evidenceIndex: number };
 
 const INDEX_ACTIONS: ReadonlySet<ActionId> = new Set(["index-now", "continue-indexing", "retry-index"]);
 
+function prefersReducedMotion() {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 function scrollToId(id: string) {
   const element = document.getElementById(id);
-  element?.scrollIntoView({ behavior: "smooth", block: "center" });
+  element?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
   return element;
 }
 
@@ -492,12 +498,43 @@ export default function FilePageClient({
   };
   const showSpan = showSpanIn(draft);
 
+  /** The paragraph an item's passage is most likely in: what it cites, else the best word overlap (F26). */
+  const likelyFor = (experienceIndex: number, evidenceIndex: number) => {
+    const item = draft?.experiences[experienceIndex]?.evidence_items[evidenceIndex];
+    if (!item) return null;
+    return likelyBlockId(item, blocks, { unassigned, disposed: new Set(dispositions.keys()) });
+  };
+
   const selectFromSource = (experienceIndex: number, evidenceIndex: number) => {
     setTab("document");
     setSelecting({ experienceIndex, evidenceIndex });
     setSelectionHint("Select the sentence in the document that supports this item, then choose Add span.");
-    documentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    documentRef.current?.focus({ preventScroll: true });
+    const likely = likelyFor(experienceIndex, evidenceIndex);
+    afterRender(() => {
+      const target = likely ? document.getElementById(blockAnchorId(likely)) : null;
+      (target ?? documentRef.current)?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: target ? "center" : "start" });
+      documentRef.current?.focus({ preventScroll: true });
+    });
+  };
+
+  // ---- "Choose passage": the keyboard way to attach a span (design D3, F3) --------------------------------------
+  const [picker, setPicker] = useState<(PassagePickerState & { target: EvidenceRef }) | null>(null);
+  const choosePassage = (experienceIndex: number, evidenceIndex: number, trigger: HTMLElement) => {
+    const item = draft?.experiences[experienceIndex]?.evidence_items[evidenceIndex];
+    setPicker({
+      target: { experienceIndex, evidenceIndex },
+      itemLabel: item?.summary || "this evidence item",
+      initialBlockId: likelyFor(experienceIndex, evidenceIndex),
+      returnFocus: trigger,
+    });
+  };
+  const pickPassage = (span: SourceSpan) => {
+    if (!picker) return;
+    const item = draft?.experiences[picker.target.experienceIndex]?.evidence_items[picker.target.evidenceIndex];
+    editor.addEvidenceSpan(picker.target.experienceIndex, picker.target.evidenceIndex, span);
+    setEmphasised(evidenceSpanKey(picker.target.experienceIndex, picker.target.evidenceIndex, item?.source_refs.length ?? 0));
+    setSelecting(null);
+    setPicker(null);
   };
 
   /** "Add to …" on a block opens the chooser anchored to that button. */
@@ -1203,6 +1240,7 @@ export default function FilePageClient({
                       setExperienceType: editor.setExperienceType,
                       showSpan,
                       selectFromSource,
+                      choosePassage,
                     }}
                   />
                 </div>
@@ -1292,6 +1330,8 @@ export default function FilePageClient({
       ) : null}
 
       {assign && draft && <BlockAssignPopover state={assign} draft={draft} onAdd={addFromBlock} onClose={closeAssign} />}
+
+      {picker && <PassagePicker state={picker} blocks={blocks} onPick={pickPassage} onClose={() => setPicker(null)} />}
 
       {popover && (
         <SpanPopover

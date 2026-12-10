@@ -270,6 +270,22 @@ export const REVIEW_TABS = {
   checklist: "Checklist",
 } as const;
 
+/** The keyboard passage picker (design D3, F3). */
+export const PICKER = {
+  open: "Choose passage",
+  title: "Choose a source passage",
+  description: (item: string) => `For: ${item}`,
+  filter: "Filter paragraphs",
+  keys: "Up and Down move, Right shows sentences, Enter attaches.",
+  treeLabel: "Paragraphs and sentences",
+  paragraph: (number: number) => `Paragraph ${number}`,
+  sentence: (number: number) => `Sentence ${number}`,
+  attachParagraph: "Attach paragraph",
+  attachSentence: "Attach sentence",
+  cancel: "Cancel",
+  noMatch: "No paragraph matches this filter.",
+} as const;
+
 export const MISSING_SPAN = {
   body: "No source span. Select the sentence in the document that says this, or remove the item.",
   select: "Select from source",

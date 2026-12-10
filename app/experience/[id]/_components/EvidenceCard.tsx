@@ -1,7 +1,7 @@
 "use client";
 
 import { CloseIcon, LinkIcon, WarningIcon } from "@/app/components/icons";
-import { MISSING_SPAN, RAIL, REVIEW } from "@/app/lib/experience/workspace/copy";
+import { MISSING_SPAN, PICKER, RAIL, REVIEW } from "@/app/lib/experience/workspace/copy";
 import { activityStatusLabel, attributionLabel, evidenceKindHint, evidenceKindLabel } from "@/app/lib/experience/workspace/labels";
 import { spanExcerpt } from "@/app/lib/experience/workspace/review";
 import {
@@ -40,6 +40,8 @@ interface EditableEvidenceCardProps extends EvidenceCardShared {
   onRemoveSpan: (spanIndex: number) => void;
   onShowSpan: (spanIndex: number) => void;
   onSelectFromSource: () => void;
+  /** Opens the keyboard passage picker; the control that opened it gets focus back. */
+  onChoosePassage: (trigger: HTMLElement) => void;
 }
 
 interface ReadOnlyEvidenceCardProps extends EvidenceCardShared {
@@ -99,6 +101,7 @@ function EditableEvidenceCard({
   onRemoveSpan,
   onShowSpan,
   onSelectFromSource,
+  onChoosePassage,
 }: EditableEvidenceCardProps) {
   const missing = item.source_refs.length === 0;
   const tone = errors.length > 0 ? "border-red-border" : missing ? "border-amber-border bg-amber-wash" : "border-hairline bg-card";
@@ -168,6 +171,9 @@ function EditableEvidenceCard({
             <Button variant={selecting ? "primary" : "secondary"} className="min-h-8 px-3 py-1" onClick={onSelectFromSource} aria-pressed={selecting}>
               {MISSING_SPAN.select}
             </Button>
+            <Button className="min-h-8 px-3 py-1" onClick={(event) => onChoosePassage(event.currentTarget)}>
+              {PICKER.open}
+            </Button>
             <Button variant="ghost" className="min-h-8 px-3 py-1 text-red hover:bg-red-wash" onClick={onRemove}>
               {MISSING_SPAN.remove}
             </Button>
@@ -204,6 +210,15 @@ function EditableEvidenceCard({
               }`}
             >
               + span
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              onClick={(event) => onChoosePassage(event.currentTarget)}
+              className="relative hit-44 rounded-full border border-dashed border-hairline-strong px-2 py-0.5 text-label-md text-ink-secondary hover:text-ink"
+            >
+              {PICKER.open}
             </button>
           </li>
         </ul>

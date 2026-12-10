@@ -19,8 +19,8 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-10T02-51-05Z__app.m
 
 ## 4. P1: keyboard source picker (F3, F26)
 
-- [ ] 4.1 Add `sentences.ts` (sentence splitter with offsets) and `likelyBlock` (cited block, else best token overlap, else first unassigned). Verify with unit tests, including abbreviations and offsets that reproduce the text exactly.
-- [ ] 4.2 Build the "Choose passage" picker dialog (listbox of paragraphs, expandable sentences, arrows, Home/End, type-to-filter, Enter attaches, Escape returns focus) and wire it beside "Select from source"; make "Select from source" scroll to the likely block. Verify with a `review.browser.mjs` step that attaches a sentence by keyboard only and checks the span offsets in the saved draft body.
+- [x] 4.1 Add `sentences.ts` (sentence splitter with offsets) and `likelyBlock` (cited block, else best token overlap, else first unassigned). Verify with unit tests, including abbreviations and offsets that reproduce the text exactly.
+- [x] 4.2 Build the "Choose passage" picker dialog (listbox of paragraphs, expandable sentences, arrows, Home/End, type-to-filter, Enter attaches, Escape returns focus) and wire it beside "Select from source"; make "Select from source" scroll to the likely block. Verify with a `review.browser.mjs` step that attaches a sentence by keyboard only and checks the span offsets in the saved draft body.
 
 ## 5. P1: safe experience removal (F4)
 

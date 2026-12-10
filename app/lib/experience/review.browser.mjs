@@ -12,7 +12,7 @@ const browser = await chromium.launch({ headless: true });
 const reports = [];
 
 const SOURCE_ID = "review-fixture";
-const TEXTS = ["Atlas Pipeline", "Built the Atlas ingestion pipeline in Python.", "Mentored two engineers on the team.", "Contact: example@example.com", "Skills"];
+const TEXTS = ["Atlas Pipeline", "Built the Atlas ingestion pipeline in Python.", "Mentored two engineers on the team. Ran weekly code reviews.", "Contact: example@example.com", "Skills"];
 let offset = 0;
 const BLOCKS = TEXTS.map((text, order) => {
   const block = { block_id: `block-000${order + 1}`, order, text, text_start: offset, text_end: offset + text.length };
@@ -232,6 +232,40 @@ try {
     await page.waitForFunction(() => document.body.innerText.includes("Reload draft"));
     assert.equal(patches.length, 1, "save & approve saved first");
     assert.equal(approvals.length, 1, "with every experience checked, Approve sends at once");
+  });
+
+  await scenario("choose-passage-by-keyboard", async ({ page, patches }) => {
+    // F3: attach a sentence without a pointer.
+    const trigger = rail(page).getByRole("button", { name: "Choose passage" }).first();
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog", { name: "Choose a source passage" });
+    await dialog.waitFor();
+    const active = () => dialog.locator('[role="treeitem"][aria-selected="true"]').getAttribute("aria-label");
+    assert.match(await active(), /^Paragraph 2: Built the Atlas/, "opens on the paragraph the item already cites");
+    await page.keyboard.press("ArrowDown");
+    assert.match(await active(), /^Paragraph 3: Mentored/);
+    await page.keyboard.press("ArrowRight");
+    await dialog.getByRole("treeitem", { name: /^Sentence 2: / }).waitFor();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    assert.equal(await active(), "Sentence 2: Ran weekly code reviews.");
+    await page.keyboard.press("Enter");
+    await dialog.waitFor({ state: "detached" });
+    await page.waitForFunction(() => document.activeElement?.textContent === "Choose passage");
+    await page.getByRole("button", { name: "Save draft" }).click();
+    await page.getByText("Draft saved.").waitFor();
+    const text = BLOCKS[2].text;
+    const start = text.indexOf("Ran weekly");
+    assert.deepEqual(patches.at(-1).draft.experiences[0].evidence_items[0].source_refs.at(-1), { block_id: BLOCKS[2].block_id, start, end: text.length });
+
+    // Escape closes with nothing attached.
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await dialog.waitFor();
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "detached" });
+    assert.equal(await page.getByText("Unsaved changes").count(), 0, "cancelling leaves the draft unchanged");
   });
 
   await scenario("add-to-dismiss-and-rescue", async ({ page, patches }) => {

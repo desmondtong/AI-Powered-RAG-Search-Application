@@ -18,7 +18,8 @@ const DESTINATIONS = [
  * The application top bar: wordmark, three destinations, the indexed-file pill and the account slot. `account` is
  * rendered by the root layout (a Suspense-wrapped server read of the IAP identity) and placed at the right end.
  */
-const PILL_BOX = "flex h-7 shrink-0 justify-center rounded-full border min-w-[5.5rem] sm:min-w-[8.75rem]";
+// At 375 px the bar has 343 px: the phone pill reserves just enough for "12 indexed", so a wider fallback font still fits.
+const PILL_BOX = "flex h-7 shrink-0 justify-center rounded-full border min-w-[4.75rem] sm:min-w-[8.75rem]";
 
 export default function TopBar({ account }: { account?: ReactNode }) {
   const pathname = usePathname() ?? "/";
@@ -39,7 +40,7 @@ export default function TopBar({ account }: { account?: ReactNode }) {
           <span className="sr-only sm:not-sr-only">{PRODUCT_NAME}</span>
         </Link>
 
-        <nav aria-label="Primary" className="flex h-full items-stretch gap-1 sm:gap-4">
+        <nav aria-label="Primary" className="flex h-full items-stretch gap-0.5 sm:gap-4">
           {DESTINATIONS.map((destination) => {
             const current = destination.matches(pathname);
             return (

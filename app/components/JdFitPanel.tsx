@@ -1,6 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BoltIcon, ClockIcon, CloseIcon, EditIcon, ErrorIcon, RefreshIcon, UploadIcon } from "@/app/components/icons";
 import { useNotice } from "@/app/components/NoticeProvider";
@@ -21,9 +22,12 @@ import {
 import {
   JD_FIT_ENDPOINT,
   buildJdFitRequestBody,
+  failureMessage,
   interpretJdFitResponse,
   isReportStale,
+  isShortJd,
   networkErrorState,
+  searchScope,
   type JdFitViewState,
 } from "@/app/lib/jdFit/ui";
 import FitReport, { FitReportSkeleton } from "./FitReport";
@@ -178,7 +182,7 @@ function newCheckId() {
  * collapses to its first line with Edit, and the report heading takes focus (F5).
  */
 export default function JdFitPanel() {
-  const { indexedCount } = useWorkspaceSummary();
+  const { indexedCount, sources, status: summaryStatus } = useWorkspaceSummary();
   const [showDetails] = useReportDetails();
   const notice = useNotice();
   const [jdText, setJdText] = useState("");
@@ -187,6 +191,8 @@ export default function JdFitPanel() {
   const [current, setCurrent] = useState<{ id: string | null; jdText: string | null }>({ id: null, jdText: null });
   const [recent, setRecent] = useState<RecentCheck[]>([]);
   const [collapsed, setCollapsed] = useState(false);
+  // The short-description note (F7): set instead of sending when the text looks like a title.
+  const [shortNote, setShortNote] = useState(false);
   // One short status line for assistive technology: evaluation progress, the result, then filter changes.
   const [announcement, setAnnouncement] = useState("");
   const inFlight = useRef<AbortController | null>(null);
@@ -196,6 +202,11 @@ export default function JdFitPanel() {
   const empty = indexedCount === 0;
   const stale = view.kind === "report" && isReportStale(jdText, current.jdText);
   const showingReport = view.kind === "report";
+  // What Fit Check searches (F6); omitted while the list loads or when it failed.
+  const scope = searchScope(
+    summaryStatus === "ready" && indexedCount !== null ? { indexed: indexedCount, waiting: sources.length - indexedCount } : null,
+  );
+  if (shortNote && !isShortJd(jdText)) setShortNote(false);
 
   const focusReport = () =>
     afterRender(() => {
@@ -227,8 +238,13 @@ export default function JdFitPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, after hydration
   }, []);
 
-  const evaluate = async () => {
+  const evaluate = async ({ confirmedShort = false } = {}) => {
     if (!jdText.trim() || inFlight.current || empty) return;
+    if (!confirmedShort && isShortJd(jdText)) {
+      setShortNote(true);
+      return;
+    }
+    setShortNote(false);
     const controller = new AbortController();
     inFlight.current = controller;
     before.current = view;
@@ -270,7 +286,13 @@ export default function JdFitPanel() {
         setCollapsed(true);
         focusReport();
       }
-      setAnnouncement(next.kind === "report" ? `Fit report ready · ${next.report.requirements.length} requirements.` : "");
+      setAnnouncement(
+        next.kind !== "report"
+          ? ""
+          : next.report.status === "no_evidence"
+            ? "No approved evidence available."
+            : `Fit report ready · ${next.report.requirements.length} requirements.`,
+      );
     } catch {
       if (controller.signal.aborted) return;
       setView(networkErrorState());
@@ -296,6 +318,7 @@ export default function JdFitPanel() {
     setCurrent({ id: null, jdText: null });
     setRun({ filesSearched: null, elapsedMs: null });
     setCollapsed(false);
+    setShortNote(false);
     if (new URLSearchParams(window.location.search).has("check")) window.history.replaceState(null, "", window.location.pathname);
     afterRender(() => textareaRef.current?.focus());
   };
@@ -366,18 +389,48 @@ export default function JdFitPanel() {
               rows={8}
               disabled={empty}
             />
-            <div className="mt-3 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <span className="text-body-sm text-ink-secondary">
-                {jdText.length.toLocaleString("en-US")} characters
-                {/* Keyboard shortcut only where there is a keyboard. */}
-                <span className="pointer-coarse:hidden"> · Cmd/Ctrl + Enter</span>
-              </span>
-              {/* The only primary on the page while a report is stale (F28). */}
-              <Button variant="primary" onClick={() => void evaluate()} busy={loading} disabled={empty || !jdText.trim()}>
-                {stale ? <RefreshIcon size={16} /> : <BoltIcon size={16} />}
-                {loading ? FIT_CHECK.evaluating : stale ? FIT_CHECK.evaluateAgain : FIT_CHECK.evaluate}
-              </Button>
-            </div>
+            {scope && (
+              <p data-search-scope className="mt-2 text-body-sm text-ink-secondary">
+                {scope.searches}
+                {scope.waiting && (
+                  <>
+                    {" · "}
+                    <Link href="/experience" className="font-semibold text-cobalt hover:text-cobalt-hover hover:underline">
+                      {scope.waiting}
+                    </Link>
+                  </>
+                )}
+              </p>
+            )}
+            {shortNote ? (
+              <div className="mt-3">
+                <ConfirmInline
+                  tone="caution"
+                  title={FIT_CHECK.shortTitle}
+                  body={FIT_CHECK.shortBody}
+                  confirmLabel={FIT_CHECK.evaluateAnyway}
+                  cancelLabel={FIT_CHECK.keepEditing}
+                  onConfirm={() => void evaluate({ confirmedShort: true })}
+                  onCancel={() => {
+                    setShortNote(false);
+                    textareaRef.current?.focus();
+                  }}
+                />
+              </div>
+            ) : (
+              <div className="mt-3 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-body-sm text-ink-secondary">
+                  {jdText.length.toLocaleString("en-US")} characters
+                  {/* Keyboard shortcut only where there is a keyboard. */}
+                  <span className="pointer-coarse:hidden"> · Cmd/Ctrl + Enter</span>
+                </span>
+                {/* The only primary on the page while a report is stale (F28). */}
+                <Button variant="primary" onClick={() => void evaluate()} busy={loading} disabled={empty || !jdText.trim()}>
+                  {stale ? <RefreshIcon size={16} /> : <BoltIcon size={16} />}
+                  {loading ? FIT_CHECK.evaluating : stale ? FIT_CHECK.evaluateAgain : FIT_CHECK.evaluate}
+                </Button>
+              </div>
+            )}
           </>
         )}
       </section>
@@ -395,7 +448,8 @@ export default function JdFitPanel() {
               <ErrorIcon size={18} className="text-red" />
               Evaluation failed
             </h2>
-            <p className="mt-1 text-body-md text-ink-secondary">{view.message}</p>
+            <p className="mt-1 text-body-md text-ink-secondary">{failureMessage(view.code, view.message)}</p>
+            <p className="mt-1 text-body-md text-ink-secondary">{FIT_CHECK.stillHere}</p>
             {view.retryable && (
               <Button className="mt-3" onClick={() => void evaluate()}>
                 Try again

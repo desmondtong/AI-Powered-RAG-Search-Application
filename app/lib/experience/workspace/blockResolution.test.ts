@@ -5,7 +5,9 @@ import {
   RESCUED_SUMMARY_MAX,
   addEvidenceFromBlock,
   blockDispositions,
+  excludeBlocks,
   removeExperienceAt,
+  restoreExclusion,
   setBlockDisposition,
   setExperienceTypeAt,
   suggestedExperienceIndex,
@@ -93,6 +95,32 @@ describe("rescuing blocks in review", () => {
     assert.deepEqual(unassignedBlocks(next, BLOCKS), []);
     setBlockDisposition(next, "b-missed", null);
     assert.deepEqual(unassignedBlocks(next, BLOCKS), ["b-missed"]);
+  });
+
+  it("excludes six unassigned paragraphs at once and undo restores exactly those six", () => {
+    const many: SourceBlock[] = [...BLOCKS, ...[0, 1, 2, 3, 4, 5].map((n) => ({ block_id: `b-extra-${n}`, order: 10 + n, text: `Extra ${n}.` }))];
+    const next = cloneRevision(draft());
+    const unassigned = unassignedBlocks(next, many);
+    assert.equal(unassigned.length, 6);
+    const before = structuredClone(next.block_dispositions);
+    const exclusion = excludeBlocks(next, unassigned);
+    assert.deepEqual(exclusion.blockIds, unassigned);
+    assert.deepEqual(exclusion.previous, []);
+    assert.deepEqual(unassignedBlocks(next, many), []);
+    assert.ok(unassigned.every((id) => blockDispositions(next).get(id) === "excluded"));
+    assert.equal(blockDispositions(next).get("b-missed"), "structural", "other dispositions are untouched");
+    restoreExclusion(next, exclusion);
+    assert.deepEqual(unassignedBlocks(next, many), unassigned);
+    assert.deepEqual(next.block_dispositions, before);
+  });
+
+  it("restores a block's earlier disposition when a batch exclusion that included it is undone", () => {
+    const next = cloneRevision(draft());
+    const exclusion = excludeBlocks(next, ["b-missed", "b-missed"]);
+    assert.deepEqual(exclusion.blockIds, ["b-missed"]);
+    assert.equal(blockDispositions(next).get("b-missed"), "excluded");
+    restoreExclusion(next, exclusion);
+    assert.equal(blockDispositions(next).get("b-missed"), "structural");
   });
 
   it("works on a version 1 draft that has no dispositions at all", () => {

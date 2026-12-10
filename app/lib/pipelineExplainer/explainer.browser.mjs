@@ -96,13 +96,17 @@ try {
     assert.equal(await page.locator("header p[aria-live]").count(), 0, "the pill is omitted when the count cannot load");
   });
 
-  await scenario("top-bar-destination", {}, async ({ page }) => {
+  await scenario("reached-from-help", {}, async ({ page }) => {
+    // The explainer is no longer a top-bar destination: Help's "How the matching works" links to it, and Help stays current.
     await page.goto(url("/"));
     const nav = page.getByRole("navigation", { name: "Primary" });
-    await nav.getByRole("link", { name: "How it works", exact: true }).click();
+    assert.equal(await nav.getByRole("link", { name: "How it works", exact: true }).count(), 0);
+    await nav.getByRole("link", { name: "Help", exact: true }).click();
+    await page.waitForURL(url("/help"));
+    await page.getByRole("link", { name: "Open the explainer" }).filter({ visible: true }).click();
     await page.waitForURL(url("/how-it-works"));
     await page.getByRole("heading", { level: 1, name: "How it works" }).waitFor();
-    assert.equal(await nav.locator('[aria-current="page"]').innerText(), "How it works");
+    assert.equal(await nav.locator('[aria-current="page"]').innerText(), "Help");
   });
 
   await scenario("act-anchor-below-top-bar", { contextOptions: { viewport: { width: 1280, height: 700 } } }, async ({ page }) => {

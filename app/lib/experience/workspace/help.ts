@@ -6,13 +6,14 @@
  * Fit Check empty state.
  */
 import { FIT_LABEL_DISPLAY } from "../../jdFit/ui";
-import { ACTION_LABELS, BATCH, FIT_CHECK, HOW_IT_WORKS, NAV, PICKER, RAIL, REVIEW, SETTINGS_PAGE } from "./copy";
+import { ACTION_LABELS, ADD_PASSAGE, BATCH, FIT_CHECK, HOW_IT_WORKS, NAV, RAIL, REVIEW, SETTINGS_PAGE } from "./copy";
 import { ATTRIBUTION_LABELS, EVIDENCE_KIND_LABELS } from "./labels";
 
 export type HelpBlock =
   | { kind: "paragraph"; text: string }
   | { kind: "steps"; items: readonly string[] }
-  | { kind: "terms"; items: ReadonlyArray<{ term: string; description: string }> };
+  | { kind: "terms"; items: ReadonlyArray<{ term: string; description: string }> }
+  | { kind: "link"; href: string; text: string };
 
 export interface HelpSection {
   /** Stable anchor: `/help#<id>`. */
@@ -33,14 +34,14 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "Fit Check compares a job description with your indexed experience files and cites every match to your own text.",
+        text: "Fit Check compares a job description with your indexed experience files and cites every match to your own text. Only indexed files are searched: a file still in review is not, and the line under the box says how many are not indexed yet.",
       },
       {
         kind: "steps",
         items: [
-          "Open Fit Check and paste the job description.",
+          "Open Fit Check and paste the full job description. If the text is very short, such as a job title, Fit Check asks first: Evaluate anyway runs it, Keep editing lets you paste more.",
           `Select ${FIT_CHECK.evaluate}, or press Cmd/Ctrl + Enter on a keyboard. It usually takes 20 to 40 seconds, and ${FIT_CHECK.cancel} stops it.`,
-          "Read the verdict first: how many required and preferred requirements your files cover, and the biggest gap.",
+          "Read the verdict first: how many must-haves and nice-to-haves your files cover, and the biggest gap.",
           "Select a fit in the legend under the requirement bar to show only that group; select it again to show every group.",
           "Read each requirement with the quoted evidence behind it, then the reason. Select a gap to jump to its requirement.",
           "Select Open in source on a citation to see the quoted sentence highlighted in its experience file, then Back to report to return.",
@@ -82,15 +83,15 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "A draft shows your file beside the experiences found in it; on a phone they are the Document and Experiences tabs. Nothing becomes searchable until you approve and index it.",
+        text: "A draft shows your file beside the experiences found in it; on a phone they are the Document and Experiences tabs, and Show source on an evidence item opens its paragraph in place. Nothing becomes searchable until you approve and index it.",
       },
       {
         kind: "steps",
         items: [
           `Select text in the document, then ${REVIEW.attachSelection}, to add it as a source passage for a field or evidence item. On a touch screen, select text and use the bar that appears under it.`,
-          `Or select ${PICKER.open} on an evidence item to pick a paragraph or sentence from a list, by keyboard if you like.`,
-          `Resolve each ${REVIEW.unassigned} paragraph: ${REVIEW.addTo} puts it on an experience (or a new one), and ${REVIEW.exclude} leaves it out.`,
-          `Open each experience card, check its fields and evidence, then select ${RAIL.markChecked}. The approval checklist asks before you approve with unchecked experiences, so nothing is approved unread by accident.`,
+          `Or select ${ADD_PASSAGE.label} on an evidence item: ${ADD_PASSAGE.select} lets you pick the sentence in the document, and ${ADD_PASSAGE.choose} picks a paragraph or sentence from a list, by keyboard if you like.`,
+          `Resolve each ${REVIEW.unassigned} paragraph: ${REVIEW.addTo} puts it on an experience (or a new one), and ${REVIEW.exclude} leaves it out. When the rest is contact details or filler, Exclude all remaining above the document leaves them all out at once, and Undo brings them back.`,
+          `Open each experience card, check its fields and evidence, then tick ${RAIL.markChecked}. The approval checklist asks before you approve with unchecked experiences, so nothing is approved unread by accident.`,
           "Open the extraction warnings, read them, then tick the acknowledgement in the checklist.",
           "Approve when the checklist shows no blockers, then index the approved version.",
         ],
@@ -180,6 +181,17 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
         kind: "paragraph",
         text: `${SETTINGS_PAGE.reportDetailsLabel} adds the model, prompt versions and retrieval counts under each Fit Check report. It is off by default.`,
       },
+    ],
+  },
+  {
+    id: "matching",
+    title: NAV.matching,
+    blocks: [
+      {
+        kind: "paragraph",
+        text: "A step-by-step explainer shows how a job description is split into requirements, how your indexed passages are found for each one, and how the model is held to citing them.",
+      },
+      { kind: "link", href: "/how-it-works", text: "Open the explainer" },
     ],
   },
 ];

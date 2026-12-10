@@ -4,7 +4,9 @@ import { useCallback, useRef, useState } from "react";
 import type { Notice } from "@/app/components/NoticeProvider";
 import {
   addEvidenceFromBlock as addEvidenceFromBlockTo,
+  excludeBlocks as excludeBlocksIn,
   removeExperienceAt,
+  restoreExclusion,
   setBlockDisposition as setDisposition,
   setExperienceTypeAt,
   type BlockAssignment,
@@ -218,6 +220,20 @@ export function useDraftEditor(
     [update],
   );
 
+  /** "Exclude all remaining" (F29): one local edit for every given block, with a token that restores exactly them. */
+  const excludeBlocks = useCallback(
+    (blockIds: readonly string[]): UndoToken | null => {
+      const current = draftRef.current;
+      if (!current || blockIds.length === 0) return null;
+      let exclusion: ReturnType<typeof excludeBlocksIn> | null = null;
+      update((next) => {
+        exclusion = excludeBlocksIn(next, blockIds);
+      });
+      return exclusion ? undoable(exclusion, (next, kept) => restoreExclusion(next, kept)) : null;
+    },
+    [update, undoable],
+  );
+
   /** PATCH the draft. Resolves to the saved `draft_version`, or null when the save was rejected. */
   const saveRequest = async (current: CanonicalRevision): Promise<number | null> => {
     const evidenceCount = current.experiences.reduce((count, experience) => count + experience.evidence_items.length, 0);
@@ -352,6 +368,7 @@ export function useDraftEditor(
     removeEvidenceSpan,
     addEvidenceFromBlock,
     setBlockDisposition,
+    excludeBlocks,
     acknowledge,
     save,
     approve,

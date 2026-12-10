@@ -24,7 +24,9 @@ const TEXTS = [
   "Containerised the dispatch service with Docker.",
 ];
 const BLOCKS = TEXTS.map((text, order) => ({ block_id: `b${order + 1}`, order, text }));
-const JD = "Senior Backend Engineer (synthetic)\nRequired: TypeScript APIs, PostgreSQL, on-call, Kubernetes.\nPreferred: mentoring, Kafka.";
+// Over the 150-character soft minimum (F7), so a plain Evaluate fit sends at once.
+const JD =
+  "Senior Backend Engineer (synthetic)\nYou will design, build and run the dispatch platform's backend services with a small team.\nRequired: TypeScript APIs, PostgreSQL, on-call, Kubernetes.\nPreferred: mentoring, Kafka.";
 
 function citation(handle, blockIndex, kind) {
   return {
@@ -116,6 +118,47 @@ const REPORT = {
   },
 };
 
+/** Four of six requirements are gaps: more than half, so the Gaps section shows (F22). */
+const MOST_GAPS = (() => {
+  const fits = ["strong", "missing", "partial", "weak", "weak", "missing"];
+  const assessments = ASSESSMENTS.map((assessment, index) => ({
+    ...assessment,
+    fit: fits[index],
+    citations: fits[index] === "missing" ? [] : assessment.citations,
+  }));
+  return {
+    ...REPORT,
+    assessments,
+    gaps: assessments
+      .filter((a) => a.fit === "weak" || a.fit === "missing")
+      .map((a) => {
+        const requirement = REQUIREMENTS.find((r) => r.requirement_id === a.requirement_id);
+        return { requirement_id: a.requirement_id, text: requirement.text, importance: requirement.importance, fit: a.fit };
+      }),
+  };
+})();
+
+const NO_EVIDENCE = {
+  ...REPORT,
+  status: "no_evidence",
+  assessments: REQUIREMENTS.map((r) => ({ requirement_id: r.requirement_id, fit: "missing", rationale: "Nothing indexed matched.", citations: [], downgraded: false })),
+  gaps: REQUIREMENTS.map((r) => ({ requirement_id: r.requirement_id, text: r.text, importance: r.importance, fit: "missing" })),
+};
+
+/** A second, unindexed file: the scope line counts it as "not indexed yet" (F6). */
+const DRAFT_SOURCE = {
+  id: "fit-draft",
+  file_name: "Synthetic draft.docx",
+  status: "draft",
+  latest_extraction_id: "x2",
+  latest_draft_revision_id: "fit-draft-rev",
+  latest_approved_revision_id: null,
+  active_revision_id: null,
+  actions: ["review", "parse"],
+  failure: null,
+  cleanup_error: null,
+};
+
 const SOURCE = {
   id: SOURCE_ID,
   file_name: FILE,
@@ -151,7 +194,7 @@ async function scenario(name, body, { fitResponse = { status: 200, json: REPORT 
       if (fitResponse.delayFrom && counter.fit >= fitResponse.delayFrom) await new Promise((resolve) => setTimeout(resolve, fitResponse.delayMs));
       return fitResponse.json ? route.fulfill({ status: fitResponse.status, json: fitResponse.json }) : route.fulfill({ status: fitResponse.status, body: "upstream" });
     }
-    if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [SOURCE] } });
+    if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [SOURCE, DRAFT_SOURCE] } });
     if (url.pathname === `/api/experiences/${SOURCE_ID}` && request.method() === "GET") {
       return route.fulfill({
         json: {
@@ -212,12 +255,22 @@ try {
   await scenario("verdict-bar-and-legend-filter", async ({ page, counter }) => {
     await evaluate(page);
     const verdict = await page.locator("#report-title").locator("xpath=../following-sibling::p[1]").innerText();
-    assert.match(verdict, /^Fully covers 2 and partly covers 1 of 4 required requirements\. .*of 2 preferred requirements\. Biggest gap: Run services on Kubernetes\.$/, verdict);
+    // F14: importance reads Must-have and Nice-to-have, never "required requirements".
+    assert.match(verdict, /^Fully covers 2 and partly covers 1 of 4 must-haves\. .*of 2 nice-to-haves\. Biggest gap: Run services on Kubernetes\.$/, verdict);
+    assert.equal(await page.getByText("required requirement", { exact: false }).count(), 0);
     assert.equal(await page.locator(".border-t-4").count(), 0, "no KPI tiles or accent stripes");
-    assert.equal(await page.getByRole("img", { name: /^Required: 2 Strong, 1 Partial, 1 Weak$/ }).count(), 1);
+    assert.equal(await page.getByRole("img", { name: /^Must-have: 2 Strong, 1 Partial, 1 Weak$/ }).count(), 1);
+    // F15: group headings are sentence case.
+    assert.equal(await page.locator("#fit-group-strong").evaluate((element) => getComputedStyle(element).textTransform), "none");
+    // F9: no fit badge or swatch uses the cobalt evidence wash.
+    assert.equal(await page.locator('[class*="fit-weak-wash"]').first().evaluate((element) => element.className.includes("evidence-wash")), false);
     // The legend filters both rows' cards and announces the result; arrow keys move between its buttons.
     await legend(page, "Weak").click();
     assert.equal(await legend(page, "Weak").getAttribute("aria-pressed"), "true");
+    // F9: pressed reads as a check and a cobalt edge on the card ground, not the evidence wash.
+    assert.equal(await legend(page, "Weak").locator("[data-pressed-check]").count(), 1);
+    assert.equal(await legend(page, "Not in your files yet").locator("[data-pressed-check]").count(), 0);
+    assert.doesNotMatch((await legend(page, "Weak").getAttribute("class")) ?? "", /evidence-wash/);
     await page.getByText("Showing 1 Weak requirement.").waitFor();
     assert.equal(await page.locator("main ol > li").count(), 1);
     await page.keyboard.press("ArrowRight");
@@ -226,15 +279,13 @@ try {
     await page.getByText("Showing 1 Not in your files yet requirement.").waitFor();
     await page.keyboard.press("Enter");
     await page.getByText("Showing all 6 requirements.").waitFor();
-    // Quotes come before the reasoning; gaps follow the cards, required first, then the collapsed report details.
+    // Quotes come before the reasoning. Two gaps of six are not most (F22): no Gaps section, the advice once after the groups.
     const card = page.locator("main li", { hasText: "Build TypeScript REST APIs on Node.js" }).first();
     const html = await card.innerHTML();
     assert.ok(html.indexOf("blockquote") < html.indexOf("TypeScript REST APIs on Node.js in production."), "quote before rationale");
-    const gaps = page.getByRole("region", { name: /^Gaps/ });
-    assert.deepEqual(
-      (await gaps.locator("li").allInnerTexts()).map((text) => text.split("\n")[0]),
-      ["Run services on Kubernetes", "Build event-driven systems with Kafka"],
-    );
+    assert.equal(await page.getByRole("region", { name: /^Gaps/ }).count(), 0, "few gaps: no Gaps section");
+    const note = page.getByText("A gap means your indexed files don't say it", { exact: false });
+    assert.equal(await note.count(), 1, "the advice once");
     // F22: report details are off by default and come back with the Settings switch.
     assert.equal(await page.getByRole("button", { name: /^Report details/ }).count(), 0, "details hidden by default");
     await page.evaluate(() => {
@@ -245,12 +296,12 @@ try {
     await details.waitFor();
     assert.equal(await details.getAttribute("aria-expanded"), "false");
     const order = await page.evaluate(() => {
-      const gapsBox = document.getElementById("fit-gaps-title")?.getBoundingClientRect().top ?? 0;
+      const gapsBox = [...document.querySelectorAll("p")].find((p) => p.textContent?.startsWith("A gap means"))?.getBoundingClientRect().top ?? 0;
       const detailsBox = [...document.querySelectorAll("button")].find((b) => b.textContent?.startsWith("Report details"))?.getBoundingClientRect().top ?? 0;
       const lastCard = [...document.querySelectorAll('section[aria-labelledby^="fit-group-"] li')].at(-1)?.getBoundingClientRect().top ?? 0;
       return lastCard < gapsBox && gapsBox < detailsBox;
     });
-    assert.ok(order, "cards, then gaps, then report details");
+    assert.ok(order, "cards, then the gaps advice, then report details");
     assert.equal(counter.fit, 1);
   });
 
@@ -366,8 +417,13 @@ try {
     "gaps-link-copy-and-print",
     async ({ page }) => {
       await evaluate(page);
-      // F9: each gap is a link to its card, and the advice is said once.
+      // F22: four gaps of six are most, so the Gaps section shows, must-haves first; each gap links to its card (F9).
       const gaps = page.getByRole("region", { name: /^Gaps/ });
+      assert.deepEqual(
+        (await gaps.locator("li").allInnerTexts()).map((text) => text.split("\n")[0]),
+        ["PostgreSQL performance tuning", "Run services on Kubernetes", "Mentor junior engineers", "Build event-driven systems with Kafka"],
+      );
+      assert.match(await gaps.locator("li").first().innerText(), /Must-have/);
       await gaps.getByRole("link", { name: "Run services on Kubernetes" }).click();
       await page.waitForFunction(() => document.activeElement?.id?.startsWith("requirement-"));
       assert.match(await page.evaluate(() => document.activeElement?.textContent ?? ""), /Run services on Kubernetes/);
@@ -379,8 +435,8 @@ try {
       await page.getByRole("button", { name: "Copy summary" }).click();
       await page.getByText("Summary copied.").waitFor();
       const copied = await page.evaluate(() => navigator.clipboard.readText());
-      assert.match(copied, /^Fit report: Senior Backend Engineer \(synthetic\)\n\nFully covers 2/);
-      assert.match(copied, /Gaps \(2\)\n- Run services on Kubernetes/);
+      assert.match(copied, /^Fit report: Senior Backend Engineer \(synthetic\)\n\nFully covers 1/);
+      assert.match(copied, /Gaps \(4\)\n- PostgreSQL performance tuning \(Must-have, Not in your files yet\)/);
       // Printing hides the top bar, the JD card and the controls.
       await page.emulateMedia({ media: "print" });
       for (const hidden of [page.locator("header").first(), page.getByRole("button", { name: "Copy summary" }), page.getByRole("group", { name: "Filter requirements by fit" })]) {
@@ -390,7 +446,7 @@ try {
       if (process.env.FIT_PRINT_SCREENSHOT) await page.screenshot({ path: process.env.FIT_PRINT_SCREENSHOT, fullPage: true });
       await page.emulateMedia({ media: "screen" });
     },
-    { contextOptions: { permissions: ["clipboard-read", "clipboard-write"] } },
+    { fitResponse: { status: 200, json: MOST_GAPS }, contextOptions: { permissions: ["clipboard-read", "clipboard-write"] } },
   );
 
   await scenario("citation-round-trip", async ({ page, counter }) => {
@@ -415,9 +471,93 @@ try {
       await page.getByRole("textbox", { name: "Job description" }).fill(JD);
       await page.getByRole("button", { name: "Evaluate fit" }).click();
       await page.getByText("The fit check could not finish. Try again in a moment.").waitFor();
+      await page.getByText("Your job description is still here.").waitFor();
       assert.equal(await page.getByText(/HTTP \d+/).count(), 0);
     },
     { fitResponse: { status: 502 } },
+  );
+
+  await scenario(
+    "failure-cause-by-code",
+    async ({ page }) => {
+      // F30: a known code names its cause, and the JD stays in the box.
+      await page.getByRole("textbox", { name: "Job description" }).fill(JD);
+      await page.getByRole("button", { name: "Evaluate fit" }).click();
+      await page.getByText("The check took longer than its time limit. Try again; a shorter job description finishes faster.").waitFor();
+      await page.getByText("Your job description is still here.").waitFor();
+      assert.equal(await page.getByRole("textbox", { name: "Job description" }).inputValue(), JD);
+    },
+    { fitResponse: { status: 504, json: { error: { code: "deadline-exceeded", message: "Deadline exceeded.", retryable: true } } } },
+  );
+
+  await scenario("short-jd-asks-first", async ({ page, counter }) => {
+    // F7: a title-length JD asks before it runs, from the button and from Cmd/Ctrl+Enter.
+    const jd = page.getByRole("textbox", { name: "Job description" });
+    await jd.fill("Engineer");
+    await page.getByRole("button", { name: "Evaluate fit" }).click();
+    const note = page.getByRole("alertdialog", { name: "This looks like a title, not a full job description" });
+    await note.waitFor();
+    assert.equal(counter.fit, 0, "no request for a short JD");
+    await note.getByRole("button", { name: "Keep editing" }).click();
+    await page.waitForFunction(() => document.activeElement?.id === "jd-text");
+    await jd.press("ControlOrMeta+Enter");
+    await note.waitFor();
+    // Typing past the threshold closes the note.
+    await jd.fill(JD);
+    await note.waitFor({ state: "detached" });
+    await jd.fill("Engineer");
+    await page.getByRole("button", { name: "Evaluate fit" }).click();
+    await note.getByRole("button", { name: "Evaluate anyway" }).click();
+    await page.getByRole("heading", { name: "Fit report" }).waitFor();
+    assert.equal(counter.fit, 1, "Evaluate anyway sends exactly one request");
+  });
+
+  await scenario("search-scope-and-help-link", async ({ page }) => {
+    // F6: the line under the box says what is searched, and links the rest to Experience. F27: help beside the heading.
+    const scope = page.locator("[data-search-scope]");
+    await scope.waitFor();
+    assert.equal((await scope.innerText()).trim(), "Searches 1 indexed file · 1 not indexed yet");
+    assert.equal(await scope.getByRole("link", { name: "1 not indexed yet" }).getAttribute("href"), "/experience");
+    assert.equal(await page.getByRole("link", { name: "How Fit Check works" }).getAttribute("href"), "/help#fit-check");
+  });
+
+  await scenario(
+    "no-evidence-note-under-heading",
+    async ({ page }) => {
+      // F8: the note follows the report heading, which names it as its description.
+      await evaluate(page);
+      const described = await page.locator("#report-title").getAttribute("aria-describedby");
+      assert.equal(described, "no-evidence-note");
+      const after = await page.evaluate(() => {
+        const heading = document.getElementById("report-title");
+        const note = document.getElementById("no-evidence-note");
+        return Boolean(heading && note && heading.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING);
+      });
+      assert.ok(after, "note after heading");
+      await page.getByText("No approved evidence available.", { exact: true }).waitFor({ state: "attached" });
+    },
+    { fitResponse: { status: 200, json: NO_EVIDENCE } },
+  );
+
+  await scenario(
+    "phone-report-actions",
+    async ({ page }) => {
+      // F23: on a phone, Copy summary lines up with the text edge and Print is not offered.
+      await evaluate(page);
+      const copy = page.getByRole("button", { name: "Copy summary" });
+      const heading = page.locator("#report-title");
+      const [copyText, headingBox] = await Promise.all([
+        copy.evaluate((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return range.getBoundingClientRect().left;
+        }),
+        heading.boundingBox(),
+      ]);
+      assert.ok(headingBox && Math.abs(copyText - headingBox.x) <= 2, `Copy summary text at ${copyText}, heading at ${headingBox?.x}`);
+      assert.equal(await page.getByRole("button", { name: "Print" }).isVisible(), false);
+    },
+    { contextOptions: { viewport: { width: 390, height: 844 } } },
   );
 
   console.log(JSON.stringify(reports, null, 2));

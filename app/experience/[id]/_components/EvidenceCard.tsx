@@ -1,8 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { CloseIcon, EditIcon, LinkIcon, WarningIcon } from "@/app/components/icons";
-import { MISSING_SPAN, PICKER, RAIL, REVIEW } from "@/app/lib/experience/workspace/copy";
+import { Menu } from "@base-ui/react/menu";
+import { useId, useRef, useState } from "react";
+import { ChevronIcon, CloseIcon, EditIcon, LinkIcon, WarningIcon } from "@/app/components/icons";
+import { ADD_PASSAGE, MISSING_SPAN, RAIL, REVIEW } from "@/app/lib/experience/workspace/copy";
+import { segmentBlock } from "@/app/lib/experience/workspace/selection";
 import { activityStatusLabel, attributionLabel, evidenceKindHint, evidenceKindLabel } from "@/app/lib/experience/workspace/labels";
 import { spanExcerpt } from "@/app/lib/experience/workspace/review";
 import {
@@ -161,10 +163,138 @@ function PassageChips({
 }
 
 /**
+ * One "Add passage" control per item (F20): a small menu with "Select in document" (pick the sentence in the document)
+ * and "Choose from list" (the keyboard passage picker, which returns focus to this button).
+ */
+function AddPassageMenu({
+  selecting,
+  onSelectFromSource,
+  onChoosePassage,
+  variant,
+}: {
+  selecting: boolean;
+  onSelectFromSource: () => void;
+  onChoosePassage: (trigger: HTMLElement) => void;
+  variant: "pill" | "button";
+}) {
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  // "Choose from list" opens the picker once the menu has closed, and the menu skips its own focus return.
+  const chooseAfterClose = useRef(false);
+  const triggerClass =
+    variant === "pill"
+      ? `relative hit-44 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-label-md ${
+          selecting ? "border-cobalt bg-cobalt text-on-cobalt" : "border-dashed border-hairline-strong text-ink-secondary hover:text-ink"
+        }`
+      : `inline-flex min-h-8 items-center gap-1.5 rounded-control border px-3 py-1 text-body-md font-semibold ${
+          selecting ? "border-cobalt bg-cobalt text-on-cobalt" : "border-hairline bg-card text-ink hover:border-hairline-strong hover:bg-subtle"
+        }`;
+  return (
+    <Menu.Root
+      modal={false}
+      onOpenChangeComplete={(open) => {
+        if (open || !chooseAfterClose.current) return;
+        chooseAfterClose.current = false;
+        if (triggerRef.current) onChoosePassage(triggerRef.current);
+      }}
+    >
+      <Menu.Trigger ref={triggerRef} className={triggerClass}>
+        {ADD_PASSAGE.label}
+        <ChevronIcon size={12} className="rotate-90" />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner side="bottom" align="start" sideOffset={4} className="z-40 outline-none">
+          <Menu.Popup
+            aria-label={ADD_PASSAGE.label}
+            // After "Choose from list" the picker takes focus and later returns it here, so the menu does not.
+            finalFocus={() => !chooseAfterClose.current}
+            className="min-w-48 rounded-panel border border-hairline bg-raised p-1 shadow-raised outline-none">
+            <Menu.Item
+              onClick={onSelectFromSource}
+              className="flex w-full cursor-default select-none items-center rounded-control px-3 py-2 text-left text-body-md text-ink outline-none data-highlighted:bg-subtle"
+            >
+              {ADD_PASSAGE.select}
+            </Menu.Item>
+            <Menu.Item
+              onClick={() => {
+                chooseAfterClose.current = true;
+              }}
+              className="flex w-full cursor-default select-none items-center rounded-control px-3 py-2 text-left text-body-md text-ink outline-none data-highlighted:bg-subtle"
+            >
+              {ADD_PASSAGE.choose}
+            </Menu.Item>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}
+
+/**
+ * Below `lg` (F12): "Show source" expands the cited paragraph under the item with the passage marked, so a phone
+ * reviewer checks the claim without leaving the Experiences tab. Wide screens use "Source: Paragraph N" instead.
+ */
+function InlineSource({
+  item,
+  blocksById,
+  blockNumbers,
+}: {
+  item: EvidenceItem;
+  blocksById: ReadonlyMap<string, SourceBlock>;
+  blockNumbers: ReadonlyMap<string, number>;
+}) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  if (item.source_refs.length === 0) return null;
+  const byBlock = new Map<string, SourceSpan[]>();
+  for (const span of item.source_refs) byBlock.set(span.block_id, [...(byBlock.get(span.block_id) ?? []), span]);
+  return (
+    <div className="mt-2 lg:hidden">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((value) => !value)}
+        className="relative hit-44 text-body-sm font-semibold text-cobalt hover:underline"
+      >
+        {open ? REVIEW.hideSource : REVIEW.showSource}
+      </button>
+      {open && (
+        <div id={id} data-inline-source className="mt-1.5 space-y-2">
+          {[...byBlock].map(([blockId, spans]) => {
+            const block = blocksById.get(blockId);
+            const number = blockNumbers.get(blockId);
+            if (!block) return null;
+            const segments = segmentBlock(
+              block.text,
+              spans.map((span, index) => ({ key: String(index), start: span.start, end: span.end })),
+            );
+            return (
+              <figure key={blockId} className="rounded-control border border-hairline bg-subtle p-2">
+                <figcaption className="text-label-md text-ink-muted">{number ? `Paragraph ${number}` : "Paragraph"}</figcaption>
+                <p className="mt-1 text-body-sm whitespace-pre-wrap text-ink">
+                  {segments.map((segment) =>
+                    segment.keys.length > 0 ? (
+                      <mark key={segment.start} className="rounded-sm bg-evidence-wash px-0.5 text-evidence-text">
+                        {segment.text}
+                      </mark>
+                    ) : (
+                      <span key={segment.start}>{segment.text}</span>
+                    ),
+                  )}
+                </p>
+              </figure>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
  * One evidence item in review (F14): read as text by default, its summary, labelled pills and passages, with one
  * "Edit" that switches only this item into its editors and "Done" that returns it. An item with a field error opens in
- * edit mode. An item without a passage keeps its attention box, "Select from source", "Choose passage" and "Remove",
- * in either mode.
+ * edit mode. An item without a passage keeps its attention box, "Add passage" and "Remove", in either mode.
  */
 function EditableEvidenceCard({
   experienceIndex,
@@ -203,12 +333,7 @@ function EditableEvidenceCard({
         {MISSING_SPAN.body}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <Button variant={selecting ? "primary" : "secondary"} className="min-h-8 px-3 py-1" onClick={onSelectFromSource} aria-pressed={selecting}>
-          {MISSING_SPAN.select}
-        </Button>
-        <Button className="min-h-8 px-3 py-1" onClick={(event) => onChoosePassage(event.currentTarget)}>
-          {PICKER.open}
-        </Button>
+        <AddPassageMenu variant="button" selecting={selecting} onSelectFromSource={onSelectFromSource} onChoosePassage={onChoosePassage} />
         <Button variant="ghost" className="min-h-8 px-3 py-1 text-red hover:bg-red-wash" onClick={onRemove}>
           {MISSING_SPAN.remove}
         </Button>
@@ -288,32 +413,13 @@ function EditableEvidenceCard({
               onShowSpan={onShowSpan}
               onRemoveSpan={onRemoveSpan}
               trailing={
-                <>
-                  <li>
-                    <button
-                      type="button"
-                      onClick={onSelectFromSource}
-                      aria-pressed={selecting}
-                      className={`relative hit-44 rounded-full border px-2 py-0.5 text-label-md ${
-                        selecting ? "border-cobalt bg-cobalt text-on-cobalt" : "border-dashed border-hairline-strong text-ink-secondary hover:text-ink"
-                      }`}
-                    >
-                      {REVIEW.addPassageShort}
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      type="button"
-                      onClick={(event) => onChoosePassage(event.currentTarget)}
-                      className="relative hit-44 rounded-full border border-dashed border-hairline-strong px-2 py-0.5 text-label-md text-ink-secondary hover:text-ink"
-                    >
-                      {PICKER.open}
-                    </button>
-                  </li>
-                </>
+                <li>
+                  <AddPassageMenu variant="pill" selecting={selecting} onSelectFromSource={onSelectFromSource} onChoosePassage={onChoosePassage} />
+                </li>
               }
             />
           )}
+          {!missing && <InlineSource item={item} blocksById={blocksById} blockNumbers={blockNumbers} />}
 
           {hasErrors && (
             <ul className="mt-2 space-y-1">
@@ -364,6 +470,7 @@ function EditableEvidenceCard({
             </div>
           )}
           {missing ? attention : <PassageChips item={item} blocksById={blocksById} blockNumbers={blockNumbers} onShowSpan={onShowSpan} />}
+          {!missing && <InlineSource item={item} blocksById={blocksById} blockNumbers={blockNumbers} />}
         </>
       )}
     </li>

@@ -2,6 +2,7 @@ import { experienceSpans, orderedBlocks } from "./gate";
 import type {
   ActivityStatus,
   Attribution,
+  BlockDisposition,
   BlockDispositionKind,
   CanonicalRevision,
   EvidenceItem,
@@ -78,6 +79,35 @@ export function addEvidenceFromBlock(draft: CanonicalRevision, block: SourceBloc
 export function setBlockDisposition(draft: CanonicalRevision, blockId: string, disposition: "excluded" | null) {
   const others = (draft.block_dispositions ?? []).filter((entry) => entry.block_id !== blockId);
   draft.block_dispositions = disposition ? [...others, { block_id: blockId, disposition, reason: "Excluded by the reviewer." }] : others;
+}
+
+/** What a batch exclusion changed, so undo restores exactly those blocks (F29). */
+export interface BatchExclusion {
+  /** The blocks this call set to `excluded`, in the order given. */
+  blockIds: string[];
+  /** Their dispositions before the call (none for an unassigned block). */
+  previous: BlockDisposition[];
+}
+
+/**
+ * "Exclude all remaining": sets `excluded` on each given block with the single-block rule. Mutates `draft`. Duplicate
+ * IDs are excluded once.
+ */
+export function excludeBlocks(draft: CanonicalRevision, blockIds: readonly string[]): BatchExclusion {
+  const ids = [...new Set(blockIds)];
+  const wanted = new Set(ids);
+  const previous = (draft.block_dispositions ?? []).filter((entry) => wanted.has(entry.block_id)).map((entry) => ({ ...entry }));
+  for (const blockId of ids) setBlockDisposition(draft, blockId, "excluded");
+  return { blockIds: ids, previous };
+}
+
+/** Undoes `excludeBlocks`: clears those blocks' dispositions and puts back what they had. Mutates `draft`. */
+export function restoreExclusion(draft: CanonicalRevision, exclusion: BatchExclusion) {
+  const changed = new Set(exclusion.blockIds);
+  draft.block_dispositions = [
+    ...(draft.block_dispositions ?? []).filter((entry) => !changed.has(entry.block_id)),
+    ...exclusion.previous.map((entry) => ({ ...entry })),
+  ];
 }
 
 /**

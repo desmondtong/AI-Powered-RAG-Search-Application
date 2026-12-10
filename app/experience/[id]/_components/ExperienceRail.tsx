@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { CheckIcon } from "@/app/components/icons";
 import { RAIL, REVIEW, UNTITLED_EXPERIENCE } from "@/app/lib/experience/workspace/copy";
 import { experienceTypeLabel } from "@/app/lib/experience/workspace/labels";
 import { evidenceErrors, experienceErrors, firstBlockNumber, railCardSummary, summaryRepeatsSpan } from "@/app/lib/experience/workspace/review";
@@ -164,19 +163,18 @@ function EditableExperienceCard({
             }
           />
         </div>
-        <button
-          type="button"
-          aria-pressed={checked}
-          aria-label={`${RAIL.markChecked}: ${cardTitle(experience)}`}
-          onClick={() => checks.toggle(experienceIndex)}
-          className={`relative hit-44 mr-3 mt-3.5 inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-label-md ${
-            checked ? "border-green-border bg-green-wash text-green" : "border-hairline text-ink-secondary hover:text-ink"
-          }`}
-        >
-          {checked && <CheckIcon size={12} />}
-          {checked ? RAIL.checked : RAIL.markChecked}
-        </button>
       </div>
+      {/* A real checkbox with a visible label (F21): it reads as a control to tick, not as a status chip. */}
+      <label className="relative hit-44 mx-4 -mt-1 mb-3 inline-flex w-fit cursor-pointer items-center gap-2 text-body-sm text-ink-secondary hover:text-ink">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={() => checks.toggle(experienceIndex)}
+          aria-label={`${RAIL.markChecked}: ${cardTitle(experience)}`}
+          className="size-4 accent-green"
+        />
+        <span className={checked ? "font-semibold text-green" : ""}>{RAIL.markChecked}</span>
+      </label>
 
       {open && (
         <div className="space-y-3 border-t border-hairline p-4">

@@ -95,16 +95,37 @@ describe("approval gate", () => {
     ]);
   });
 
-  it("lists one open item per unassigned block, each linking to its block, with no checkbox to dismiss them", () => {
+  it("groups unassigned blocks into one line with a link per paragraph and no checkbox to dismiss them", () => {
     const gate = buildApprovalGate(draft([experience([evidence([ALL_BLOCKS[1]])])], { warnings: false, unassigned_blocks: true }), detail(), [], false);
-    const items = gate.items.filter((entry) => entry.kind === "unassigned-block");
-    assert.deepEqual(items.map((item) => item.label), [
-      "Paragraph 1 is unassigned: add it to an experience or exclude it",
-      "Paragraph 3 is unassigned: add it to an experience or exclude it",
+    const items = gate.items.filter((entry) => entry.kind === "unassigned-blocks");
+    assert.equal(items.length, 1);
+    assert.equal(items[0].label, "2 paragraphs not used yet");
+    assert.deepEqual(items[0].links, [
+      { label: "Paragraph 1", target: { kind: "block", blockId: "blk-a" } },
+      { label: "Paragraph 3", target: { kind: "block", blockId: "blk-c" } },
     ]);
-    assert.deepEqual(items.map((item) => item.target), [{ kind: "block", blockId: "blk-a" }, { kind: "block", blockId: "blk-c" }]);
-    assert.ok(items.every((item) => !item.checkbox && !item.done), "the version 1 acknowledgement no longer dismisses them");
+    assert.equal(items[0].count, 2);
+    assert.ok(!items[0].checkbox && !items[0].done, "the version 1 acknowledgement no longer dismisses them");
     assert.equal(gate.button.label, "Approve · 2 items left");
+  });
+
+  it("emits no unassigned line for 0 blocks, a singular line for 1, and one line counting 4 for 4", () => {
+    const none = buildApprovalGate(draft([experience([evidence(ALL_BLOCKS)])]), detail(), [], false);
+    assert.equal(none.items.filter((item) => item.kind === "unassigned-blocks").length, 0);
+
+    const one = buildApprovalGate(draft([experience([evidence([ALL_BLOCKS[0], ALL_BLOCKS[1]])])]), detail(), [], false);
+    assert.equal(one.items.find((item) => item.kind === "unassigned-blocks")?.label, "1 paragraph not used yet");
+    assert.equal(one.remaining, 1);
+
+    const four: SourceBlock[] = [0, 1, 2, 3].map((order) => ({ block_id: `blk-${order}`, order, text: `Block ${order}.` }));
+    const fourDetail = { ...detail(), latest_extraction: { id: "x", blocks: four, warnings: [] } };
+    const gate = buildApprovalGate(draft([experience([evidence([ALL_BLOCKS[0]])])]), fourDetail, [], false);
+    const lines = gate.items.filter((item) => item.kind === "unassigned-blocks");
+    assert.equal(lines.length, 1);
+    assert.equal(lines[0].label, "4 paragraphs not used yet");
+    assert.deepEqual(lines[0].links?.map((link) => link.label), ["Paragraph 1", "Paragraph 2", "Paragraph 3", "Paragraph 4"]);
+    assert.equal(gate.remaining, 4, "a grouped line still counts each paragraph");
+    assert.equal(gate.button.label, "Approve · 4 items left");
   });
 
   it("counts a block with a structural or excluded disposition as resolved, and Approve unlocks when the last one is", () => {
@@ -136,7 +157,7 @@ describe("approval gate", () => {
       true,
     );
     const item = gate.items.find((entry) => entry.kind === "missing-spans");
-    assert.equal(item?.label, "2 evidence items still need a source passage");
+    assert.equal(item?.label, "2 evidence items need a source passage");
     assert.deepEqual(item?.targets, [
       { kind: "evidence", experienceIndex: 0, evidenceIndex: 1 },
       { kind: "evidence", experienceIndex: 1, evidenceIndex: 0 },
@@ -149,7 +170,7 @@ describe("approval gate", () => {
     const gate = buildApprovalGate(draft([experience([evidence(ALL_BLOCKS), evidence([]), evidence([])])]), detail(["w"]), [], false);
     assert.equal(gate.remaining, 3);
     assert.equal(gate.button.label, "Approve · 3 items left");
-    assert.equal(gate.items.find((item) => item.kind === "missing-spans")?.label, "2 evidence items still need a source passage");
+    assert.equal(gate.items.find((item) => item.kind === "missing-spans")?.label, "2 evidence items need a source passage");
   });
 
   it("flags zero evidence as nothing to index", () => {
@@ -169,6 +190,23 @@ describe("approval gate", () => {
     assert.equal(errors[0].label, "Summary is not supported by its span.");
     assert.deepEqual(errors[0].target, { kind: "evidence", experienceIndex: 0, evidenceIndex: 0 });
     assert.equal(gate.button.label, "Approve · 1 item left");
+  });
+
+  it("groups two or more fixable field errors into one line with a link per error, keeping remaining", () => {
+    const gate = buildApprovalGate(draft([experience([evidence(ALL_BLOCKS)])]), detail(), [
+      { path: "experiences.0.evidence_items.0.summary", code: "unsupported-claim", message: "Summary is not supported by its span." },
+      { path: "experiences.0.title", code: "empty-title", message: "Title is empty." },
+    ], false);
+    const grouped = gate.items.filter((item) => item.kind === "field-errors");
+    assert.equal(grouped.length, 1);
+    assert.equal(grouped[0].label, "2 fields need fixing");
+    assert.deepEqual(grouped[0].links, [
+      { label: "Summary is not supported by its span.", target: { kind: "evidence", experienceIndex: 0, evidenceIndex: 0 } },
+      { label: "Title is empty.", target: { kind: "experience", experienceIndex: 0 } },
+    ]);
+    assert.equal(gate.items.filter((item) => item.kind === "field-error").length, 0);
+    assert.equal(gate.remaining, 2);
+    assert.equal(gate.button.label, "Approve · 2 items left");
   });
 
   it("turns stale-version errors into a reload prompt", () => {

@@ -13,7 +13,9 @@ import { Disclosure } from "../../_components/ui";
  * One header for every stage: stepper pills, the stage label, at most one guidance sentence, one primary action and
  * everything else in the overflow menu. `compact` (review) swaps it at every width for a 48 px sticky bar with the
  * file name, the stage label, the save state, the primary and the overflow menu, so Save draft and "Unsaved changes"
- * stay in view while the review scrolls; the stepper and guidance move into a disclosure (F16).
+ * stay in view while the review scrolls; the stepper and guidance move into a disclosure (F16). `approve` (review only)
+ * sits at the end of that bar at `lg` and up, so Approve stays in view while the page scrolls (F2); below `lg` the
+ * bottom approve bar carries it.
  */
 export default function StageHeader({
   fileName,
@@ -26,6 +28,7 @@ export default function StageHeader({
   secondary,
   status,
   overflow,
+  approve,
   compact = false,
 }: {
   fileName: string;
@@ -38,6 +41,7 @@ export default function StageHeader({
   secondary?: ReactNode;
   status?: ReactNode;
   overflow: OverflowItem[];
+  approve?: ReactNode;
   compact?: boolean;
 }) {
   const { intercept } = useLeaveGuard();
@@ -69,6 +73,7 @@ export default function StageHeader({
             {status && <div className="hidden sm:block">{status}</div>}
             {primary}
             <OverflowMenu items={overflow} label={`More actions for ${fileName}`} />
+            {approve && <div className="hidden lg:block">{approve}</div>}
           </header>
           <div className="mt-3">
             <Disclosure title="Stage details" className="bg-card">

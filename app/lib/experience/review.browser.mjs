@@ -168,6 +168,17 @@ const block = (page, index) => page.locator(`[data-block-id="${BLOCKS[index].blo
 const approveButton = (page) => page.getByRole("button", { name: /^(Approve|Save & approve)/ });
 const blockState = (page, index) => block(page, index).getAttribute("data-block-state");
 const rail = (page) => page.locator("#review-panel-experiences");
+const gatePanel = (page) => page.locator("#review-panel-checklist");
+const checkedBox = (page, title) => page.getByRole("checkbox", { name: `Checked against source: ${title}` });
+/** Elements inside `selector` that scroll on their own (F2, F3). */
+const ownScrollers = (page, selector) =>
+  page.evaluate((root) => {
+    const scope = document.querySelector(root);
+    if (!scope) return ["missing"];
+    return [scope, ...scope.querySelectorAll("*")]
+      .filter((element) => /(auto|scroll)/.test(getComputedStyle(element).overflowY) && element.scrollHeight > element.clientHeight + 1)
+      .map((element) => element.id || element.className.slice(0, 60));
+  }, selector);
 /** Visible elements styled as the primary button. */
 const visiblePrimaries = (page) =>
   page.evaluate(() => [...document.querySelectorAll("button, a")].filter((el) => el.className.includes("bg-cobalt text-on-cobalt") && el.checkVisibility()).map((el) => el.textContent?.trim()));
@@ -179,9 +190,13 @@ try {
     assert.equal(await blockState(page, 2), "unassigned");
     assert.equal(await blockState(page, 3), "unassigned");
     assert.equal(await blockState(page, 1), null, "a cited block carries no state");
-    await page.getByText("Paragraph 3 is unassigned: add it to an experience or exclude it").waitFor();
-    await page.getByText("Paragraph 4 is unassigned: add it to an experience or exclude it").waitFor();
-    assert.equal(await page.getByRole("checkbox").count(), 0, "no checkbox dismisses unassigned blocks");
+    // F3: one grouped line with a link per paragraph, no checkbox to dismiss them, and no scroll inside the gate.
+    const gate = gatePanel(page);
+    await gate.getByText("2 paragraphs not used yet", { exact: true }).waitFor();
+    assert.deepEqual(await gate.getByRole("list", { name: "2 paragraphs not used yet" }).getByRole("button").allInnerTexts(), ["Paragraph 3", "Paragraph 4"]);
+    assert.equal(await gate.getByRole("checkbox").count(), 0, "no checkbox dismisses unassigned blocks");
+    assert.deepEqual(await ownScrollers(page, "#review-panel-checklist"), [], "the gate never scrolls inside itself");
+    assert.equal(await gate.getByRole("button", { name: /^Approve/ }).count(), 0, "the gate has no Approve of its own (F2)");
     assert.equal(await approveButton(page).innerText(), "Approve · 2 items left");
     assert.match(await page.getByRole("button", { name: /^Atlas Pipeline Project/ }).innerText(), /Project · 1 evidence/);
     assert.match(await page.locator("body").innerText(), /Untitled education\s*Education · 0 evidence/);
@@ -223,16 +238,22 @@ try {
     assert.equal(await gate.getByText("Ready", { exact: true }).count(), 0);
     const barClass = await gate.getByRole("progressbar").locator("div").getAttribute("class");
     assert.doesNotMatch(barClass, /bg-green/, "the bar is not green before anything is checked");
+    await page.mouse.wheel(0, 3000);
     await approveButton(page).click();
     const confirm = page.getByRole("alertdialog", { name: "Approve without checking 2 experiences?" });
     await confirm.waitFor();
+    // From the sticky header, the gate's confirmation is brought into view.
+    await page.waitForFunction(() => {
+      const box = document.querySelector("[data-gate-confirm]")?.getBoundingClientRect();
+      return Boolean(box && box.top >= 0 && box.bottom <= window.innerHeight);
+    });
     assert.equal(approvals.length, 0, "nothing is approved before the confirmation");
     await confirm.getByRole("button", { name: "Keep reviewing" }).click();
     await confirm.waitFor({ state: "detached" });
     // "Keep reviewing" opened the first unchecked experience.
     await page.waitForFunction(() => document.activeElement?.id?.startsWith("experience-"));
-    await page.getByRole("button", { name: "Mark checked: Atlas Pipeline" }).click();
-    await page.getByRole("button", { name: "Mark checked: Untitled education" }).click();
+    await checkedBox(page, "Atlas Pipeline").check();
+    await checkedBox(page, "Untitled education").check();
     await gate.getByText("Ready", { exact: true }).waitFor();
     assert.match(await gate.getByRole("progressbar").locator("div").getAttribute("class"), /bg-green/);
     await approveButton(page).click();
@@ -296,12 +317,25 @@ try {
 
   await scenario("choose-passage-by-keyboard", async ({ page, patches }) => {
     // F3: attach a sentence without a pointer.
+    // F20: one "Add passage" menu offers "Select in document" and "Choose from list".
     await page.locator("#evidence-0-0").getByRole("button", { name: /^Edit evidence/ }).click();
-    const trigger = rail(page).getByRole("button", { name: "Choose passage" }).first();
-    await trigger.focus();
-    await page.keyboard.press("Enter");
+    // Edit moves focus to the item's first field; wait for that before moving focus on.
+    await page.waitForFunction(() => document.activeElement?.tagName === "SELECT" && document.activeElement.closest("#evidence-0-0"));
+    const trigger = page.locator("#evidence-0-0").getByRole("button", { name: "Add passage" });
+    const chooseFromList = async () => {
+      await trigger.focus();
+      await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "Add passage");
+      await page.keyboard.press("Enter");
+      const item = page.getByRole("menuitem", { name: "Choose from list" });
+      await item.waitFor();
+      assert.equal(await page.getByRole("menuitem", { name: "Select in document" }).count(), 1);
+      await item.focus();
+      await page.keyboard.press("Enter");
+    };
+    await chooseFromList();
     const dialog = page.getByRole("dialog", { name: "Choose a source passage" });
     await dialog.waitFor();
+    await page.waitForFunction(() => Boolean(document.activeElement?.closest('[role="tree"]')), null, { timeout: 3000 });
     const active = () => dialog.locator('[role="treeitem"][aria-selected="true"]').getAttribute("aria-label");
     assert.match(await active(), /^Paragraph 2: Built the Atlas/, "opens on the paragraph the item already cites");
     await page.keyboard.press("ArrowDown");
@@ -313,7 +347,7 @@ try {
     assert.equal(await active(), "Sentence 2: Ran weekly code reviews.");
     await page.keyboard.press("Enter");
     await dialog.waitFor({ state: "detached" });
-    await page.waitForFunction(() => document.activeElement?.textContent === "Choose passage");
+    await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "Add passage", null, { timeout: 3000 });
     await page.getByRole("button", { name: "Save draft" }).click();
     await page.getByText("Draft saved.").waitFor();
     const text = BLOCKS[2].text;
@@ -321,8 +355,7 @@ try {
     assert.deepEqual(patches.at(-1).draft.experiences[0].evidence_items[0].source_refs.at(-1), { block_id: BLOCKS[2].block_id, start, end: text.length });
 
     // Escape closes with nothing attached.
-    await trigger.focus();
-    await page.keyboard.press("Enter");
+    await chooseFromList();
     await dialog.waitFor();
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "detached" });
@@ -420,9 +453,9 @@ try {
     assert.equal(await page.getByRole("button", { name: /^Atlas Pipeline/ }).first().getAttribute("aria-expanded"), "false");
     await page.getByRole("button", { name: "Expand all" }).click();
     assert.equal(await page.getByRole("button", { name: /^Untitled education/ }).first().getAttribute("aria-expanded"), "true");
-    // The gate stays visible however far the rail scrolls.
-    await rail(page).evaluate((element) => element.scrollTo(0, element.scrollHeight));
-    await page.mouse.wheel(0, 2000);
+    // F2: the rail scrolls with the page, and Approve stays in view in the sticky header.
+    assert.deepEqual(await ownScrollers(page, "#review-panel-experiences"), [], "the rail has no scroll of its own");
+    await page.mouse.wheel(0, 3000);
     const box = await approveButton(page).boundingBox();
     const viewport = page.viewportSize();
     assert.ok(box && box.y >= 0 && box.y + box.height <= viewport.height, "Approve stays in view");
@@ -448,11 +481,11 @@ try {
       await page.getByText("Text in block-0003 may be out of order.").waitFor();
       assert.equal(await box.isDisabled(), false);
       await box.check();
-      await page.getByRole("button", { name: "Paragraph 3", exact: true }).click();
+      await gatePanel(page).locator("details").getByRole("button", { name: "Paragraph 3", exact: true }).click();
       await page.waitForFunction(() => document.activeElement?.id === "block-block-0003");
-      // Checked marks are a tally only.
+      // F21: "Checked against source" is a checkbox; ticks are a tally only and send nothing.
       const before = await approveButton(page).innerText();
-      await page.getByRole("button", { name: "Mark checked: Atlas Pipeline" }).click();
+      await checkedBox(page, "Atlas Pipeline").check();
       await page.getByText("1 of 2 checked", { exact: true }).first().waitFor();
       assert.equal(await approveButton(page).innerText(), before, "marks never change the gate");
     },
@@ -503,6 +536,63 @@ try {
   });
 
   await scenario(
+    "desktop-review-scrolls-as-one-page",
+    async ({ page }) => {
+      // F2: at 1440 × 900 the rail has no scroll of its own, Approve stays in the sticky header, one primary.
+      assert.deepEqual(await ownScrollers(page, "#review-panel-experiences"), []);
+      assert.deepEqual(await ownScrollers(page, "#review-panel-checklist"), []);
+      await page.getByRole("button", { name: "Collapse all" }).click();
+      await page.getByRole("button", { name: "Expand all" }).click();
+      await page.getByRole("button", { name: /^Untitled education/ }).first().scrollIntoViewIfNeeded();
+      await page.mouse.wheel(0, 3000);
+      const box = await approveButton(page).boundingBox();
+      assert.ok(box && box.y >= 0 && box.y + box.height <= 900, "Approve in view at the last card");
+      assert.equal(await approveButton(page).innerText(), "Approve · 2 items left");
+      await page.getByRole("button", { name: "Exclude Paragraph 4" }).click();
+      assert.equal(await approveButton(page).innerText(), "Approve · 1 item left", "the label tracks the gate");
+      assert.equal((await visiblePrimaries(page)).length, 1, "one primary control");
+    },
+    { contextOptions: { viewport: { width: 1440, height: 900 } } },
+  );
+
+  await scenario("exclude-all-remaining-and-undo", async ({ page, patches }) => {
+    // F29: one control excludes every remaining paragraph; Undo brings exactly those back.
+    const gate = gatePanel(page);
+    await gate.getByText("2 paragraphs not used yet", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Exclude all remaining (2)" }).click();
+    await gate.getByText("2 paragraphs not used yet", { exact: true }).waitFor({ state: "detached" });
+    assert.equal(await blockState(page, 2), "excluded");
+    assert.equal(await blockState(page, 3), "excluded");
+    assert.equal(await blockState(page, 4), "structural", "other dispositions are untouched");
+    assert.equal(await page.getByRole("button", { name: /^Exclude all remaining/ }).count(), 0);
+    await page.getByText("Excluded 2 paragraphs.").waitFor();
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await gate.getByText("2 paragraphs not used yet", { exact: true }).waitFor();
+    assert.equal(await blockState(page, 2), "unassigned");
+    assert.equal(await blockState(page, 3), "unassigned");
+    assert.equal(patches.length, 0, "a local edit: nothing is sent");
+  });
+
+  await scenario("leave-guard-saves-first", async ({ page, patches }) => {
+    // F4: "Save and leave" leads as the primary, "Leave without saving" is red text, "Stay" is last and focused.
+    await page.getByRole("button", { name: "Exclude Paragraph 4" }).click();
+    await page.getByText("Unsaved changes").first().waitFor();
+    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Experience", exact: true }).click();
+    const guard = page.getByRole("alertdialog", { name: "Leave without saving?" });
+    await guard.waitFor();
+    const buttons = await guard.getByRole("button").evaluateAll((elements) => elements.map((element) => [element.textContent.trim(), element.getAttribute("data-variant")]));
+    assert.deepEqual(buttons, [
+      ["Save and leave", "primary"],
+      ["Leave without saving", "destructive-ghost"],
+      ["Stay", "secondary"],
+    ]);
+    await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "Stay");
+    await guard.getByRole("button", { name: "Stay" }).click();
+    await guard.waitFor({ state: "detached" });
+    assert.equal(patches.length, 0);
+  });
+
+  await scenario(
     "phone-tabs-bar-and-hit-areas",
     async ({ page }) => {
       const tab = (name) => page.getByRole("tab", { name: new RegExp(`^${name}`) });
@@ -523,7 +613,7 @@ try {
       assert.ok(box && box.y + box.height <= 812, "Approve is visible without scrolling");
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "nothing scrolls sideways");
       await tab("Checklist").click();
-      await page.getByRole("button", { name: "Go to Paragraph 3" }).click();
+      await gatePanel(page).getByRole("button", { name: "Paragraph 3", exact: true }).click();
       assert.equal(await tab("Document").getAttribute("aria-selected"), "true", "a gate link switches to the block's tab");
       // Coarse pointers get at least 44 px hit areas on the small controls.
       const hitAreas = (selectors) =>
@@ -538,9 +628,18 @@ try {
           selectors,
         );
       await tab("Experiences").click();
-      await page.locator("#evidence-0-0").getByRole("button", { name: /^Edit evidence/ }).click();
-      const sizes = await hitAreas(['[aria-label^="Remove passage from"]', "label:has(select) > span.hit-44", '[data-edit-item], [aria-label^="Mark checked"]']);
-      await page.getByRole("button", { name: "+ passage" }).click();
+      // F12: "Show source" opens the cited paragraph in place, with the passage marked; the tab does not change.
+      const item = page.locator("#evidence-0-0");
+      await item.getByRole("button", { name: "Show source" }).click();
+      assert.equal(await item.locator("[data-inline-source] mark").innerText(), BLOCKS[1].text);
+      assert.equal(await tab("Experiences").getAttribute("aria-selected"), "true");
+      await item.getByRole("button", { name: "Hide source" }).click();
+      assert.equal(await item.locator("[data-inline-source]").count(), 0);
+      const sizes = await hitAreas(["[data-edit-item]", "label.hit-44:has(input[type=checkbox])"]);
+      await item.getByRole("button", { name: /^Edit evidence/ }).click();
+      sizes.push(...(await hitAreas(['[aria-label^="Remove passage from"]', "label:has(select) > span.hit-44"])));
+      await item.getByRole("button", { name: "Add passage" }).click();
+      await page.getByRole("menuitem", { name: "Select in document" }).click();
       sizes.push(...(await hitAreas(['[aria-label="Dismiss hint"]'])));
       for (const [selector, width, height] of sizes) assert.ok(width >= 44 && height >= 44, `${selector}: ${width}×${height}`);
       // F4: a notice sits above the approve bar instead of covering Approve.
@@ -639,6 +738,17 @@ try {
     assert.equal(await page.locator('[data-block-state="unsearchable"]').count(), 3);
     // The structural heading keeps its own pill; the other two say "not searchable".
     assert.equal(await page.getByText("not searchable", { exact: true }).count(), 2);
+    // F11: on a phone the approved view opens on Experiences; a source link switches to the Document tab.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const tab = (name) => page.getByRole("tab", { name });
+    assert.equal(await tab("Experiences").getAttribute("aria-selected"), "true");
+    const firstCard = await page.locator("#read-panel-experiences li").first().boundingBox();
+    assert.ok(firstCard && firstCard.y < 844, "experiences show without scrolling past the document");
+    const cardToggle = page.locator("#read-panel-experiences").getByRole("button", { name: /^Atlas Pipeline/ }).first();
+    if ((await cardToggle.getAttribute("aria-expanded")) === "false") await cardToggle.click();
+    await page.locator("#read-panel-experiences").getByRole("button", { name: /^Source: Paragraph 2/ }).first().click();
+    assert.equal(await tab("Document").getAttribute("aria-selected"), "true");
+    assert.ok(await page.locator("#read-panel-document").isVisible());
     assert.deepEqual(pageErrors, []);
     assert.deepEqual(unexpected, [], "No real or unmocked API request may escape");
     reports.push({ scenario: scenarioName, status: "PASS" });

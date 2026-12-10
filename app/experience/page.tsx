@@ -57,24 +57,31 @@ export default function ExperienceListPage() {
             <p className="rounded-panel border border-hairline bg-card p-6 text-body-md text-ink-secondary">{EXPERIENCE_PAGE.empty}</p>
           ) : (
             <>
-              {(indexing || (indexable.length >= 2 && !batch.running)) && (
-                <div className="mb-4 rounded-panel border border-hairline bg-card p-4">
-                  {!indexing && (
-                    <Button variant="secondary" onClick={() => void batch.start("index", indexable)}>
-                      {BATCH.indexAll(indexable.length)}
-                    </Button>
-                  )}
-                  {indexing && <BatchStatus batch={batch} />}
+              {/* While a batch index runs, approved files can leave "Needs you": keep its status in view either way. */}
+              {indexing && !groups.some((group) => group.id === "needs-you") && (
+                <div className="mb-4">
+                  <BatchStatus batch={batch} />
                 </div>
               )}
               {groups.map((group) => (
                 <section key={group.id} aria-labelledby={`group-${group.id}`} className="mt-6 first-of-type:mt-3">
-                  <div className="flex flex-wrap items-baseline gap-x-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                     <h2 id={`group-${group.id}`} className="font-heading text-title-sm text-ink">
                       {group.title} <span className="tabular-nums text-ink-muted">{group.items.length}</span>
                     </h2>
                     <p className="text-body-sm text-ink-secondary">{group.helper}</p>
+                    {/* Index all sits on the heading row of the group it acts on, not in a card of its own (F18). */}
+                    {group.id === "needs-you" && indexable.length >= 2 && !batch.running && (
+                      <Button variant="secondary" className="min-h-8 px-3 py-1 sm:ml-auto" onClick={() => void batch.start("index", indexable)}>
+                        {BATCH.indexAll(indexable.length)}
+                      </Button>
+                    )}
                   </div>
+                  {group.id === "needs-you" && indexing && (
+                    <div className="mt-2">
+                      <BatchStatus batch={batch} />
+                    </div>
+                  )}
                   <ul className="mt-2 space-y-3">
                     {group.items.map(({ source }) => (
                       <ExperienceRow key={source.id} source={source} onChanged={refresh} primary={source.id === firstNeedsYou} />

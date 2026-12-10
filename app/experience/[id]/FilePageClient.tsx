@@ -61,7 +61,7 @@ import { IN_PROGRESS_STATUSES, usePolling } from "../_components/usePolling";
 import { useStageTransitions } from "../_components/useStageTransitions";
 import { Button, ButtonLink, Disclosure, Hint, Pill } from "../_components/ui";
 import AcceptedJsonPanel from "./_components/AcceptedJsonPanel";
-import ApprovalGate, { ApproveBar } from "./_components/ApprovalGate";
+import ApprovalGate, { ApproveBar, HeaderApprove } from "./_components/ApprovalGate";
 import ConflictPanel from "./_components/ConflictPanel";
 import DocumentPane, { CITATION_KEY, blockAnchorId, spanAnchorId } from "./_components/DocumentPane";
 import { evidenceAnchorId } from "./_components/EvidenceCard";
@@ -70,6 +70,7 @@ import FailureInset from "./_components/FailureInset";
 import PassagePicker, { type PassagePickerState } from "./_components/PassagePicker";
 import SpanPopover, { type PopoverState } from "./_components/SpanPopover";
 import BlockAssignPopover, { type BlockAssignState } from "./_components/BlockAssignPopover";
+import PhoneTabs from "./_components/PhoneTabs";
 import StageHeader from "./_components/StageHeader";
 import { useApprovedView } from "./_hooks/useApprovedView";
 import { useDraftEditor, type UndoToken } from "./_hooks/useDraftEditor";
@@ -80,6 +81,9 @@ import { useStageRunner } from "./_hooks/useStageRunner";
 type Confirming = null | "delete" | "retry-delete";
 type ReviewTab = "document" | "experiences" | "checklist";
 const REVIEW_TAB_IDS: readonly ReviewTab[] = ["document", "experiences", "checklist"];
+/** The read-only approved view below `lg`: experiences first, the document a tab away (F11). */
+type ReadTab = "experiences" | "document";
+const READ_TAB_IDS: readonly ReadTab[] = ["experiences", "document"];
 
 /** Runs after the next paint, once a tab switch or card expansion has rendered the target. */
 function afterRender(callback: () => void) {
@@ -408,8 +412,11 @@ export default function FilePageClient({
   if (confirmApprove && review && !review.confirmBeforeApprove) setConfirmApprove(false);
   const requestApprove = () => {
     if (!gate || gate.button.state === "locked") return;
-    if (review?.confirmBeforeApprove) setConfirmApprove(true);
-    else void editor.approve();
+    if (review?.confirmBeforeApprove) {
+      setConfirmApprove(true);
+      // From the sticky header the gate may be far above: bring its confirmation into view (it takes focus itself).
+      afterRender(() => document.querySelector("[data-gate-confirm]")?.scrollIntoView({ block: "center" }));
+    } else void editor.approve();
   };
   const confirmApproveAnyway = () => {
     setConfirmApprove(false);
@@ -445,6 +452,7 @@ export default function FilePageClient({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [showReview]);
   const [tab, setTab] = useState<ReviewTab>("document");
+  const [readTab, setReadTab] = useState<ReadTab>("experiences");
   const approvedCollapse = useRailCollapse(approvedDoc?.revision.revision.revision_id ?? null, 0, approvedDoc?.revision.experiences.length ?? 0);
   const dispositions = useMemo(() => (draft ? blockDispositions(draft) : new Map()), [draft]);
   const [assign, setAssign] = useState<BlockAssignState | null>(null);
@@ -544,6 +552,7 @@ export default function FilePageClient({
     const key = evidenceSpanKey(experienceIndex, evidenceIndex, spanIndex);
     setEmphasised(key);
     setTab("document");
+    setReadTab("document");
     afterRender(() => {
       if (!scrollToId(spanAnchorId(key))) {
         const span = revision?.experiences[experienceIndex]?.evidence_items[evidenceIndex]?.source_refs[spanIndex];
@@ -737,6 +746,9 @@ export default function FilePageClient({
   useEffect(() => {
     if (citation?.kind !== "highlight" || scrolledCitation.current) return;
     scrolledCitation.current = true;
+    // "Open in source" lands on the passage: below lg that is the Document tab of either view.
+    setTab("document");
+    setReadTab("document");
     requestAnimationFrame(() => scrollToId(spanAnchorId(CITATION_KEY)));
   }, [citation]);
 
@@ -1146,6 +1158,7 @@ export default function FilePageClient({
           ) : null
         }
         overflow={overflow}
+        approve={showReview && gate ? <HeaderApprove gate={gate} busy={busy} phase={editor.phase} onApprove={requestApprove} /> : undefined}
         compact={showReview}
       />
 
@@ -1194,6 +1207,7 @@ export default function FilePageClient({
             secondaryLabel={leaveSaving ? LEAVE_GUARD.saving : LEAVE_GUARD.save}
             secondaryBusy={leaveSaving}
             cancelLabel={LEAVE_GUARD.stay}
+            order="save-first"
             onConfirm={() => void chooseLeave("leave")}
             onSecondary={() => void chooseLeave("save")}
             onCancel={() => void chooseLeave("stay")}
@@ -1286,34 +1300,15 @@ export default function FilePageClient({
             ))}
           </nav>
           {/* Below lg the three parts become tabs; gate and rail links switch to the tab that holds their target. */}
-          <div role="tablist" aria-label={REVIEW_TABS.label} className="mb-4 flex gap-1 rounded-panel border border-hairline bg-card p-1 lg:hidden">
-            {REVIEW_TAB_IDS.map((id) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                id={`review-tab-${id}`}
-                aria-selected={tab === id}
-                aria-controls={`review-panel-${id}`}
-                tabIndex={tab === id ? 0 : -1}
-                onClick={() => setTab(id)}
-                onKeyDown={(event) => {
-                  if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-                  event.preventDefault();
-                  const step = event.key === "ArrowRight" ? 1 : -1;
-                  const next = REVIEW_TAB_IDS[(REVIEW_TAB_IDS.indexOf(id) + step + REVIEW_TAB_IDS.length) % REVIEW_TAB_IDS.length];
-                  setTab(next);
-                  document.getElementById(`review-tab-${next}`)?.focus();
-                }}
-                className={`flex-1 rounded-control px-3 py-2 text-label-md font-semibold ${
-                  tab === id ? "bg-evidence-wash text-evidence-text" : "text-ink-secondary hover:text-ink"
-                }`}
-              >
-                {REVIEW_TABS[id]}
-                {id === "checklist" && gate.remaining > 0 && <span className="ml-1 tabular-nums">· {gate.remaining}</span>}
-              </button>
-            ))}
-          </div>
+          <PhoneTabs
+            ids={REVIEW_TAB_IDS}
+            labels={REVIEW_TABS}
+            label={REVIEW_TABS.label}
+            selected={tab}
+            prefix="review"
+            onSelect={setTab}
+            badge={(id) => id === "checklist" && gate.remaining > 0 && <span className="ml-1 tabular-nums">· {gate.remaining}</span>}
+          />
           <div className="grid gap-6 lg:grid-cols-12">
             <div
               id="review-panel-document"
@@ -1351,72 +1346,83 @@ export default function FilePageClient({
                 onPreviewSpan={previewSpan}
                 describeSpan={describeSpanIn(draft)}
                 toolbar={
-                  <Button className="min-h-8 px-3 py-1" onClick={() => openPopoverFor(lastRange.current, true)}>
-                    {REVIEW.attachSelection}
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {/* Batch exclude for the rest (F29): shown once two or more paragraphs are unassigned, undone from the notice. */}
+                    {gate.unassignedBlockIds.length >= 2 && (
+                      <Button
+                        variant="ghost"
+                        className="min-h-8 px-3 py-1"
+                        onClick={() => {
+                          const count = gate.unassignedBlockIds.length;
+                          offerUndo(NOTICES.excludedMany(count), editor.excludeBlocks(gate.unassignedBlockIds));
+                        }}
+                      >
+                        {REVIEW.excludeAll(gate.unassignedBlockIds.length)}
+                      </Button>
+                    )}
+                    <Button className="min-h-8 px-3 py-1" onClick={() => openPopoverFor(lastRange.current, true)}>
+                      {REVIEW.attachSelection}
+                    </Button>
+                  </div>
                 }
               />
             </div>
-            {/* Wide screens: the rail scrolls on its own and the gate stays pinned below it. */}
-            <div className="min-w-0 lg:col-span-4">
-              <div className="flex flex-col gap-4 lg:sticky lg:top-32 lg:h-[calc(100vh-9rem)]">
-                <div
-                  id="review-panel-experiences"
-                  tabIndex={-1}
-                  role="tabpanel"
-                  aria-labelledby="review-tab-experiences"
-                  className={`min-w-0 lg:min-h-0 lg:flex-1 lg:overflow-auto lg:pr-1 ${tab === "experiences" ? "" : "max-lg:hidden"}`}
-                >
-                  <ExperienceRail
-                    mode="edit"
-                    draft={draft}
-                    blocks={blocks}
-                    blockNumbers={numbers}
-                    fieldErrors={editor.fieldErrors}
-                    selecting={selecting}
-                    collapse={railCollapse}
-                    checks={checks}
-                    removed={removed.entries}
-                    onUndoRemoval={undoRemoval}
-                    handlers={{
-                      updateExperience: editor.updateExperience,
-                      updateEvidence: editor.updateEvidence,
-                      removeEvidence: (experienceIndex, evidenceIndex) =>
-                        offerUndo(NOTICES.evidenceRemoved, editor.removeEvidence(experienceIndex, evidenceIndex)),
-                      removeEvidenceSpan: (experienceIndex, evidenceIndex, spanIndex) =>
-                        offerUndo(NOTICES.spanRemoved, editor.removeEvidenceSpan(experienceIndex, evidenceIndex, spanIndex)),
-                      removeExperience,
-                      setExperienceType: editor.setExperienceType,
-                      showSpan,
-                      selectFromSource,
-                      choosePassage,
-                    }}
-                  />
-                  {technicalDetails}
-                </div>
-                <div
-                  id="review-panel-checklist"
-                  tabIndex={-1}
-                  role="tabpanel"
-                  aria-labelledby="review-tab-checklist"
-                  className={`focus:outline-none lg:shrink-0 ${tab === "checklist" ? "" : "max-lg:hidden"}`}
-                >
-                  <ApprovalGate
-                    gate={gate}
-                    tally={checks.tally}
-                    acknowledgements={draft.review_acknowledgements}
-                    busy={busy}
-                    phase={editor.phase}
-                    blockLabelFor={(blockId) => labels.get(blockId) ?? blockId}
-                    onAcknowledge={editor.acknowledge}
-                    onJump={jumpTo}
-                    onReload={() => void editor.reload()}
-                    onApprove={requestApprove}
-                    confirming={confirmApprove}
-                    onConfirmApprove={confirmApproveAnyway}
-                    onKeepReviewing={keepReviewing}
-                  />
-                </div>
+            {/* Wide screens: gate first, then the rail, both in page flow; only the page scrolls (F2, F3). */}
+            <div className="flex min-w-0 flex-col gap-4 lg:col-span-4">
+              <div
+                id="review-panel-checklist"
+                tabIndex={-1}
+                role="tabpanel"
+                aria-labelledby="review-tab-checklist"
+                className={`scroll-mt-40 focus:outline-none ${tab === "checklist" ? "" : "max-lg:hidden"}`}
+              >
+                <ApprovalGate
+                  gate={gate}
+                  tally={checks.tally}
+                  acknowledgements={draft.review_acknowledgements}
+                  phase={editor.phase}
+                  blockLabelFor={(blockId) => labels.get(blockId) ?? blockId}
+                  onAcknowledge={editor.acknowledge}
+                  onJump={jumpTo}
+                  onReload={() => void editor.reload()}
+                  confirming={confirmApprove}
+                  onConfirmApprove={confirmApproveAnyway}
+                  onKeepReviewing={keepReviewing}
+                />
+              </div>
+              <div
+                id="review-panel-experiences"
+                tabIndex={-1}
+                role="tabpanel"
+                aria-labelledby="review-tab-experiences"
+                className={`min-w-0 focus:outline-none ${tab === "experiences" ? "" : "max-lg:hidden"}`}
+              >
+                <ExperienceRail
+                  mode="edit"
+                  draft={draft}
+                  blocks={blocks}
+                  blockNumbers={numbers}
+                  fieldErrors={editor.fieldErrors}
+                  selecting={selecting}
+                  collapse={railCollapse}
+                  checks={checks}
+                  removed={removed.entries}
+                  onUndoRemoval={undoRemoval}
+                  handlers={{
+                    updateExperience: editor.updateExperience,
+                    updateEvidence: editor.updateEvidence,
+                    removeEvidence: (experienceIndex, evidenceIndex) =>
+                      offerUndo(NOTICES.evidenceRemoved, editor.removeEvidence(experienceIndex, evidenceIndex)),
+                    removeEvidenceSpan: (experienceIndex, evidenceIndex, spanIndex) =>
+                      offerUndo(NOTICES.spanRemoved, editor.removeEvidenceSpan(experienceIndex, evidenceIndex, spanIndex)),
+                    removeExperience,
+                    setExperienceType: editor.setExperienceType,
+                    showSpan,
+                    selectFromSource,
+                    choosePassage,
+                  }}
+                />
+                {technicalDetails}
               </div>
             </div>
           </div>
@@ -1433,26 +1439,39 @@ export default function FilePageClient({
         </div>
       ) : approvedView.status !== "idle" ? (
         approvedDoc ? (
-          <div className="mt-6 grid gap-6 lg:grid-cols-12">
-            <div className="min-w-0 lg:col-span-8">
-              <DocumentPane
-                blocks={approvedDoc.source_blocks}
-                highlights={approvedHighlights}
-                dispositions={blockDispositions(approvedDoc.revision)}
-                emphasised={emphasised}
-                unsearchable={unsearchable}
-                onRevealSpan={(key) => {
-                  const parsed = parseEvidenceSpanKey(key);
-                  if (!parsed) return;
-                  setEmphasised(key);
-                  approvedCollapse.expand(parsed.experienceIndex);
-                  afterRender(() => scrollToId(evidenceAnchorId(parsed.experienceIndex, parsed.evidenceIndex))?.focus({ preventScroll: true }));
-                }}
-                describeSpan={describeSpanIn(approvedDoc.revision)}
-              />
-            </div>
-            <div className="min-w-0 lg:col-span-4">
-              <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-auto lg:pr-1">
+          <div className="mt-6">
+            <PhoneTabs ids={READ_TAB_IDS} labels={REVIEW_TABS} label={REVIEW_TABS.readLabel} selected={readTab} prefix="read" onSelect={setReadTab} />
+            <div className="grid gap-6 lg:grid-cols-12">
+              <div
+                id="read-panel-document"
+                role="tabpanel"
+                aria-labelledby="read-tab-document"
+                className={`min-w-0 lg:col-span-8 ${readTab === "document" ? "" : "max-lg:hidden"}`}
+              >
+                <DocumentPane
+                  blocks={approvedDoc.source_blocks}
+                  highlights={approvedHighlights}
+                  dispositions={blockDispositions(approvedDoc.revision)}
+                  emphasised={emphasised}
+                  unsearchable={unsearchable}
+                  onRevealSpan={(key) => {
+                    const parsed = parseEvidenceSpanKey(key);
+                    if (!parsed) return;
+                    setEmphasised(key);
+                    setReadTab("experiences");
+                    approvedCollapse.expand(parsed.experienceIndex);
+                    afterRender(() => scrollToId(evidenceAnchorId(parsed.experienceIndex, parsed.evidenceIndex))?.focus({ preventScroll: true }));
+                  }}
+                  describeSpan={describeSpanIn(approvedDoc.revision)}
+                />
+              </div>
+              <div
+                id="read-panel-experiences"
+                role="tabpanel"
+                aria-labelledby="read-tab-experiences"
+                className={`min-w-0 lg:col-span-4 ${readTab === "experiences" ? "" : "max-lg:hidden"}`}
+              >
+                {/* Scrolls with the page, as in review (F2). */}
                 <ExperienceRail
                   mode="read"
                   draft={approvedDoc.revision}

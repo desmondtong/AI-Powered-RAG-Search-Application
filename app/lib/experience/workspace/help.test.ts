@@ -16,7 +16,9 @@ function allText(blocks: readonly HelpBlock[]): string {
         ? block.text
         : block.kind === "steps"
           ? block.items.join(" ")
-          : block.items.map((item) => `${item.term} ${item.description}`).join(" "),
+          : block.kind === "link"
+            ? `${block.text} ${block.href}`
+            : block.items.map((item) => `${item.term} ${item.description}`).join(" "),
     )
     .join(" ");
 }
@@ -28,7 +30,7 @@ const section = (id: string) => {
 };
 
 describe("Help content", () => {
-  it("has the five sections in page order with stable anchors", () => {
+  it("has the six sections in page order with stable anchors", () => {
     assert.deepEqual(
       HELP_SECTIONS.map(({ id, title }) => [id, title]),
       [
@@ -37,8 +39,14 @@ describe("Help content", () => {
         ["review", "Reviewing a draft"],
         ["troubleshooting", "When something goes wrong"],
         ["settings", "Settings"],
+        ["matching", "How the matching works"],
       ],
     );
+  });
+
+  it("links the last section to the explainer, which is no longer a top-bar destination", () => {
+    const links = section("matching").blocks.filter((block) => block.kind === "link");
+    assert.deepEqual(links.map((block) => block.kind === "link" && block.href), ["/how-it-works"]);
   });
 
   it("lists the six stages in pipeline order with one sentence each, from the shared copy", () => {
@@ -53,14 +61,14 @@ describe("Help content", () => {
 
   it("covers the verdict, four fit groups, the bar's legend filter, citations, back to report and recent checks", () => {
     const text = allText(section("fit-check").blocks);
-    for (const phrase of ["verdict", "Strong", "Partial", "Weak", "Not in your files yet", "Evaluate fit", "legend", "Open in source", "Back to report", "Recent", "New check", "Copy summary", "Print", "Evaluate again"]) {
+    for (const phrase of ["verdict", "Strong", "Partial", "Weak", "Not in your files yet", "Evaluate fit", "legend", "Open in source", "Back to report", "Recent", "New check", "Copy summary", "Print", "Evaluate again", "Only indexed files are searched", "Evaluate anyway", "Keep editing", "must-haves", "nice-to-haves"]) {
       assert.ok(text.includes(phrase), phrase);
     }
   });
 
   it("explains reviewing a draft with the on-screen labels", () => {
     const text = allText(section("review").blocks);
-    for (const phrase of ["Attach selection", "Choose passage", "unassigned", "Add to …", "Exclude", "Heading or layout", "Excluded", "Mark checked", "Whose work", "Arrow keys", "Cmd/Ctrl + S", "Cmd/Ctrl + Enter", "Remove experience", "Re-parse into a new draft", "Contribution", "Outcome", "Solo", "Team", "Not stated"]) {
+    for (const phrase of ["Attach selection", "Add passage", "Select in document", "Choose from list", "unassigned", "Add to …", "Exclude", "Exclude all remaining", "Heading or layout", "Excluded", "Checked against source", "Show source", "Whose work", "Arrow keys", "Cmd/Ctrl + S", "Cmd/Ctrl + Enter", "Remove experience", "Re-parse into a new draft", "Contribution", "Outcome", "Solo", "Team", "Not stated"]) {
       assert.ok(text.includes(phrase), phrase);
     }
   });

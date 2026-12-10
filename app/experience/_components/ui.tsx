@@ -4,19 +4,27 @@ import Link from "next/link";
 import { Children, isValidElement, type AnchorHTMLAttributes, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { ChevronIcon, SpinnerIcon } from "@/app/components/icons";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive" | "destructive-ghost";
 
 const BASE = "inline-flex min-h-9 items-center justify-center gap-2 rounded-control px-4 py-2 text-body-md font-semibold transition-colors";
 
 /** Each variant's own colours, and the grey it takes when disabled. A busy button keeps its own colours. */
 const VARIANTS: Record<ButtonVariant, { idle: string; disabled: string }> = {
-  primary: { idle: "bg-cobalt text-on-cobalt hover:bg-cobalt-hover", disabled: "disabled:bg-disabled-bg disabled:text-disabled-text" },
+  // A disabled primary keeps a 3:1 edge (F35: light 3.52:1, dark 3.57:1 on the card), so it reads as an unavailable
+  // main action; a disabled secondary keeps only its hairline.
+  primary: {
+    idle: "border border-transparent bg-cobalt text-on-cobalt hover:bg-cobalt-hover",
+    disabled: "disabled:border-step-upcoming disabled:bg-disabled-bg disabled:text-disabled-text",
+  },
   secondary: {
     idle: "border border-hairline bg-card text-ink hover:border-hairline-strong hover:bg-subtle",
     disabled: "disabled:border-hairline disabled:bg-disabled-bg disabled:text-disabled-text",
   },
   ghost: { idle: "text-cobalt hover:bg-evidence-wash", disabled: "disabled:text-disabled-text" },
   destructive: { idle: "bg-red text-on-cobalt hover:opacity-90", disabled: "disabled:bg-disabled-bg disabled:text-disabled-text" },
+  // Red text, no fill: a destructive choice offered after the safe one (the leave guard's "Leave without saving", F4).
+  // Red on red wash: light 4.70:1, dark 4.61:1.
+  "destructive-ghost": { idle: "text-red hover:bg-card", disabled: "disabled:text-disabled-text" },
 };
 
 export function buttonClass(variant: ButtonVariant = "secondary", extra = "", busy = false) {

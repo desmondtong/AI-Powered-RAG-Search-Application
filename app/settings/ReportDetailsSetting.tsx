@@ -23,9 +23,11 @@ export default function ReportDetailsSetting() {
           checked={on}
           onCheckedChange={setOn}
           aria-describedby="report-details-hint"
-          className="relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-hairline-strong bg-subtle transition-colors data-checked:border-cobalt data-checked:bg-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+          // Off state legible at 3:1 (F10): track edge ink-muted on the card, light 5.19:1, dark 4.97:1; thumb ink-secondary
+          // on the subtle track, light 7.32:1, dark 6.47:1. On: cobalt track and a card-coloured thumb, as before.
+          className="relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-ink-muted bg-subtle transition-colors data-checked:border-cobalt data-checked:bg-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
         >
-          <Switch.Thumb className="ml-0.5 block size-4.5 rounded-full bg-card shadow-sm transition-transform data-checked:translate-x-5 motion-reduce:transition-none" />
+          <Switch.Thumb className="ml-0.5 block size-4.5 rounded-full bg-ink-secondary shadow-sm transition-transform data-checked:translate-x-5 data-checked:bg-card motion-reduce:transition-none" />
         </Switch.Root>
       </label>
     </section>

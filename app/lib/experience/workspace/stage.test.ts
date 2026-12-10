@@ -161,7 +161,7 @@ describe("stage view mapping", () => {
       assert.doesNotMatch(JSON.stringify(view), /Try a job description|try-jd/, "the notice is the only shortcut to Fit Check");
       assert.equal(view.label, "Indexed · version 2");
       const edit = view.overflow.find((item) => item.id === "edit-approved");
-      assert.equal(edit?.label, "Edit");
+      assert.equal(edit?.label, "Edit as new version");
     }
   });
 

@@ -37,9 +37,14 @@
   --evidence-border: light-dark(#88a5e8, #6f8be8);
   --evidence-text: light-dark(#162c6e, #e4e8ee);
 
-  --sand-wash: light-dark(#f9f4eb, rgba(220, 190, 140, 0.12));
+  /* Dark wash 0.12 -> 0.18 (F28): unassigned rows now sit clearly apart from "Heading or layout" rows (subtle), about
+     1.49:1 between the two grounds instead of 1.29:1. On the new dark wash: ink 9.57:1, sand-label 6.84:1,
+     cobalt-on-wash 4.89:1, ink-secondary 4.71:1. */
+  --sand-wash: light-dark(#f9f4eb, rgba(220, 190, 140, 0.18));
   --sand-border: light-dark(#e4d5bc, rgba(220, 190, 140, 0.28));
   --sand-label: light-dark(#86662d, #dcc296); /* light AA on sand wash (4.85:1); design value #8d6b30 was 4.48:1 */
+  /* Ring of an unassigned row's paragraph number (F28): non-text 3:1 on the sand wash, light 3.39:1, dark 6.21:1. */
+  --sand-edge: light-dark(#a0803f, #b8955a);
 
   --amber: light-dark(#d97706, #e0a045);
   --amber-wash: light-dark(#fef3c7, rgba(224, 160, 69, 0.12));
@@ -64,19 +69,21 @@
      Bar segments sit on the ground with a 2 px gap, and each has a 3:1 edge against it (fill or border):
        Strong   solid fit-strong          light 5.02:1 on card,  dark 7.04:1
        Partial  green wash, green border  border 5.02:1 / 7.04:1
-       Weak     cobalt wash, cobalt edge  border 4.56:1 / 5.42:1
-       None     card, neutral outline     border 3.52:1 / 3.57:1
+       Weak     slate wash, slate edge    border on ground 4.40:1 / 4.30:1, on card 4.76:1 / 3.99:1
+       None     card, dashed outline      border 3.52:1 / 3.57:1
+     Weak is neutral slate rather than the cobalt evidence wash (F9), so cobalt keeps meaning "sourced evidence" and
+     "pressed"; None keeps the card ground with a dashed outline, so the ramp still steps down.
      Badge text: white on Strong 5.02:1, dark ink on Strong 7.70:1; Partial #166534 on wash 6.49:1, dark 5.57:1;
-     Weak cobalt on cobalt wash 8.68:1, dark 5.76:1; None ink-secondary 7.58:1, dark 6.97:1. */
+     Weak #334155 on slate wash 9.45:1, dark #c3cddb 8.59:1; None ink-secondary 7.58:1, dark 6.97:1. */
   --fit-strong: light-dark(#15803d, #52b788);
   --on-fit-strong: light-dark(#ffffff, #0b1019);
   --fit-strong-wash: light-dark(#dcfce7, rgba(82, 183, 136, 0.14));
   --fit-partial: light-dark(#166534, #52b788);
   --fit-partial-wash: light-dark(#dcfce7, rgba(82, 183, 136, 0.14));
   --fit-partial-border: light-dark(#15803d, #52b788);
-  --fit-weak: light-dark(#1f3a93, #8ea4f0);
-  --fit-weak-wash: light-dark(#e8eeff, rgba(111, 139, 232, 0.16));
-  --fit-weak-border: light-dark(#5a72c0, #6f8be8);
+  --fit-weak: light-dark(#334155, #c3cddb);
+  --fit-weak-wash: light-dark(#f1f5f9, rgba(148, 163, 184, 0.14));
+  --fit-weak-border: light-dark(#64748b, #6b7a90);
   --fit-none: light-dark(#475569, #98a5b7);
   --fit-none-border: light-dark(#7a8aa0, #657285);
   /* Links on the cobalt evidence wash (F34): dark #6f8be8 was 4.32:1 there; #8ea4f0 is 5.76:1. Light 8.68:1. */
@@ -120,6 +127,7 @@
   --color-sand-wash: var(--sand-wash);
   --color-sand-border: var(--sand-border);
   --color-sand-label: var(--sand-label);
+  --color-sand-edge: var(--sand-edge);
 
   --color-amber: var(--amber);
   --color-amber-wash: var(--amber-wash);

@@ -125,8 +125,12 @@ The system SHALL distinguish uploaded, extracting, parsing, draft, approved, ind
 - **WHEN** parsing or embedding preparation is interrupted or times out
 - **THEN** the system retains completed checkpoints, exposes retry after expired execution ownership is recovered, and does not falsely report successful indexing
 
+#### Scenario: Retained checkpoints belong to an older plan
+- **WHEN** indexing is retried for an approved revision whose staged embeddings were prepared under a different index plan or preparation configuration, for example after parent planning changed
+- **THEN** the system discards that revision's stale staged embeddings while holding its indexing lease, prepares embeddings for the current plan, and publishes, instead of failing the retry; checkpoints that match the current plan are still reused
+
 ### Requirement: Source-derived parent and child construction
-The system SHALL derive parent context and child citation text from the approved revision's source references. It SHALL preserve focused child spans separately from contextual embedding input and retain lineage through source, revision, experience, evidence, and chunk identifiers.
+The system SHALL derive parent context and child citation text from the approved revision's source references. It SHALL preserve focused child spans separately from contextual embedding input and retain lineage through source, revision, experience, evidence, and chunk identifiers. Only an experience with at least one approved evidence item SHALL produce parent context; an experience without evidence stays in the approved content but contributes nothing to the index.
 
 #### Scenario: Context is added for retrieval
 - **WHEN** an approved contribution is indexed with supported project or role headers
@@ -147,6 +151,14 @@ The system SHALL derive parent context and child citation text from the approved
 #### Scenario: Block is structural or excluded
 - **WHEN** an approved revision gives a block a `structural` or `excluded` disposition
 - **THEN** no child chunk is created from that block
+
+#### Scenario: Experience has no evidence
+- **WHEN** an approved revision has eight experiences and one of them, an education entry with a title and a context paragraph, has no evidence items
+- **THEN** the index plan has parent context only for the seven experiences with evidence, indexing completes with the parent count it planned, and the eighth experience remains in the approved content where computed facts read it
+
+#### Scenario: Every experience has evidence
+- **WHEN** every experience in an approved revision has at least one evidence item
+- **THEN** its parent and child plan is identical to the plan produced before this rule, so revisions already indexed are not reported stale
 
 ### Requirement: Atomic document revision publication
 The system SHALL publish all parents and children of an approved document revision together only after required embeddings and validation succeed. Failed preparation or publication SHALL leave the previous active revision intact and SHALL NOT expose a partially published replacement.

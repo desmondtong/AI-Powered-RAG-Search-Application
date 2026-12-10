@@ -247,7 +247,7 @@ On an approved or indexed file page with no open draft, the page SHALL load the 
 
 #### Scenario: Indexed page is opened
 - **WHEN** the user opens an indexed file page
-- **THEN** the page shows the approved revision's source blocks with cited text marked by a dotted underline on the plain ground, the full highlight only on the span a source link or citation points at, and its experiences in the rail, with field values as plain text and kind, attribution and activity status as static plain-language labels
+- **THEN** the page shows the approved revision's source blocks with cited text marked by a dotted cobalt underline (at least 3:1 against the page) on the plain ground, the full highlight only on the span a source link or citation points at, and its experiences in the rail, with field values as plain text and kind, attribution and activity status as static plain-language labels
 
 #### Scenario: Indexed page on a phone
 - **WHEN** the user opens an indexed file page at 390 px

@@ -8,7 +8,8 @@ import { reviewHeadline, reviewProgress, type ApprovalGate as Gate, type GateIte
 import ConfirmInline from "../../_components/ConfirmInline";
 import { Button, Pill } from "../../_components/ui";
 
-const BAR_TONE = { blocked: "bg-amber", unchecked: "bg-ink-secondary", ready: "bg-green" } as const;
+// The fill against a pale track: an empty bar reads as empty, not as a full grey one (re-critique F1).
+const BAR_TONE = { blocked: "bg-amber", unchecked: "bg-cobalt", ready: "bg-green" } as const;
 
 /** "Approve without checking N experiences?", shared by the gate and the phone approve bar. */
 export function ApproveUncheckedConfirm({
@@ -95,7 +96,7 @@ export default function ApprovalGate({
         </span>
       </div>
       <div
-        className="mt-3 h-1.5 overflow-hidden rounded-full bg-hairline-strong"
+        className="mt-3 h-1.5 overflow-hidden rounded-full bg-hairline"
         role="progressbar"
         aria-label={GATE.progressLabel}
         aria-valuemin={0}

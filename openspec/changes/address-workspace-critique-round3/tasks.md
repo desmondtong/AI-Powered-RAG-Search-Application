@@ -62,7 +62,7 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-10T08-09-06Z__app.m
 - [x] 9.1 Run `npx tsc --noEmit -p tsconfig.json`, `npm run lint`, `npm run test:experience`, `npm run test:jd-fit`, `npm run test:pipeline-explainer` and `npm run test:browser`; all pass.
 - [x] 9.2 Browser walkthrough on `next dev -p 3010` (launch config `jd-fit-dev`), read-only on real data and mocked for writes: list, file review, read-only file, Fit Check report, Help, How it works, Settings, at 1440 and 390, light and dark. Record steps, results and screenshots.
 - [x] 9.3 Refresh README screenshots with `npm run capture:screenshots`.
-- [ ] 9.4 Run `/impeccable critique app`, save it with `critique-storage write app …`, and confirm the score is above 30/40 with every F2–F30 and F33–F35 marked fixed or explained in "Since Last Run".
+- [x] 9.4 Run `/impeccable critique app`, save it with `critique-storage write app …`, and confirm the score is above 30/40 with every F2–F30 and F33–F35 marked fixed or explained in "Since Last Run". Result: 30/40 (2026-12-10T15-47-16Z), every earlier finding fixed or kept by decision; not above 30, so the follow-up in section 10 was added.
 
 ## 10. Re-critique follow-up (F1–F4 of the 2026-12-10T15-47-16Z run)
 
@@ -72,7 +72,7 @@ The first re-critique scored 30/40 with 39 new findings and every earlier one fi
 - [x] 10.2 In the read-only approved view, show cited text plain with a dotted underline, with the full highlight only for the emphasised span or a citation (re-critique F2). Verify in `review.browser.mjs` (mocked export).
 - [x] 10.3 Give the gate one headline per state ("N left", "Nothing blocks approval · N experiences not checked yet", "Ready to approve · every experience checked"), a visible bar track, and the pill and tally only while blocked (re-critique F3). Verify with a `gate.test.ts` case and `review.browser.mjs`.
 - [x] 10.4 Ignore Cmd/Ctrl+Enter while "Approve without checking?" is open (re-critique F4). Verify in `review.browser.mjs` that a second press sends no approval and the confirmation stays.
-- [ ] 10.5 Re-run 9.1, then the critique, and confirm the score is above 30/40.
+- [x] 10.5 Re-run 9.1, then the critique, and confirm the score is above 30/40. Result: 30/40 again (2026-12-10T16-09-20Z): no P1, the two regressions it found (bar track, underline contrast) fixed after the run; the target was not met. Shipped by decision; the remaining P2/P3 findings go to a later change.
 
 ## Workflow follow-up
 

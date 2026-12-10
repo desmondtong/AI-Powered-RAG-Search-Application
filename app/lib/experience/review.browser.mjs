@@ -500,6 +500,17 @@ try {
     async ({ page }) => {
       const tab = (name) => page.getByRole("tab", { name: new RegExp(`^${name}`) });
       assert.equal(await tab("Document").getAttribute("aria-selected"), "true");
+      // F16: a compact header, and more than three paragraphs visible above the approve bar.
+      const header = await page.locator("[data-compact-header]").boundingBox();
+      assert.ok(header && header.height <= 64, `compact header is ${header?.height}px`);
+      const visibleBlocks = await page.evaluate(() => {
+        const barTop = document.querySelector("[data-approve-bar]")?.getBoundingClientRect().top ?? window.innerHeight;
+        return [...document.querySelectorAll("#review-panel-document [data-block-state], #review-panel-document [id^='block-']")].filter((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.top >= 0 && rect.top < barTop - 20;
+        }).length;
+      });
+      assert.ok(visibleBlocks > 3, `${visibleBlocks} paragraphs above the approve bar`);
       const approve = approveButton(page);
       const box = await approve.boundingBox();
       assert.ok(box && box.y + box.height <= 812, "Approve is visible without scrolling");

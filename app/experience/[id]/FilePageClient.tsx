@@ -1122,6 +1122,7 @@ export default function FilePageClient({
           ) : null
         }
         overflow={overflow}
+        compact={showReview}
       />
 
       {view.tone === "failed" && failedStep && !runner.busy && (

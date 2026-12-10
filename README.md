@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/desmondtong/AI-Powered-RAG-Search-Application/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/desmondtong/AI-Powered-RAG-Search-Application/actions/workflows/ci.yml)
 
-You upload your own experience files (DOCX or selectable-text PDF), review the source-grounded draft the app extracts from each one, and approve and index it as evidence. You then paste a job description, and the app rates each requirement Strong, Partial, Weak or Missing against that approved evidence, citing the exact source sentence behind every claim.
+You upload your own experience files (DOCX or selectable-text PDF), review the source-grounded draft the app extracts from each one, and approve and index it as evidence. You then paste a job description, and the app rates each requirement Strong, Partial, Weak or Not in your files yet against that approved evidence, citing the exact source sentence behind every claim.
 
 <!-- DEMO VIDEO: Desmond will drag the MP4 in here via the GitHub web editor, or replace with a YouTube thumbnail link. Until then, the two GIFs below stand in for it. -->
 
@@ -16,7 +16,7 @@ You upload your own experience files (DOCX or selectable-text PDF), review the s
 
 ![Pasting a job description, reading the cited fit report and opening a citation in its source file](docs/images/demo-fit-check.gif)
 
-![Fit report: requirements grouped Strong, Partial, Weak and Missing, each claim quoting its source sentence](docs/images/fit-report.png)
+![Fit report: a computed verdict, a Required/Preferred bar whose legend filters the cards, and requirements grouped Strong, Partial, Weak and Not in your files yet, each quoting its source sentence](docs/images/fit-report.png)
 
 > **Live demo:** The deployed app runs on Cloud Run behind Google Identity-Aware Proxy and admits only the owner. A live walkthrough is available on request; the recordings above show the full flow. They use synthetic data only.
 
@@ -45,7 +45,7 @@ I built this to learn RAG in depth. Next, I plan to evolve it into an agentic, m
 
 The top bar has four destinations, a pill counting the indexed files, and an account avatar whose menu opens Settings.
 
-- **Fit Check** (`/`). Paste a job description and choose "Evaluate fit". The report groups requirements as Strong, Partial, Weak or Missing and cites the exact sentence in your file for every claim. "Open in source" opens that sentence on the file's page.
+- **Fit Check** (`/`). Paste a job description and choose "Evaluate fit". The report opens with a computed verdict and a Required/Preferred bar whose legend filters the cards, groups requirements as Strong, Partial, Weak or Not in your files yet, and cites the exact sentence in your file for every claim. "Open in source" opens that sentence on the file's page, and "Back to report" returns to it. Recent checks are kept in your browser.
 - **Experience** (`/experience`). Upload a DOCX or selectable-text PDF in the "Upload experience file" drop zone. Each file then has its own page, `/experience/[id]`, that walks it through six stages: Upload, Extract, Parse, Review, Approve and Index. Indexing starts only when you choose "Index now". The list's "How it works" link opens the stage explanation on the Help page.
 - **How it works** (`/how-it-works`). An interactive explainer of the whole RAG pipeline. It follows one synthetic sentence from upload to a cited claim across three acts (Ingest, Index, Retrieve and judge), with step-through figures for extraction, quote resolution, chunking, embedding, hybrid search with Reciprocal Rank Fusion, context packing, computed facts and validation. It reads no user data, and a test keeps its numbers equal to the pipeline's configuration.
 - **Help** (`/help`). How to use each feature: Fit Check, the six Experience stages and Settings, with an "On this page" list. New features add their how-to here.

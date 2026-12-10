@@ -5,7 +5,7 @@ import { HELP_PAGE, HELP_SECTIONS, type HelpBlock } from "@/app/lib/experience/w
 export const metadata: Metadata = { title: HELP_PAGE.title };
 
 function Block({ block }: { block: HelpBlock }) {
-  if (block.kind === "paragraph") return <p className="text-body-md text-ink-secondary">{block.text}</p>;
+  if (block.kind === "paragraph") return <p className="text-body-md text-pretty text-ink-secondary">{block.text}</p>;
   if (block.kind === "steps") {
     return (
       <ol className="space-y-2">
@@ -17,7 +17,7 @@ function Block({ block }: { block: HelpBlock }) {
             >
               {index + 1}
             </span>
-            <span className="pt-0.5">{item}</span>
+            <span className="pt-0.5 text-pretty">{item}</span>
           </li>
         ))}
       </ol>
@@ -28,7 +28,7 @@ function Block({ block }: { block: HelpBlock }) {
       {block.items.map((item) => (
         <div key={item.term} className="contents">
           <dt className="text-body-md font-semibold text-ink">{item.term}</dt>
-          <dd className="mb-2 text-body-md text-ink-secondary sm:mb-0">{item.description}</dd>
+          <dd className="mb-2 text-body-md text-pretty text-ink-secondary sm:mb-0">{item.description}</dd>
         </div>
       ))}
     </dl>

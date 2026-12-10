@@ -413,7 +413,7 @@ async function captureStills(browser, baseUrl) {
     await page.goto(url(baseUrl, "/"));
     await submitJd(page);
     await pause(page, 400);
-    // The hero: header, tiles and the first requirement cards with their quotes.
+    // The hero: verdict, requirement bar with its legend, and the first requirement cards with their quotes.
     const heading = await page.getByRole("heading", { name: "Fit report" }).boundingBox();
     const scrollY = await page.evaluate(() => window.scrollY);
     const top = Math.max(0, Math.floor((heading?.y ?? 0) + scrollY - 32));
@@ -521,9 +521,15 @@ async function captureGifs(browser, baseUrl) {
     await page.getByRole("button", { name: "Evaluate fit" }).click();
     await page.getByText("Open in source").first().waitFor({ timeout: 15_000 });
     await pause(page, 1500);
-    const tiles = await page.getByRole("button", { name: /Strong/ }).first().boundingBox();
-    await smoothScroll(page, Math.max(0, (tiles?.y ?? 0) - 120));
+    const legend = page.getByRole("group", { name: "Filter requirements by fit" });
+    const bar = await page.getByRole("heading", { name: "Fit report" }).boundingBox();
+    await smoothScroll(page, Math.max(0, (bar?.y ?? 0) - 120));
     await pause(page, 1500);
+    // The legend filters the cards; pressing it again shows every group.
+    await legend.getByRole("button", { name: /^Weak/ }).click();
+    await pause(page, 1800);
+    await legend.getByRole("button", { name: /^Weak/ }).click();
+    await pause(page, 1200);
     for (const step of [500, 500, 500]) {
       await page.evaluate((dy) => window.scrollBy({ top: dy, behavior: "smooth" }), step);
       await pause(page, 1300);
@@ -531,7 +537,7 @@ async function captureGifs(browser, baseUrl) {
     // The downgraded claim at the end of the report.
     await page.getByText("Adjusted: a claim without valid evidence was removed.").scrollIntoViewIfNeeded();
     await pause(page, 2000);
-    await smoothScroll(page, Math.max(0, (tiles?.y ?? 0) - 120));
+    await smoothScroll(page, Math.max(0, (bar?.y ?? 0) - 120));
     await pause(page, 800);
     await page.getByText("Open in source").nth(1).click();
     await page.waitForURL(/\/experience\/src-lumen\?cite=/);

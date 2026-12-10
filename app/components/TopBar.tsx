@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { NAV, PRODUCT_NAME, indexedPill } from "@/app/lib/experience/workspace/copy";
-import { PipelineIcon } from "./icons";
+import { FileIcon, PipelineIcon } from "./icons";
 import { useLeaveGuard } from "./LeaveGuardProvider";
 import { useWorkspaceSummary } from "./WorkspaceSummaryProvider";
 
@@ -20,9 +20,11 @@ const DESTINATIONS = [
  * The application top bar: wordmark, four destinations, the indexed-file pill and the account slot. `account` is
  * rendered by the root layout (a Suspense-wrapped server read of the IAP identity) and placed at the right end.
  */
+const PILL_BOX = "flex h-7 shrink-0 justify-center rounded-full border min-w-12 sm:min-w-[8.75rem]";
+
 export default function TopBar({ account }: { account?: ReactNode }) {
   const pathname = usePathname() ?? "/";
-  const { indexedCount } = useWorkspaceSummary();
+  const { indexedCount, status } = useWorkspaceSummary();
   const { intercept } = useLeaveGuard();
   /** Holds the navigation while the open page has unsaved edits (design Decision 5). */
   const guarded = (href: string) => (event: { preventDefault: () => void }) => {
@@ -66,17 +68,22 @@ export default function TopBar({ account }: { account?: ReactNode }) {
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-4">
+          {/* The pill's width is reserved while the summary loads, so nothing in the bar moves when it arrives. */}
+          {status === "loading" && (
+            <span aria-hidden data-pill-skeleton className={`${PILL_BOX} animate-pulse border-hairline bg-subtle motion-reduce:animate-none`} />
+          )}
           {indexedCount !== null && (
             <p
-              className={`flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-1 text-label-md sm:gap-2 sm:px-3 ${
+              className={`${PILL_BOX} items-center gap-1.5 px-2 text-label-md sm:gap-2 sm:px-3 ${
                 indexedCount > 0 ? "border-green-border bg-green-wash text-green" : "border-hairline bg-subtle text-ink-secondary"
               }`}
               aria-live="polite"
             >
-              <span aria-hidden className={`size-2 rounded-full ${indexedCount > 0 ? "bg-green" : "bg-ink-subtle"}`} />
+              <span aria-hidden className={`hidden size-2 rounded-full sm:inline ${indexedCount > 0 ? "bg-green" : "bg-ink-subtle"}`} />
               <span className="hidden sm:inline">{indexedPill(indexedCount)}</span>
-              {/* Phones show only the number; assistive technology still hears the full wording. */}
-              <span aria-hidden className="sm:hidden">
+              {/* Phones show a file icon and the number; assistive technology still hears the full wording. */}
+              <FileIcon size={13} className="sm:hidden" />
+              <span aria-hidden className="tabular-nums sm:hidden">
                 {indexedCount}
               </span>
               <span className="sr-only sm:hidden">{indexedPill(indexedCount)}</span>

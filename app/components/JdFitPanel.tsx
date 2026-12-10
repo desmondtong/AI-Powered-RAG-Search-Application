@@ -119,7 +119,7 @@ function newCheckId() {
  * reads the indexed-file count from the shared workspace summary. Finished reports are kept in this browser, so a
  * reload or "Back to report" restores one without calling the server again.
  */
-export default function JdFitPanel({ initialCheckId = null }: { initialCheckId?: string | null }) {
+export default function JdFitPanel() {
   const { indexedCount } = useWorkspaceSummary();
   const [jdText, setJdText] = useState("");
   const [view, setView] = useState<JdFitViewState>({ kind: "idle" });
@@ -140,14 +140,16 @@ export default function JdFitPanel({ initialCheckId = null }: { initialCheckId?:
     setCurrent({ id: check.id, jdText: check.jdText });
   };
 
-  // Restore the check named in `?check=`, or the newest one, from this browser's storage. Never fetches.
+  // Restore the check named in `?check=`, or the newest one, from this browser's storage. Never fetches. The query is
+  // read here rather than on the server so the page stays prerendered.
   useEffect(() => {
+    const initialCheckId = new URLSearchParams(window.location.search).get("check");
     const stored = readRecentChecks(browserStorage());
     // eslint-disable-next-line react-hooks/set-state-in-effect -- storage is only readable after hydration
     setRecent(stored);
     const restore = stored.find((check) => check.id === initialCheckId) ?? stored[0];
     if (restore) open(restore);
-  }, [initialCheckId]);
+  }, []);
 
   const evaluate = async () => {
     if (!jdText.trim() || inFlight.current || empty) return;

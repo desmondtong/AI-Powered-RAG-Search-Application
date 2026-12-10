@@ -14,8 +14,8 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-10T02-51-05Z__app.m
 ## 3. P1: upload new version (F2)
 
 - [x] 3.1 Add `uploadExperienceSourceVersion` to `apiService.ts` and `POST /api/experiences/[id]/version` (D2): busy, same-file, duplicate-source and source-changed conflicts, guarded update keeping the active revision, old object removal. Register the route in `apiRoutes.ts` and its contract docs. Verify with new `sourceVersion.test.ts` cases against a fake client, plus the existing route and contract doc tests.
-- [ ] 3.2 Add "Upload new version" to the indexed, approved, draft and failed file page and the row overflow menu, restart the client chain on success, show "Version N stays searchable until this version is indexed", and handle the three conflicts in place. Verify with a mocked `review.browser.mjs` (or `shell.browser.mjs`) step that uploads a new version and sees no new list row.
-- [ ] 3.3 Rewrite `gapNextStep` and `FIT_CHECK.gapsNote` to point at "Upload new version". Verify with `ui.test.ts` and `copy.test.ts` asserting no "upload it again".
+- [x] 3.2 Add "Upload new version" to the indexed, approved, draft and failed file page and the row overflow menu, restart the client chain on success, show "Version N stays searchable until this version is indexed", and handle the three conflicts in place. Verify with a mocked `review.browser.mjs` (or `shell.browser.mjs`) step that uploads a new version and sees no new list row.
+- [x] 3.3 Rewrite `gapNextStep` and `FIT_CHECK.gapsNote` to point at "Upload new version". Verify with `ui.test.ts` and `copy.test.ts` asserting no "upload it again".
 
 ## 4. P1: keyboard source picker (F3, F26)
 

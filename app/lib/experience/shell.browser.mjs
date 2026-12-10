@@ -420,6 +420,84 @@ try {
     await page.getByRole("heading", { name: "Experience", level: 2 }).waitFor();
   });
 
+  // F2: "Upload new version" swaps the file under the same source; the list never gains a second row.
+  {
+    const context = await browser.newContext({ serviceWorkers: "block" });
+    const unexpected = [];
+    const pageErrors = [];
+    const posts = [];
+    let swapped = false;
+    const summary = () => ({
+      ...indexedSource("cv"),
+      file_name: swapped ? "CV 2026.pdf" : "CV 2025.pdf",
+      file_type: "application/pdf",
+      file_size: 2048,
+      status: swapped ? "uploaded" : "indexed",
+      actions: swapped ? ["extract"] : ["review", "parse"],
+      created_at: "2026-12-01T00:00:00.000Z",
+      updated_at: "2026-12-01T00:00:00.000Z",
+    });
+    await context.route("**/*", async (route) => {
+      const request = route.request();
+      const u = new URL(request.url());
+      if (u.origin !== base.origin) {
+        unexpected.push(request.url());
+        return route.abort();
+      }
+      if (!u.pathname.startsWith("/api/")) return route.continue();
+      if (u.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [summary()] } });
+      if (u.pathname === "/api/experiences/cv/version" && request.method() === "POST") {
+        posts.push(u.pathname);
+        if (posts.length === 1) {
+          return route.fulfill({ status: 409, json: { error: { code: "duplicate-source", message: "Duplicate.", details: { source_id: "other", file_name: "Old notes.pdf" } } } });
+        }
+        swapped = true;
+        return route.fulfill({ json: { source: { id: "cv", status: "uploaded" }, next_action: "extract" } });
+      }
+      if (u.pathname === "/api/experiences/cv" && request.method() === "GET") {
+        return route.fulfill({
+          json: {
+            source: summary(),
+            latest_extraction: null,
+            latest_revision: null,
+            revisions: [],
+            approved_versions: [{ id: "cv-r1", version_number: 1, approved_at: "2026-12-01T00:00:00.000Z", status: "indexed" }],
+          },
+        });
+      }
+      if (u.pathname === "/api/experiences/cv/extract" && request.method() === "POST") {
+        // Keep the source at "uploaded" so the page's helper can be read.
+        return route.fulfill({ status: 409, json: { error: { code: "execution-conflict", message: "Synthetic: extraction not run." } } });
+      }
+      unexpected.push(`${request.method()} ${request.url()}`);
+      return route.abort();
+    });
+    const page = await context.newPage();
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    await page.goto(url("/experience"));
+    const pdf = { name: "CV 2026.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%%EOF") };
+    const choose = async () => {
+      await page.getByRole("button", { name: "More actions for CV 2025.pdf" }).click();
+      const chooser = page.waitForEvent("filechooser");
+      await page.getByRole("menuitem", { name: "Upload new version" }).click();
+      await (await chooser).setFiles(pdf);
+    };
+    await choose();
+    await page.getByText("This file is already uploaded as Old notes.pdf.").waitFor();
+    assert.equal(await page.getByRole("link", { name: "Open it" }).getAttribute("href"), "/experience/other");
+    await choose();
+    await page.waitForURL(/\/experience\/cv$/);
+    await page.getByText("Version 1 stays searchable until this version is indexed.").first().waitFor();
+    await page.goto(url("/experience"));
+    await page.getByText("CV 2026.pdf").first().waitFor();
+    assert.equal(await page.locator("li").filter({ hasText: /CV 202[56]\.pdf/ }).count(), 1, "one row for the file, not two");
+    assert.equal(posts.length, 2);
+    assert.deepEqual(pageErrors, []);
+    assert.deepEqual(unexpected, [], "new-version: no real or unmocked request may escape");
+    reports.push({ scenario: "upload-new-version", status: "PASS" });
+    await context.close();
+  }
+
   console.log(JSON.stringify({ status: "PASS", checks: reports }, null, 2));
 } finally {
   await browser.close();

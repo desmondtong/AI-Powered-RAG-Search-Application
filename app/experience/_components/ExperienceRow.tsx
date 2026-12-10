@@ -2,18 +2,22 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { ArrowIcon } from "@/app/components/icons";
 import { useNotice } from "@/app/components/NoticeProvider";
 import {
   ACTION_LABELS,
   DELETE_CONFIRM,
+  DROP_ZONE,
+  NEW_VERSION,
   NOTICES,
   fileTypeLabel,
   formatFileSize,
   formatTimestamp,
 } from "@/app/lib/experience/workspace/copy";
+import { autostartKey } from "@/app/lib/experience/uploadUi";
 import { primaryHref as primaryHrefOf } from "@/app/lib/experience/workspace/listGroups";
+import { postNewVersion } from "@/app/lib/experience/workspace/newVersion";
 import { toStageView, type StageTone } from "@/app/lib/experience/workspace/stage";
 import { readApiErrorMessage, type SourceSummary } from "@/app/lib/experience/workspace/types";
 import ConfirmInline from "./ConfirmInline";
@@ -42,6 +46,26 @@ export default function ExperienceRow({ source, onChanged }: { source: SourceSum
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const notice = useNotice();
+  const versionInput = useRef<HTMLInputElement>(null);
+  const [versionError, setVersionError] = useState<{ message: string; duplicate: { id: string; name: string } | null } | null>(null);
+
+  /** "Upload new version" from the row: swap the file, then open the file page, which starts extract and parse. */
+  const uploadVersion = async (file: File) => {
+    setBusy(true);
+    setVersionError(null);
+    const result = await postNewVersion(source.id, file);
+    setBusy(false);
+    if (!result.ok) {
+      setVersionError({ message: result.message, duplicate: result.duplicate });
+      return;
+    }
+    try {
+      sessionStorage.setItem(autostartKey(source.id), "1");
+    } catch {
+      // Without storage the file page offers "Start processing" instead.
+    }
+    router.push(`/experience/${source.id}`);
+  };
 
   /** The row is the link by delegation: its own controls and a text selection keep their behaviour (design Decision 3). */
   const openFromRow = (event: MouseEvent<HTMLLIElement>) => {
@@ -75,6 +99,8 @@ export default function ExperienceRow({ source, onChanged }: { source: SourceSum
   for (const item of view.overflow) {
     if (item.id === "download-original") {
       overflow.push({ id: item.id, label: item.label, href: `/api/experiences/${source.id}/file`, download: true });
+    } else if (item.id === "upload-version") {
+      overflow.push({ id: item.id, label: item.label, disabled: busy, onSelect: () => versionInput.current?.click() });
     } else if (item.id === "delete") {
       overflow.push({ id: item.id, label: item.label, destructive: true, onSelect: () => setConfirming("delete") });
     }
@@ -116,6 +142,34 @@ export default function ExperienceRow({ source, onChanged }: { source: SourceSum
           {view.primary?.id === "retry-delete" ? null : <OverflowMenu items={overflow} label={`More actions for ${source.file_name}`} />}
         </div>
       </div>
+      <input
+        ref={versionInput}
+        type="file"
+        accept={DROP_ZONE.accept}
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        onClick={(event) => event.stopPropagation()}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file) void uploadVersion(file);
+        }}
+      />
+      {busy && !confirming && <p className="mt-3 text-body-sm text-ink-secondary">{NEW_VERSION.uploading}</p>}
+      {versionError && (
+        <p role="alert" className="mt-3 text-body-md text-red" onClick={(event) => event.stopPropagation()}>
+          {versionError.message}
+          {versionError.duplicate && (
+            <>
+              {" "}
+              <Link href={`/experience/${versionError.duplicate.id}`} className="font-semibold text-cobalt hover:underline">
+                {NEW_VERSION.openDuplicate}
+              </Link>
+            </>
+          )}
+        </p>
+      )}
       {confirming && (
         // The confirmation lives inside the row; a click on its text must not open the file page.
         <div className="mt-4" onClick={(event) => event.stopPropagation()}>

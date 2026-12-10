@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLeaveGuard, type LeaveChoice } from "@/app/components/LeaveGuardProvider";
@@ -8,6 +9,7 @@ import { useWorkspaceSummary } from "@/app/components/WorkspaceSummaryProvider";
 import { PAGE_COLUMN, PAGE_CONTAINER } from "@/app/components/PageShell";
 import { ArrowIcon, BoltIcon, CloseIcon } from "@/app/components/icons";
 import { autostartKey } from "@/app/lib/experience/uploadUi";
+import { postNewVersion } from "@/app/lib/experience/workspace/newVersion";
 import { browserStorage, findRecentCheck } from "@/app/lib/jdFit/recentChecks";
 import { parseCiteParam, quoteFromBlocks, resolveCitation, type CitationResolution } from "@/app/lib/experience/workspace/citation";
 import {
@@ -20,6 +22,8 @@ import {
   PROCESSING,
   REVIEW,
   REVIEW_GUIDANCE,
+  DROP_ZONE,
+  NEW_VERSION,
   editApprovedNote,
   fileTypeLabel,
   formatFileSize,
@@ -194,6 +198,9 @@ export default function FilePageClient({
   const [panelDismissed, setPanelDismissed] = useState(false);
   const [actionBusy, setActionBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  /** "Upload new version" found the file under another source; the error links to it. */
+  const [duplicateOf, setDuplicateOf] = useState<{ id: string; name: string } | null>(null);
+  const versionInput = useRef<HTMLInputElement>(null);
   const [exportDoc, setExportDoc] = useState<{ title: string; doc: AcceptedRevisionExport } | null>(null);
   const [confirming, setConfirming] = useState<Confirming>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -638,6 +645,28 @@ export default function FilePageClient({
     }
   };
 
+  /** "Upload new version" (design D2): swap this source's file, then restart extract and parse here. */
+  const uploadVersion = async (file: File) => {
+    setActionBusy("upload-version");
+    setActionError(null);
+    setDuplicateOf(null);
+    try {
+      const result = await postNewVersion(sourceId, file);
+      if (!result.ok) {
+        setActionError(result.message);
+        setDuplicateOf(result.duplicate);
+        return;
+      }
+      setExportDoc(null);
+      setReviewing(false);
+      await refresh();
+      void refreshSummary();
+      void runChain("extract");
+    } finally {
+      setActionBusy(null);
+    }
+  };
+
   const remove = async () => {
     setActionBusy("delete");
     setDeleteError(null);
@@ -699,6 +728,9 @@ export default function FilePageClient({
         break;
       case "inspect-json":
         void loadExport(latestApprovedId ?? source?.active_revision_id);
+        break;
+      case "upload-version":
+        versionInput.current?.click();
         break;
       case "delete":
         setDeleteError(null);
@@ -886,8 +918,30 @@ export default function FilePageClient({
       {actionError && (
         <p role="alert" className="text-body-md text-red">
           {actionError}
+          {duplicateOf && (
+            <>
+              {" "}
+              <Link href={`/experience/${duplicateOf.id}`} className="font-semibold text-cobalt hover:underline">
+                {NEW_VERSION.openDuplicate}
+              </Link>
+            </>
+          )}
         </p>
       )}
+      {actionBusy === "upload-version" && <p className="text-body-md text-ink-secondary">{NEW_VERSION.uploading}</p>}
+      <input
+        ref={versionInput}
+        type="file"
+        accept={DROP_ZONE.accept}
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file) void uploadVersion(file);
+        }}
+      />
     </div>
   );
 

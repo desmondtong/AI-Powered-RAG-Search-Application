@@ -4,16 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CheckIcon, LockIcon, WarningIcon } from "@/app/components/icons";
 import { GATE } from "@/app/lib/experience/workspace/copy";
-import { reviewProgress, type ApprovalGate as Gate, type GateItem, type GateTarget, type GateWarning, type ReviewProgress } from "@/app/lib/experience/workspace/gate";
+import { reviewHeadline, reviewProgress, type ApprovalGate as Gate, type GateItem, type GateTarget, type GateWarning } from "@/app/lib/experience/workspace/gate";
 import ConfirmInline from "../../_components/ConfirmInline";
 import { Button, Pill } from "../../_components/ui";
-
-/** Pill wording and tone per review state: green only when nothing blocks and every experience is checked (F1). */
-function statusPill(gate: Gate, progress: ReviewProgress) {
-  if (progress.state === "blocked") return { tone: "amber" as const, text: GATE.left(gate.remaining) };
-  if (progress.state === "unchecked") return { tone: "neutral" as const, text: GATE.toCheck(progress.unchecked) };
-  return { tone: "green" as const, text: GATE.ready };
-}
 
 const BAR_TONE = { blocked: "bg-amber", unchecked: "bg-ink-secondary", ready: "bg-green" } as const;
 
@@ -46,7 +39,7 @@ export function ApproveUncheckedConfirm({
 /**
  * "Before you can approve": one checklist for the warnings acknowledgement, the unassigned blocks (one line, a link per
  * paragraph, fixed in the document with "Add to …" or "Exclude"), missing spans, the no-evidence condition and the last
- * save or approval errors. A clear gate says "No blockers" rather than claiming the review is done, and the
+ * save or approval errors. A clear gate says "Nothing blocks approval" with what is left to check rather than claiming the review is done, and the
  * non-blocking "N of M checked" tally sits under the list. The gate never scrolls inside itself and carries no Approve
  * button (F2, F3): the compact sticky header holds Approve at `lg` and up and the bottom approve bar below it, so review
  * keeps one primary control. On wide screens the unchecked confirmation opens here.
@@ -81,7 +74,7 @@ export default function ApprovalGate({
   onReload: () => void;
 }) {
   const progress = reviewProgress(gate, tally);
-  const pill = statusPill(gate, progress);
+  const headline = reviewHeadline(progress, gate.remaining);
 
   return (
     <section aria-labelledby="approval-gate-title" className={`rounded-panel border border-hairline bg-card p-4 ${className}`}>
@@ -93,13 +86,16 @@ export default function ApprovalGate({
           <Link href="/help#review" className="text-body-sm font-semibold text-cobalt hover:underline">
             {GATE.howToReview}
           </Link>
-          <Pill tone={pill.tone}>
-            <span aria-live="polite">{pill.text}</span>
-          </Pill>
+          {/* Only a blocked gate needs a count beside the title; otherwise the headline below says it all. */}
+          {progress.state === "blocked" && (
+            <Pill tone={headline.tone}>
+              <span aria-live="polite">{headline.text}</span>
+            </Pill>
+          )}
         </span>
       </div>
       <div
-        className="mt-3 h-1.5 overflow-hidden rounded-full bg-subtle"
+        className="mt-3 h-1.5 overflow-hidden rounded-full bg-hairline-strong"
         role="progressbar"
         aria-label={GATE.progressLabel}
         aria-valuemin={0}
@@ -111,10 +107,11 @@ export default function ApprovalGate({
 
       {gate.items.length === 0 ? (
         <div className="mt-3">
-          <p className={`flex items-center gap-2 text-body-md font-semibold ${progress.state === "ready" ? "text-green" : "text-ink"}`}>
-            <CheckIcon size={16} /> {GATE.noBlockers}
+          <p aria-live="polite" className={`flex items-center gap-2 text-body-md font-semibold ${progress.state === "ready" ? "text-green" : "text-ink"}`}>
+            {progress.state === "ready" && <CheckIcon size={16} />}
+            {headline.text}
           </p>
-          <p className="text-body-sm text-ink-secondary">{GATE.noBlockersBody}</p>
+          <p className="text-body-sm text-ink-secondary">{progress.state === "ready" ? GATE.readyBody : GATE.noBlockersBody}</p>
         </div>
       ) : (
         <ul className="mt-3 space-y-2">
@@ -138,7 +135,7 @@ export default function ApprovalGate({
           <ApproveUncheckedConfirm count={progress.unchecked} busy={phase !== null} onConfirm={onConfirmApprove} onKeepReviewing={onKeepReviewing} />
         </div>
       )}
-      <p className="mt-3 text-body-sm tabular-nums text-ink-secondary">{GATE.checkedTally(tally.checked, tally.total)}</p>
+      {progress.state === "blocked" && <p className="mt-3 text-body-sm tabular-nums text-ink-secondary">{GATE.checkedTally(tally.checked, tally.total)}</p>}
       <p id="approval-gate-footer" className="mt-2 text-body-sm text-ink-muted">
         {gate.footer}
       </p>
@@ -345,7 +342,7 @@ export function ApproveBar({
   onKeepReviewing: () => void;
 }) {
   const progress = reviewProgress(gate, tally);
-  const pill = statusPill(gate, progress);
+  const headline = reviewHeadline(progress, gate.remaining);
   const locked = gate.button.state === "locked";
   const label = phase === "saving" ? GATE.saving : phase === "approving" ? GATE.approving : gate.button.label;
   const barRef = useRef<HTMLDivElement>(null);
@@ -372,10 +369,8 @@ export function ApproveBar({
       )}
       <div className={`mx-auto flex max-w-[1040px] items-center gap-3 ${confirming ? "hidden" : ""}`}>
         <div className="min-w-0 flex-1 text-body-sm">
-          <p className={`font-semibold ${pill.tone === "green" ? "text-green" : pill.tone === "amber" ? "text-amber-text" : "text-ink"}`}>
-            {progress.state === "blocked" ? GATE.left(gate.remaining) : `${GATE.noBlockers} · ${pill.text}`}
-          </p>
-          <p className="tabular-nums text-ink-secondary">{GATE.checkedTally(tally.checked, tally.total)}</p>
+          <p className={`font-semibold ${headline.tone === "green" ? "text-green" : headline.tone === "amber" ? "text-amber-text" : "text-ink"}`}>{headline.text}</p>
+          {progress.state === "blocked" && <p className="tabular-nums text-ink-secondary">{GATE.checkedTally(tally.checked, tally.total)}</p>}
         </div>
         <Button variant="primary" busy={phase !== null} disabled={locked || busy} onClick={onApprove} aria-keyshortcuts="Meta+Enter Control+Enter">
           {locked && <LockIcon size={16} />}

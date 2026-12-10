@@ -64,6 +64,16 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-10T08-09-06Z__app.m
 - [x] 9.3 Refresh README screenshots with `npm run capture:screenshots`.
 - [ ] 9.4 Run `/impeccable critique app`, save it with `critique-storage write app …`, and confirm the score is above 30/40 with every F2–F30 and F33–F35 marked fixed or explained in "Since Last Run".
 
+## 10. Re-critique follow-up (F1–F4 of the 2026-12-10T15-47-16Z run)
+
+The first re-critique scored 30/40 with 39 new findings and every earlier one fixed. By decision, this change also fixes the P1 and the first three P2 before shipping; the rest go to a later change, and four findings that reopen this round's decisions (stale-report dimming, the switch's off thumb, the "Needs you" helper, the "How review works" target) stay as decided.
+
+- [x] 10.1 Name each evidence highlight by its own text and describe it with the evidence summary, from outside `[data-block-text]` so selection offsets are unchanged (re-critique F1). Verify in `review.browser.mjs` that the highlight's accessible name is the source text and its description is the summary.
+- [x] 10.2 In the read-only approved view, show cited text plain with a dotted underline, with the full highlight only for the emphasised span or a citation (re-critique F2). Verify in `review.browser.mjs` (mocked export).
+- [x] 10.3 Give the gate one headline per state ("N left", "Nothing blocks approval · N experiences not checked yet", "Ready to approve · every experience checked"), a visible bar track, and the pill and tally only while blocked (re-critique F3). Verify with a `gate.test.ts` case and `review.browser.mjs`.
+- [x] 10.4 Ignore Cmd/Ctrl+Enter while "Approve without checking?" is open (re-critique F4). Verify in `review.browser.mjs` that a second press sends no approval and the confirmation stays.
+- [ ] 10.5 Re-run 9.1, then the critique, and confirm the score is above 30/40.
+
 ## Workflow follow-up
 
 - Archive the change (sync specs) as the last commit on the branch, open the PR, rebase-merge after the checks, browser and image CI jobs are green (pass the full commit id to `--match-head-commit`), then delete the branch locally and on origin.

@@ -232,10 +232,10 @@ try {
     await page.getByRole("button", { name: "Exclude Paragraph 3" }).click();
     await page.getByRole("button", { name: "Exclude Paragraph 4" }).click();
     const gate = page.locator("#review-panel-checklist");
-    await gate.getByText("No blockers", { exact: true }).waitFor();
-    // F1: no blockers is not "Ready" while nothing has been checked.
-    await gate.getByText("2 to check", { exact: true }).waitFor();
-    assert.equal(await gate.getByText("Ready", { exact: true }).count(), 0);
+    // Re-critique F3: one headline says nothing blocks and what is left to check; no pill or tally repeats it.
+    await gate.getByText("Nothing blocks approval · 2 experiences not checked yet", { exact: true }).waitFor();
+    assert.equal(await gate.getByText(/^Ready to approve/).count(), 0);
+    assert.equal(await gate.getByText(/ to check$| checked$/).count(), 0, "no second status line");
     const barClass = await gate.getByRole("progressbar").locator("div").getAttribute("class");
     assert.doesNotMatch(barClass, /bg-green/, "the bar is not green before anything is checked");
     await page.mouse.wheel(0, 3000);
@@ -254,7 +254,7 @@ try {
     await page.waitForFunction(() => document.activeElement?.id?.startsWith("experience-"));
     await checkedBox(page, "Atlas Pipeline").check();
     await checkedBox(page, "Untitled education").check();
-    await gate.getByText("Ready", { exact: true }).waitFor();
+    await gate.getByText("Ready to approve · every experience checked", { exact: true }).waitFor();
     assert.match(await gate.getByRole("progressbar").locator("div").getAttribute("class"), /bg-green/);
     await approveButton(page).click();
     await page.waitForFunction(() => document.body.innerText.includes("Reload draft"));
@@ -305,11 +305,16 @@ try {
     }
     assert.ok(stops < 90, `${stops} tab stops to Approve`);
 
-    // Cmd/Ctrl+Enter approves through the same confirmation.
+    // Cmd/Ctrl+Enter approves through the same confirmation; pressing it again does not confirm (re-critique F4).
     await page.keyboard.press("ControlOrMeta+Enter");
-    await page.getByRole("alertdialog", { name: /^Approve without checking/ }).waitFor();
+    const confirm = page.getByRole("alertdialog", { name: /^Approve without checking/ });
+    await confirm.waitFor();
     assert.equal(approvals.length, 0);
     await page.keyboard.press("ControlOrMeta+Enter");
+    await page.waitForTimeout(300);
+    assert.equal(approvals.length, 0, "a repeated shortcut leaves the confirmation open");
+    await confirm.waitFor();
+    await confirm.getByRole("button", { name: "Approve anyway" }).click();
     await page.waitForFunction(() => document.body.innerText.includes("Reload draft"));
     assert.equal(approvals.length, 1);
     return { tabStops: stops + 1 };
@@ -394,7 +399,7 @@ try {
 
     await page.getByRole("button", { name: "Exclude Paragraph 4" }).click();
     assert.equal(await approveButton(page).innerText(), "Save & approve", "the gate clears once every block is resolved");
-    await page.getByText("No blockers", { exact: true }).first().waitFor();
+    await page.getByText(/^Nothing blocks approval/).first().waitFor();
     assert.doesNotMatch(await page.locator("#review-panel-checklist").innerText(), /Everything is checked/);
     await page.getByRole("button", { name: "Save draft" }).click();
     await page.getByText("Draft saved.").waitFor();
@@ -529,7 +534,11 @@ try {
 
   await scenario("highlight-reveals-its-card", async ({ page }) => {
     await page.getByRole("button", { name: "Collapse all" }).click();
-    const mark = page.getByRole("button", { name: "Evidence: Built the ingestion pipeline." });
+    // Re-critique F1: a highlight is named by the file's own words and described by its evidence summary.
+    const mark = page.getByRole("button", { name: BLOCKS[1].text, exact: true });
+    const describedBy = await mark.getAttribute("aria-describedby");
+    assert.equal(await page.locator(`[id="${describedBy}"]`).textContent(), "Evidence: Built the ingestion pipeline.");
+    assert.equal(await page.locator(`[id="${describedBy}"]`).evaluate((element) => Boolean(element.closest("[data-block-text]"))), false, "outside the block text");
     await mark.focus();
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => document.activeElement?.id === "evidence-0-0");
@@ -738,6 +747,10 @@ try {
     assert.equal(await page.locator('[data-block-state="unsearchable"]').count(), 3);
     // The structural heading keeps its own pill; the other two say "not searchable".
     assert.equal(await page.getByText("not searchable", { exact: true }).count(), 2);
+    // Re-critique F2: cited text reads plain with a dotted underline; a source link brings back the full highlight.
+    const cited = page.locator('mark[data-evidence-key]').first();
+    assert.match((await cited.getAttribute("class")) ?? "", /border-dotted/);
+    assert.doesNotMatch((await cited.getAttribute("class")) ?? "", /bg-evidence-wash/);
     // F11: on a phone the approved view opens on Experiences; a source link switches to the Document tab.
     await page.setViewportSize({ width: 390, height: 844 });
     const tab = (name) => page.getByRole("tab", { name });

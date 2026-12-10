@@ -433,7 +433,10 @@ export default function FilePageClient({
         (document.activeElement as HTMLElement | null)?.blur();
         afterRender(() => void editor.save());
       },
-      approve: () => (confirmApprove ? confirmApproveAnyway() : requestApprove()),
+      // While "Approve without checking?" is open only its own button confirms, so a repeated press can't skip it (F4).
+      approve: () => {
+        if (!confirmApprove) requestApprove();
+      },
     };
   });
   useEffect(() => {
@@ -1463,6 +1466,7 @@ export default function FilePageClient({
                     afterRender(() => scrollToId(evidenceAnchorId(parsed.experienceIndex, parsed.evidenceIndex))?.focus({ preventScroll: true }));
                   }}
                   describeSpan={describeSpanIn(approvedDoc.revision)}
+                  quiet
                 />
               </div>
               <div

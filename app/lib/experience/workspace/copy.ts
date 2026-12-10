@@ -38,6 +38,9 @@ export const SETTINGS_PAGE = {
     light: { label: "Light", description: "Always use the light theme." },
     dark: { label: "Dark", description: "Always use the dark theme." },
   },
+  fitCheckTitle: "Fit Check",
+  reportDetailsLabel: "Show technical report details",
+  reportDetailsHint: "Adds the model, prompt versions and retrieval counts under each report. Saved in this browser only.",
 } as const;
 
 export function indexedPill(count: number): string {

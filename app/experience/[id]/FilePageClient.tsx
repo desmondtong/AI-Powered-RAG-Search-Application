@@ -64,7 +64,7 @@ import ApprovalGate, { ApproveBar } from "./_components/ApprovalGate";
 import ConflictPanel from "./_components/ConflictPanel";
 import DocumentPane, { CITATION_KEY, blockAnchorId, spanAnchorId } from "./_components/DocumentPane";
 import { evidenceAnchorId } from "./_components/EvidenceCard";
-import ExperienceRail, { experienceAnchorId } from "./_components/ExperienceRail";
+import ExperienceRail, { cardTitle, experienceAnchorId, type RemovedExperience } from "./_components/ExperienceRail";
 import FailureInset from "./_components/FailureInset";
 import PassagePicker, { type PassagePickerState } from "./_components/PassagePicker";
 import SpanPopover, { type PopoverState } from "./_components/SpanPopover";
@@ -570,6 +570,34 @@ export default function FilePageClient({
   /** Local removals are reported with an Undo action that lives as long as the notice. */
   const offerUndo = (text: string, token: UndoToken | null) => {
     if (token) notice.success(text, { action: { label: NOTICES.undo, onClick: token.restore } });
+  };
+
+  // Removed experiences stay in the rail as "Removed … · Undo" until the draft is saved or reloaded (design D4, F4).
+  const [removed, setRemoved] = useState<{ revision: string | null; entries: Array<RemovedExperience & { token: UndoToken }> }>({ revision: null, entries: [] });
+  const revisionKey = draft ? `${draft.revision.revision_id}:${draft.revision.draft_version}` : null;
+  if (removed.entries.length > 0 && (removed.revision !== revisionKey || !editor.dirty)) setRemoved({ revision: revisionKey, entries: [] });
+  const removeExperience = (experienceIndex: number) => {
+    const experience = draft?.experiences[experienceIndex];
+    const token = editor.removeExperience(experienceIndex);
+    if (!experience || !token) return;
+    const entry = { id: `${experienceIndex}-${Date.now()}`, title: cardTitle(experience), index: experienceIndex, token };
+    setRemoved((current) => ({
+      revision: revisionKey,
+      // Placeholders after the removed card move up with the cards they sit before.
+      entries: [...current.entries.map((other) => (other.index > experienceIndex ? { ...other, index: other.index - 1 } : other)), entry],
+    }));
+  };
+  const undoRemoval = (id: string) => {
+    const entry = removed.entries.find((candidate) => candidate.id === id);
+    if (!entry) return;
+    entry.token.restore(entry.index);
+    setRemoved((current) => ({
+      ...current,
+      entries: current.entries
+        .filter((candidate) => candidate.id !== id)
+        .map((other) => (other.index >= entry.index ? { ...other, index: other.index + 1 } : other)),
+    }));
+    afterRender(() => document.getElementById(experienceAnchorId(entry.index))?.focus({ preventScroll: true }));
   };
 
   /** Gate and rail links: open the tab and card that hold the target, then scroll to it and focus it. */
@@ -1229,6 +1257,8 @@ export default function FilePageClient({
                     selecting={selecting}
                     collapse={railCollapse}
                     checks={checks}
+                    removed={removed.entries}
+                    onUndoRemoval={undoRemoval}
                     handlers={{
                       updateExperience: editor.updateExperience,
                       updateEvidence: editor.updateEvidence,
@@ -1236,7 +1266,7 @@ export default function FilePageClient({
                         offerUndo(NOTICES.evidenceRemoved, editor.removeEvidence(experienceIndex, evidenceIndex)),
                       removeEvidenceSpan: (experienceIndex, evidenceIndex, spanIndex) =>
                         offerUndo(NOTICES.spanRemoved, editor.removeEvidenceSpan(experienceIndex, evidenceIndex, spanIndex)),
-                      removeExperience: (experienceIndex) => offerUndo(NOTICES.experienceRemoved, editor.removeExperience(experienceIndex)),
+                      removeExperience,
                       setExperienceType: editor.setExperienceType,
                       showSpan,
                       selectFromSource,

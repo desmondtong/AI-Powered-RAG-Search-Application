@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { CheckIcon } from "@/app/components/icons";
 import { RAIL, REVIEW, UNTITLED_EXPERIENCE } from "@/app/lib/experience/workspace/copy";
 import { experienceTypeLabel } from "@/app/lib/experience/workspace/labels";
@@ -13,6 +14,7 @@ import type {
   SourceBackedString,
   SourceBlock,
 } from "@/app/lib/experience/workspace/types";
+import ConfirmInline from "../../_components/ConfirmInline";
 import { Pill } from "../../_components/ui";
 import EvidenceCard from "./EvidenceCard";
 import InlineField, { PillSelect } from "./InlineField";
@@ -34,6 +36,14 @@ export interface RailHandlers {
   setExperienceType: (experienceIndex: number, type: ExperienceType) => void;
 }
 
+/** An experience removed in this draft, shown in place with Undo until the draft is saved (design D4, F4). */
+export interface RemovedExperience {
+  id: string;
+  title: string;
+  /** Where it was in the draft; the placeholder sits before the experience now at this index. */
+  index: number;
+}
+
 /** Which cards are expanded, owned by the page so gate links and highlights can open a card before scrolling. */
 export interface RailCollapse {
   isOpen: (experienceIndex: number) => boolean;
@@ -51,7 +61,15 @@ type EvidenceRef = { experienceIndex: number; evidenceIndex: number };
 
 /** The rail either edits a draft or shows an approved revision read-only (design Decision 4). */
 export type RailMode =
-  | { mode: "edit"; fieldErrors: readonly DraftFieldError[]; selecting: EvidenceRef | null; handlers: RailHandlers; checks: RailChecks }
+  | {
+      mode: "edit";
+      fieldErrors: readonly DraftFieldError[];
+      selecting: EvidenceRef | null;
+      handlers: RailHandlers;
+      checks: RailChecks;
+      removed?: readonly RemovedExperience[];
+      onUndoRemoval?: (id: string) => void;
+    }
   | { mode: "read"; onShowSpan: (experienceIndex: number, evidenceIndex: number, spanIndex: number) => void };
 
 interface CardShared {
@@ -67,7 +85,7 @@ function setString(field: SourceBackedString, value: string) {
   field.value = value.trim() ? value : null;
 }
 
-function cardTitle(experience: ExperienceEntry) {
+export function cardTitle(experience: ExperienceEntry) {
   return experience.title.value?.trim() || UNTITLED_EXPERIENCE[experience.type];
 }
 
@@ -123,6 +141,10 @@ function EditableExperienceCard({
   const caption = (refs: SourceBackedString["source_refs"]) => captionFor(refs, blockNumbers);
   const invalid = (field: string) => ownErrors.some((error) => error.path.startsWith(`experiences.${experienceIndex}.${field}`));
   const update = (updater: (experience: ExperienceEntry) => void) => handlers.updateExperience(experienceIndex, updater);
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const evidenceCount = experience.evidence_items.length;
+  // An experience with evidence asks first; an empty one is removed at once, with its placeholder to undo (F4).
+  const requestRemove = () => (evidenceCount > 0 ? setConfirmingRemove(true) : handlers.removeExperience(experienceIndex));
 
   return (
     <li id={experienceAnchorId(experienceIndex)} tabIndex={-1} className="scroll-mt-24 rounded-panel border border-hairline bg-card focus:outline-2 focus:outline-cobalt">
@@ -168,13 +190,26 @@ function EditableExperienceCard({
             />
             <button
               type="button"
-              onClick={() => handlers.removeExperience(experienceIndex)}
+              onClick={requestRemove}
               aria-label={`${RAIL.removeExperience}: ${cardTitle(experience)}`}
               className="relative hit-44 text-body-sm text-ink-muted hover:text-red"
             >
               {RAIL.removeExperience}
             </button>
           </div>
+          {confirmingRemove && (
+            <ConfirmInline
+              title={RAIL.confirmRemoveTitle(cardTitle(experience), evidenceCount)}
+              body={RAIL.confirmRemoveBody}
+              confirmLabel={RAIL.confirmRemove}
+              cancelLabel={RAIL.keep}
+              onConfirm={() => {
+                setConfirmingRemove(false);
+                handlers.removeExperience(experienceIndex);
+              }}
+              onCancel={() => setConfirmingRemove(false)}
+            />
+          )}
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
             <InlineField
               label="Title"
@@ -357,6 +392,29 @@ export default function ExperienceRail({
 } & RailMode) {
   const blocksById = new Map(blocks.map((block) => [block.block_id, block]));
   const anyOpen = draft.experiences.some((_, index) => collapse.isOpen(index));
+  const removed = mode.mode === "edit" ? (mode.removed ?? []) : [];
+  const onUndoRemoval = mode.mode === "edit" ? mode.onUndoRemoval : undefined;
+  const count = draft.experiences.length;
+  /** Placeholders before the card now at `index`; those past the end go after the last card. */
+  const placeholdersAt = (index: number) =>
+    removed
+      .filter((entry) => (index === Number.POSITIVE_INFINITY ? entry.index >= count : Math.min(entry.index, count) === index && entry.index < count))
+      .map((entry) => (
+        <li
+          key={`removed-${entry.id}`}
+          className="flex items-center justify-between gap-3 rounded-panel border border-dashed border-hairline-strong px-4 py-3 text-body-md text-ink-secondary"
+        >
+          <span className="min-w-0 truncate">{RAIL.removed(entry.title)}</span>
+          <button
+            type="button"
+            onClick={() => onUndoRemoval?.(entry.id)}
+            aria-label={`${RAIL.undoRemoval}: ${RAIL.removed(entry.title)}`}
+            className="relative hit-44 shrink-0 font-semibold text-cobalt hover:underline"
+          >
+            {RAIL.undoRemoval}
+          </button>
+        </li>
+      ));
   return (
     <section aria-labelledby="experience-rail-title" className="min-w-0">
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -369,13 +427,14 @@ export default function ExperienceRail({
           </button>
         )}
       </div>
-      {draft.experiences.length === 0 ? (
+      {draft.experiences.length === 0 && removed.length === 0 ? (
         <p className="rounded-panel border border-hairline bg-card p-4 text-body-md text-ink-secondary">
           {mode.mode === "read" ? "This version has no experiences." : "No experiences were found in this draft."}
         </p>
       ) : (
         <ul className="space-y-3">
-          {draft.experiences.map((experience, experienceIndex) =>
+          {draft.experiences.map((experience, experienceIndex) => [
+            ...placeholdersAt(experienceIndex),
             mode.mode === "read" ? (
               <ReadOnlyExperienceCard
                 key={experience.logical_id ?? experienceIndex}
@@ -399,7 +458,8 @@ export default function ExperienceRail({
                 {...mode}
               />
             ),
-          )}
+          ])}
+          {placeholdersAt(Number.POSITIVE_INFINITY)}
         </ul>
       )}
     </section>

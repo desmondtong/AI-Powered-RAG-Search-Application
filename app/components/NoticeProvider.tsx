@@ -60,7 +60,7 @@ export function useNotice(): Notice {
 /**
  * Mounted once in the root layout, so a notice raised just before a client navigation is still shown on the next
  * page. One notice at a time, five seconds, bottom-left on wide screens (clear of the sticky review rail) and
- * full-width at the bottom on narrow ones.
+ * full-width at the bottom on narrow ones, above the phone approve bar when it is shown.
  */
 export function NoticeProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -84,7 +84,8 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
           onKeyDown={(event) => {
             if (event.key === "Escape") manager.close();
           }}
-          className="fixed right-4 bottom-4 left-4 z-50 sm:right-auto sm:w-[22.5rem]"
+          // The phone approve bar publishes its height, so a notice never covers Approve (F4).
+          className="fixed right-4 bottom-[calc(var(--approve-bar-height,0px)+1rem)] left-4 z-50 sm:right-auto sm:w-[22.5rem]"
         >
           <NoticeList />
         </Toast.Viewport>

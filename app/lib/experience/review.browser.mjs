@@ -386,15 +386,29 @@ try {
     async ({ page, patches }) => {
       await page.getByRole("button", { name: "Collapse all" }).click();
       await page.getByRole("button", { name: "Expand all" }).click();
+      // F4: an experience with evidence asks first; removals leave an inline placeholder with its own Undo.
+      await page.getByRole("button", { name: "Remove experience: Atlas Pipeline" }).click();
+      const confirm = page.getByRole("alertdialog", { name: "Remove Atlas Pipeline and its 1 evidence item?" });
+      await confirm.waitFor();
+      await confirm.getByRole("button", { name: "Remove" }).click();
       await page.getByRole("button", { name: "Remove experience: Untitled education" }).click();
-      assert.doesNotMatch(await rail(page).innerText(), /Untitled education/);
-      await page.getByRole("button", { name: "Undo" }).click();
+      await rail(page).getByText("Removed Atlas Pipeline").waitFor();
+      await rail(page).getByText("Removed Untitled education").waitFor();
+      assert.equal(await page.getByRole("button", { name: /^Undo: Removed/ }).count(), 2, "each removal keeps its own Undo");
+      await page.waitForTimeout(5500);
+      assert.equal(await page.getByRole("button", { name: /^Undo: Removed/ }).count(), 2, "placeholders outlast a notice");
+      await page.getByRole("button", { name: "Undo: Removed Atlas Pipeline" }).click();
+      await page.getByRole("button", { name: "Undo: Removed Untitled education" }).click();
       await rail(page).getByText("Untitled education").first().waitFor();
+      assert.equal(await page.getByRole("button", { name: /^Undo: Removed/ }).count(), 0);
+      const railText = await rail(page).innerText();
+      assert.match(railText, /Atlas Pipeline[\s\S]*Untitled education/, `restored in their original order: ${railText}`);
       await rail(page).getByLabel("Type").first().selectOption("education");
       await page.getByRole("button", { name: "Save draft" }).click();
       await rail(page).getByText("Education needs an institution.").waitFor();
       assert.equal(patches.at(-1).draft.experiences[0].type, "education");
-      assert.equal(patches.at(-1).draft.experiences.length, 2, "the removed experience was restored");
+      assert.equal(patches.at(-1).draft.experiences.length, 2, "the removed experiences were restored");
+      assert.equal(patches.at(-1).draft.experiences[0].logical_id, "atlas");
     },
     {
       rejectPatch: (draft) =>
@@ -439,6 +453,15 @@ try {
       await page.getByRole("button", { name: "+ span" }).click();
       sizes.push(...(await hitAreas(['[aria-label="Dismiss hint"]'])));
       for (const [selector, width, height] of sizes) assert.ok(width >= 44 && height >= 44, `${selector}: ${width}×${height}`);
+      // F4: a notice sits above the approve bar instead of covering Approve.
+      await page.keyboard.press("Escape");
+      await tab("Experiences").click();
+      await page.getByRole("button", { name: /^Remove span from/ }).first().click();
+      const toast = page.getByText("Span removed.");
+      await toast.waitFor();
+      const approveBox = await approveButton(page).boundingBox();
+      const toastBox = await toast.boundingBox();
+      assert.ok(toastBox && approveBox && toastBox.y + toastBox.height <= approveBox.y, `notice ends above Approve: ${JSON.stringify({ toastBox, approveBox })}`);
     },
     { contextOptions: { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true } },
   );

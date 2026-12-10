@@ -24,8 +24,8 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-10T02-51-05Z__app.m
 
 ## 5. P1: safe experience removal (F4)
 
-- [ ] 5.1 Replace the removal toast with inline "Removed «title» · Undo" placeholders (several at once, cleared on save, approve or reload) and an in-place confirm when the experience has evidence. Verify with `review.browser.mjs`: remove two experiences, undo the first, confirm prompt for one with evidence.
-- [ ] 5.2 Lift notices above the phone approve bar via a CSS variable the bar sets. Verify at 390 × 844 that a notice and the Approve button do not overlap.
+- [x] 5.1 Replace the removal toast with inline "Removed «title» · Undo" placeholders (several at once, cleared on save, approve or reload) and an in-place confirm when the experience has evidence. Verify with `review.browser.mjs`: remove two experiences, undo the first, confirm prompt for one with evidence.
+- [x] 5.2 Lift notices above the phone approve bar via a CSS variable the bar sets. Verify at 390 × 844 that a notice and the Approve button do not overlap.
 
 ## 6. P2: Fit Check flow (F5–F8, F21, F28, F33)
 

@@ -261,6 +261,12 @@ export const RAIL = {
   needsSpan: (count: number) => `${count} ${count === 1 ? "needs" : "need"} a span`,
   errors: (count: number) => `${count} error${count === 1 ? "" : "s"}`,
   sameAsSource: "Same as its source",
+  removed: (title: string) => `Removed ${title}`,
+  undoRemoval: "Undo",
+  confirmRemoveTitle: (title: string, evidence: number) => `Remove ${title} and its ${plural(evidence, "evidence item", "evidence items")}?`,
+  confirmRemoveBody: "You can undo this until you save the draft.",
+  confirmRemove: "Remove",
+  keep: "Keep it",
 } as const;
 
 export const REVIEW_TABS = {

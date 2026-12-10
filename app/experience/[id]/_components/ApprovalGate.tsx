@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckIcon, LockIcon, WarningIcon } from "@/app/components/icons";
 import { GATE } from "@/app/lib/experience/workspace/copy";
 import { reviewProgress, type ApprovalGate as Gate, type GateItem, type GateTarget, type GateWarning, type ReviewProgress } from "@/app/lib/experience/workspace/gate";
@@ -302,8 +302,23 @@ export function ApproveBar({
   const pill = statusPill(gate, progress);
   const locked = gate.button.state === "locked";
   const label = phase === "saving" ? GATE.saving : phase === "approving" ? GATE.approving : gate.button.label;
+  const barRef = useRef<HTMLDivElement>(null);
+  // Notices sit above this bar rather than covering it (F4): publish its height while it is shown.
+  useEffect(() => {
+    const bar = barRef.current;
+    const root = document.documentElement;
+    if (!bar) return;
+    const publish = () => root.style.setProperty("--approve-bar-height", `${bar.offsetHeight}px`);
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--approve-bar-height");
+    };
+  }, []);
   return (
-    <div data-approve-bar className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-raised px-4 py-3 shadow-raised lg:hidden">
+    <div ref={barRef} data-approve-bar className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-raised px-4 py-3 shadow-raised lg:hidden">
       {confirming && (
         <div className="mx-auto mb-3 max-w-[1040px]">
           <ApproveUncheckedConfirm count={progress.unchecked} busy={phase !== null} onConfirm={onConfirmApprove} onKeepReviewing={onKeepReviewing} />

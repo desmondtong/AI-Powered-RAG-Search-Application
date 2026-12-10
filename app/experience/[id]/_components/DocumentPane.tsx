@@ -58,11 +58,13 @@ const DocumentPane = forwardRef<
     onRevealSpan?: (key: string) => void;
     /** Arrow keys between highlights: shows the highlight's card without taking focus from the document (F15). */
     onPreviewSpan?: (key: string) => void;
-    /** The accessible name of a highlight, e.g. "Evidence: Built the ingestion pipeline". */
+    /** The accessible description of a highlight, e.g. "Evidence: Built the ingestion pipeline". */
     describeSpan?: (key: string) => string | null;
+    /** Read-only views: cited text reads plain with a dotted underline until a card or a citation points at it. */
+    quiet?: boolean;
   }
 >(function DocumentPane(
-  { blocks, highlights, unassigned, dispositions, actions, emphasised, title = REVIEW.documentTitle, toolbar, onPointerSelect, unsearchable, onRevealSpan, onPreviewSpan, describeSpan },
+  { blocks, highlights, unassigned, dispositions, actions, emphasised, title = REVIEW.documentTitle, toolbar, onPointerSelect, unsearchable, onRevealSpan, onPreviewSpan, describeSpan, quiet = false },
   ref,
 ) {
   const ordered = orderedBlocks(blocks);
@@ -125,6 +127,8 @@ const DocumentPane = forwardRef<
           const resolvable = isUnassigned || disposition !== null;
           const segments = segmentBlock(block.text, highlights.get(block.block_id) ?? []);
           const anchored = new Set<string>();
+          // Evidence summaries describe their highlights from outside the block text, so selection offsets stay exact (F1).
+          const descriptions: { id: string; text: string }[] = [];
           return (
             <div
               key={block.block_id}
@@ -198,11 +202,17 @@ const DocumentPane = forwardRef<
                     const revealable = Boolean(onRevealSpan && evidenceKey);
                     const name = revealable && evidenceKey ? describeSpan?.(evidenceKey) : null;
                     const markId = `${block.block_id}:${segment.start}`;
+                    // The highlight keeps the file's own words as its name; the evidence summary is its description (F1).
+                    const descriptionId = name ? `mark-desc-${markId}` : undefined;
+                    if (descriptionId && name) descriptions.push({ id: descriptionId, text: name });
+                    // In a quiet (approved) view nearly every paragraph is cited, so a full wash would mark nothing (re-critique F2).
                     const look = isCitation
                       ? "border-b-[3px] border-cobalt bg-evidence-wash font-medium text-ink"
                       : showsCitation
                         ? "border-b border-hairline-strong bg-transparent text-ink-secondary"
-                        : "border-b-2 border-evidence-border bg-evidence-wash text-evidence-text";
+                        : quiet && !isEmphasised
+                          ? "border-b border-dotted border-evidence-border bg-transparent text-ink"
+                          : "border-b-2 border-evidence-border bg-evidence-wash text-evidence-text";
                     return (
                       <mark
                         key={segment.start}
@@ -214,7 +224,7 @@ const DocumentPane = forwardRef<
                         role={revealable ? "button" : undefined}
                         tabIndex={revealable ? (markId === tabStop ? 0 : -1) : undefined}
                         onFocus={revealable ? () => setActiveMark(markId) : undefined}
-                        aria-label={name ?? undefined}
+                        aria-describedby={descriptionId}
                         onClick={
                           revealable && evidenceKey
                             ? () => {
@@ -245,6 +255,15 @@ const DocumentPane = forwardRef<
                     );
                   })}
                 </div>
+                {descriptions.length > 0 && (
+                  <div hidden>
+                    {descriptions.map((description) => (
+                      <span key={description.id} id={description.id}>
+                        {description.text}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           );

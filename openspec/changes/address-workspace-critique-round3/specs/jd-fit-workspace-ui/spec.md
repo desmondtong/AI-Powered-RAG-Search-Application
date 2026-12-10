@@ -157,19 +157,23 @@ The file page SHALL present one "Before you can approve" checklist that combines
 
 #### Scenario: Gate is clear
 - **WHEN** the checklist is clear and none of eight experiences is checked against its source
-- **THEN** the gate reads "No blockers" with a line asking the user to check each experience against its source, its pill reads "8 to check" in a neutral style, the progress bar is neither full nor green, and the button reads "Approve"
+- **THEN** the gate's one headline reads "Nothing blocks approval · 8 experiences not checked yet" with a line asking the user to check each experience against its source, no pill or separate tally repeats it, the progress bar shows a visible empty track and is neither full nor green, and the button reads "Approve"
 
 #### Scenario: Approve with unchecked experiences
 - **WHEN** the checklist is clear, three of eight experiences are unchecked and the user presses Approve
 - **THEN** the gate asks "Approve without checking 3 experiences?" in place, scrolled into view, with "Approve anyway" and "Keep reviewing", no request is sent until "Approve anyway" is chosen, and "Keep reviewing" opens and scrolls to the first unchecked experience
 
+#### Scenario: Approve shortcut pressed twice
+- **WHEN** the user presses Cmd/Ctrl+Enter with unchecked experiences and presses it again while "Approve without checking …?" is open
+- **THEN** the second press does nothing, the confirmation stays open, and only "Approve anyway" sends the approval
+
 #### Scenario: Everything checked
 - **WHEN** the checklist is clear and every experience is checked against its source
-- **THEN** the pill reads "Ready" in the success colour, the progress bar is full, and Approve sends the existing approval request with the current revision and draft version without a confirmation
+- **THEN** the headline reads "Ready to approve · every experience checked" in the success colour, the progress bar is full, and Approve sends the existing approval request with the current revision and draft version without a confirmation
 
 #### Scenario: Experiences are marked checked
 - **WHEN** the user ticks "Checked against source" on two of eight experience cards
-- **THEN** the gate shows "2 of 8 checked", the progress bar advances, and no request is sent for the ticks
+- **THEN** the progress bar advances, the headline reads "Nothing blocks approval · 6 experiences not checked yet" (or, while blockers remain, the gate shows "2 of 8 checked" under them), and no request is sent for the ticks
 
 #### Scenario: Help for review
 - **WHEN** the gate is shown
@@ -218,6 +222,10 @@ In the Review stage, the file page SHALL show the retained source blocks as the 
 - **WHEN** the user clicks a highlighted span in the document pane, or focuses it and presses Enter
 - **THEN** the rail expands and scrolls to the evidence item that references it and emphasises that item
 
+#### Scenario: Highlight is read by a screen reader
+- **WHEN** a screen reader reaches a highlighted span in the document pane
+- **THEN** it announces the span's own source text as the control's name and the evidence summary as its description, and selecting text in that block still maps to exact offsets
+
 #### Scenario: Rail on a wide screen
 - **WHEN** a draft with eight expanded experiences is reviewed at 1440 × 900
 - **THEN** the rail has no scroll area of its own, scrolling the page reveals every card in full, and no card is cut off by a fixed-height box
@@ -239,7 +247,7 @@ On an approved or indexed file page with no open draft, the page SHALL load the 
 
 #### Scenario: Indexed page is opened
 - **WHEN** the user opens an indexed file page
-- **THEN** the page shows the approved revision's source blocks with evidence highlights and its experiences in the rail, with field values as plain text and kind, attribution and activity status as static plain-language labels
+- **THEN** the page shows the approved revision's source blocks with cited text marked by a dotted underline on the plain ground, the full highlight only on the span a source link or citation points at, and its experiences in the rail, with field values as plain text and kind, attribution and activity status as static plain-language labels
 
 #### Scenario: Indexed page on a phone
 - **WHEN** the user opens an indexed file page at 390 px

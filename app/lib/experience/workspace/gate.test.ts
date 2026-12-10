@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { blockLabels, buildApprovalGate, reviewProgress, targetForPath, unassignedBlocks } from "./gate";
+import { blockLabels, buildApprovalGate, reviewHeadline, reviewProgress, targetForPath, unassignedBlocks } from "./gate";
 import type { CanonicalRevision, EvidenceItem, ExperienceEntry, SourceBlock, SourceDetail, SourceSpan } from "./types";
 
 const BLOCKS: SourceBlock[] = [
@@ -221,6 +221,15 @@ describe("approval gate", () => {
   it("maps server paths to cards", () => {
     assert.deepEqual(targetForPath("experiences.2.title.value"), { kind: "experience", experienceIndex: 2 });
     assert.deepEqual(targetForPath("other"), { kind: "none" });
+  });
+});
+
+describe("reviewHeadline (round-3 re-critique F3)", () => {
+  it("gives one status line per state", () => {
+    assert.deepEqual(reviewHeadline({ state: "blocked", unchecked: 8 }, 3), { tone: "amber", text: "3 left" });
+    assert.deepEqual(reviewHeadline({ state: "unchecked", unchecked: 8 }, 0), { tone: "neutral", text: "Nothing blocks approval · 8 experiences not checked yet" });
+    assert.deepEqual(reviewHeadline({ state: "unchecked", unchecked: 1 }, 0), { tone: "neutral", text: "Nothing blocks approval · 1 experience not checked yet" });
+    assert.deepEqual(reviewHeadline({ state: "ready", unchecked: 0 }, 0), { tone: "green", text: "Ready to approve · every experience checked" });
   });
 });
 

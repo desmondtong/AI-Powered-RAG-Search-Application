@@ -108,6 +108,15 @@
 - **As built (F28):** a bar down one side of a rounded row is on Impeccable's craft-floor list of patterns to avoid, so the sand edge is drawn as a ring around the paragraph number instead (`border-sand-edge`, number in `font-semibold text-sand-label`). It marks unassigned rows at a glance in both themes without a side stripe; the token and the dark wash change are as above.
 - **Disabled primary (F35):** the primary variant's disabled state adds a `border-step-upcoming` border (as built; `hairline-strong` measured 1.54:1 on the dark card, too faint) and keeps `disabled-text`; locked Approve already shows a lock icon, and disabled "Evaluate fit" keeps its icon. WCAG exempts disabled controls, so the aim is to read as unavailable and differ from secondary (secondary disabled has no strong border).
 
+### D11. Re-critique follow-up (F1–F4)
+
+The first re-critique of this change (30/40, 39 new findings) found that highlights were named by their model summary, hiding the source text from screen readers, that the approved document was almost all highlight, that the gate showed four status signals at once, and that a repeated Cmd/Ctrl+Enter skipped the unchecked-approval confirmation. Fixes:
+
+- **Highlights:** `aria-describedby` on each `mark` instead of `aria-label`. The description spans sit in a `hidden` sibling after `[data-block-text]`, because `Range.toString()` would count hidden text inside it and shift selection offsets.
+- **Approved view:** a `quiet` DocumentPane prop draws cited text with a dotted evidence underline on the plain ground; the emphasised span (from a source link or card) and Fit Check citations keep their full treatment.
+- **Gate:** `reviewHeadline(progress, remaining)` returns one line per state; the pill and "N of M checked" appear only while blocked, and the bar track uses `hairline-strong` so an empty bar is visible.
+- **Shortcut:** while the confirmation is open the shortcut does nothing; only "Approve anyway" confirms.
+
 ## Evaluation plan
 
 Not applicable: no change touches the RAG pipeline, a prompt, model, model setting or response schema. The soft minimum only gates whether the client sends a request, and the error mapping reads existing codes.

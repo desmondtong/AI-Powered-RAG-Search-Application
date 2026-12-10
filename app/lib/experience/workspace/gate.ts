@@ -272,6 +272,13 @@ export interface ReviewProgress {
  * Combines the gate with the checked tally. The pill and bar turn green only in `ready`; with no blockers but unchecked
  * experiences the gate stays neutral and Approve asks first. A stale gate (`approved` button never reached) is blocked.
  */
+/** The one status line for a review state: amber while blocked, plain while unchecked, green when ready. */
+export function reviewHeadline(progress: Pick<ReviewProgress, "state" | "unchecked">, remaining: number) {
+  if (progress.state === "blocked") return { tone: "amber" as const, text: GATE.left(remaining) };
+  if (progress.state === "unchecked") return { tone: "neutral" as const, text: GATE.nothingBlocks(progress.unchecked) };
+  return { tone: "green" as const, text: GATE.readyToApprove };
+}
+
 export function reviewProgress(gate: Pick<ApprovalGate, "items" | "remaining">, tally: { checked: number; total: number }): ReviewProgress {
   const blockerTotal = gate.items.reduce((sum, item) => sum + item.count, 0);
   const unchecked = Math.max(0, tally.total - tally.checked);

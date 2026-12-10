@@ -151,6 +151,8 @@ export default function ApprovalGate({
           disabled={locked || busy}
           onClick={onApprove}
           aria-describedby="approval-gate-footer"
+          aria-keyshortcuts="Meta+Enter Control+Enter"
+          title={GATE.approveHint}
         >
           {locked && <LockIcon size={16} />}
           {label}
@@ -331,7 +333,7 @@ export function ApproveBar({
           </p>
           <p className="tabular-nums text-ink-secondary">{GATE.checkedTally(tally.checked, tally.total)}</p>
         </div>
-        <Button variant="primary" busy={phase !== null} disabled={locked || busy} onClick={onApprove}>
+        <Button variant="primary" busy={phase !== null} disabled={locked || busy} onClick={onApprove} aria-keyshortcuts="Meta+Enter Control+Enter">
           {locked && <LockIcon size={16} />}
           {label}
         </Button>

@@ -234,6 +234,59 @@ try {
     assert.equal(approvals.length, 1, "with every experience checked, Approve sends at once");
   });
 
+  await scenario("keyboard-shortcuts-skip-links-and-one-highlight-stop", async ({ page, patches, approvals }) => {
+    // F15: highlights are one tab stop; arrows move between them. A second highlight first.
+    await page.getByRole("button", { name: "Add to … Paragraph 3" }).click();
+    await page.getByRole("dialog", { name: "Add Paragraph 3 to an experience" }).getByRole("button", { name: "Add evidence" }).click();
+    const marks = page.locator("mark[role=button]");
+    const markCount = await marks.count();
+    assert.ok(markCount >= 2, `fixture has ${markCount} highlights`);
+    assert.equal(await page.locator("mark[role=button][tabindex='0']").count(), 1, "one highlight in the tab order");
+    await page.locator("mark[role=button][tabindex='0']").focus();
+    const first = await page.evaluate(() => document.activeElement?.getAttribute("data-mark-id"));
+    await page.keyboard.press("ArrowDown");
+    const second = await page.evaluate(() => document.activeElement?.getAttribute("data-mark-id"));
+    assert.notEqual(second, first, "ArrowDown moves to the next highlight");
+    await page.keyboard.press("Tab");
+    assert.equal(await page.evaluate(() => document.activeElement?.tagName), "BUTTON");
+    assert.equal(await page.evaluate(() => Boolean(document.activeElement?.closest("mark"))), false, "Tab leaves the highlights");
+
+    // Skip links come first and land in the rail and the checklist.
+    await page.locator("body").focus();
+    await page.evaluate(() => (document.activeElement instanceof HTMLElement ? document.activeElement.blur() : null));
+    const skip = page.getByRole("link", { name: "Skip to checklist" });
+    await skip.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => Boolean(document.activeElement?.closest("#review-panel-checklist")));
+
+    // Cmd/Ctrl+S saves through the existing endpoint.
+    await page.getByRole("button", { name: "Exclude Paragraph 4" }).click();
+    await page.getByText("Unsaved changes").waitFor();
+    await page.keyboard.press("ControlOrMeta+s");
+    await page.getByText("Draft saved.").waitFor();
+    assert.equal(patches.length, 1);
+
+    // Tab stops from the top of the page to Approve stay well below 90.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator("body").click({ position: { x: 1, y: 1 } });
+    let stops = 0;
+    for (; stops < 150; stops += 1) {
+      await page.keyboard.press("Tab");
+      const onApprove = await page.evaluate(() => /^(Save & approve|Approve)$/.test(document.activeElement?.textContent?.trim() ?? "") && !document.activeElement?.closest("[data-approve-bar]"));
+      if (onApprove) break;
+    }
+    assert.ok(stops < 90, `${stops} tab stops to Approve`);
+
+    // Cmd/Ctrl+Enter approves through the same confirmation.
+    await page.keyboard.press("ControlOrMeta+Enter");
+    await page.getByRole("alertdialog", { name: /^Approve without checking/ }).waitFor();
+    assert.equal(approvals.length, 0);
+    await page.keyboard.press("ControlOrMeta+Enter");
+    await page.waitForFunction(() => document.body.innerText.includes("Reload draft"));
+    assert.equal(approvals.length, 1);
+    return { tabStops: stops + 1 };
+  });
+
   await scenario("choose-passage-by-keyboard", async ({ page, patches }) => {
     // F3: attach a sentence without a pointer.
     await page.locator("#evidence-0-0").getByRole("button", { name: /^Edit evidence/ }).click();

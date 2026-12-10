@@ -22,6 +22,7 @@ import {
   NOTICES,
   PROCESSING,
   REVIEW,
+  SKIP,
   REVIEW_GUIDANCE,
   DROP_ZONE,
   NEW_VERSION,
@@ -414,6 +415,35 @@ export default function FilePageClient({
     setConfirmApprove(false);
     void editor.approve();
   };
+
+  // Cmd/Ctrl+S saves the draft and Cmd/Ctrl+Enter approves, through the same gate and confirmation (F15).
+  const shortcuts = useRef({ save: () => {}, approve: () => {} });
+  useEffect(() => {
+    shortcuts.current = {
+      save: () => {
+        if (!editor.dirty || editor.phase !== null) return;
+        // Commit a field being typed in first, then save what it committed.
+        (document.activeElement as HTMLElement | null)?.blur();
+        afterRender(() => void editor.save());
+      },
+      approve: () => (confirmApprove ? confirmApproveAnyway() : requestApprove()),
+    };
+  });
+  useEffect(() => {
+    if (!showReview) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.defaultPrevented) return;
+      if (event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        shortcuts.current.save();
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        shortcuts.current.approve();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showReview]);
   const [tab, setTab] = useState<ReviewTab>("document");
   const approvedCollapse = useRailCollapse(approvedDoc?.revision.revision.revision_id ?? null, 0, approvedDoc?.revision.experiences.length ?? 0);
   const dispositions = useMemo(() => (draft ? blockDispositions(draft) : new Map()), [draft]);
@@ -636,6 +666,31 @@ export default function FilePageClient({
     setEmphasised(key);
     jumpTo({ kind: "evidence", experienceIndex: parsed.experienceIndex, evidenceIndex: parsed.evidenceIndex });
   };
+  /** Arrow keys between highlights: open and show the card beside the document, leaving focus on the highlight. */
+  const previewSpan = (key: string) => {
+    const parsed = parseEvidenceSpanKey(key);
+    if (!parsed) return;
+    setEmphasised(key);
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
+    railCollapse.expand(parsed.experienceIndex);
+    afterRender(() =>
+      document
+        .getElementById(evidenceAnchorId(parsed.experienceIndex, parsed.evidenceIndex))
+        ?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" }),
+    );
+  };
+
+  /** Skip links (F15): jump past the document to the experiences or the checklist. */
+  const skipTo = (target: "experiences" | "checklist") => {
+    setTab(target);
+    afterRender(() => {
+      const panel = document.getElementById(`review-panel-${target}`);
+      // The rail's first card toggle, or the checklist panel itself (focusable with tabIndex -1).
+      const first = target === "experiences" ? panel?.querySelector<HTMLElement>("button[aria-expanded]") : null;
+      (first ?? panel)?.focus();
+    });
+  };
+
   const describeSpanIn = (revision: CanonicalRevision | null) => (key: string) => {
     const parsed = parseEvidenceSpanKey(key);
     const summary = parsed ? revision?.experiences[parsed.experienceIndex]?.evidence_items[parsed.evidenceIndex]?.summary : null;
@@ -887,7 +942,14 @@ export default function FilePageClient({
       const saving = editor.phase === "saving";
       return (
         // Secondary on purpose: Approve is the only primary control in review (design D4).
-        <Button variant="secondary" onClick={() => void editor.save()} busy={saving} disabled={!saving && (!editor.dirty || busy)}>
+        <Button
+          variant="secondary"
+          onClick={() => void editor.save()}
+          busy={saving}
+          disabled={!saving && (!editor.dirty || busy)}
+          aria-keyshortcuts="Meta+S Control+S"
+          title={SKIP.saveHint}
+        >
           {saving ? REVIEW.saving : REVIEW.saveDraft}
         </Button>
       );
@@ -1183,6 +1245,21 @@ export default function FilePageClient({
 
       {showReview && draft && gate ? (
         <div className="mt-6 max-lg:pb-28">
+          <nav aria-label={SKIP.label} className="flex gap-2">
+            {(["experiences", "checklist"] as const).map((target) => (
+              <a
+                key={target}
+                href={`#review-panel-${target}`}
+                onClick={(event) => {
+                  event.preventDefault();
+                  skipTo(target);
+                }}
+                className="sr-only rounded-control bg-cobalt px-3 py-2 text-label-md font-semibold text-on-cobalt focus:not-sr-only focus:mb-3 focus:inline-block"
+              >
+                {target === "experiences" ? SKIP.experiences : SKIP.checklist}
+              </a>
+            ))}
+          </nav>
           {/* Below lg the three parts become tabs; gate and rail links switch to the tab that holds their target. */}
           <div role="tablist" aria-label={REVIEW_TABS.label} className="mb-4 flex gap-1 rounded-panel border border-hairline bg-card p-1 lg:hidden">
             {REVIEW_TAB_IDS.map((id) => (
@@ -1246,6 +1323,7 @@ export default function FilePageClient({
                 emphasised={emphasised}
                 onPointerSelect={onPointerSelect}
                 onRevealSpan={revealSpan}
+                onPreviewSpan={previewSpan}
                 describeSpan={describeSpanIn(draft)}
                 toolbar={
                   <Button className="min-h-8 px-3 py-1" onClick={() => openPopoverFor(lastRange.current, true)}>
@@ -1259,6 +1337,7 @@ export default function FilePageClient({
               <div className="flex flex-col gap-4 lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)]">
                 <div
                   id="review-panel-experiences"
+                  tabIndex={-1}
                   role="tabpanel"
                   aria-labelledby="review-tab-experiences"
                   className={`min-w-0 lg:min-h-0 lg:flex-1 lg:overflow-auto lg:pr-1 ${tab === "experiences" ? "" : "max-lg:hidden"}`}
@@ -1292,9 +1371,10 @@ export default function FilePageClient({
                 </div>
                 <div
                   id="review-panel-checklist"
+                  tabIndex={-1}
                   role="tabpanel"
                   aria-labelledby="review-tab-checklist"
-                  className={`lg:shrink-0 ${tab === "checklist" ? "" : "max-lg:hidden"}`}
+                  className={`focus:outline-none lg:shrink-0 ${tab === "checklist" ? "" : "max-lg:hidden"}`}
                 >
                   <ApprovalGate
                     gate={gate}

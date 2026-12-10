@@ -44,7 +44,7 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-10T02-51-05Z__app.m
 
 - [x] 8.1 Plain vocabulary in `copy.ts`, `labels.ts`, gate and document pane ("source passage", "Paragraph N", "Heading or layout", "Whose work"); move accepted JSON to a "Technical details" disclosure (F12). Verify with `copy.test.ts`/`review.test.ts` and a browser assertion that no `b\d+` label or "span" text is visible.
 - [x] 8.2 Visible micro-labels on kind, attribution and status pills (F13), and read-only evidence items with per-item Edit/Done (F14). Verify with a `review.browser.mjs` control count on an expanded card.
-- [ ] 8.3 Roving tabindex on highlights, skip links, Cmd/Ctrl+S and Cmd/Ctrl+Enter (F15). Verify with `review.browser.mjs`: tab stops from page start to Approve fall well below 90; shortcuts send the expected requests.
+- [x] 8.3 Roving tabindex on highlights, skip links, Cmd/Ctrl+S and Cmd/Ctrl+Enter (F15). Verify with `review.browser.mjs`: tab stops from page start to Approve fall well below 90; shortcuts send the expected requests.
 - [ ] 8.4 Compact sticky review header below `lg` (F16). Verify at 390 × 844 that the header is at most 64 px.
 - [ ] 8.5 Floating attach bar for touch selections (F31). Verify with an emulated touch selection in `review.browser.mjs`.
 

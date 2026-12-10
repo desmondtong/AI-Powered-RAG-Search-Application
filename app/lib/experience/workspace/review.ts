@@ -1,6 +1,6 @@
 import { orderedBlocks } from "./gate";
 import type { HighlightRange } from "./selection";
-import type { CanonicalRevision, DraftFieldError, SourceBlock, SourceSpan } from "./types";
+import type { CanonicalRevision, DraftFieldError, ExperienceEntry, SourceBlock, SourceSpan } from "./types";
 
 /** Stable key for one span of one evidence item, used for highlights, scroll targets and emphasis. */
 export function evidenceSpanKey(experienceIndex: number, evidenceIndex: number, spanIndex: number) {
@@ -91,4 +91,51 @@ export function spanExcerpt(blockText: string | undefined, span: SourceSpan, max
 
 function truncate(text: string, max: number) {
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+}
+
+/** The experience and evidence an `ev:` span key points at, or null for any other key (such as a citation). */
+export function parseEvidenceSpanKey(key: string): { experienceIndex: number; evidenceIndex: number; spanIndex: number } | null {
+  const match = /^ev:(\d+):(\d+):(\d+)$/.exec(key);
+  return match ? { experienceIndex: Number(match[1]), evidenceIndex: Number(match[2]), spanIndex: Number(match[3]) } : null;
+}
+
+/** Lower case, letters and digits only, single spaces: two texts that differ only in case, spacing or punctuation match. */
+export function normaliseForComparison(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+/** Whether an evidence summary just repeats its single span's text, so the rail can show it once. */
+export function summaryRepeatsSpan(summary: string, spans: readonly SourceSpan[], blockText: (blockId: string) => string | undefined): boolean {
+  if (spans.length !== 1) return false;
+  const [span] = spans;
+  const text = blockText(span.block_id)?.slice(span.start, span.end);
+  if (!text) return false;
+  const a = normaliseForComparison(summary);
+  return a.length > 0 && a === normaliseForComparison(text);
+}
+
+/** "Project · 4 evidence · 1 needs a span · 2 errors": a collapsed card's one-line summary. */
+export function railCardSummary(experience: ExperienceEntry, errorCount: number, typeLabel: string): string {
+  const missing = experience.evidence_items.filter((item) => item.source_refs.length === 0).length;
+  return [
+    typeLabel,
+    `${experience.evidence_items.length} evidence`,
+    missing > 0 ? `${missing} ${missing === 1 ? "needs" : "need"} a span` : null,
+    errorCount > 0 ? `${errorCount} error${errorCount === 1 ? "" : "s"}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** The card review opens on: the first with an open gate target (a missing span or an error), else the first. */
+export function initialOpenCard(draft: CanonicalRevision | null, errors: readonly DraftFieldError[]): number | null {
+  if (!draft || draft.experiences.length === 0) return null;
+  const index = draft.experiences.findIndex(
+    (experience, experienceIndex) =>
+      experience.evidence_items.some((item) => item.source_refs.length === 0) || experienceErrors(errors, experienceIndex).length > 0,
+  );
+  return index >= 0 ? index : 0;
 }

@@ -153,13 +153,14 @@ function failureBlocks(source: string) {
 describe("leave guard contracts", () => {
   const PROVIDER = "app/components/LeaveGuardProvider.tsx";
 
-  it("warns the browser only while the draft is dirty, from one listener", () => {
+  it("warns the browser only while the draft is dirty or indexing runs, from one listener", () => {
     const page = read(FILE_PAGE);
     const effects = page.match(/useEffect\(\(\) => \{[\s\S]*?\}, \[[^\]]*\]\);/g) ?? [];
     const warning = effects.filter((effect) => effect.includes('addEventListener("beforeunload"'));
     assert.equal(warning.length, 1, "one beforeunload effect");
-    assert.match(warning[0], /^useEffect\(\(\) => \{\s*if \(!editor\.dirty\) return;/, "gated on the draft being dirty");
-    assert.match(warning[0], /\}, \[editor\.dirty\]\);$/);
+    assert.match(page, /const guardExits = editor\.dirty \|\| indexing\.running;/);
+    assert.match(warning[0], /^useEffect\(\(\) => \{\s*if \(!guardExits\) return;/, "gated on unsaved edits or a running index");
+    assert.match(warning[0], /\}, \[guardExits\]\);$/);
     assert.match(warning[0], /removeEventListener\("beforeunload"/);
     const sources = filesUnder("app").filter((file) => !file.endsWith(".test.ts"));
     assert.deepEqual(sources.filter((file) => read(file).includes('addEventListener("beforeunload"')), [FILE_PAGE]);

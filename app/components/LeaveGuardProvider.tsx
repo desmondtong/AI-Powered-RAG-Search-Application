@@ -4,8 +4,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 /** What a page with unsaved edits registers: whether it is dirty right now, and how to save before leaving. */
+export type LeaveReason = "unsaved" | "indexing";
+
 export interface LeaveBlocker {
   isDirty: () => boolean;
+  /** Why leaving needs confirming right now. Unsaved edits take precedence over a running index (design D8). */
+  reason?: () => LeaveReason;
   /** Resolves to true when the save succeeded and leaving may proceed. */
   save: () => Promise<boolean>;
 }
@@ -21,6 +25,8 @@ export interface LeaveGuard {
   /** True when the navigation must wait for the user's choice; the caller then prevents its default navigation. */
   intercept: (target: LeaveTarget | string) => boolean;
   pending: LeaveTarget | null;
+  /** The reason the pending leave was held, so the page can word its confirmation. */
+  pendingReason: LeaveReason | null;
   resolve: (choice: LeaveChoice) => Promise<void>;
 }
 
@@ -28,6 +34,7 @@ const NO_GUARD: LeaveGuard = {
   register: () => () => {},
   intercept: () => false,
   pending: null,
+  pendingReason: null,
   resolve: async () => {},
 };
 
@@ -48,6 +55,7 @@ export function LeaveGuardProvider({ children }: { children: ReactNode }) {
   const blocker = useRef<LeaveBlocker | null>(null);
   const leaving = useRef(false);
   const [pending, setPending] = useState<LeaveTarget | null>(null);
+  const [pendingReason, setPendingReason] = useState<LeaveReason | null>(null);
 
   // A leave is over once the route changed; the next page's links are guarded again.
   useEffect(() => {
@@ -64,6 +72,7 @@ export function LeaveGuardProvider({ children }: { children: ReactNode }) {
   const intercept = useCallback((target: LeaveTarget | string) => {
     if (leaving.current || !blocker.current?.isDirty()) return false;
     setPending(typeof target === "string" ? { kind: "href", href: target } : target);
+    setPendingReason(blocker.current.reason?.() ?? "unsaved");
     return true;
   }, []);
 
@@ -81,6 +90,7 @@ export function LeaveGuardProvider({ children }: { children: ReactNode }) {
     async (choice: LeaveChoice) => {
       const target = pending;
       setPending(null);
+      setPendingReason(null);
       if (!target || choice === "stay") return;
       if (choice === "leave") {
         go(target);
@@ -92,6 +102,9 @@ export function LeaveGuardProvider({ children }: { children: ReactNode }) {
     [pending, go],
   );
 
-  const value = useMemo<LeaveGuard>(() => ({ register, intercept, pending, resolve }), [register, intercept, pending, resolve]);
+  const value = useMemo<LeaveGuard>(
+    () => ({ register, intercept, pending, pendingReason, resolve }),
+    [register, intercept, pending, pendingReason, resolve],
+  );
   return <LeaveGuardContext.Provider value={value}>{children}</LeaveGuardContext.Provider>;
 }

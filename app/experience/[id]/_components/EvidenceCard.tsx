@@ -1,7 +1,7 @@
 "use client";
 
 import { CloseIcon, LinkIcon, WarningIcon } from "@/app/components/icons";
-import { MISSING_SPAN, REVIEW } from "@/app/lib/experience/workspace/copy";
+import { MISSING_SPAN, RAIL, REVIEW } from "@/app/lib/experience/workspace/copy";
 import { activityStatusLabel, attributionLabel, evidenceKindHint, evidenceKindLabel } from "@/app/lib/experience/workspace/labels";
 import { spanExcerpt } from "@/app/lib/experience/workspace/review";
 import {
@@ -27,6 +27,8 @@ interface EvidenceCardShared {
   item: EvidenceItem;
   blocksById: ReadonlyMap<string, SourceBlock>;
   blockNumbers: ReadonlyMap<string, number>;
+  /** The summary is its single span's text: show it once, as the quoted source. */
+  repeatsSource?: boolean;
 }
 
 interface EditableEvidenceCardProps extends EvidenceCardShared {
@@ -89,6 +91,7 @@ function EditableEvidenceCard({
   item,
   blocksById,
   blockNumbers,
+  repeatsSource = false,
   errors,
   selecting,
   onChange,
@@ -100,7 +103,7 @@ function EditableEvidenceCard({
   const missing = item.source_refs.length === 0;
   const tone = errors.length > 0 ? "border-red-border" : missing ? "border-amber-border bg-amber-wash" : "border-hairline bg-card";
   return (
-    <li id={evidenceAnchorId(experienceIndex, evidenceIndex)} className={`scroll-mt-24 rounded-control border p-3 ${tone}`}>
+    <li id={evidenceAnchorId(experienceIndex, evidenceIndex)} tabIndex={-1} className={`scroll-mt-24 rounded-control border p-3 focus:outline-2 focus:outline-cobalt ${tone}`}>
       <div className="flex flex-wrap items-center gap-1.5">
         <PillSelect
           label="Kind"
@@ -131,6 +134,8 @@ function EditableEvidenceCard({
           label="Evidence summary"
           value={item.summary}
           multiline
+          quoted={repeatsSource}
+          caption={repeatsSource ? RAIL.sameAsSource : undefined}
           invalid={errors.some((error) => error.path.endsWith(".summary"))}
           onCommit={(value) => onChange((next) => void (next.summary = value))}
         />
@@ -182,7 +187,7 @@ function EditableEvidenceCard({
                   type="button"
                   onClick={() => onRemoveSpan(spanIndex)}
                   aria-label={`Remove span from ${blockLabel}`}
-                  className="grid size-5 shrink-0 place-items-center rounded-full hover:bg-card"
+                  className="relative hit-44 grid size-5 shrink-0 place-items-center rounded-full hover:bg-card"
                 >
                   <CloseIcon size={10} />
                 </button>
@@ -194,7 +199,7 @@ function EditableEvidenceCard({
               type="button"
               onClick={onSelectFromSource}
               aria-pressed={selecting}
-              className={`rounded-full border px-2 py-0.5 text-label-md ${
+              className={`relative hit-44 rounded-full border px-2 py-0.5 text-label-md ${
                 selecting ? "border-cobalt bg-cobalt text-on-cobalt" : "border-dashed border-hairline-strong text-ink-secondary hover:text-ink"
               }`}
             >
@@ -216,7 +221,7 @@ function EditableEvidenceCard({
 
       {!missing && (
         <div className="mt-2 flex justify-end">
-          <button type="button" onClick={onRemove} className="text-body-sm text-ink-muted hover:text-red">
+          <button type="button" onClick={onRemove} className="relative hit-44 text-body-sm text-ink-muted hover:text-red">
             Remove evidence
           </button>
         </div>
@@ -229,9 +234,9 @@ function EditableEvidenceCard({
  * The same item on an approved or indexed page: kind, attribution and activity status as static pills, the summary
  * as text, and "Source: bN" chips that only scroll the document. No editing control is rendered (design Decision 4).
  */
-function ReadOnlyEvidenceCard({ experienceIndex, evidenceIndex, item, blocksById, blockNumbers, onShowSpan }: ReadOnlyEvidenceCardProps) {
+function ReadOnlyEvidenceCard({ experienceIndex, evidenceIndex, item, blocksById, blockNumbers, repeatsSource = false, onShowSpan }: ReadOnlyEvidenceCardProps) {
   return (
-    <li id={evidenceAnchorId(experienceIndex, evidenceIndex)} className="scroll-mt-24 rounded-control border border-hairline bg-card p-3">
+    <li id={evidenceAnchorId(experienceIndex, evidenceIndex)} tabIndex={-1} className="scroll-mt-24 rounded-control border border-hairline bg-card p-3 focus:outline-2 focus:outline-cobalt">
       <div className="flex flex-wrap items-center gap-1.5">
         <Pill>
           <span className="sr-only">Kind: </span>
@@ -248,7 +253,14 @@ function ReadOnlyEvidenceCard({ experienceIndex, evidenceIndex, item, blocksById
       </div>
 
       <div className="mt-2">
-        <StaticField label="Evidence summary" value={item.summary} multiline />
+        {repeatsSource ? (
+          <blockquote className="border-l-2 border-evidence-border pl-3 text-body-md whitespace-pre-wrap text-ink">
+            <span className="sr-only">Evidence summary, same as its source: </span>
+            {item.summary}
+          </blockquote>
+        ) : (
+          <StaticField label="Evidence summary" value={item.summary} multiline />
+        )}
       </div>
 
       {(item.skills ?? []).length > 0 && (

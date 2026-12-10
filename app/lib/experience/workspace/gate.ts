@@ -31,8 +31,16 @@ export interface GateItem {
 
 export type GateButtonState = "locked" | "save-and-approve" | "approve";
 
+/** One extraction warning and the blocks it names, so the gate can link to them. */
+export interface GateWarning {
+  text: string;
+  blockIds: string[];
+}
+
 export interface ApprovalGate {
   items: GateItem[];
+  /** The extraction warnings behind the acknowledgement, shown in an expandable list. */
+  warnings: GateWarning[];
   remaining: number;
   button: { state: GateButtonState; label: string };
   footer: string;
@@ -84,6 +92,13 @@ export function unassignedBlocks(draft: CanonicalRevision, blocks: readonly Sour
   return orderedBlocks(blocks)
     .map((block) => block.block_id)
     .filter((blockId) => !referenced.has(blockId) && !disposed.has(blockId));
+}
+
+/** Blocks a warning names by ID, in document order. */
+export function warningBlockIds(text: string, blocks: readonly SourceBlock[]): string[] {
+  return orderedBlocks(blocks)
+    .map((block) => block.block_id)
+    .filter((blockId) => blockId.length > 0 && text.includes(blockId));
 }
 
 /** Maps a server field path such as `experiences.0.evidence_items.2.summary` to the card it belongs to. */
@@ -189,6 +204,7 @@ export function buildApprovalGate(
   const label = state === "locked" ? GATE.approveLocked(remaining) : state === "save-and-approve" ? GATE.saveAndApprove : GATE.approve;
   return {
     items,
+    warnings: warnings.map((text) => ({ text, blockIds: warningBlockIds(text, blocks) })),
     remaining,
     button: { state, label },
     footer: GATE.footer(nextVersionNumber(detail?.source.latest_approved_version_number)),

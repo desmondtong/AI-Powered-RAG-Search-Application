@@ -13,6 +13,7 @@ export default function InlineField({
   placeholder = "Not stated",
   caption,
   multiline = false,
+  quoted = false,
   invalid = false,
   onCommit,
 }: {
@@ -21,6 +22,8 @@ export default function InlineField({
   placeholder?: string;
   caption?: string | null;
   multiline?: boolean;
+  /** Draw the value as a quotation of the source, for summaries that repeat their span. */
+  quoted?: boolean;
   invalid?: boolean;
   onCommit: (value: string) => void;
 }) {
@@ -102,7 +105,7 @@ export default function InlineField({
           }}
           className={`group -mx-1 flex w-[calc(100%+0.5rem)] items-start justify-between gap-2 rounded-control px-1 py-0.5 text-left text-body-md hover:bg-subtle ${
             value ? "text-ink" : "italic text-ink-muted"
-          } ${invalid ? "ring-1 ring-red" : ""}`}
+          } ${quoted ? "border-l-2 border-evidence-border pl-3" : ""} ${invalid ? "ring-1 ring-red" : ""}`}
         >
           <span className="min-w-0 whitespace-pre-wrap break-words">{value || placeholder}</span>
           {/* Visible before hover, so an editable field never looks like read-only text. */}

@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { RESCUED_SUMMARY_MAX, addEvidenceFromBlock, blockDispositions, setBlockDisposition, suggestedExperienceIndex } from "./blockResolution";
+import {
+  NEW_EXPERIENCE,
+  RESCUED_SUMMARY_MAX,
+  addEvidenceFromBlock,
+  blockDispositions,
+  removeExperienceAt,
+  setBlockDisposition,
+  setExperienceTypeAt,
+  suggestedExperienceIndex,
+} from "./blockResolution";
 import { unassignedBlocks } from "./gate";
 import { cloneRevision, type CanonicalRevision, type ExperienceEntry, type SourceBlock } from "./types";
 
@@ -95,5 +104,41 @@ describe("rescuing blocks in review", () => {
   it("suggests the experience of the nearest earlier cited block", () => {
     assert.equal(suggestedExperienceIndex(draft(), BLOCKS, "b-missed"), 0);
     assert.equal(suggestedExperienceIndex(draft(), BLOCKS, "b-tail"), 1);
+  });
+  it("starts a new experience from a block, with a unique id and the chosen type", () => {
+    const next = cloneRevision(draft());
+    const before = next.experiences.length;
+    const index = addEvidenceFromBlock(next, BLOCKS[2], {
+      experienceIndex: NEW_EXPERIENCE,
+      newExperienceType: "education",
+      kind: "contribution",
+      attribution: "team",
+      activity_status: "completed",
+    });
+    assert.equal(index, 0, "the new item is the first of the new experience");
+    assert.equal(next.experiences.length, before + 1);
+    const added = next.experiences.at(-1)!;
+    assert.equal(added.type, "education");
+    assert.equal(added.logical_id, "review_experience_0001");
+    assert.deepEqual(added.evidence_items[0].source_refs, [{ block_id: "b-missed", start: 0, end: BLOCKS[2].text.length }]);
+    assert.ok(!unassignedBlocks(next, BLOCKS).includes("b-missed"));
+  });
+
+  it("removing an experience re-flags blocks only it cited, and putting it back restores them", () => {
+    const next = cloneRevision(draft());
+    const removed = removeExperienceAt(next, 1);
+    assert.ok(removed);
+    assert.ok(unassignedBlocks(next, BLOCKS).includes("b-other"));
+    next.experiences.splice(1, 0, removed!);
+    assert.ok(!unassignedBlocks(next, BLOCKS).includes("b-other"));
+    assert.equal(removeExperienceAt(next, 9), null);
+  });
+
+  it("changes only an experience's type", () => {
+    const next = cloneRevision(draft());
+    const title = next.experiences[0].title.value;
+    setExperienceTypeAt(next, 0, "general-experience");
+    assert.equal(next.experiences[0].type, "general-experience");
+    assert.equal(next.experiences[0].title.value, title);
   });
 });

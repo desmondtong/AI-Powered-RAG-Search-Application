@@ -163,10 +163,14 @@ try {
       await panel.waitFor({ state: "detached" });
       assert.equal(await page.getByRole("button", { name: /^(Index now|Index version \d+|Continue indexing)$/ }).count(), 0);
       await page.getByText("This version has no experiences.").waitFor();
+      // The accepted JSON lives under Technical details at the end of the rail, not in the overflow menu (F12).
       await page.getByRole("button", { name: "More actions for Synthetic retry fixture.docx" }).click();
-      await page.getByRole("menuitem", { name: "Inspect accepted JSON" }).waitFor();
+      await page.getByRole("menu").waitFor();
+      assert.equal(await page.getByRole("menuitem", { name: "Inspect accepted JSON" }).count(), 0);
       await page.keyboard.press("Escape");
       await page.getByRole("menu").waitFor({ state: "hidden" });
+      await page.getByRole("button", { name: /^Technical details/ }).click();
+      await page.getByRole("button", { name: "Show accepted JSON" }).waitFor();
     } else if (scenario === "newer-published") {
       const snapshot = await text();
       assert.match(snapshot, /Searchable now\s*version 3/i);

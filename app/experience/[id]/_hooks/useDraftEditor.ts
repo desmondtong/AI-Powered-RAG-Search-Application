@@ -29,7 +29,8 @@ export type DraftPhase = "saving" | "approving" | null;
 
 /** Restores one local removal. A no-op once a different draft revision is loaded. */
 export interface UndoToken {
-  restore: () => void;
+  /** Puts the removed thing back; `at` overrides its original position (removal placeholders shift as others undo). */
+  restore: (at?: number) => void;
 }
 
 /** A request-level error with no field errors still has to show in the gate, keyed by its code. */
@@ -115,13 +116,13 @@ export function useDraftEditor(
    * `update`, which marks the draft dirty. Nothing is sent to the server either way.
    */
   const undoable = useCallback(
-    <T,>(removed: T, reinsert: (next: CanonicalRevision, item: T) => void): UndoToken => {
+    <T,>(removed: T, reinsert: (next: CanonicalRevision, item: T, at?: number) => void): UndoToken => {
       const revisionId = draftRef.current?.revision.revision_id;
       const kept = structuredClone(removed);
       return {
-        restore: () => {
+        restore: (at?: number) => {
           if (!revisionId || draftRef.current?.revision.revision_id !== revisionId) return;
-          update((next) => reinsert(next, structuredClone(kept)));
+          update((next) => reinsert(next, structuredClone(kept), at));
         },
       };
     },
@@ -148,8 +149,8 @@ export function useDraftEditor(
     (experienceIndex: number): UndoToken | null => {
       const experience = draftRef.current?.experiences[experienceIndex];
       if (!experience) return null;
-      const token = undoable<ExperienceEntry>(experience, (next, restored) => {
-        next.experiences.splice(experienceIndex, 0, restored);
+      const token = undoable<ExperienceEntry>(experience, (next, restored, at) => {
+        next.experiences.splice(Math.min(at ?? experienceIndex, next.experiences.length), 0, restored);
       });
       update((next) => {
         removeExperienceAt(next, experienceIndex);

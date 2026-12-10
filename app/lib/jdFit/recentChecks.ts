@@ -1,0 +1,94 @@
+import { JdFitResponseSchema, type JdFitResponse } from "./contracts";
+
+/**
+ * The last few fit checks, kept in this browser only (design D3). Newest first, capped at 10. Every read validates,
+ * and every write is quota-safe: on a storage error the oldest entries are dropped and the write is tried once more,
+ * then given up silently.
+ */
+export const RECENT_CHECKS_KEY = "jdfit.recentChecks.v1";
+export const RECENT_CHECKS_MAX = 10;
+
+export interface RecentCheck {
+  id: string;
+  createdAt: string;
+  title: string;
+  jdText: string;
+  report: JdFitResponse;
+  filesSearched?: number | null;
+  elapsedMs?: number | null;
+}
+
+/** The part of `Storage` the store uses, so tests can pass a fake. */
+export type CheckStorage = Pick<Storage, "getItem" | "setItem">;
+
+/** A short title from the JD: its first non-empty line, cut at 80 characters. */
+export function checkTitle(jdText: string): string {
+  const line = jdText.split(/\r?\n/).map((entry) => entry.trim()).find(Boolean) ?? "Job description";
+  return line.length <= 80 ? line : `${line.slice(0, 79).trimEnd()}…`;
+}
+
+function isCheck(value: unknown): value is RecentCheck {
+  if (!value || typeof value !== "object") return false;
+  const entry = value as Record<string, unknown>;
+  return (
+    typeof entry.id === "string" &&
+    typeof entry.createdAt === "string" &&
+    typeof entry.title === "string" &&
+    typeof entry.jdText === "string" &&
+    JdFitResponseSchema.safeParse(entry.report).success
+  );
+}
+
+export function readRecentChecks(storage: CheckStorage | null | undefined): RecentCheck[] {
+  if (!storage) return [];
+  try {
+    const parsed: unknown = JSON.parse(storage.getItem(RECENT_CHECKS_KEY) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter(isCheck).slice(0, RECENT_CHECKS_MAX) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Writes the list; on failure drops the oldest half and retries once. Returns what was actually stored. */
+export function writeRecentChecks(storage: CheckStorage | null | undefined, checks: readonly RecentCheck[]): RecentCheck[] {
+  if (!storage) return [];
+  const list = checks.slice(0, RECENT_CHECKS_MAX);
+  try {
+    storage.setItem(RECENT_CHECKS_KEY, JSON.stringify(list));
+    return list;
+  } catch {
+    const fewer = list.slice(0, Math.max(1, Math.floor(list.length / 2)));
+    try {
+      storage.setItem(RECENT_CHECKS_KEY, JSON.stringify(fewer));
+      return fewer;
+    } catch {
+      return readRecentChecks(storage);
+    }
+  }
+}
+
+export function addRecentCheck(storage: CheckStorage | null | undefined, check: RecentCheck): RecentCheck[] {
+  return writeRecentChecks(storage, [check, ...readRecentChecks(storage).filter((entry) => entry.id !== check.id)]);
+}
+
+export function removeRecentCheck(storage: CheckStorage | null | undefined, id: string): RecentCheck[] {
+  return writeRecentChecks(storage, readRecentChecks(storage).filter((entry) => entry.id !== id));
+}
+
+export function clearRecentChecks(storage: CheckStorage | null | undefined): RecentCheck[] {
+  return writeRecentChecks(storage, []);
+}
+
+export function findRecentCheck(storage: CheckStorage | null | undefined, id: string | null | undefined): RecentCheck | null {
+  if (!id) return null;
+  return readRecentChecks(storage).find((entry) => entry.id === id) ?? null;
+}
+
+/** The browser's localStorage, or null where it is unavailable (private modes, blocked storage, the server). */
+export function browserStorage(): CheckStorage | null {
+  try {
+    return typeof window === "undefined" ? null : window.localStorage;
+  } catch {
+    return null;
+  }
+}

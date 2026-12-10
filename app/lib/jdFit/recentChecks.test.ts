@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { validResponseFixture } from "./contracts.test";
+import {
+  RECENT_CHECKS_KEY,
+  RECENT_CHECKS_MAX,
+  addRecentCheck,
+  checkTitle,
+  clearRecentChecks,
+  findRecentCheck,
+  readRecentChecks,
+  removeRecentCheck,
+  type CheckStorage,
+  type RecentCheck,
+} from "./recentChecks";
+
+function memory(limit = Infinity): CheckStorage & { data: Map<string, string> } {
+  const data = new Map<string, string>();
+  return {
+    data,
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => {
+      if (value.length > limit) throw new Error("QuotaExceededError");
+      data.set(key, value);
+    },
+  };
+}
+
+function check(id: string): RecentCheck {
+  return { id, createdAt: `2026-12-0${id.length}T00:00:00.000Z`, title: `JD ${id}`, jdText: `JD ${id}`, report: validResponseFixture() };
+}
+
+describe("recent fit checks", () => {
+  it("keeps the newest first, replaces a check with the same id and caps the list", () => {
+    const storage = memory();
+    for (let index = 0; index < RECENT_CHECKS_MAX + 3; index++) addRecentCheck(storage, check(`c${index}`));
+    const list = readRecentChecks(storage);
+    assert.equal(list.length, RECENT_CHECKS_MAX);
+    assert.equal(list[0].id, `c${RECENT_CHECKS_MAX + 2}`);
+    addRecentCheck(storage, check("c5"));
+    assert.equal(readRecentChecks(storage)[0].id, "c5");
+    assert.equal(readRecentChecks(storage).filter((entry) => entry.id === "c5").length, 1);
+  });
+
+  it("removes one, clears all and finds by id", () => {
+    const storage = memory();
+    addRecentCheck(storage, check("a"));
+    addRecentCheck(storage, check("b"));
+    assert.deepEqual(removeRecentCheck(storage, "a").map((entry) => entry.id), ["b"]);
+    assert.equal(findRecentCheck(storage, "b")?.id, "b");
+    assert.equal(findRecentCheck(storage, "a"), null);
+    assert.deepEqual(clearRecentChecks(storage), []);
+  });
+
+  it("survives a full quota by dropping the oldest, and never throws", () => {
+    const one = JSON.stringify([check("a")]).length;
+    const storage = memory(one * 2.5);
+    for (const id of ["a", "b", "c", "d"]) addRecentCheck(storage, check(id));
+    const list = readRecentChecks(storage);
+    assert.ok(list.length >= 1 && list.length <= 2, `${list.length} kept`);
+    assert.equal(list[0].id, "d", "the newest survives");
+    const full = memory(0);
+    assert.doesNotThrow(() => addRecentCheck(full, check("x")));
+    assert.deepEqual(readRecentChecks(full), []);
+    assert.deepEqual(readRecentChecks(null), []);
+  });
+
+  it("ignores unreadable or invalid stored data", () => {
+    const storage = memory();
+    storage.data.set(RECENT_CHECKS_KEY, "{not json");
+    assert.deepEqual(readRecentChecks(storage), []);
+    storage.data.set(RECENT_CHECKS_KEY, JSON.stringify([{ id: "x" }, check("ok")]));
+    assert.deepEqual(readRecentChecks(storage).map((entry) => entry.id), ["ok"]);
+  });
+
+  it("titles a check from the JD's first line", () => {
+    assert.equal(checkTitle("\n  Senior Platform Engineer \nWe build…"), "Senior Platform Engineer");
+    assert.equal(checkTitle("x".repeat(100)).length, 80);
+    assert.equal(checkTitle("   "), "Job description");
+  });
+});

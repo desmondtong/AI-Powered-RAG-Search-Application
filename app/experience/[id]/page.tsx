@@ -20,6 +20,8 @@ export default async function ExperienceFilePage({
       sourceId={id}
       cite={first(query.cite) ?? null}
       rev={first(query.rev) ?? null}
+      fromCheck={first(query.check) ?? null}
+      fromRequirement={first(query.req) ?? null}
       openReview={first(query.review) === "1"}
     />
   );

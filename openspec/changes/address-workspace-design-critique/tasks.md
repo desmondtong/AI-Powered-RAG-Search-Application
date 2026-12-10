@@ -67,29 +67,29 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-09T15-26-37Z__app.m
 
 ## 6. Fit report: lead with proof
 
-- [ ] 6.1 Add pure helpers in `app/lib/jdFit/ui.ts` (D2, F10, F27):
+- [x] 6.1 Add pure helpers in `app/lib/jdFit/ui.ts` (D2, F10, F27):
   - the verdict sentence and required/preferred breakdown
   - "Not in your files yet" labelling
   - title-cased kinds
   - the plain-language fallback error without the HTTP code
   Verify with `ui.test.ts`.
-- [ ] 6.2 Rebuild the top of `FitReport.tsx` (D2, F9, F8):
+- [x] 6.2 Rebuild the top of `FitReport.tsx` (D2, F9, F8):
   - verdict sentence
   - two-row segmented requirement bar with a legend that filters, using `aria-pressed`, arrow-key navigation and the live announcement
   - remove the KPI tiles
   Verify with the bar keyboard flow in the browser and a detector rerun that shows no `border-accent-on-rounded` in `FitReport.tsx`.
-- [ ] 6.3 Rework the cards and page ending (F11, F12, F28):
+- [x] 6.3 Rework the cards and page ending (F11, F12, F28):
   - quotes before rationale
   - no fit badge inside groups
   - gaps section at the end, required first, with honest re-upload steps
   - diagnostics moved into a trailing "Report details" disclosure
   Verify with a fit-report screenshot from `capture-screenshots.mjs` mocks.
-- [ ] 6.4 Add `app/lib/jdFit/recentChecks.ts`, a capped and quota-safe `localStorage` store (D3, F14). Wire it into `JdFitPanel.tsx`:
+- [x] 6.4 Add `app/lib/jdFit/recentChecks.ts`, a capped and quota-safe `localStorage` store (D3, F14). Wire it into `JdFitPanel.tsx`:
   - a "Recent checks" list with remove and "Clear all"
   - restore the newest check on load, or the one in `?check=`
   Verify with unit tests, including quota failure, and a browser reload that sends no JD-fit request.
-- [ ] 6.5 Add stale-report detection and an "Evaluate again" banner (F13). Hide the shortcut hint on coarse pointers (F32). Verify with a browser step: edit the JD and see the report dim, revert it and see the report recover.
-- [ ] 6.6 Make "Open in source" carry `check` and `req`, show the cited-for bar on the file page, and add "Back to report" to `/?check=<id>` (D3, F15). Verify with a browser round trip from citation to source and back to the report, with no new request.
+- [x] 6.5 Add stale-report detection and an "Evaluate again" banner (F13). Hide the shortcut hint on coarse pointers (F32). Verify with a browser step: edit the JD and see the report dim, revert it and see the report recover.
+- [x] 6.6 Make "Open in source" carry `check` and `req`, show the cited-for bar on the file page, and add "Back to report" to `/?check=<id>` (D3, F15). Verify with a browser round trip from citation to source and back to the report, with no new request.
 
 ## 7. Shell, Help and copy polish
 

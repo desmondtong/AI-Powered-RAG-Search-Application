@@ -1,0 +1,294 @@
+// Browser checks for the Fit Check page: verdict, requirement bar and legend filter, gaps and report details, recent
+// checks kept in this browser, the stale-report banner, and the citation round trip to the file page and back.
+// Run against a loopback Next preview. Every API request is intercepted; unexpected APIs and external requests are
+// blocked. All data is synthetic.
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || "playwright");
+const base = new URL(process.env.EXPERIENCE_PREVIEW_URL || "http://127.0.0.1:3033");
+assert.ok(["127.0.0.1", "localhost"].includes(base.hostname), "Loopback preview required");
+const browser = await chromium.launch({ headless: true });
+const reports = [];
+
+const SOURCE_ID = "fit-fixture";
+const REVISION_ID = "fit-rev-1";
+const FILE = "Synthetic fit fixture.docx";
+const TEXTS = [
+  "Designed and built TypeScript REST APIs on Node.js for carrier dispatch.",
+  "Tuned PostgreSQL queries and added composite indexes.",
+  "Mentored three junior engineers through weekly code reviews.",
+  "Wrote the on-call runbook and led each incident review.",
+  "Containerised the dispatch service with Docker.",
+];
+const BLOCKS = TEXTS.map((text, order) => ({ block_id: `b${order + 1}`, order, text }));
+const JD = "Senior Backend Engineer (synthetic)\nRequired: TypeScript APIs, PostgreSQL, on-call, Kubernetes.\nPreferred: mentoring, Kafka.";
+
+function citation(handle, blockIndex, kind) {
+  return {
+    evidence_handle: handle,
+    source_id: SOURCE_ID,
+    source_file_name: FILE,
+    revision_id: REVISION_ID,
+    approved_content_hash: "sha256:synthetic",
+    logical_experience_id: "exp",
+    logical_parent_id: "exp:parent-1",
+    logical_chunk_id: `exp:chunk-${blockIndex + 1}`,
+    evidence_logical_ids: [`ev-${blockIndex}`],
+    experience_title: "Dispatch Platform",
+    experience_type: "project",
+    evidence_kinds: [kind],
+    source_span: { block_id: BLOCKS[blockIndex].block_id, start: 0, end: BLOCKS[blockIndex].text.length },
+    quote: BLOCKS[blockIndex].text,
+  };
+}
+
+const REQUIREMENTS = [
+  ["Build TypeScript REST APIs on Node.js", "required"],
+  ["PostgreSQL performance tuning", "required"],
+  ["Own production on-call", "required"],
+  ["Run services on Kubernetes", "required"],
+  ["Mentor junior engineers", "preferred"],
+  ["Build event-driven systems with Kafka", "preferred"],
+].map(([text, importance], index) => ({
+  requirement_id: `R${index + 1}`,
+  text,
+  importance,
+  retrieval_query: text,
+  category: "technical-skill",
+  key_terms: [],
+  years: null,
+}));
+
+const ASSESSMENTS = [
+  { fit: "strong", rationale: "TypeScript REST APIs on Node.js in production.", citations: [citation("E1", 0, "contribution")] },
+  { fit: "strong", rationale: "Query tuning and indexing.", citations: [citation("E2", 1, "outcome")] },
+  { fit: "partial", rationale: "A runbook, but not ownership of a rotation.", citations: [citation("E4", 3, "contribution")] },
+  { fit: "weak", rationale: "Docker is adjacent; nothing shows Kubernetes.", citations: [citation("E5", 4, "contribution")] },
+  { fit: "strong", rationale: "Mentoring through reviews.", citations: [citation("E3", 2, "responsibility")] },
+  { fit: "missing", rationale: "Nothing mentions Kafka.", citations: [] },
+].map((assessment, index) => ({ requirement_id: `R${index + 1}`, downgraded: false, ...assessment }));
+
+const REPORT = {
+  status: "evaluated",
+  requirements: REQUIREMENTS,
+  assessments: ASSESSMENTS,
+  gaps: ASSESSMENTS.filter((a) => a.fit === "weak" || a.fit === "missing").map((a) => {
+    const requirement = REQUIREMENTS.find((r) => r.requirement_id === a.requirement_id);
+    return { requirement_id: a.requirement_id, text: requirement.text, importance: requirement.importance, fit: a.fit };
+  }),
+  diagnostics: {
+    model: "synthetic-model",
+    requirement_prompt_version: "req-v1",
+    report_prompt_version: "report-v1",
+    validation_version: "val-v1",
+    deadline_ms: 60_000,
+    max_output_tokens: 8192,
+    requirement_count: REQUIREMENTS.length,
+    retrieval: {
+      version: "retrieval-v1",
+      search_depth: 2,
+      key_term_count: 0,
+      match_count: 8,
+      match_threshold: 0,
+      concurrency: 4,
+      retrieved_count: 10,
+      deduped_evidence_count: 5,
+      context_evidence_count: 5,
+      trimmed_evidence_count: 0,
+      context_characters: 1000,
+      context_character_budget: 16_000,
+      context_truncated: false,
+      facts_version: "facts-v1",
+      fact_count: 0,
+      batch_count: 1,
+      experiences_selected: 1,
+      whole_experiences: 1,
+      partial_experiences: 0,
+      passages_expanded: 0,
+      stale_experience_count: 0,
+      batch_context_characters: [1000],
+    },
+    generation: { requirement_repair_attempted: false, report_generated: true, report_repair_attempted: false },
+    validation: { downgraded_claim_count: 0, removed_citation_count: 0 },
+  },
+};
+
+const SOURCE = {
+  id: SOURCE_ID,
+  file_name: FILE,
+  status: "indexed",
+  latest_extraction_id: "x1",
+  latest_draft_revision_id: null,
+  latest_approved_revision_id: REVISION_ID,
+  active_revision_id: REVISION_ID,
+  active_version_number: 1,
+  latest_approved_version_number: 1,
+  actions: ["edit-approved"],
+  failure: null,
+  cleanup_error: null,
+};
+
+async function scenario(name, body, { fitResponse = { status: 200, json: REPORT } } = {}) {
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  const unexpected = [];
+  const pageErrors = [];
+  const counter = { fit: 0 };
+  await context.route("**/*", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin !== base.origin) {
+      unexpected.push(request.url());
+      return route.abort();
+    }
+    if (!url.pathname.startsWith("/api/")) return route.continue();
+    if (url.pathname === "/api/jd-fit" && request.method() === "POST") {
+      counter.fit++;
+      assert.deepEqual(Object.keys(JSON.parse(request.postData() ?? "{}")), ["jdText"]);
+      return fitResponse.json ? route.fulfill({ status: fitResponse.status, json: fitResponse.json }) : route.fulfill({ status: fitResponse.status, body: "upstream" });
+    }
+    if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [SOURCE] } });
+    if (url.pathname === `/api/experiences/${SOURCE_ID}` && request.method() === "GET") {
+      return route.fulfill({
+        json: {
+          source: SOURCE,
+          latest_extraction: { id: "x1", blocks: BLOCKS, warnings: [] },
+          latest_revision: { id: REVISION_ID, status: "approved", draft_version: 1, draft_json: null },
+          approved_versions: [{ revision_id: REVISION_ID, version_number: 1, approved_at: "2026-11-11T10:00:00.000Z" }],
+        },
+      });
+    }
+    if (url.pathname === `/api/experiences/${SOURCE_ID}/revisions/${REVISION_ID}/export`) {
+      return route.fulfill({
+        json: {
+          revision: { revision: { revision_id: REVISION_ID, status: "approved", draft_version: 1 }, experiences: [], review_acknowledgements: { warnings: true, unassigned_blocks: true } },
+          source_blocks: BLOCKS,
+          content_hash: "synthetic",
+          exported_at: "2026-11-16T00:00:00.000Z",
+          resolved_source_refs: [],
+          configuration_versions: {},
+        },
+      });
+    }
+    unexpected.push(request.url());
+    return route.abort();
+  });
+  const page = await context.newPage();
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.goto(new URL("/", base).href);
+  const result = await body({ page, counter });
+  assert.deepEqual(pageErrors, []);
+  assert.deepEqual(unexpected, [], "No real or unmocked API request may escape");
+  reports.push({ scenario: name, status: "PASS", ...(result ?? {}) });
+  await context.close();
+}
+
+async function evaluate(page) {
+  await page.getByRole("textbox", { name: "Job description" }).fill(JD);
+  await page.getByRole("button", { name: "Evaluate fit" }).click();
+  await page.getByRole("heading", { name: "Fit report" }).waitFor();
+}
+
+const legend = (page, name) => page.getByRole("group", { name: "Filter requirements by fit" }).getByRole("button", { name: new RegExp(`^${name}`) });
+
+try {
+  await scenario("verdict-bar-and-legend-filter", async ({ page, counter }) => {
+    await evaluate(page);
+    await page.getByText("Covers 3 of 4 required and 1 of 2 preferred requirements. Biggest gap: Run services on Kubernetes.").waitFor();
+    assert.equal(await page.locator(".border-t-4").count(), 0, "no KPI tiles or accent stripes");
+    assert.equal(await page.getByRole("img", { name: /^Required: 2 Strong, 1 Partial, 1 Weak$/ }).count(), 1);
+    // The legend filters both rows' cards and announces the result; arrow keys move between its buttons.
+    await legend(page, "Weak").click();
+    assert.equal(await legend(page, "Weak").getAttribute("aria-pressed"), "true");
+    await page.getByText("Showing 1 Weak requirement.").waitFor();
+    assert.equal(await page.locator("main ol > li").count(), 1);
+    await page.keyboard.press("ArrowRight");
+    assert.match(await page.evaluate(() => document.activeElement?.textContent ?? ""), /^Not in your files yet/);
+    await page.keyboard.press("Enter");
+    await page.getByText("Showing 1 Not in your files yet requirement.").waitFor();
+    await page.keyboard.press("Enter");
+    await page.getByText("Showing all 6 requirements.").waitFor();
+    // Quotes come before the reasoning; gaps follow the cards, required first, then the collapsed report details.
+    const card = page.locator("main li", { hasText: "Build TypeScript REST APIs on Node.js" }).first();
+    const html = await card.innerHTML();
+    assert.ok(html.indexOf("blockquote") < html.indexOf("TypeScript REST APIs on Node.js in production."), "quote before rationale");
+    const gaps = page.getByRole("region", { name: /^Gaps/ });
+    assert.deepEqual(
+      (await gaps.locator("li").allInnerTexts()).map((text) => text.split("\n")[0]),
+      ["Run services on Kubernetes", "Build event-driven systems with Kafka"],
+    );
+    const details = page.getByRole("button", { name: /^Report details/ });
+    assert.equal(await details.getAttribute("aria-expanded"), "false");
+    const order = await page.evaluate(() => {
+      const gapsBox = document.getElementById("fit-gaps-title")?.getBoundingClientRect().top ?? 0;
+      const detailsBox = [...document.querySelectorAll("button")].find((b) => b.textContent?.startsWith("Report details"))?.getBoundingClientRect().top ?? 0;
+      const lastCard = [...document.querySelectorAll('section[aria-labelledby^="fit-group-"] li')].at(-1)?.getBoundingClientRect().top ?? 0;
+      return lastCard < gapsBox && gapsBox < detailsBox;
+    });
+    assert.ok(order, "cards, then gaps, then report details");
+    assert.equal(counter.fit, 1);
+  });
+
+  await scenario("recent-checks-restore-without-a-request", async ({ page, counter }) => {
+    await evaluate(page);
+    assert.equal(counter.fit, 1);
+    await page.reload();
+    await page.getByRole("heading", { name: "Fit report" }).waitFor();
+    assert.equal(await page.getByRole("textbox", { name: "Job description" }).inputValue(), JD);
+    const recent = page.getByRole("region", { name: "Recent checks" });
+    assert.equal(await recent.getByRole("button", { name: /^Senior Backend Engineer/ }).getAttribute("aria-current"), "true");
+    assert.equal(counter.fit, 1, "a reload restores the stored report without calling the server");
+    await recent.getByRole("button", { name: "Remove check: Senior Backend Engineer (synthetic)" }).click();
+    await recent.waitFor({ state: "detached" });
+    await page.reload();
+    await page.getByRole("textbox", { name: "Job description" }).waitFor();
+    assert.equal(await page.getByRole("heading", { name: "Fit report" }).count(), 0);
+    await evaluate(page);
+    await page.getByRole("region", { name: "Recent checks" }).getByRole("button", { name: "Clear all" }).click();
+    await page.getByRole("region", { name: "Recent checks" }).waitFor({ state: "detached" });
+    assert.equal(await page.evaluate(() => localStorage.getItem("jdfit.recentChecks.v1")), "[]");
+  });
+
+  await scenario("stale-report-dims-and-recovers", async ({ page }) => {
+    await evaluate(page);
+    const jd = page.getByRole("textbox", { name: "Job description" });
+    await jd.fill(`${JD}\nPreferred: Rust.`);
+    await page.getByText("The job description changed since this report.", { exact: false }).waitFor();
+    assert.equal(await page.locator('[data-stale="true"]').count(), 1);
+    await jd.fill(`  ${JD}  `);
+    await page.getByText("The job description changed since this report.", { exact: false }).waitFor({ state: "detached" });
+    assert.equal(await page.locator('[data-stale="true"]').count(), 0);
+  });
+
+  await scenario("citation-round-trip", async ({ page, counter }) => {
+    await evaluate(page);
+    const open = page.locator("main li", { hasText: "Build TypeScript REST APIs on Node.js" }).first().getByRole("link", { name: "Open in source" });
+    const href = await open.getAttribute("href");
+    assert.match(href, /\?cite=b1:0:\d+&rev=fit-rev-1&check=[^&]+&req=R1$/);
+    assert.doesNotMatch(href, /TypeScript|Senior/, "no JD or requirement text in the URL");
+    await open.click();
+    await page.waitForURL((url) => url.pathname === `/experience/${SOURCE_ID}`);
+    const bar = page.getByRole("region", { name: "Cited for" });
+    await bar.getByText("Build TypeScript REST APIs on Node.js").waitFor();
+    await bar.getByRole("link", { name: "Back to report" }).click();
+    await page.waitForURL((url) => url.pathname === "/" && url.searchParams.has("check"));
+    await page.getByRole("heading", { name: "Fit report" }).waitFor();
+    assert.equal(counter.fit, 1, "back to report sends no new request");
+  });
+
+  await scenario(
+    "plain-failure-message",
+    async ({ page }) => {
+      await page.getByRole("textbox", { name: "Job description" }).fill(JD);
+      await page.getByRole("button", { name: "Evaluate fit" }).click();
+      await page.getByText("The fit check could not finish. Try again in a moment.").waitFor();
+      assert.equal(await page.getByText(/HTTP \d+/).count(), 0);
+    },
+    { fitResponse: { status: 502 } },
+  );
+
+  console.log(JSON.stringify(reports, null, 2));
+} finally {
+  await browser.close();
+}

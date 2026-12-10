@@ -76,7 +76,7 @@ Every experience file SHALL be presented on a six-stage stepper (Upload, Extract
 
 #### Scenario: A stage failed
 - **WHEN** a source's status is `failed` with a failure stage
-- **THEN** the failed stage is marked failed, later stages show as not started, and the helper explains the failure in plain language using the failure message the API returned
+- **THEN** the failed stage is marked failed, later stages show as not started, the failure is stated once using the failure message the API returned, and any error code is available only behind a details disclosure that can copy it
 
 #### Scenario: Indexed with a newer draft in review
 - **WHEN** a source has an active indexed revision and a newer draft
@@ -84,11 +84,23 @@ Every experience file SHALL be presented on a six-stage stepper (Upload, Extract
 
 #### Scenario: Indexed file
 - **WHEN** a source's status is `indexed`
-- **THEN** the label names the searchable version once, the file page helper states the experience and evidence counts and the indexed time once, the list row has no helper, and no text on the row or page repeats the version number or explains what indexing is
+- **THEN** the label names the searchable version once, the file page helper states the experience and evidence counts and the searchable version's approval date once, the list row has no helper, and no text on the row or page repeats the version number or explains what indexing is
+
+#### Scenario: Indexed date does not drift
+- **WHEN** an indexed source is updated later in a way that does not change its searchable revision
+- **THEN** the date shown for the searchable version is unchanged
 
 #### Scenario: Revisions are referred to
 - **WHEN** the UI needs to distinguish revisions, such as the searchable, latest approved and draft revisions
-- **THEN** it names approved revisions as "version N" using the API's approved version numbers, names an open draft as "Draft for version N+1" where N is the latest approved number (or "Draft for version 1" when none exists), and never shows a revision UUID
+- **THEN** it names approved revisions as "version N" using the API's approved version numbers, names an open draft as "Draft for version N+1" where N is the latest approved number, and never shows a revision UUID
+
+#### Scenario: First draft of a file
+- **WHEN** a source has an open draft and no approved revision
+- **THEN** the draft is labelled "Ready for review" with no version number
+
+#### Scenario: Upcoming stages are visible
+- **WHEN** the stepper shows stages that have not started
+- **THEN** each upcoming stage marker has at least 3:1 contrast against its background in both themes
 
 ### Requirement: One primary action per stage
 Each file row and file-page header SHALL show at most one primary action, chosen from the source's API-provided `next_action`, `actions` and failure `recoverable_action`. States with nothing for the user to do (indexed, extracting, parsing and unavailable) SHALL show none. All other available actions SHALL be placed in an overflow menu. The UI SHALL NOT offer an action the API does not allow.
@@ -96,6 +108,10 @@ Each file row and file-page header SHALL show at most one primary action, chosen
 #### Scenario: Draft is ready
 - **WHEN** a source is in `draft`
 - **THEN** the primary action opens or continues review and re-parsing is offered only in the overflow menu
+
+#### Scenario: Review is opened from the list
+- **WHEN** the user activates a draft row's primary action
+- **THEN** the file page opens with the review workspace already shown, with no second "Start review" step
 
 #### Scenario: Approved revision awaits indexing
 - **WHEN** a source is `approved`
@@ -107,7 +123,11 @@ Each file row and file-page header SHALL show at most one primary action, chosen
 
 #### Scenario: Indexed file
 - **WHEN** a source is `indexed` with no open draft
-- **THEN** no primary action is shown; the file page offers "Edit · starts draft for version N+1" as a secondary button and the overflow menu, and nothing on the row or page links to Fit Check
+- **THEN** no primary action is shown, the file page offers "Edit" as a secondary button whose description says it starts a draft for version N+1, and the overflow menu, and the row links nowhere but its file page
+
+#### Scenario: Indexing just finished on this page
+- **WHEN** an index sequence started on this page reaches `indexed`
+- **THEN** the file page shows a dismissible "Searchable now" panel offering "Try a job description", which opens Fit Check, and the panel does not return after it is dismissed or the page is reloaded
 
 #### Scenario: Work is running
 - **WHEN** a source is `extracting` or `parsing`
@@ -118,23 +138,31 @@ Each file row and file-page header SHALL show at most one primary action, chosen
 - **THEN** it lists only actions that apply to the current state, such as downloading the original, inspecting the accepted JSON, re-parsing into a new draft, editing from the approved revision, or deleting
 
 ### Requirement: Inline experience upload
-The Experience page SHALL accept DOCX and PDF files through an inline drop zone with a browse control. It SHALL NOT use a modal that closes on its own. A successful upload SHALL open the new file's page; a failed upload SHALL show the API's error in place and keep the user's context.
+The Experience page SHALL accept DOCX and PDF files through an inline drop zone with a browse control, one or several at a time. It SHALL NOT use a modal that closes on its own. A successful single-file upload SHALL open the new file's page; a failed upload SHALL show the API's error in place and keep the user's context.
 
 #### Scenario: Upload succeeds
-- **WHEN** the user drops or selects a supported file and the upload returns a source
+- **WHEN** the user drops or selects one supported file and the upload returns a source
 - **THEN** the application navigates to that source's file page, where processing begins
+
+#### Scenario: Several files are uploaded
+- **WHEN** the user drops or selects more than one supported file
+- **THEN** the files are uploaded one after another with each file's progress and outcome shown in the drop zone, the user stays on the list, and each uploaded file appears as a row offering "Start processing"
 
 #### Scenario: Byte-identical file is uploaded again
 - **WHEN** the upload resolves to an existing source
-- **THEN** the application navigates to the existing source's file page and shows its current state rather than restarting it
+- **THEN** the application navigates to the existing source's file page and shows its current state rather than restarting it, or, in a multi-file upload, marks that file as already uploaded
 
 #### Scenario: Upload is rejected
 - **WHEN** the upload returns an error such as an unsupported format or exceeding the size limit
-- **THEN** the drop zone shows that error message and remains available for another attempt
+- **THEN** the drop zone shows that error message for that file and remains available for another attempt
 
 #### Scenario: File exceeds the upload limit before sending
 - **WHEN** the user drops or selects a file larger than the server's upload limit
-- **THEN** the drop zone shows a message naming the limit and asking for a smaller or split document, sends no upload request, and remains available for another attempt
+- **THEN** the drop zone shows a message naming the limit and asking for a smaller or split document, sends no upload request for that file, and remains available for another attempt
+
+#### Scenario: Touch device
+- **WHEN** the Experience page is used with a coarse pointer
+- **THEN** the drop zone is a compact "Choose DOCX or PDF files" control without drag-and-drop wording, and its icon sits inline with its heading rather than stacked above it
 
 ### Requirement: Client-chained extract and parse
 Immediately after a successful upload, the file page SHALL request extraction and, only if extraction succeeds, request parsing, using the existing separate API calls. Each stage SHALL report its own progress and failure. Revisiting a file left in `uploaded` SHALL offer an explicit "Start processing" action, and a file left in `extracted` an explicit "Continue processing" action, rather than starting work automatically.
@@ -189,9 +217,13 @@ In the Review stage, the file page SHALL show the retained source blocks as the 
 - **WHEN** the user activates an evidence item's "Source" link in the rail
 - **THEN** the document pane scrolls to and emphasises that item's referenced span
 
+#### Scenario: Highlight is followed
+- **WHEN** the user clicks a highlighted span in the document pane, or focuses it and presses Enter
+- **THEN** the rail expands and scrolls to the evidence item that references it and emphasises that item
+
 #### Scenario: Narrow viewport
 - **WHEN** the viewport is too narrow for side-by-side panes
-- **THEN** the document pane is shown first and the experience rail follows it, with no horizontal page scroll
+- **THEN** the page shows "Document", "Experiences" and "Checklist" tabs with the document selected first, a sticky bottom bar shows the approval state and the approve control, activating a gate or rail link switches to the tab that holds its target, and nothing scrolls horizontally
 
 #### Scenario: Approved revision is shown
 - **WHEN** the user opens an approved or indexed file page
@@ -229,15 +261,27 @@ Users SHALL attach source spans by selecting text inside one source block and ch
 - **THEN** the hint disappears, nothing in the draft changes, and the hint returns only when a later action raises it again
 
 ### Requirement: Rail-based draft corrections
-The experience rail SHALL let users edit the supported structured fields (title, organization, role, period, technologies, evidence summary, kind, attribution and activity status), remove evidence items, and save the draft. Each editable field SHALL show a visible edit affordance without hover or focus. Saving SHALL use the existing draft version check and show the server's field errors next to the affected items.
+The experience rail SHALL let users edit the supported structured fields (title, organization, role, period, technologies, evidence summary, kind, attribution and activity status), change an experience's type, remove evidence items and experiences, and save the draft. Each editable field SHALL show a visible edit affordance without hover or focus. Choice values SHALL be shown as plain-language labels. Saving SHALL use the existing draft version check and show the server's field errors next to the affected items.
 
 #### Scenario: Attribution is corrected
-- **WHEN** the user changes an evidence item's attribution from individual to team and saves
-- **THEN** the draft is saved through the existing draft endpoint with the expected draft version and the rail reflects the saved state
+- **WHEN** the user changes an evidence item's attribution from "Solo" to "Team" and saves
+- **THEN** the draft is saved through the existing draft endpoint with the expected draft version, carrying the API's `individual` and `team` values, and the rail reflects the saved state
+
+#### Scenario: Choice values are shown
+- **WHEN** the rail shows a kind, attribution or activity status
+- **THEN** it shows a plain-language label such as "Contribution", "Solo", "Team", "Finished", "Ongoing" or "Not stated" rather than the API value, and each kind choice carries a one-line hint
 
 #### Scenario: Evidence item has no span
 - **WHEN** an evidence item has no source span
 - **THEN** the rail marks it as needing attention with "Select from source" and "Remove" actions
+
+#### Scenario: Experience is removed
+- **WHEN** the user chooses "Remove experience" from an experience card's menu
+- **THEN** the experience and its evidence items leave the rail, the blocks only they referenced become unassigned, the draft shows unsaved changes, and the removal can be undone as described in "Undo for local draft removals"
+
+#### Scenario: Experience type is changed
+- **WHEN** the user chooses "Change type" on an experience and picks project, general experience or education
+- **THEN** the experience carries the new type and label, the draft shows unsaved changes, and saving applies the existing validation for that type
 
 #### Scenario: Save is rejected
 - **WHEN** the draft save returns field errors
@@ -245,11 +289,19 @@ The experience rail SHALL let users edit the supported structured fields (title,
 
 #### Scenario: Unsaved changes exist
 - **WHEN** the draft has local edits that are not saved
-- **THEN** the page header says there are unsaved changes, the approve control saves them before approving, and leaving the page is guarded as described in "Leave guard for unsaved edits"
+- **THEN** the page header says there are unsaved changes next to a secondary "Save draft" control, the approve control saves them before approving, and leaving the page is guarded as described in "Leave guard for unsaved edits"
+
+#### Scenario: One primary control in review
+- **WHEN** the review workspace is shown
+- **THEN** the approve control is the only primary-styled control on the page
 
 #### Scenario: Editable field at rest
 - **WHEN** the rail shows an editable text field and the pointer is not over it and it does not have focus
 - **THEN** the field shows an edit marker that distinguishes it from read-only text
+
+#### Scenario: Summary repeats its source
+- **WHEN** an evidence item's summary is the same text as its single span, ignoring case, whitespace and punctuation
+- **THEN** the rail shows the span excerpt once with its "Source: bN" link and keeps the summary editable from the item's edit control
 
 #### Scenario: Skills are edited
 - **WHEN** the user removes a skill term from an evidence item's editable skills list and saves
@@ -260,7 +312,7 @@ The experience rail SHALL let users edit the supported structured fields (title,
 - **THEN** the kind choice includes goal, scope and reflection, and the experience is labelled as education
 
 ### Requirement: Merged approval gate
-The file page SHALL present one "Before you can approve" checklist that combines the existing review acknowledgements, unassigned blocks, evidence items without a source span, the no-usable-evidence condition, and validation errors from the last save or approval attempt. Approve SHALL stay disabled, labelled "Approve · N items left", until the checklist is clear.
+The file page SHALL present one "Before you can approve" checklist that combines the existing review acknowledgements, unassigned blocks, evidence items without a source span, the no-usable-evidence condition, and validation errors from the last save or approval attempt. Approve SHALL stay disabled, labelled "Approve · N items left", until the checklist is clear. The gate SHALL stay visible while the rail scrolls and SHALL NOT describe the review itself as done.
 
 #### Scenario: Items remain
 - **WHEN** one acknowledgement is unchecked and two evidence items lack a span
@@ -270,9 +322,25 @@ The file page SHALL present one "Before you can approve" checklist that combines
 - **WHEN** two blocks are unassigned
 - **THEN** the gate lists one open item per unassigned block, each linking to that block in the document pane, with no checkbox that dismisses them all at once
 
+#### Scenario: Extraction warnings exist
+- **WHEN** the extraction returned warnings
+- **THEN** the acknowledgement item shows the warnings' text in an expandable list, each warning that names a block links to it, and its checkbox stays disabled until the list has been opened
+
 #### Scenario: Gate is clear
 - **WHEN** all acknowledgements are checked, no block is unassigned, every evidence item has a span, the draft has no unsaved edits and there are no validation errors
-- **THEN** the button reads "Approve" and, when clicked, sends the existing approval request with the current revision and draft version
+- **THEN** the gate reads "No blockers" with a line asking the user to check each experience against its source, the button reads "Approve" and, when clicked, sends the existing approval request with the current revision and draft version
+
+#### Scenario: Experiences are marked checked
+- **WHEN** the user marks two of eight experience cards as checked
+- **THEN** the gate shows "2 of 8 checked" beside the approve control, approval is neither blocked nor enabled by the marks, and no request is sent for them
+
+#### Scenario: Help for review
+- **WHEN** the gate is shown
+- **THEN** its heading offers a "How to review" link to the Help page's review section
+
+#### Scenario: Rail is scrolled
+- **WHEN** the user scrolls the experience rail on a wide screen
+- **THEN** the gate and approve control remain visible
 
 #### Scenario: Gate is clear with unsaved edits
 - **WHEN** the checklist is clear and the draft has unsaved edits
@@ -295,18 +363,22 @@ The file page SHALL present one "Before you can approve" checklist that combines
 - **THEN** the page shows the approved state with "Index now" as the primary action and does not start indexing
 
 ### Requirement: Explicit indexing sequence
-Indexing SHALL start only from an explicit user click. One click SHALL index every batch: the page repeats the existing index request for the same revision, with no fixed step limit, until it reports `indexed`, a failure, a conflict, or no progress, while showing chunk counts. A page opened in `indexing` without an active sequence SHALL offer "Continue indexing" and send nothing until clicked.
+Indexing SHALL start only from an explicit user click. One click SHALL index every batch: the page repeats the existing index request for the same revision, with no fixed step limit, until it reports `indexed`, a failure, a conflict, or no progress, while showing how many passages are ready. A page opened in `indexing` without an active sequence SHALL offer "Continue indexing" and send nothing until clicked.
 
 #### Scenario: Indexing completes
 - **WHEN** the user clicks "Index now" once and successive index responses report remaining chunks, then `indexed`
-- **THEN** the page sends each follow-up request without further clicks, shows chunk progress, and finally shows the indexed state with no primary action, while the outcome notice carries the link to Fit Check
+- **THEN** the page sends each follow-up request without further clicks, shows progress as "N of M passages ready", and finally shows the indexed state with no primary action and the "Searchable now" panel, while the outcome notice also carries the link to Fit Check
 
 #### Scenario: Indexing stops making progress
 - **WHEN** two consecutive index responses report the same number of remaining chunks
 - **THEN** the sequence stops and the page offers "Continue indexing"
 
+#### Scenario: User tries to leave during indexing
+- **WHEN** a sequence is running and the user activates an in-app link or a notice link
+- **THEN** an in-page confirmation says indexing will pause, offering "Stay" (focused) and "Leave", and browser-level exits use the browser's own leave prompt
+
 #### Scenario: User leaves during indexing
-- **WHEN** the user navigates away while a sequence is running
+- **WHEN** the user confirms leaving while a sequence is running
 - **THEN** no further index requests are sent after the one in flight, and returning to the page offers "Continue indexing"
 
 #### Scenario: Approval just succeeded
@@ -359,7 +431,7 @@ The Fit Check page SHALL show a short heading, a job-description input and an "E
 
 #### Scenario: Files are indexed
 - **WHEN** the source list loads with indexed files
-- **THEN** the page shows the heading, the input and the character count with the keyboard shortcut, and the indexed count is not repeated below the input
+- **THEN** the page shows the heading, the input and the character count, with the keyboard shortcut only for fine pointers, and the indexed count is not repeated below the input
 
 #### Scenario: Index count is unavailable
 - **WHEN** the source list cannot be loaded
@@ -373,47 +445,71 @@ The Fit Check page SHALL show a short heading, a job-description input and an "E
 - **WHEN** the user types or edits the JD without submitting
 - **THEN** no JD-fit request is sent
 
+#### Scenario: JD is edited after evaluation
+- **WHEN** a report is shown and the input text no longer matches the text it was evaluated from
+- **THEN** the report is dimmed with a notice that it is for the previous text and an "Evaluate again" action, and it returns to normal if the text is changed back
+
 ### Requirement: Fit report presentation
-A successful report SHALL show four pressable count tiles (Strong, Partial, Weak, Missing), requirement cards grouped in that order showing fit label, importance, requirement text, rationale and citations, a gaps note in the Weak and Missing views, and collapsed diagnostics. While a report is loading the page SHALL show a report skeleton. Fit SHALL be shown only as categorical labels, with no numeric score or percentage.
+A successful report SHALL lead with a verdict sentence and a segmented requirement bar, then requirement cards grouped Strong, Partial, Weak, "Not in your files yet", each showing importance, requirement text, quoted citations, then rationale. It SHALL end with the gaps, then a collapsed "Report details" disclosure. Fit SHALL be categorical only, with no score or percentage. A loading report SHALL show a skeleton.
 
 #### Scenario: Report is shown
 - **WHEN** a report with strong, partial, weak and missing assessments is returned
-- **THEN** the tiles show each count, cards appear under their fit group, and every positive or partial card shows its quoted citations captioned "file name · experience title · evidence kinds" from the citation's fields
+- **THEN** the verdict sentence states how many required and preferred requirements are covered and names the first required gap, the bar shows one segment per fit group split into Required and Preferred, cards appear under their group, and every positive or partial card shows its quoted citations, captioned "file name · experience title · evidence kinds" from the citation's fields, above its rationale
+
+#### Scenario: Missing is presented
+- **WHEN** a requirement's fit is `missing`
+- **THEN** it is labelled "Not in your files yet" in a neutral style, and red is not used for it
+
+#### Scenario: Grouped or filtered view
+- **WHEN** cards are shown under a group heading or filter
+- **THEN** each card omits its own fit badge and keeps its importance label
 
 #### Scenario: Citation has no experience title
 - **WHEN** a citation's `experience_title` is null
-- **THEN** the caption uses "General experience" for general experience or omits the title segment for a project, and omits the kinds segment when `evidence_kinds` is empty
+- **THEN** the caption uses "General experience" for general experience or omits the title segment for a project, and omits the kinds segment when `evidence_kinds` is empty; kind names are title-cased
 
 #### Scenario: Claim was downgraded
 - **WHEN** an assessment is marked as downgraded
 - **THEN** its card notes that a claim without valid evidence was removed
 
 #### Scenario: Gaps exist
-- **WHEN** the report lists gaps and the Weak or Missing filter is active
-- **THEN** a one-line note explains that a gap means the indexed files do not say it, and the gap requirements are not listed a second time below the cards
+- **WHEN** the report lists gaps
+- **THEN** the report ends with a gaps section listing required gaps first, each with the next step of editing the source document, uploading it, and deleting the older file, and the gap requirements are not listed a second time elsewhere
+
+#### Scenario: Report details
+- **WHEN** the user opens "Report details" after the gaps
+- **THEN** it shows evidence retrieved and used counts, and the model, prompt, retrieval and validation versions the response returned
 
 #### Scenario: Report is loading
 - **WHEN** the JD-fit request is in flight
-- **THEN** the page shows tile and card placeholders in the report's layout and the Evaluate control is busy
+- **THEN** the page shows verdict, bar and card placeholders in the report's layout and the Evaluate control is busy
 
 #### Scenario: Evaluation fails
 - **WHEN** the JD-fit request returns an error
-- **THEN** the page shows the error message and offers "Try again" only when the error is retryable
+- **THEN** the page shows the error message in plain language without an HTTP status code, keeps the JD text, and offers "Try again" only when the error is retryable
 
 #### Scenario: No approved evidence
 - **WHEN** the report status is `no_evidence`
 - **THEN** the page shows "No approved evidence available" with a link to the Experience page
 
 ### Requirement: Open citation in source
-Each citation SHALL offer "Open in source", which opens the cited source's file page and highlights the cited span when the shown extraction contains that block and the offsets reproduce the quoted text. Otherwise it SHALL show the quote and say that the span belongs to a version whose text is not displayed.
+Each citation SHALL offer "Open in source", which opens the cited source's file page, highlights the cited span in a citation style distinct from ordinary evidence highlights when the shown extraction contains that block and the offsets reproduce the quoted text, and shows which requirement it was cited for with a way back to the report. Otherwise it SHALL show the quote and say that the span belongs to a version whose text is not displayed.
 
 #### Scenario: Span resolves
 - **WHEN** the user opens a citation whose block and offsets match the displayed source text
-- **THEN** the file page scrolls to that block and highlights exactly the cited characters
+- **THEN** the file page scrolls to that block, highlights exactly the cited characters in the citation style, and dims other evidence highlights while the citation is shown
 
 #### Scenario: Span does not resolve
 - **WHEN** the cited block is absent or its text at the cited offsets differs from the quote
 - **THEN** the file page shows the citation quote with a notice instead of highlighting unrelated text
+
+#### Scenario: Cited-for bar
+- **WHEN** the file page is opened from a citation
+- **THEN** a bar stays visible naming the requirement the passage was cited for, with "Back to report"
+
+#### Scenario: Back to report
+- **WHEN** the user activates "Back to report"
+- **THEN** Fit Check opens showing the report the citation came from, without sending a new JD-fit request
 
 ### Requirement: Porcelain and Cobalt visual system
 All screens SHALL use the Porcelain & Cobalt tokens, with Nunito Sans headings and Source Sans 3 body text, in both light and dark themes. The theme SHALL follow the appearance setting: the light or dark token set when "Light" or "Dark" is chosen, and the operating-system colour preference on "Auto", the default. Each semantic colour SHALL keep a single meaning across screens.
@@ -435,7 +531,7 @@ All screens SHALL use the Porcelain & Cobalt tokens, with Nunito Sans headings a
 - **THEN** they use cobalt, cobalt wash, sand, amber, green and red respectively, and red is not used for anything else
 
 ### Requirement: Accessible workspace interactions
-Stage changes, gate counts, report results, transient outcome notices and report filter changes SHALL be announced to assistive technology through polite live regions, with each outcome announced once. Busy controls SHALL expose `aria-busy`. Overflow menus, the account menu, the span popover, the approval gate, the report filter tiles and notice actions SHALL be operable by keyboard, and text selected with the keyboard SHALL be attachable the same way as a pointer selection.
+Stage changes, gate counts, report results, transient outcome notices and report filter changes SHALL be announced to assistive technology through polite live regions, with each outcome announced once. Busy controls SHALL expose `aria-busy`. Overflow menus, the account menu, the span popover, the approval gate, the report filter segments and notice actions SHALL be operable by keyboard, and text selected with the keyboard SHALL be attachable the same way as a pointer selection.
 
 #### Scenario: Keyboard span attachment
 - **WHEN** a keyboard user selects text within a block and opens the attach control
@@ -450,19 +546,27 @@ Stage changes, gate counts, report results, transient outcome notices and report
 - **THEN** its text is announced once, its action is reachable by keyboard, and Escape dismisses it
 
 #### Scenario: Report filter changes
-- **WHEN** the user presses a count tile
+- **WHEN** the user presses a segment of the requirement bar
 - **THEN** the number and fit of the shown requirements is announced
 
 #### Scenario: Keyboard account menu
 - **WHEN** a keyboard user focuses the avatar and presses Enter, Space or ArrowDown
 - **THEN** the menu opens with focus on its first item, the arrow keys move between items, Enter activates "Settings", and Escape closes the menu and returns focus to the avatar
 
+#### Scenario: Muted text contrast
+- **WHEN** muted text is shown on the page ground or on a card in either theme
+- **THEN** it has at least 4.5:1 contrast
+
+#### Scenario: Touch targets
+- **WHEN** the workspace is used with a coarse pointer
+- **THEN** every interactive control, including span remove, hint dismiss, inline choices and "+ span", has a hit area of at least 44 by 44 px
+
 ### Requirement: Single-source stage explanation
-The explanation of how the six stages work SHALL appear in exactly two places: the Experience section of the Help page and the Fit Check empty state. The Experience page SHALL NOT contain the explanation. It SHALL instead offer one short "How it works" link to the Help page's Experience section. Stage labels, helper sentences, list rows, the drop zone and page subtitles SHALL NOT restate how the pipeline works.
+The explanation of how the six stages work SHALL appear in exactly two places: the Experience section of the Help page and the Fit Check empty state. The Experience page SHALL NOT contain the explanation. It SHALL instead offer one short "How it works" link to the Help page's Experience section, placed beside the page heading. Stage labels, helper sentences, list rows, the drop zone and page subtitles SHALL NOT restate how the pipeline works.
 
 #### Scenario: Experience page with files
 - **WHEN** the user opens `/experience` and at least one file exists
-- **THEN** no stage explanation appears on the page, a "How it works" link points to `/help#experience`, and no row, subtitle or drop-zone text explains the stages
+- **THEN** no stage explanation appears on the page, a "How it works" link beside the heading points to `/help#experience`, and no row, subtitle or drop-zone text explains the stages
 
 #### Scenario: Explanation is wanted
 - **WHEN** the user activates the "How it works" link on the Experience page
@@ -473,15 +577,19 @@ The explanation of how the six stages work SHALL appear in exactly two places: t
 - **THEN** it explains the six stages, and this is the only explanatory text on that page
 
 ### Requirement: No explanatory sentences on rows
-List rows SHALL NOT carry sentences that explain the product or restate the row's label. A row's helper SHALL be omitted unless the file needs the user, in which case it states the next step, or the one fact the user needs, in one sentence. File-specific facts such as dates SHALL be carried on the meta line.
+List rows SHALL NOT carry sentences that explain the product or restate the row's label. A next-step sentence shared by several rows SHALL be stated once for their group rather than on each row. A row's own helper SHALL be omitted unless the file needs a step or fact specific to it. File-specific facts such as dates SHALL be carried on the meta line.
 
 #### Scenario: Several indexed files
 - **WHEN** the list shows more than one indexed file
 - **THEN** each row shows its stage label and a meta line with its own type, size and indexed date, and no helper sentence
 
+#### Scenario: Several drafts need review
+- **WHEN** the list shows more than one draft awaiting review
+- **THEN** the "Needs you" group states the review next step once and the draft rows carry no helper sentence
+
 #### Scenario: A file needs action
-- **WHEN** a row is in a state with a next step, such as a draft awaiting review
-- **THEN** its helper states that next step in one sentence
+- **WHEN** a row is in a state whose next step differs from the rest of its group, such as a failure with a retry
+- **THEN** its helper states that step in one sentence
 
 #### Scenario: Work is running
 - **WHEN** a row's file is extracting or parsing
@@ -534,11 +642,15 @@ A control whose request is in flight SHALL show a busy indicator, keep its own c
 - **THEN** the approve control keeps the disabled style and lock icon and does not look busy
 
 ### Requirement: Undo for local draft removals
-Removing an evidence item or a source span in the review rail SHALL be undoable from the outcome notice until that notice dismisses. Undo SHALL restore the item or span at its original position and mark the draft as having unsaved changes. No request SHALL be sent by the removal or the undo.
+Removing an experience, an evidence item or a source span in the review rail SHALL be undoable from the outcome notice until that notice dismisses. Undo SHALL restore what was removed at its original position and mark the draft as having unsaved changes. No request SHALL be sent by the removal or the undo.
 
 #### Scenario: Evidence item is removed and restored
 - **WHEN** the user removes an evidence item and chooses Undo before the notice dismisses
 - **THEN** the item reappears in its previous position with its spans, and the header shows unsaved changes
+
+#### Scenario: Experience is removed and restored
+- **WHEN** the user removes an experience and chooses Undo before the notice dismisses
+- **THEN** the experience reappears in its previous position with all its fields and evidence items, and the header shows unsaved changes
 
 #### Scenario: Undo after a save
 - **WHEN** the user removes a span, saves the draft, and chooses Undo while the notice is still visible
@@ -553,23 +665,23 @@ Removing an evidence item or a source span in the review rail SHALL be undoable 
 - **THEN** that undo is discarded
 
 ### Requirement: Fit report filtering
-The four count tiles SHALL be pressable filters. Pressing a tile SHALL show only that group's requirement cards; pressing it again SHALL show all groups. In the unfiltered view each group heading SHALL stay visible under the top bar while its group scrolls. Filter changes SHALL be announced.
+The segments of the requirement bar SHALL be pressable filters. Pressing a segment SHALL show only that group's requirement cards; pressing it again SHALL show all groups. In the unfiltered view each group heading SHALL stay visible under the top bar while its group scrolls. Filter changes SHALL be announced.
 
 #### Scenario: Weak is selected
-- **WHEN** the user presses the Weak tile
-- **THEN** only Weak cards are shown, the tile is marked pressed, and the live region reads how many Weak requirements are shown
+- **WHEN** the user presses the Weak segment
+- **THEN** only Weak cards are shown, the segment is marked pressed, and the live region reads how many Weak requirements are shown
 
 #### Scenario: Filter is cleared
-- **WHEN** the user presses the pressed tile again
-- **THEN** all groups are shown in Strong, Partial, Weak, Missing order
+- **WHEN** the user presses the pressed segment again
+- **THEN** all groups are shown in Strong, Partial, Weak, "Not in your files yet" order
 
 #### Scenario: Empty group is pressed
-- **WHEN** the user presses a tile whose count is zero
-- **THEN** the view says there are no requirements with that fit and offers to show all
+- **WHEN** a fit group has no requirements
+- **THEN** its segment is shown as an empty labelled entry with a count of zero that, when pressed, says there are no requirements with that fit and offers to show all
 
 #### Scenario: Keyboard use
-- **WHEN** a keyboard user focuses the tiles
-- **THEN** arrow keys move between tiles and Space or Enter toggles the focused one
+- **WHEN** a keyboard user focuses the bar
+- **THEN** arrow keys move between segments and Space or Enter toggles the focused one
 
 ### Requirement: Quiet list rows
 A list row SHALL show a primary button only when the file is waiting on the user: not yet processed or partly processed, a draft awaiting or in review, an approved revision awaiting indexing, interrupted indexing, a failure with a retry, or a pending cleanup. Every row SHALL open its file page when activated anywhere outside its buttons and overflow menu.
@@ -599,7 +711,11 @@ On an approved or indexed file page with no open draft, the page SHALL load the 
 
 #### Scenario: Indexed page is opened
 - **WHEN** the user opens an indexed file page
-- **THEN** the page shows the approved revision's source blocks with evidence highlights and its experiences in the rail, with field values as plain text and kind, attribution and activity status as static labels
+- **THEN** the page shows the approved revision's source blocks with evidence highlights and its experiences in the rail, with field values as plain text and kind, attribution and activity status as static plain-language labels
+
+#### Scenario: Unsearchable text is marked
+- **WHEN** the read-only view shows blocks that no evidence item or field references
+- **THEN** those blocks are muted and marked "not searchable", and the page header states how many there are
 
 #### Scenario: No editing controls
 - **WHEN** the read-only view is shown
@@ -618,7 +734,7 @@ On an approved or indexed file page with no open draft, the page SHALL load the 
 - **THEN** the cited span is resolved against the blocks shown in the read-only view and highlighted there, or the different-version notice is shown when it does not resolve
 
 #### Scenario: Edit is chosen
-- **WHEN** the user chooses "Edit · starts draft for version N+1" from the read-only view
+- **WHEN** the user chooses "Edit" from the read-only view
 - **THEN** the page creates the draft as before and switches to the editable review workspace for it
 
 ### Requirement: Leave guard for unsaved edits
@@ -685,18 +801,24 @@ The top bar SHALL end with a round avatar button for the signed-in account. When
 
 ### Requirement: Top bar at phone width
 At widths below 640 px the top bar SHALL fit the wordmark mark, all four destinations, the status pill and the avatar on one row without horizontal scrolling at 375 px. To fit:
-- the pill SHALL shrink to its status dot and the number, keeping the full wording for assistive technology;
+- the pill SHALL shrink to a file icon and the number, keeping the full wording for assistive technology;
 - the "How it works" destination SHALL show a compact visible form, keeping "How it works" as its accessible name.
+
+The pill SHALL reserve its space before the count loads so the bar does not shift.
 
 #### Scenario: Phone width with files indexed
 - **WHEN** the top bar is shown at 375 px with three files indexed
-- **THEN** Fit Check, Experience, the compact "How it works" destination, Help, a pill reading "3" with its dot, and the avatar are all visible on one row
+- **THEN** Fit Check, Experience, the compact "How it works" destination, Help, a pill showing a file icon and "3", and the avatar are all visible on one row
 - **AND** the page has no horizontal scroll
 - **AND** the pill's accessible text is "3 files indexed" and the compact destination's accessible name is "How it works"
 
 #### Scenario: Wide screen
 - **WHEN** the top bar is shown at 640 px or wider
 - **THEN** the product name, the pill's full wording and the full "How it works" label are visible
+
+#### Scenario: Count is loading
+- **WHEN** a page opens before the source list has loaded
+- **THEN** a neutral placeholder holds the pill's space, and the destinations and avatar do not move when the count appears
 
 ### Requirement: Resolve blocks from the document pane
 Each unassigned, structural or excluded block in a draft SHALL offer, without hover or focus, an "Add to …" action and, where it applies, an "Exclude" or "Undo exclusion" action. "Add to …" SHALL let the user choose the experience, kind, attribution and activity status before creating the evidence item. Every resolution SHALL be a local draft edit that is saved with the draft.
@@ -716,3 +838,63 @@ Each unassigned, structural or excluded block in a draft SHALL offer, without ho
 #### Scenario: Resolution is dismissed
 - **WHEN** the user cancels the "Add to …" chooser, presses Escape or clicks outside it
 - **THEN** the draft is unchanged and focus returns to the block's action
+
+### Requirement: Rail card collapse
+In the editable review workspace, experience cards SHALL start collapsed except the first one with an open gate item, or the first card when none has one. A collapsed card SHALL show a one-line summary of its title, evidence count and open items. The rail SHALL offer "Collapse all" and "Expand all".
+
+#### Scenario: Review opens
+- **WHEN** the review workspace opens on a draft with eight experiences and the third has an evidence item without a span
+- **THEN** only the third card is expanded and each other card shows a summary such as "Project · 4 evidence · 1 needs a span"
+
+#### Scenario: Gate link targets a collapsed card
+- **WHEN** the user activates a gate item whose target is inside a collapsed card
+- **THEN** that card expands and the target is scrolled into view and focused
+
+#### Scenario: Collapse all
+- **WHEN** the user activates "Collapse all"
+- **THEN** every card collapses to its summary line and the control changes to "Expand all"
+
+### Requirement: Grouped experience list
+The Experience page SHALL group files into "Needs you" (every file with a primary action), "In progress" (files whose work is running with nothing for the user to do) and "Indexed", in that order, and SHALL show one summary line above the groups counting each group's files. An empty group SHALL be omitted.
+
+#### Scenario: Mixed list
+- **WHEN** the list holds five drafts and two indexed files
+- **THEN** a summary line reads "5 need you · 2 indexed", the five drafts appear under "Needs you" and the two indexed files under "Indexed"
+
+#### Scenario: Running and failed files
+- **WHEN** one file is parsing and another failed with a retry
+- **THEN** the failed file appears under "Needs you" and the parsing file under "In progress"
+
+#### Scenario: Nothing indexed yet
+- **WHEN** no file is indexed
+- **THEN** the "Indexed" group is not shown
+
+### Requirement: Recent checks
+Fit Check SHALL keep the last ten successful reports in this browser only, each titled by its job description's first line and evaluation time, and SHALL list them as "Recent checks" under the input. Opening one SHALL restore its JD text and report without a new request. Recent checks SHALL be removable one at a time or all at once.
+
+#### Scenario: Report is kept
+- **WHEN** an evaluation succeeds
+- **THEN** the report and its JD text are stored in this browser and appear first under "Recent checks"
+
+#### Scenario: Page is reloaded
+- **WHEN** the user reloads Fit Check after a successful evaluation
+- **THEN** the most recent check is shown with its JD text and report, and no JD-fit request is sent
+
+#### Scenario: Older check is opened
+- **WHEN** the user opens an older entry under "Recent checks"
+- **THEN** its JD text and report are shown and no JD-fit request is sent
+
+#### Scenario: Checks are cleared
+- **WHEN** the user removes an entry or chooses "Clear all"
+- **THEN** that entry, or every entry, is removed from this browser
+
+#### Scenario: Storage is unavailable
+- **WHEN** browser storage cannot be read or written
+- **THEN** evaluation works as before, "Recent checks" is not shown, and no error is shown
+
+### Requirement: Consistent page shell
+Every top-level page (Fit Check, Experience, a file page, Settings and Help) SHALL align its page heading to the same content column width and left edge, so the heading does not move sideways between destinations. Wider content areas MAY extend beyond that column below the heading.
+
+#### Scenario: Switching destinations
+- **WHEN** the user moves between Fit Check, Experience, Settings and Help at 1440 px
+- **THEN** each page's heading starts at the same horizontal position

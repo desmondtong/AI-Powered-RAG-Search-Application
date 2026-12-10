@@ -211,3 +211,38 @@ export function buildApprovalGate(
     unassignedBlockIds: unassigned,
   };
 }
+
+/** Where the review stands: blockers first, then experiences not yet checked against their source (design D1). */
+export type ReviewState = "blocked" | "unchecked" | "ready";
+
+export interface ReviewProgress {
+  state: ReviewState;
+  /** Experiences not yet marked checked. */
+  unchecked: number;
+  /** Resolved blockers plus checked experiences, over all blockers plus all experiences, as 0–100. */
+  percent: number;
+  done: number;
+  total: number;
+  /** Whether pressing Approve must first ask "Approve without checking N experiences?". */
+  confirmBeforeApprove: boolean;
+}
+
+/**
+ * Combines the gate with the checked tally. The pill and bar turn green only in `ready`; with no blockers but unchecked
+ * experiences the gate stays neutral and Approve asks first. A stale gate (`approved` button never reached) is blocked.
+ */
+export function reviewProgress(gate: Pick<ApprovalGate, "items" | "remaining">, tally: { checked: number; total: number }): ReviewProgress {
+  const blockerTotal = gate.items.reduce((sum, item) => sum + item.count, 0);
+  const unchecked = Math.max(0, tally.total - tally.checked);
+  const total = blockerTotal + tally.total;
+  const done = blockerTotal - gate.remaining + Math.min(tally.checked, tally.total);
+  const state: ReviewState = gate.remaining > 0 ? "blocked" : unchecked > 0 ? "unchecked" : "ready";
+  return {
+    state,
+    unchecked,
+    percent: total === 0 ? 100 : Math.round((done / total) * 100),
+    done,
+    total,
+    confirmBeforeApprove: state === "unchecked",
+  };
+}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { blockLabels, buildApprovalGate, targetForPath, unassignedBlocks } from "./gate";
+import { blockLabels, buildApprovalGate, reviewProgress, targetForPath, unassignedBlocks } from "./gate";
 import type { CanonicalRevision, EvidenceItem, ExperienceEntry, SourceBlock, SourceDetail, SourceSpan } from "./types";
 
 const BLOCKS: SourceBlock[] = [
@@ -183,5 +183,39 @@ describe("approval gate", () => {
   it("maps server paths to cards", () => {
     assert.deepEqual(targetForPath("experiences.2.title.value"), { kind: "experience", experienceIndex: 2 });
     assert.deepEqual(targetForPath("other"), { kind: "none" });
+  });
+});
+
+describe("reviewProgress (F1)", () => {
+  const clear = { items: [], remaining: 0 };
+  const blocked = { items: [{ count: 2 }, { count: 1 }] as never, remaining: 2 };
+
+  it("stays neutral and asks before approving when nothing is checked", () => {
+    const progress = reviewProgress(clear, { checked: 0, total: 8 });
+    assert.equal(progress.state, "unchecked");
+    assert.equal(progress.unchecked, 8);
+    assert.equal(progress.percent, 0);
+    assert.equal(progress.confirmBeforeApprove, true);
+  });
+
+  it("advances the bar as experiences are checked", () => {
+    const progress = reviewProgress(clear, { checked: 2, total: 8 });
+    assert.equal(progress.state, "unchecked");
+    assert.equal(progress.percent, 25);
+  });
+
+  it("is ready only with no blockers and every experience checked", () => {
+    const progress = reviewProgress(clear, { checked: 8, total: 8 });
+    assert.equal(progress.state, "ready");
+    assert.equal(progress.percent, 100);
+    assert.equal(progress.confirmBeforeApprove, false);
+  });
+
+  it("is blocked while blockers remain, even with everything checked", () => {
+    const progress = reviewProgress(blocked, { checked: 4, total: 4 });
+    assert.equal(progress.state, "blocked");
+    assert.equal(progress.done, 1 + 4);
+    assert.equal(progress.total, 3 + 4);
+    assert.equal(progress.confirmBeforeApprove, false);
   });
 });

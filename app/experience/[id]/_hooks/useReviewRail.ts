@@ -68,6 +68,11 @@ export function useCheckedMarks(draft: CanonicalRevision | null) {
   };
   return {
     isChecked: (index: number) => marks.has(ids[index]),
+    /** The first experience not yet marked checked, or null when all are. */
+    firstUnchecked: () => {
+      const index = ids.findIndex((id) => !marks.has(id));
+      return index === -1 ? null : index;
+    },
     toggle,
     tally: checkedTally(marks, ids),
   };

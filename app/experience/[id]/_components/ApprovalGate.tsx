@@ -4,8 +4,44 @@ import Link from "next/link";
 import { useState } from "react";
 import { CheckIcon, LockIcon, WarningIcon } from "@/app/components/icons";
 import { GATE } from "@/app/lib/experience/workspace/copy";
-import type { ApprovalGate as Gate, GateItem, GateTarget, GateWarning } from "@/app/lib/experience/workspace/gate";
+import { reviewProgress, type ApprovalGate as Gate, type GateItem, type GateTarget, type GateWarning, type ReviewProgress } from "@/app/lib/experience/workspace/gate";
+import ConfirmInline from "../../_components/ConfirmInline";
 import { Button, Pill } from "../../_components/ui";
+
+/** Pill wording and tone per review state: green only when nothing blocks and every experience is checked (F1). */
+function statusPill(gate: Gate, progress: ReviewProgress) {
+  if (progress.state === "blocked") return { tone: "amber" as const, text: GATE.left(gate.remaining) };
+  if (progress.state === "unchecked") return { tone: "neutral" as const, text: GATE.toCheck(progress.unchecked) };
+  return { tone: "green" as const, text: GATE.ready };
+}
+
+const BAR_TONE = { blocked: "bg-amber", unchecked: "bg-ink-secondary", ready: "bg-green" } as const;
+
+/** "Approve without checking N experiences?", shared by the gate and the phone approve bar. */
+export function ApproveUncheckedConfirm({
+  count,
+  busy,
+  onConfirm,
+  onKeepReviewing,
+}: {
+  count: number;
+  busy: boolean;
+  onConfirm: () => void;
+  onKeepReviewing: () => void;
+}) {
+  return (
+    <ConfirmInline
+      tone="caution"
+      title={GATE.confirmUncheckedTitle(count)}
+      body={GATE.confirmUncheckedBody}
+      confirmLabel={GATE.approveAnyway}
+      cancelLabel={GATE.keepReviewing}
+      busy={busy}
+      onConfirm={onConfirm}
+      onCancel={onKeepReviewing}
+    />
+  );
+}
 
 /**
  * "Before you can approve": one checklist for the warnings acknowledgement, each unassigned block (fixed in the
@@ -23,11 +59,18 @@ export default function ApprovalGate({
   onJump,
   onReload,
   onApprove,
+  onConfirmApprove,
+  onKeepReviewing,
+  confirming,
   blockLabelFor,
   tally,
   className = "",
 }: {
   gate: Gate;
+  /** The unchecked-experiences confirmation is open. */
+  confirming: boolean;
+  onConfirmApprove: () => void;
+  onKeepReviewing: () => void;
   /** Cards the reviewer marked checked; never affects whether Approve is enabled. */
   tally: { checked: number; total: number };
   className?: string;
@@ -40,9 +83,8 @@ export default function ApprovalGate({
   onReload: () => void;
   onApprove: () => void;
 }) {
-  const total = gate.items.reduce((sum, item) => sum + item.count, 0);
-  const done = total - gate.remaining;
-  const percent = total === 0 ? 100 : Math.round((done / total) * 100);
+  const progress = reviewProgress(gate, tally);
+  const pill = statusPill(gate, progress);
   const locked = gate.button.state === "locked";
   const label = phase === "saving" ? GATE.saving : phase === "approving" ? GATE.approving : gate.button.label;
 
@@ -56,25 +98,25 @@ export default function ApprovalGate({
           <Link href="/help#review" className="text-body-sm font-semibold text-cobalt hover:underline">
             {GATE.howToReview}
           </Link>
-          <Pill tone={gate.remaining === 0 ? "green" : "amber"}>
-            <span aria-live="polite">{gate.remaining === 0 ? GATE.ready : GATE.left(gate.remaining)}</span>
+          <Pill tone={pill.tone}>
+            <span aria-live="polite">{pill.text}</span>
           </Pill>
         </span>
       </div>
       <div
         className="mt-3 h-1.5 overflow-hidden rounded-full bg-subtle"
         role="progressbar"
-        aria-label="Approval checklist progress"
+        aria-label={GATE.progressLabel}
         aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={done}
+        aria-valuemax={progress.total}
+        aria-valuenow={progress.done}
       >
-        <div className={`h-full rounded-full ${gate.remaining === 0 ? "bg-green" : "bg-amber"}`} style={{ width: `${percent}%` }} />
+        <div className={`h-full rounded-full ${BAR_TONE[progress.state]}`} style={{ width: `${progress.percent}%` }} />
       </div>
 
       {gate.items.length === 0 ? (
         <div className="mt-3">
-          <p className="flex items-center gap-2 text-body-md font-semibold text-green">
+          <p className={`flex items-center gap-2 text-body-md font-semibold ${progress.state === "ready" ? "text-green" : "text-ink"}`}>
             <CheckIcon size={16} /> {GATE.noBlockers}
           </p>
           <p className="text-body-sm text-ink-secondary">{GATE.noBlockersBody}</p>
@@ -96,7 +138,12 @@ export default function ApprovalGate({
         </ul>
       )}
 
-      <div className="mt-4 flex items-center gap-3 max-lg:hidden">
+      {confirming && (
+        <div className="mt-4 max-lg:hidden">
+          <ApproveUncheckedConfirm count={progress.unchecked} busy={phase !== null} onConfirm={onConfirmApprove} onKeepReviewing={onKeepReviewing} />
+        </div>
+      )}
+      <div className={`mt-4 flex items-center gap-3 max-lg:hidden ${confirming ? "hidden" : ""}`}>
         <Button
           variant="primary"
           className="flex-1"
@@ -238,21 +285,34 @@ export function ApproveBar({
   phase,
   tally,
   onApprove,
+  confirming,
+  onConfirmApprove,
+  onKeepReviewing,
 }: {
   gate: Gate;
   busy: boolean;
   phase: "saving" | "approving" | null;
   tally: { checked: number; total: number };
   onApprove: () => void;
+  confirming: boolean;
+  onConfirmApprove: () => void;
+  onKeepReviewing: () => void;
 }) {
+  const progress = reviewProgress(gate, tally);
+  const pill = statusPill(gate, progress);
   const locked = gate.button.state === "locked";
   const label = phase === "saving" ? GATE.saving : phase === "approving" ? GATE.approving : gate.button.label;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-raised px-4 py-3 shadow-raised lg:hidden">
-      <div className="mx-auto flex max-w-[1040px] items-center gap-3">
+    <div data-approve-bar className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-raised px-4 py-3 shadow-raised lg:hidden">
+      {confirming && (
+        <div className="mx-auto mb-3 max-w-[1040px]">
+          <ApproveUncheckedConfirm count={progress.unchecked} busy={phase !== null} onConfirm={onConfirmApprove} onKeepReviewing={onKeepReviewing} />
+        </div>
+      )}
+      <div className={`mx-auto flex max-w-[1040px] items-center gap-3 ${confirming ? "hidden" : ""}`}>
         <div className="min-w-0 flex-1 text-body-sm">
-          <p className={`font-semibold ${gate.remaining === 0 ? "text-green" : "text-amber-text"}`}>
-            {gate.remaining === 0 ? GATE.noBlockers : GATE.left(gate.remaining)}
+          <p className={`font-semibold ${pill.tone === "green" ? "text-green" : pill.tone === "amber" ? "text-amber-text" : "text-ink"}`}>
+            {progress.state === "blocked" ? GATE.left(gate.remaining) : `${GATE.noBlockers} · ${pill.text}`}
           </p>
           <p className="tabular-nums text-ink-secondary">{GATE.checkedTally(tally.checked, tally.total)}</p>
         </div>

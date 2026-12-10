@@ -20,7 +20,8 @@ export function addToButtonId(blockId: string) {
   return `add-to-${blockId.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 }
 
-const ACTION_CLASS = "rounded-control px-1.5 py-0.5 text-label-md font-semibold text-cobalt hover:bg-subtle hover:underline";
+// cobalt-on-wash keeps 4.5:1 on the dark sand wash of unassigned rows (5.6:1), where plain cobalt is 4.2:1.
+const ACTION_CLASS = "rounded-control px-1.5 py-0.5 text-label-md font-semibold text-cobalt-on-wash hover:bg-subtle hover:underline";
 
 export const CITATION_KEY = "citation";
 
@@ -135,7 +136,7 @@ const DocumentPane = forwardRef<
                 isUnassigned ? "bg-sand-wash" : disposition || isUnsearchable ? "bg-subtle" : ""
               }`}
             >
-              <div className="select-none pt-0.5 text-label-md tabular-nums text-ink-muted" aria-hidden>
+              <div className="select-none pt-0.5 text-label-md tabular-nums text-ink-secondary" aria-hidden>
                 {index + 1}
               </div>
               <div className="min-w-0">

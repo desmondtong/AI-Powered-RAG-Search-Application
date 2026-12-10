@@ -200,6 +200,13 @@ try {
     await page.getByRole("button", { name: "Exclude Paragraph 4" }).click();
     assert.equal(await blockState(page, 3), "excluded");
     await page.getByText("Unsaved changes").waitFor();
+    // Re-critique F1: on desktop the save state and Save draft stay in view after the review scrolls.
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(200);
+    const bar = await page.locator("[data-compact-header]").boundingBox();
+    assert.ok(bar && bar.y >= 0 && bar.y < 120, `compact bar stays at the top: ${JSON.stringify(bar)}`);
+    assert.ok(await page.locator("[data-compact-header]").getByText("Unsaved changes").isVisible(), "save state visible while scrolled");
+    await page.evaluate(() => window.scrollTo(0, 0));
     assert.equal(await approveButton(page).innerText(), "Approve · 1 item left");
     await page.getByRole("button", { name: "Undo exclusion for Paragraph 4" }).click();
     assert.equal(await blockState(page, 3), "unassigned");

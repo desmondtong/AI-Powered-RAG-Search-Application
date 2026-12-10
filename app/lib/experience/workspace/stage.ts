@@ -4,6 +4,7 @@ import {
   STAGE_COPY,
   STAGE_NAMES,
   formatTimestamp,
+  keptSearchableNote,
   type ActionId,
   type StageCopy,
   type StageName,
@@ -107,6 +108,7 @@ function commonOverflow(source: SourceSummary, detail: SourceDetail | null | und
   if (["draft", "indexed"].includes(source.status) && has(source, "parse")) {
     items.push(action("reparse"));
   }
+  if (["indexed", "approved", "draft", "failed"].includes(source.status)) items.push(action("upload-version"));
   items.push(action("download-original"));
   if (canInspectJson(source)) items.push(action("inspect-json"));
   items.push(action("delete"));
@@ -125,6 +127,8 @@ export function toStageView(source: SourceSummary, detail?: SourceDetail | null)
   const onPage = Boolean(detail);
   const labels = describeRevisions(source, detail);
   const counts = draftCounts(detail);
+  // A new file version restarts the pipeline while the indexed version stays searchable (design D2).
+  const kept = source.active_revision_id && labels.searchable && onPage ? keptSearchableNote(labels.searchable.versionNumber) : null;
 
   switch (source.status) {
     case "uploaded": {
@@ -132,7 +136,7 @@ export function toStageView(source: SourceSummary, detail?: SourceDetail | null)
       return {
         steps: steps(doneThrough(0)),
         label: copy.label,
-        helper: helperOf(copy),
+        helper: kept ?? helperOf(copy),
         tone: "attention",
         primary: has(source, "extract") ? action("start-processing") : null,
         secondary: null,
@@ -148,7 +152,7 @@ export function toStageView(source: SourceSummary, detail?: SourceDetail | null)
       return {
         steps: steps(extracting ? doneThrough(0, "running") : doneThrough(1, "running")),
         label: copy.label,
-        helper: onPage ? helperOf(copy) : "",
+        helper: onPage ? (kept ?? helperOf(copy)) : "",
         tone: "progress",
         primary: null,
         secondary: null,
@@ -162,7 +166,7 @@ export function toStageView(source: SourceSummary, detail?: SourceDetail | null)
       return {
         steps: steps(doneThrough(1)),
         label: copy.label,
-        helper: helperOf(copy),
+        helper: kept ?? helperOf(copy),
         tone: "attention",
         primary: has(source, "parse") ? action("continue-processing") : null,
         secondary: null,

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
+import { FIT_CHECK } from "../experience/workspace/copy";
 import { validResponseFixture } from "./contracts.test";
 import {
   FIT_GROUP_ORDER,
@@ -154,8 +155,13 @@ describe("JD-fit Search page states", () => {
       { requirement_id: "R3", text: "C", importance: "required" as const, fit: "weak" as const },
     ];
     assert.deepEqual(orderedGaps(gaps).map((gap) => gap.requirement_id), ["R3", "R2"]);
-    assert.match(gapNextStep({ fit: "missing" }), /upload, review, approve and index/);
+    assert.match(gapNextStep({ fit: "missing" }), /Not in your indexed files/);
     assert.match(gapNextStep({ fit: "weak" }), /only in passing/);
+    // F2: an updated file goes in as a new version, never as a second upload.
+    assert.match(FIT_CHECK.gapsNote, /Upload new version/);
+    for (const text of [FIT_CHECK.gapsNote, gapNextStep({ fit: "weak" }), gapNextStep({ fit: "missing" })]) {
+      assert.doesNotMatch(text, /upload it again|re-upload/i);
+    }
   });
 
   it("marks a report stale once the JD text changes, ignoring surrounding whitespace", () => {

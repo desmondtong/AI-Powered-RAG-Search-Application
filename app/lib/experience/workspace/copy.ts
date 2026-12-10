@@ -98,11 +98,25 @@ export const ACTION_LABELS = {
   delete: "Delete",
   "retry-delete": "Retry cleanup",
   "upload-different": "Upload a different file",
+  "upload-version": "Upload new version",
   open: "Open",
   refresh: "Refresh state",
 } as const;
 
 export type ActionId = keyof typeof ACTION_LABELS;
+
+/** While a new file version goes through the pipeline, the indexed version keeps answering searches (F2). */
+export function keptSearchableNote(version: number) {
+  return `Version ${version} stays searchable until this version is indexed.`;
+}
+
+export const NEW_VERSION = {
+  uploading: "Uploading new version…",
+  sameFile: "This is already the current file.",
+  duplicate: (fileName: string) => `This file is already uploaded as ${fileName}.`,
+  openDuplicate: "Open it",
+  failed: "The new version could not be uploaded. Check your connection and try again.",
+} as const;
 
 /** The Edit control's description: the version note lives here, never in the button label. */
 export function editApprovedNote(nextVersion: number) {
@@ -390,7 +404,7 @@ export const FIT_CHECK = {
     "Upload a DOCX or PDF that describes your projects. You'll review what we find in it, approve it, and index it. About ten minutes the first time. After that, paste any job description here.",
   emptyAction: "Upload experience file",
   gapsNote:
-    "A gap means your indexed files don't say it, not that you can't do it. If you have done it, add it to your experience file and re-upload.",
+    "A gap means your indexed files don't say it, not that you can't do it. If you have done it and it belongs in a file you already indexed, such as your CV, update that file, open it here and choose Upload new version. If it's a different document, upload it as a new file.",
   diagnosticsSummary: "Report details · model, prompt versions, retrieval counts",
   recentTitle: "Recent checks",
   recentNote: "Kept in this browser only.",

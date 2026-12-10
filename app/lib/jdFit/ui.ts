@@ -183,11 +183,12 @@ export function orderedGaps(gaps: readonly JdFitGap[]): JdFitGap[] {
   return [...gaps.filter((gap) => gap.importance === "required"), ...gaps.filter((gap) => gap.importance === "preferred")];
 }
 
-/** An honest next step for a gap: the files are what is checked, so the fix is in the files. */
+/**
+ * What a gap is, in one short line; the advice on how to close it is said once for the whole section (F9). An updated
+ * CV goes in as "Upload new version" on the file it replaces, never as a second upload (F2).
+ */
 export function gapNextStep(gap: Pick<JdFitGap, "fit">): string {
-  return gap.fit === "weak"
-    ? "Your files mention this only in passing. If you have done more, add what you did and the result to the experience file, then upload it again, review, approve and index it."
-    : "Nothing in your indexed files says this. If you have done it, describe it in an experience file, then upload, review, approve and index it.";
+  return gap.fit === "weak" ? "Mentioned only in passing." : "Not in your indexed files.";
 }
 
 /** Whether the JD in the box differs from the one the report was made for. */

@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 /** What a page with unsaved edits registers: whether it is dirty right now, and how to save before leaving. */
-export type LeaveReason = "unsaved" | "indexing";
+export type LeaveReason = "unsaved" | "indexing" | "batch";
 
 export interface LeaveBlocker {
   isDirty: () => boolean;

@@ -51,6 +51,7 @@ export function Button({
       type={type}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
+      data-variant={variant}
       className={buttonClass(variant, className, busy)}
       {...props}
     >
@@ -67,7 +68,7 @@ export function ButtonLink({
   ...props
 }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; variant?: ButtonVariant; children: ReactNode }) {
   return (
-    <Link href={href} className={buttonClass(variant, className)} {...props}>
+    <Link href={href} data-variant={variant} className={buttonClass(variant, className)} {...props}>
       {children}
     </Link>
   );

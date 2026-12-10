@@ -323,7 +323,7 @@ describe("approved version numbers in source responses", () => {
     assert.equal(detail.source.latest_approved_version_number, null);
   });
 
-  it("fills list summaries from one revision read across all sources", async () => {
+  it("fills list summaries from a fixed number of revision reads across all sources", async () => {
     const client = new MockVersionReadClient({
       experience_sources: [
         sourceRow("source-1", { status: "indexed", latest_approved_revision_id: "s1-v2", active_revision_id: "s1-v1" }),
@@ -346,7 +346,9 @@ describe("approved version numbers in source responses", () => {
     assert.equal(byId.get("source-2")?.latest_approved_version_number, 1);
     assert.equal(byId.get("source-2")?.active_version_number, null);
     assert.equal(byId.get("source-3")?.latest_approved_version_number, null);
-    assert.equal(client.queries.filter((table) => table === "experience_revisions").length, 1);
+    // One read numbers the approved versions; one more counts the active revisions' content (F18). Neither grows
+    // with the number of sources.
+    assert.equal(client.queries.filter((table) => table === "experience_revisions").length, 2);
   });
 
   it("skips the revision read when there are no sources", async () => {

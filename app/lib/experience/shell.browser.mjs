@@ -389,7 +389,8 @@ try {
     "experience-list-groups",
     {
       sources: [
-        indexedSource("a"),
+        { ...indexedSource("a"), experience_count: 3, evidence_count: 12 },
+        { ...indexedSource("d"), status: "draft", active_revision_id: null, latest_approved_revision_id: null, active_version_number: null, latest_approved_version_number: null, latest_draft_revision_id: "d-r1", actions: ["review", "parse"] },
         { ...indexedSource("b"), status: "draft", active_revision_id: null, latest_approved_revision_id: null, active_version_number: null, latest_approved_version_number: null, latest_draft_revision_id: "b-r1", actions: ["review", "parse"] },
         { ...indexedSource("c"), status: "parsing", active_revision_id: null, latest_approved_revision_id: null, active_version_number: null, latest_approved_version_number: null, actions: [] },
       ],
@@ -398,12 +399,22 @@ try {
       const page = await newPage();
       await page.goto(url("/experience"));
       const main = page.locator("main").filter({ visible: true });
-      await main.getByText("1 needs you · 1 in progress · 1 indexed", { exact: true }).waitFor();
+      await main.getByRole("heading", { level: 2, name: /^Needs you/ }).waitFor();
+      // F18: no summary line repeats the group counts; one primary per page; indexed rows state their content.
+      assert.equal(await main.getByText(/need(s)? you ·/).count(), 0, "no summary line");
+      const reviews = main.getByRole("link", { name: "Start review" });
+      assert.equal(await reviews.count(), 2);
+      assert.deepEqual(
+        await reviews.evaluateAll((links) => links.map((link) => link.getAttribute("data-variant"))),
+        ["primary", "secondary"],
+        "only the first Needs you row is primary",
+      );
+      await main.getByText("3 experiences · 12 evidence").waitFor();
       assert.deepEqual(
         (await main.getByRole("heading", { level: 2 }).allInnerTexts()).map((text) => text.replace(/\s+\d+$/, "")),
         ["Upload experience file", "Needs you", "In progress", "Indexed"],
       );
-      const review = main.getByRole("link", { name: "Start review" });
+      const review = main.getByRole("link", { name: "Start review" }).last();
       assert.match((await review.getAttribute("href")) ?? "", /\/experience\/b\?review=1$/, "review opens the workspace directly");
       assert.equal(await main.getByText("Each file is waiting on the button beside it.").count(), 1, "one helper per group");
     },
@@ -419,6 +430,97 @@ try {
     await page.waitForURL(url("/help#experience"));
     await page.getByRole("heading", { name: "Experience", level: 2 }).waitFor();
   });
+
+  // F17: three uploads, Process all runs them one at a time, Stop leaves the rest untouched; Index all approved.
+  {
+    const context = await browser.newContext({ serviceWorkers: "block" });
+    const unexpected = [];
+    const pageErrors = [];
+    const calls = [];
+    const state = new Map();
+    let uploads = 0;
+    let releaseExtract = () => {};
+    const source = (id) => ({
+      ...indexedSource(id),
+      file_name: `Batch ${id}.docx`,
+      status: state.get(id) ?? "uploaded",
+      active_revision_id: null,
+      active_version_number: null,
+      latest_approved_revision_id: id.startsWith("ok") ? `${id}-r1` : null,
+      latest_approved_version_number: id.startsWith("ok") ? 1 : null,
+      actions: (state.get(id) ?? "uploaded") === "uploaded" ? ["extract"] : state.get(id) === "approved" ? ["index"] : [],
+    });
+    state.set("ok1", "approved");
+    state.set("ok2", "approved");
+    await context.route("**/*", async (route) => {
+      const request = route.request();
+      const u = new URL(request.url());
+      if (u.origin !== base.origin) {
+        unexpected.push(request.url());
+        return route.abort();
+      }
+      if (!u.pathname.startsWith("/api/")) return route.continue();
+      const method = request.method();
+      if (u.pathname === "/api/experiences" && method === "GET") return route.fulfill({ json: { sources: [...state.keys()].map(source) } });
+      if (u.pathname === "/api/experiences" && method === "POST") {
+        uploads += 1;
+        const id = `f${uploads}`;
+        state.set(id, "uploaded");
+        return route.fulfill({ status: 201, json: { source: { id, status: "uploaded" }, next_action: "extract" } });
+      }
+      const match = u.pathname.match(/^\/api\/experiences\/([^/]+)(?:\/(\w+))?$/);
+      if (match) {
+        const [, id, action] = match;
+        if (!action && method === "GET") return route.fulfill({ json: { source: source(id) } });
+        calls.push(`${action} ${id}`);
+        if (action === "extract") {
+          // The first file's extract waits until the test has pressed Stop.
+          if (id === "f1") await new Promise((resolve) => (releaseExtract = resolve));
+          state.set(id, "extracted");
+          return route.fulfill({ json: { source: { id, status: "extracted" } } });
+        }
+        if (action === "parse") {
+          state.set(id, "draft");
+          return route.fulfill({ json: { source: { id, status: "draft" } } });
+        }
+        if (action === "index") {
+          state.set(id, "indexed");
+          return route.fulfill({ json: { status: "indexed", progress: { remaining_chunks: 0 } } });
+        }
+      }
+      unexpected.push(`${method} ${request.url()}`);
+      return route.abort();
+    });
+    const page = await context.newPage();
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    await page.goto(url("/experience"));
+    const docx = (name) => ({ name, mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", buffer: Buffer.from("PK") });
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Browse files" }).click();
+    await (await chooser).setFiles([docx("Batch f1.docx"), docx("Batch f2.docx"), docx("Batch f3.docx")]);
+    await page.getByRole("button", { name: "Process all" }).click();
+    const processing = page.getByRole("region", { name: "Processing" });
+    await processing.getByText("Extracting…").waitFor();
+    // Leaving mid-run asks first.
+    await page.getByRole("link", { name: "How it works", exact: true }).first().click();
+    await page.getByText("Leave while files are processing?").waitFor();
+    await page.getByRole("button", { name: "Stay" }).click();
+    await processing.getByRole("button", { name: "Stop" }).click();
+    releaseExtract();
+    await processing.getByText("Not started").first().waitFor();
+    await processing.getByRole("button", { name: /Stop/ }).waitFor({ state: "detached" });
+    assert.deepEqual(calls, ["extract f1", "parse f1"], "the running file finishes, no later file starts");
+    assert.equal(await processing.getByText("Not started").count(), 2);
+    // Index all approved runs the index sequence for each approved file in turn.
+    calls.length = 0;
+    await page.getByRole("button", { name: "Index all 2 approved" }).click();
+    await page.getByRole("region", { name: "Indexing" }).getByText("Done").nth(1).waitFor();
+    assert.deepEqual(calls, ["index ok1", "index ok2"]);
+    assert.deepEqual(pageErrors, []);
+    assert.deepEqual(unexpected, [], "batch: no real or unmocked request may escape");
+    reports.push({ scenario: "batch-process-and-index", status: "PASS" });
+    await context.close();
+  }
 
   // F2: "Upload new version" swaps the file under the same source; the list never gains a second row.
   {

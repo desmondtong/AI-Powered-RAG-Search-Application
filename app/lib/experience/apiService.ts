@@ -663,7 +663,41 @@ export async function listExperienceSources(client?: ExperienceServiceClient) {
   }
   const rows = normalizeRows<SourceRow>(data);
   const versionNumbers = approvedVersionsBySource(await listApprovedRevisionRows(supabase, rows.map((row) => row.id)));
-  return { sources: rows.map((row) => sourceSummary(row, versionNumbers)) };
+  const counts = await activeRevisionCounts(supabase, rows);
+  return {
+    sources: rows.map((row) => ({
+      ...sourceSummary(row, versionNumbers),
+      ...(row.active_revision_id && counts.get(row.active_revision_id)),
+    })),
+  };
+}
+
+/**
+ * Experience and evidence counts of each indexed file's active revision, for the list's meta line (F18). Best effort:
+ * a failed read leaves the counts out instead of failing the list.
+ */
+async function activeRevisionCounts(
+  client: ExperienceServiceClient,
+  rows: ReadonlyArray<Pick<SourceRow, "active_revision_id">>,
+): Promise<Map<string, { experience_count: number; evidence_count: number }>> {
+  const ids = rows.map((row) => row.active_revision_id).filter((id): id is string => Boolean(id));
+  const counts = new Map<string, { experience_count: number; evidence_count: number }>();
+  if (ids.length === 0) return counts;
+  try {
+    const { data, error } = await client.from("experience_revisions").select("id, approved_json").in("id", ids);
+    if (error) return counts;
+    for (const row of normalizeRows<{ id: string; approved_json: unknown }>(data)) {
+      const experiences = (row.approved_json as { experiences?: Array<{ evidence_items?: unknown[] }> } | null)?.experiences;
+      if (!Array.isArray(experiences)) continue;
+      counts.set(row.id, {
+        experience_count: experiences.length,
+        evidence_count: experiences.reduce((sum, experience) => sum + (Array.isArray(experience?.evidence_items) ? experience.evidence_items.length : 0), 0),
+      });
+    }
+  } catch {
+    // Counts are optional.
+  }
+  return counts;
 }
 
 export async function getExperienceSourceDetail(sourceId: string, client?: ExperienceServiceClient) {

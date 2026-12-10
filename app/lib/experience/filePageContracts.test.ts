@@ -163,7 +163,11 @@ describe("leave guard contracts", () => {
     assert.match(warning[0], /\}, \[guardExits\]\);$/);
     assert.match(warning[0], /removeEventListener\("beforeunload"/);
     const sources = filesUnder("app").filter((file) => !file.endsWith(".test.ts"));
-    assert.deepEqual(sources.filter((file) => read(file).includes('addEventListener("beforeunload"')), [FILE_PAGE]);
+    // The list page's batch run (F17) is the only other browser-level guard.
+    assert.deepEqual(
+      sources.filter((file) => read(file).includes('addEventListener("beforeunload"')).sort(),
+      ["app/experience/_components/BatchRun.tsx", FILE_PAGE].sort(),
+    );
   });
 
   it("offers Save and leave, Leave without saving and Stay from the shared confirmation", () => {

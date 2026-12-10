@@ -248,6 +248,15 @@ export const GATE = {
   confirmUncheckedBody: "Checking each experience against its source is how you know the draft says what your file says. You can still approve now.",
   approveAnyway: "Approve anyway",
   keepReviewing: "Keep reviewing",
+  approveHint: "Cmd/Ctrl + Enter",
+} as const;
+
+/** Skip links and shortcut hints in review (F15). */
+export const SKIP = {
+  label: "Skip links",
+  experiences: "Skip to experiences",
+  checklist: "Skip to checklist",
+  saveHint: "Cmd/Ctrl + S",
 } as const;
 
 export const RAIL = {

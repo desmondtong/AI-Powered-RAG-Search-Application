@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, type ReactNode } from "react";
+import { forwardRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { orderedBlocks } from "@/app/lib/experience/workspace/gate";
 import { REVIEW } from "@/app/lib/experience/workspace/copy";
 import { segmentBlock, type HighlightRange } from "@/app/lib/experience/workspace/selection";
@@ -55,14 +55,48 @@ const DocumentPane = forwardRef<
     unsearchable?: ReadonlySet<string>;
     /** Makes evidence highlights focusable buttons that reveal their evidence card (design D4). */
     onRevealSpan?: (key: string) => void;
+    /** Arrow keys between highlights: shows the highlight's card without taking focus from the document (F15). */
+    onPreviewSpan?: (key: string) => void;
     /** The accessible name of a highlight, e.g. "Evidence: Built the ingestion pipeline". */
     describeSpan?: (key: string) => string | null;
   }
 >(function DocumentPane(
-  { blocks, highlights, unassigned, dispositions, actions, emphasised, title = REVIEW.documentTitle, toolbar, onPointerSelect, unsearchable, onRevealSpan, describeSpan },
+  { blocks, highlights, unassigned, dispositions, actions, emphasised, title = REVIEW.documentTitle, toolbar, onPointerSelect, unsearchable, onRevealSpan, onPreviewSpan, describeSpan },
   ref,
 ) {
   const ordered = orderedBlocks(blocks);
+  // Highlights are one tab stop (F15): only the active one is in the tab order, arrows move between them.
+  const [activeMark, setActiveMark] = useState<string | null>(null);
+  const markIds: string[] = [];
+  if (onRevealSpan) {
+    for (const block of ordered) {
+      for (const segment of segmentBlock(block.text, highlights.get(block.block_id) ?? [])) {
+        if (segment.keys.some((key) => key !== CITATION_KEY)) markIds.push(`${block.block_id}:${segment.start}`);
+      }
+    }
+  }
+  const tabStop = activeMark && markIds.includes(activeMark) ? activeMark : (markIds[0] ?? null);
+  const moveMark = (event: KeyboardEvent, from: string) => {
+    const index = markIds.indexOf(from);
+    const target =
+      event.key === "ArrowDown" || event.key === "ArrowRight"
+        ? markIds[index + 1]
+        : event.key === "ArrowUp" || event.key === "ArrowLeft"
+          ? markIds[index - 1]
+          : event.key === "Home"
+            ? markIds[0]
+            : event.key === "End"
+              ? markIds.at(-1)
+              : undefined;
+    if (event.key.startsWith("Arrow") || event.key === "Home" || event.key === "End") event.preventDefault();
+    if (!target) return;
+    const element = document.querySelector<HTMLElement>(`[data-mark-id="${CSS.escape(target)}"]`);
+    if (!element) return;
+    setActiveMark(target);
+    element.focus();
+    const key = element.dataset.evidenceKey;
+    if (key) onPreviewSpan?.(key);
+  };
   // While a citation is shown, it is the one passage in focus: other highlights step back.
   const showsCitation = [...highlights.values()].some((ranges) => ranges.some((range) => range.key === CITATION_KEY));
   return (
@@ -155,6 +189,7 @@ const DocumentPane = forwardRef<
                     const evidenceKey = segment.keys.find((key) => key !== CITATION_KEY) ?? null;
                     const revealable = Boolean(onRevealSpan && evidenceKey);
                     const name = revealable && evidenceKey ? describeSpan?.(evidenceKey) : null;
+                    const markId = `${block.block_id}:${segment.start}`;
                     const look = isCitation
                       ? "border-b-[3px] border-cobalt bg-evidence-wash font-medium text-ink"
                       : showsCitation
@@ -166,8 +201,11 @@ const DocumentPane = forwardRef<
                         id={anchors[0] ? spanAnchorId(anchors[0]) : undefined}
                         data-span-keys={segment.keys.join(" ")}
                         data-citation={isCitation || undefined}
+                        data-mark-id={revealable ? markId : undefined}
+                        data-evidence-key={revealable && evidenceKey ? evidenceKey : undefined}
                         role={revealable ? "button" : undefined}
-                        tabIndex={revealable ? 0 : undefined}
+                        tabIndex={revealable ? (markId === tabStop ? 0 : -1) : undefined}
+                        onFocus={revealable ? () => setActiveMark(markId) : undefined}
                         aria-label={name ?? undefined}
                         onClick={
                           revealable && evidenceKey
@@ -184,6 +222,8 @@ const DocumentPane = forwardRef<
                                 if (event.key === "Enter" || event.key === " ") {
                                   event.preventDefault();
                                   onRevealSpan?.(evidenceKey);
+                                } else {
+                                  moveMark(event, markId);
                                 }
                               }
                             : undefined

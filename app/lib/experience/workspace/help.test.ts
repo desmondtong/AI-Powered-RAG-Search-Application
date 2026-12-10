@@ -28,13 +28,14 @@ const section = (id: string) => {
 };
 
 describe("Help content", () => {
-  it("has the four sections in page order with stable anchors", () => {
+  it("has the five sections in page order with stable anchors", () => {
     assert.deepEqual(
       HELP_SECTIONS.map(({ id, title }) => [id, title]),
       [
         ["fit-check", "Fit Check"],
         ["experience", "Experience"],
         ["review", "Reviewing a draft"],
+        ["troubleshooting", "When something goes wrong"],
         ["settings", "Settings"],
       ],
     );
@@ -52,21 +53,33 @@ describe("Help content", () => {
 
   it("covers the verdict, four fit groups, the bar's legend filter, citations, back to report and recent checks", () => {
     const text = allText(section("fit-check").blocks);
-    for (const phrase of ["verdict", "Strong", "Partial", "Weak", "Not in your files yet", "Evaluate fit", "legend", "Open in source", "Back to report", "Recent checks", "Evaluate again"]) {
+    for (const phrase of ["verdict", "Strong", "Partial", "Weak", "Not in your files yet", "Evaluate fit", "legend", "Open in source", "Back to report", "Recent", "New check", "Copy summary", "Print", "Evaluate again"]) {
       assert.ok(text.includes(phrase), phrase);
     }
   });
 
   it("explains reviewing a draft with the on-screen labels", () => {
     const text = allText(section("review").blocks);
-    for (const phrase of ["Attach selection", "unassigned", "Add to …", "Exclude", "Structural", "Excluded", "Mark checked", "Remove experience", "Re-parse into a new draft", "Contribution", "Outcome", "Solo", "Team", "Not stated"]) {
+    for (const phrase of ["Attach selection", "Choose passage", "unassigned", "Add to …", "Exclude", "Heading or layout", "Excluded", "Mark checked", "Whose work", "Arrow keys", "Cmd/Ctrl + S", "Cmd/Ctrl + Enter", "Remove experience", "Re-parse into a new draft", "Contribution", "Outcome", "Solo", "Team", "Not stated"]) {
       assert.ok(text.includes(phrase), phrase);
     }
   });
 
-  it("explains the three appearance options, where they live and that they are saved per browser", () => {
+  it("explains the upload of a new version and batch processing in the Experience section", () => {
+    const text = allText(section("experience").blocks);
+    for (const phrase of ["Upload new version", "Process all", "Index all approved"]) assert.ok(text.includes(phrase), phrase);
+  });
+
+  it("explains what to do when something goes wrong", () => {
+    const text = allText(section("troubleshooting").blocks);
+    for (const phrase of ["selectable text", "Retry extract", "Retry parse", "Continue indexing", "no evidence", "Upload new version"]) {
+      assert.ok(text.includes(phrase), phrase);
+    }
+  });
+
+  it("explains the three appearance options, where they live, that they are saved per browser, and report details", () => {
     const text = allText(section("settings").blocks);
-    for (const phrase of ["Auto", "Light", "Dark", "account menu", "this browser"]) assert.ok(text.includes(phrase), phrase);
+    for (const phrase of ["Auto", "Light", "Dark", "account menu", "this browser", "Show technical report details"]) assert.ok(text.includes(phrase), phrase);
     assert.match(text, /device's light or dark setting/);
   });
 

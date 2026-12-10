@@ -251,6 +251,8 @@ try {
   await scenario("account-keyboard", { contextOptions: { extraHTTPHeaders: IAP_HEADER } }, async ({ newPage }) => {
     const page = await newPage();
     await page.goto(url("/"));
+    // A key pressed before hydration reaches the trigger only as a click, which focuses the popup instead of an item.
+    await page.waitForLoadState("networkidle");
     const avatar = page.getByRole("button", { name: /^Account: / });
     for (const key of ["Enter", "Space", "ArrowDown"]) {
       await avatar.focus();
@@ -335,7 +337,7 @@ try {
     await primaryNav(page).getByText("How it works", { exact: true }).waitFor({ state: "visible" });
   });
 
-  const SECTIONS = ["Fit Check", "Experience", "Reviewing a draft", "Settings"];
+  const SECTIONS = ["Fit Check", "Experience", "Reviewing a draft", "When something goes wrong", "Settings"];
   // Next keeps previously visited routes in the DOM, hidden, after client-side navigation; look at the shown page only.
   const visibleMain = (page) => page.locator("main").filter({ visible: true });
   const sectionHeadings = (page) => visibleMain(page).locator("section h2");
@@ -436,6 +438,19 @@ try {
       assert.equal(await main.getByText("Each file is waiting on the button beside it.").count(), 1, "one helper per group");
     },
   );
+
+  // F27: at 1440 px every page's column has matching left and right margins.
+  await scenario("centred-column", { contextOptions: { viewport: { width: 1440, height: 900 } } }, async ({ newPage }) => {
+    const page = await newPage();
+    for (const path of ["/", "/experience", "/settings", "/help"]) {
+      await page.goto(url(path));
+      const heading = page.getByRole("heading", { level: 1 }).first();
+      await heading.waitFor();
+      const box = await heading.evaluate((element) => element.closest("header")?.getBoundingClientRect().toJSON());
+      const width = await page.evaluate(() => document.documentElement.clientWidth);
+      assert.ok(Math.abs(box.left - (width - box.right)) <= 2, `${path}: margins ${box.left} and ${width - box.right}`);
+    }
+  });
 
   await scenario("experience-links-to-help", { sources: [indexedSource("a")] }, async ({ newPage }) => {
     const page = await newPage();

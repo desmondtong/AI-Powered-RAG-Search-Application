@@ -46,7 +46,7 @@ import {
 } from "@/app/lib/experience/workspace/review";
 import { describeRevisions, versionForRevision } from "@/app/lib/experience/workspace/revisionLabels";
 import { rangeToSpan } from "@/app/lib/experience/workspace/selection";
-import { toStageView, type StageAction } from "@/app/lib/experience/workspace/stage";
+import { canInspectJson, toStageView, type StageAction } from "@/app/lib/experience/workspace/stage";
 import {
   readApiErrorMessage,
   type AcceptedRevisionExport,
@@ -58,7 +58,7 @@ import ConfirmInline from "../_components/ConfirmInline";
 import type { OverflowItem } from "../_components/OverflowMenu";
 import { IN_PROGRESS_STATUSES, usePolling } from "../_components/usePolling";
 import { useStageTransitions } from "../_components/useStageTransitions";
-import { Button, ButtonLink, Hint, Pill } from "../_components/ui";
+import { Button, ButtonLink, Disclosure, Hint, Pill } from "../_components/ui";
 import AcceptedJsonPanel from "./_components/AcceptedJsonPanel";
 import ApprovalGate, { ApproveBar } from "./_components/ApprovalGate";
 import ConflictPanel from "./_components/ConflictPanel";
@@ -508,7 +508,7 @@ export default function FilePageClient({
   const selectFromSource = (experienceIndex: number, evidenceIndex: number) => {
     setTab("document");
     setSelecting({ experienceIndex, evidenceIndex });
-    setSelectionHint("Select the sentence in the document that supports this item, then choose Add span.");
+    setSelectionHint(REVIEW.selectionHint);
     const likely = likelyFor(experienceIndex, evidenceIndex);
     afterRender(() => {
       const target = likely ? document.getElementById(blockAnchorId(likely)) : null;
@@ -659,6 +659,22 @@ export default function FilePageClient({
     scrolledCitation.current = true;
     requestAnimationFrame(() => scrollToId(spanAnchorId(CITATION_KEY)));
   }, [citation]);
+
+  // ---- "Technical details": the accepted JSON at the end of the rail (F12) ---------------------------------------
+  const technicalDetails =
+    source && canInspectJson(source) ? (
+      <div className="mt-4">
+        <Disclosure title={REVIEW.technicalDetails} className="bg-card">
+          {exportDoc ? (
+            <AcceptedJsonPanel title={exportDoc.title} exportDoc={exportDoc.doc} onClose={() => setExportDoc(null)} />
+          ) : (
+            <Button busy={actionBusy === "inspect-json"} onClick={() => void loadExport(source.latest_approved_revision_id ?? source.active_revision_id)}>
+              {REVIEW.showAcceptedJson}
+            </Button>
+          )}
+        </Disclosure>
+      </div>
+    ) : null;
 
   // ---- Lifecycle actions -----------------------------------------------------------------------------------
   const latestApprovedId = source?.latest_approved_revision_id ?? null;
@@ -1135,8 +1151,6 @@ export default function FilePageClient({
         </section>
       )}
 
-      {exportDoc && <AcceptedJsonPanel title={exportDoc.title} exportDoc={exportDoc.doc} onClose={() => setExportDoc(null)} />}
-
       {citeTarget && (
         <section aria-label={CITATION.citedFor} className="mt-4 flex flex-wrap items-center gap-3 rounded-panel border border-evidence-border bg-evidence-wash px-4 py-3">
           <p className="min-w-0 flex-1 text-body-md text-evidence-text">
@@ -1273,6 +1287,7 @@ export default function FilePageClient({
                       choosePassage,
                     }}
                   />
+                  {technicalDetails}
                 </div>
                 <div
                   id="review-panel-checklist"
@@ -1340,6 +1355,7 @@ export default function FilePageClient({
                   collapse={approvedCollapse}
                   onShowSpan={showSpanIn(approvedDoc.revision)}
                 />
+                {technicalDetails}
               </div>
             </div>
           </div>

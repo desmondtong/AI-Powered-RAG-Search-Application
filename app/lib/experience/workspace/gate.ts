@@ -65,7 +65,8 @@ export function orderedBlocks(blocks: readonly SourceBlock[]): SourceBlock[] {
 }
 
 export function blockLabels(blocks: readonly SourceBlock[]): Map<string, string> {
-  return new Map(orderedBlocks(blocks).map((block, index) => [block.block_id, `b${index + 1}`]));
+  // Plain words in review (F12): "Paragraph 3", never the pipeline's "b3".
+  return new Map(orderedBlocks(blocks).map((block, index) => [block.block_id, `Paragraph ${index + 1}`]));
 }
 
 /** Every span any field of an experience references, matching the server's coverage rule. */

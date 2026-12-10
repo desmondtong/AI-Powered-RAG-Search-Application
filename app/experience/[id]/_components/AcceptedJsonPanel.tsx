@@ -12,7 +12,7 @@ export default function AcceptedJsonPanel({
   onClose: () => void;
 }) {
   return (
-    <section aria-labelledby="accepted-json-title" className="mt-6 rounded-panel border border-hairline bg-card p-4 sm:p-5">
+    <section aria-labelledby="accepted-json-title" className="min-w-0">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="accepted-json-title" className="font-heading text-headline-md text-ink">

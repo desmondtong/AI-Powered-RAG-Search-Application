@@ -82,7 +82,7 @@ export default function SpanPopover({
           >
             <div className="flex items-start justify-between gap-2">
               <Popover.Title className="font-heading text-title-sm text-ink">
-                {state.kind === "attach" ? `Attach ${state.blockLabel} text` : REVIEW.attachSelection}
+                {state.kind === "attach" ? `Attach text from ${state.blockLabel}` : REVIEW.attachSelection}
               </Popover.Title>
               <Popover.Close
                 aria-label="Close"

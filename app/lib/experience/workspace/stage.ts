@@ -110,7 +110,7 @@ function commonOverflow(source: SourceSummary, detail: SourceDetail | null | und
   }
   if (["indexed", "approved", "draft", "failed"].includes(source.status)) items.push(action("upload-version"));
   items.push(action("download-original"));
-  if (canInspectJson(source)) items.push(action("inspect-json"));
+  // The accepted JSON lives in "Technical details" at the end of the rail, not in this menu (F12).
   items.push(action("delete"));
   return items;
 }
@@ -230,7 +230,7 @@ export function toStageView(source: SourceSummary, detail?: SourceDetail | null)
         tone: "progress",
         primary: has(source, "index") ? action("continue-indexing") : null,
         secondary: null,
-        overflow: [action("download-original"), ...(canInspectJson(source) ? [action("inspect-json")] : [])],
+        overflow: [action("download-original")],
         stepIndex: 5,
         metaFact: null,
       };

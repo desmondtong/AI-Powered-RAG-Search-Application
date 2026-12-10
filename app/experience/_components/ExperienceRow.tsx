@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type MouseEvent } from "react";
+import { useId, useState, type MouseEvent } from "react";
 import { ArrowIcon } from "@/app/components/icons";
 import { useNotice } from "@/app/components/NoticeProvider";
 import {
@@ -46,7 +46,8 @@ export default function ExperienceRow({ source, onChanged }: { source: SourceSum
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const notice = useNotice();
-  const versionInput = useRef<HTMLInputElement>(null);
+  // Looked up by id when chosen, so no ref is read while rendering the menu.
+  const versionInputId = useId();
   const [versionError, setVersionError] = useState<{ message: string; duplicate: { id: string; name: string } | null } | null>(null);
 
   /** "Upload new version" from the row: swap the file, then open the file page, which starts extract and parse. */
@@ -100,7 +101,7 @@ export default function ExperienceRow({ source, onChanged }: { source: SourceSum
     if (item.id === "download-original") {
       overflow.push({ id: item.id, label: item.label, href: `/api/experiences/${source.id}/file`, download: true });
     } else if (item.id === "upload-version") {
-      overflow.push({ id: item.id, label: item.label, disabled: busy, onSelect: () => versionInput.current?.click() });
+      overflow.push({ id: item.id, label: item.label, disabled: busy, onSelect: () => (document.getElementById(versionInputId) as HTMLInputElement | null)?.click() });
     } else if (item.id === "delete") {
       overflow.push({ id: item.id, label: item.label, destructive: true, onSelect: () => setConfirming("delete") });
     }
@@ -143,7 +144,7 @@ export default function ExperienceRow({ source, onChanged }: { source: SourceSum
         </div>
       </div>
       <input
-        ref={versionInput}
+        id={versionInputId}
         type="file"
         accept={DROP_ZONE.accept}
         className="sr-only"

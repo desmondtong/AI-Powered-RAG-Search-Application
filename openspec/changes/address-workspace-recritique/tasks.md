@@ -67,5 +67,5 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-10T02-51-05Z__app.m
 
 - [x] 11.1 `npm run lint`, `npm run build`, `npm run test:experience`, `npm run test:jd-fit` and `npm run test:browser` all pass.
 - [x] 11.2 Browser walkthrough on `next dev`, read-only on real data and mocked for writes: list, file review, Fit Check report, Help, Settings, at 1440 and 390, light and dark.
-- [ ] 11.3 Re-run `/impeccable critique` and confirm a score above 26/40 with no open P1.
-- [ ] 11.4 Archive the change (sync specs) as the last commit, open the PR, rebase-merge after green CI, and delete the branch.
+- [x] 11.3 Re-run `/impeccable critique` and confirm a score above 26/40 with no open P1.
+- [x] 11.4 Archive the change (sync specs) as the last commit, open the PR, rebase-merge after green CI, and delete the branch.

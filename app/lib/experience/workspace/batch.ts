@@ -6,14 +6,7 @@ import { readApiErrorMessage } from "./types";
  * Pure apart from the injected `fetch`, so the queue logic is unit-tested with fakes.
  */
 export type BatchKind = "process" | "index";
-export type BatchStepState =
-  | "waiting"
-  | "extracting"
-  | "parsing"
-  | "indexing"
-  | "done"
-  | "failed"
-  | "not-started";
+export type BatchStepState = "waiting" | "extracting" | "parsing" | "indexing" | "done" | "failed" | "not-started";
 
 export interface BatchEntry {
   id: string;
@@ -28,11 +21,7 @@ export type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
 
 type StepResult = { ok: true } | { ok: false; message: string };
 
-async function post(
-  fetcher: Fetcher,
-  url: string,
-  body?: unknown,
-): Promise<{ response: Response; data: unknown }> {
+async function post(fetcher: Fetcher, url: string, body?: unknown): Promise<{ response: Response; data: unknown }> {
   const response = await fetcher(url, {
     method: "POST",
     ...(body === undefined
@@ -46,11 +35,7 @@ async function post(
 }
 
 /** Extract, confirm the source is `extracted`, then parse: the file page's chain, without the page. */
-export async function processSource(
-  id: string,
-  fetcher: Fetcher,
-  onState: (state: BatchStepState) => void,
-): Promise<StepResult> {
+export async function processSource(id: string, fetcher: Fetcher, onState: (state: BatchStepState) => void): Promise<StepResult> {
   const base = `/api/experiences/${encodeURIComponent(id)}`;
   try {
     onState("extracting");
@@ -60,13 +45,8 @@ export async function processSource(
         ok: false,
         message: readApiErrorMessage(extracted.data, "Extraction failed."),
       };
-    const detail = await fetcher(base).then((response) =>
-      response.json().catch(() => null),
-    );
-    if (
-      (detail as { source?: { status?: string } } | null)?.source?.status !==
-      "extracted"
-    ) {
+    const detail = await fetcher(base).then((response) => response.json().catch(() => null));
+    if ((detail as { source?: { status?: string } } | null)?.source?.status !== "extracted") {
       return {
         ok: false,
         message: "Extraction did not finish. Open the file to continue.",
@@ -83,28 +63,18 @@ export async function processSource(
   } catch {
     return {
       ok: false,
-      message:
-        "The request did not reach the server. Open the file to continue.",
+      message: "The request did not reach the server. Open the file to continue.",
     };
   }
 }
 
 /** The existing index sequence for one revision: repeat while the server asks for more, stop on no progress. */
-export async function indexSource(
-  id: string,
-  revisionId: string,
-  fetcher: Fetcher,
-  onState: (state: BatchStepState) => void,
-): Promise<StepResult> {
+export async function indexSource(id: string, revisionId: string, fetcher: Fetcher, onState: (state: BatchStepState) => void): Promise<StepResult> {
   onState("indexing");
   let lastRemaining: number | null = null;
   try {
     while (true) {
-      const { response, data } = await post(
-        fetcher,
-        `/api/experiences/${encodeURIComponent(id)}/index`,
-        { revision_id: revisionId },
-      );
+      const { response, data } = await post(fetcher, `/api/experiences/${encodeURIComponent(id)}/index`, { revision_id: revisionId });
       if (!response.ok)
         return {
           ok: false,
@@ -116,15 +86,11 @@ export async function indexSource(
         progress?: { remaining_chunks?: number };
       } | null;
       if (body?.status === "indexing" && body.next_action === "index") {
-        const remaining =
-          typeof body.progress?.remaining_chunks === "number"
-            ? body.progress.remaining_chunks
-            : null;
+        const remaining = typeof body.progress?.remaining_chunks === "number" ? body.progress.remaining_chunks : null;
         if (remaining !== null && remaining === lastRemaining)
           return {
             ok: false,
-            message:
-              "Indexing stopped making progress. Open the file to continue.",
+            message: "Indexing stopped making progress. Open the file to continue.",
           };
         lastRemaining = remaining;
         continue;
@@ -139,8 +105,7 @@ export async function indexSource(
   } catch {
     return {
       ok: false,
-      message:
-        "The request did not reach the server. Open the file to continue.",
+      message: "The request did not reach the server. Open the file to continue.",
     };
   }
 }
@@ -151,14 +116,8 @@ export async function indexSource(
  */
 export async function runBatch(
   entries: readonly BatchEntry[],
-  step: (
-    entry: BatchEntry,
-    onState: (state: BatchStepState) => void,
-  ) => Promise<StepResult>,
-  {
-    stopped,
-    onUpdate,
-  }: { stopped: () => boolean; onUpdate: (entries: BatchEntry[]) => void },
+  step: (entry: BatchEntry, onState: (state: BatchStepState) => void) => Promise<StepResult>,
+  { stopped, onUpdate }: { stopped: () => boolean; onUpdate: (entries: BatchEntry[]) => void },
 ): Promise<BatchEntry[]> {
   const list: BatchEntry[] = entries.map((entry) => ({
     ...entry,
@@ -172,17 +131,11 @@ export async function runBatch(
   onUpdate([...list]);
   for (let index = 0; index < list.length; index += 1) {
     if (stopped()) {
-      for (let rest = index; rest < list.length; rest += 1)
-        set(rest, { state: "not-started" });
+      for (let rest = index; rest < list.length; rest += 1) set(rest, { state: "not-started" });
       break;
     }
     const result = await step(list[index], (state) => set(index, { state }));
-    set(
-      index,
-      result.ok
-        ? { state: "done" }
-        : { state: "failed", message: result.message },
-    );
+    set(index, result.ok ? { state: "done" } : { state: "failed", message: result.message });
   }
   return list;
 }
@@ -198,12 +151,7 @@ export function indexableSources<
   },
 >(sources: readonly T[]): BatchEntry[] {
   return sources
-    .filter(
-      (source) =>
-        source.status === "approved" &&
-        source.latest_approved_revision_id &&
-        (source.actions ?? []).includes("index"),
-    )
+    .filter((source) => source.status === "approved" && source.latest_approved_revision_id && (source.actions ?? []).includes("index"))
     .map((source) => ({
       id: source.id,
       name: source.file_name,

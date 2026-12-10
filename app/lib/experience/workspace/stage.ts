@@ -16,7 +16,7 @@ export type StepState = "done" | "current" | "running" | "failed" | "upcoming" |
 
 export interface StepView {
   name: StageName;
-  /** Shown instead of the name when the step needs more context, e.g. "Review (new draft)" or "Indexed". */
+  /** The step name; it stays the same in every state (F20). */
   label: string;
   state: StepState;
 }
@@ -57,8 +57,9 @@ function action(id: ActionId, label: string = ACTION_LABELS[id]): StageAction {
   return { id, label };
 }
 
-function steps(states: StepState[], labels: Partial<Record<number, string>> = {}): StepView[] {
-  return STAGE_NAMES.map((name, index) => ({ name, label: labels[index] ?? name, state: states[index] ?? "upcoming" }));
+/** Every step keeps its noun label in every state; the marker and screen-reader text carry the state (F20). */
+function steps(states: StepState[]): StepView[] {
+  return STAGE_NAMES.map((name, index) => ({ name, label: name, state: states[index] ?? "upcoming" }));
 }
 
 function doneThrough(lastDone: number, next: StepState = "upcoming"): StepState[] {
@@ -180,7 +181,7 @@ export function toStageView(source: SourceSummary, detail?: SourceDetail | null)
       if (source.active_revision_id && labels.searchable) {
         const copy = STAGE_COPY.indexedWithDraft(labels.searchable.versionNumber);
         return {
-          steps: steps(doneThrough(2, "current"), { 3: "Review (new draft)" }),
+          steps: steps(doneThrough(2, "current")),
           label: copy.label,
           helper: helperOf(copy),
           tone: "attention",
@@ -244,7 +245,7 @@ export function toStageView(source: SourceSummary, detail?: SourceDetail | null)
         onPage && counts ? { experiences: counts.experiences, evidence: counts.evidence, approvedAt } : null,
       );
       return {
-        steps: steps(doneThrough(5), { 5: "Indexed" }),
+        steps: steps(doneThrough(5)),
         label: copy.label,
         helper: helperOf(copy),
         tone: "done",

@@ -41,11 +41,7 @@ const BATCH_TONE: Record<BatchState, string> = {
  * upload one after another with a status per file and stay on the list; "Process all" then extracts and parses them
  * one at a time (F17).
  */
-export default function DropZone({
-  batch,
-}: {
-  batch: ReturnType<typeof useBatchRun>;
-}) {
+export default function DropZone({ batch }: { batch: ReturnType<typeof useBatchRun> }) {
   const config = getDocumentsUploadConfig("experience");
   const router = useRouter();
   const { refresh } = useWorkspaceSummary();
@@ -54,24 +50,17 @@ export default function DropZone({
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [uploads, setBatch] = useState<BatchItem[]>([]);
+  const [uploads, setUploads] = useState<BatchItem[]>([]);
   const titleId = useId();
   const errorId = useId();
-  const batchRun = batch;
-  const processing = batchRun.run?.kind === "process";
-  const uploadedItems = uploads.filter(
-    (item) => item.state === "done" && item.sourceId,
-  );
+  const processing = batch.run?.kind === "process";
+  const uploadedItems = uploads.filter((item) => item.state === "done" && item.sourceId);
   // Two or more new uploads, nothing uploading, and no processing run yet: offer Process all.
   const canProcessAll = !uploading && !processing && uploadedItems.length >= 2;
   const processAll = () =>
-    void batchRun.start(
+    void batch.start(
       "process",
-      uploadedItems.map((item) => ({
-        id: item.sourceId!,
-        name: item.name,
-        state: "waiting",
-      })),
+      uploadedItems.map((item) => ({ id: item.sourceId!, name: item.name, state: "waiting" })),
     );
 
   const resetInput = () => {
@@ -88,7 +77,7 @@ export default function DropZone({
       return;
     }
     setError(null);
-    setBatch([]);
+    setUploads([]);
     setUploading(file.name);
     try {
       const result = await send(file);
@@ -115,15 +104,12 @@ export default function DropZone({
 
   const uploadMany = async (files: File[]) => {
     setError(null);
-    const items: BatchItem[] = files.map((file) => ({
-      name: file.name,
-      state: "waiting",
-    }));
+    const items: BatchItem[] = files.map((file) => ({ name: file.name, state: "waiting" }));
     const update = (index: number, patch: Partial<BatchItem>) => {
       items[index] = { ...items[index], ...patch };
-      setBatch([...items]);
+      setUploads([...items]);
     };
-    setBatch([...items]);
+    setUploads([...items]);
     setUploading(files.map((file) => file.name).join(", "));
     let uploaded = 0;
     try {
@@ -143,8 +129,7 @@ export default function DropZone({
         update(index, { state: "done", sourceId: result.sourceId });
         void refresh();
       }
-      if (uploaded > 0)
-        notice.success(DROP_ZONE.batchDone(uploaded, files.length));
+      if (uploaded > 0) notice.success(DROP_ZONE.batchDone(uploaded, files.length));
     } finally {
       setUploading(null);
       resetInput();
@@ -152,23 +137,14 @@ export default function DropZone({
   };
 
   /** One upload request. Never throws: a network failure comes back as an error message. */
-  const send = async (
-    file: File,
-  ): Promise<{ sourceId: string; body: unknown } | { error: string }> => {
+  const send = async (file: File): Promise<{ sourceId: string; body: unknown } | { error: string }> => {
     try {
       const formData = new FormData();
       formData.set("file", file);
-      const response = await fetch(config.endpoint, {
-        method: "POST",
-        body: formData,
-      });
+      const response = await fetch(config.endpoint, { method: "POST", body: formData });
       const body = await response.json().catch(() => null);
       const sourceId = uploadedSourceId(body);
-      if (
-        !response.ok ||
-        !isDocumentsUploadSuccess("experience", body) ||
-        !sourceId
-      ) {
+      if (!response.ok || !isDocumentsUploadSuccess("experience", body) || !sourceId) {
         return { error: getDocumentsUploadErrorMessage(body) };
       }
       return { sourceId, body };
@@ -198,39 +174,21 @@ export default function DropZone({
         upload(pickedFiles(event.dataTransfer.files));
       }}
       className={`rounded-panel border-2 border-dashed p-4 transition-colors sm:p-6 pointer-coarse:border-solid ${
-        dragging
-          ? "border-cobalt bg-evidence-wash"
-          : error
-            ? "border-red-border bg-card"
-            : "border-hairline bg-card"
+        dragging ? "border-cobalt bg-evidence-wash" : error ? "border-red-border bg-card" : "border-hairline bg-card"
       }`}
     >
       <div className="flex flex-wrap items-center gap-3 sm:gap-4">
         {/* The tile only frames a drop target; phones and touch screens get a compact chooser with the icon inline. */}
-        <span
-          aria-hidden
-          className="hidden size-11 shrink-0 place-items-center rounded-panel bg-evidence-wash text-cobalt sm:pointer-fine:grid"
-        >
+        <span aria-hidden className="hidden size-11 shrink-0 place-items-center rounded-panel bg-evidence-wash text-cobalt sm:pointer-fine:grid">
           <UploadIcon size={22} />
         </span>
         <div className="min-w-0 flex-1 basis-56">
-          <h2
-            id={titleId}
-            className="flex items-center gap-2 font-heading text-title-sm text-ink"
-          >
-            <UploadIcon
-              size={18}
-              aria-hidden
-              className="shrink-0 text-cobalt sm:pointer-fine:hidden"
-            />
+          <h2 id={titleId} className="flex items-center gap-2 font-heading text-title-sm text-ink">
+            <UploadIcon size={18} aria-hidden className="shrink-0 text-cobalt sm:pointer-fine:hidden" />
             {config.title}
           </h2>
-          <p className="hidden text-body-md text-ink-secondary sm:pointer-fine:block">
-            {config.body}
-          </p>
-          <p className="text-body-md text-ink-secondary sm:pointer-fine:hidden">
-            {DROP_ZONE.bodyTouch}
-          </p>
+          <p className="hidden text-body-md text-ink-secondary sm:pointer-fine:block">{config.body}</p>
+          <p className="text-body-md text-ink-secondary sm:pointer-fine:hidden">{DROP_ZONE.bodyTouch}</p>
         </div>
         <input
           ref={inputRef}
@@ -243,11 +201,7 @@ export default function DropZone({
           onChange={(event) => upload(pickedFiles(event.target.files))}
         />
         {canProcessAll && (
-          <Button
-            variant="primary"
-            onClick={processAll}
-            className="max-sm:w-full"
-          >
+          <Button variant="primary" onClick={processAll} className="max-sm:w-full">
             {BATCH.processAll}
           </Button>
         )}
@@ -262,47 +216,25 @@ export default function DropZone({
         </Button>
       </div>
       <div aria-live="polite" className="empty:hidden">
-        {uploading && uploads.length === 0 && (
-          <p className="mt-3 text-body-md text-ink-secondary">
-            Uploading {uploading}…
-          </p>
-        )}
+        {uploading && uploads.length === 0 && <p className="mt-3 text-body-md text-ink-secondary">Uploading {uploading}…</p>}
       </div>
       {processing ? (
-        <BatchStatus batch={batchRun} />
+        <BatchStatus batch={batch} />
       ) : (
         uploads.length > 0 && (
           <div className="mt-4 border-t border-hairline pt-3">
-            <h3 className="text-label-md font-semibold text-ink-secondary">
-              {DROP_ZONE.batchTitle}
-            </h3>
+            <h3 className="text-label-md font-semibold text-ink-secondary">{DROP_ZONE.batchTitle}</h3>
             <ul aria-live="polite" className="mt-1 divide-y divide-hairline">
               {uploads.map((item, index) => (
-                <li
-                  key={`${item.name}-${index}`}
-                  className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2 text-body-md"
-                >
-                  <span className="min-w-0 flex-1 truncate text-ink">
-                    {item.name}
-                  </span>
-                  <span
-                    className={`text-body-sm font-semibold ${BATCH_TONE[item.state]}`}
-                  >
-                    {DROP_ZONE.batchState[item.state]}
-                  </span>
+                <li key={`${item.name}-${index}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2 text-body-md">
+                  <span className="min-w-0 flex-1 truncate text-ink">{item.name}</span>
+                  <span className={`text-body-sm font-semibold ${BATCH_TONE[item.state]}`}>{DROP_ZONE.batchState[item.state]}</span>
                   {item.sourceId && (
-                    <Link
-                      href={`/experience/${item.sourceId}`}
-                      className="text-body-sm font-semibold text-cobalt hover:underline"
-                    >
+                    <Link href={`/experience/${item.sourceId}`} className="text-body-sm font-semibold text-cobalt hover:underline">
                       Open
                     </Link>
                   )}
-                  {item.message && (
-                    <span className="basis-full text-body-sm text-red">
-                      {item.message}
-                    </span>
-                  )}
+                  {item.message && <span className="basis-full text-body-sm text-red">{item.message}</span>}
                 </li>
               ))}
             </ul>
@@ -310,11 +242,7 @@ export default function DropZone({
         )
       )}
       {error && (
-        <p
-          id={errorId}
-          role="alert"
-          className="mt-3 flex items-start gap-2 text-body-md text-red"
-        >
+        <p id={errorId} role="alert" className="mt-3 flex items-start gap-2 text-body-md text-red">
           <ErrorIcon size={16} className="mt-0.5 shrink-0" />
           {error}
         </p>

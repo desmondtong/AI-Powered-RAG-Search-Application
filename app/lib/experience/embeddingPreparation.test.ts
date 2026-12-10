@@ -81,6 +81,11 @@ class MockStagingClient {
     if (this.rejectWrites) {
       return { data: null, error: { message: "stale or expired indexing token" } };
     }
+    // Like the staging function since design D2a: the revision's rows from another plan are discarded first.
+    const plan = args.p_rows[0]?.plan_hash;
+    for (let index = this.rows.length - 1; index >= 0; index -= 1) {
+      if (this.rows[index].revision_id === args.p_revision_id && this.rows[index].plan_hash !== plan) this.rows.splice(index, 1);
+    }
     return new MockStagingQuery(this).upsert(args.p_rows);
   }
 }
@@ -197,24 +202,35 @@ describe("experience embedding preparation", () => {
     assert.equal(client.rows.length, 3);
   });
 
-  it("does not reuse incompatible checkpoints from another plan or configuration", async () => {
+  it("prepares again over checkpoints from another plan and reuses those that match", async () => {
     const { snapshot, revision } = approvedFixture();
-    const incompatible = compatiblePreparedRow(0);
-    incompatible.plan_hash = "stale-plan";
-    const client = new MockStagingClient([incompatible]);
+    const stale = compatiblePreparedRow(0);
+    stale.plan_hash = "stale-plan";
+    const orphan = { ...compatiblePreparedRow(2), logical_chunk_key: "chunk-from-an-older-plan", plan_hash: "stale-plan" };
+    const kept = compatiblePreparedRow(1);
+    const client = new MockStagingClient([stale, orphan, kept]);
+    const embedded: string[] = [];
 
-    await assert.rejects(
-      () =>
-        prepareExperienceEmbeddingBatch({
-          snapshot,
-          revision,
-          client,
-          executionToken: client.token,
-          embed: async () => vector(0.1),
-        }),
-      /incompatible with the frozen plan/,
-    );
-    assert.equal(client.upsertCalls.length, 0);
+    const result = await prepareExperienceEmbeddingBatch({
+      snapshot,
+      revision,
+      client,
+      executionToken: client.token,
+      batchSize: 3,
+      embed: async (input) => {
+        embedded.push(input);
+        return vector(0.1);
+      },
+    });
+
+    assert.equal(result.previously_prepared_chunks, 1, "the matching checkpoint is reused");
+    assert.equal(result.newly_prepared_chunks, 2, "the stale chunk is embedded again");
+    assert.equal(result.remaining_chunks, 0);
+    assert.equal(embedded.length, 2);
+    assert.ok(client.upsertCalls[0].some((row) => row.logical_chunk_key === stale.logical_chunk_key));
+    assert.ok(!client.upsertCalls[0].some((row) => row.logical_chunk_key === kept.logical_chunk_key));
+    assert.equal(client.rows.length, 3, "stale rows, including chunk keys the plan no longer has, are gone");
+    assert.ok(client.rows.every((row) => row.plan_hash === result.plan_hash));
   });
 
   it("rejects invalid embedding dimensions before writing staging rows", async () => {

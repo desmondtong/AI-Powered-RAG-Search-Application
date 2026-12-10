@@ -416,6 +416,45 @@ try {
     return { patches: patches.length };
   });
 
+  await scenario("selection-starts-first-item-in-empty-experience", async ({ page, patches }) => {
+    // An experience with no evidence can only get its first passage by starting a new item from a selection.
+    const sentence = "Mentored two engineers on the team.";
+    await page.evaluate((length) => {
+      const text = document.querySelector('[data-block-text][data-block-id="block-0003"]')?.firstChild;
+      const node = text?.nodeType === Node.TEXT_NODE ? text : text?.firstChild;
+      const range = document.createRange();
+      range.setStart(node, 0);
+      range.setEnd(node, length);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }, sentence.length);
+    await page.getByRole("button", { name: "Attach selection" }).click();
+    const dialog = page.getByRole("dialog", { name: "Attach text from Paragraph 3" });
+    await dialog.waitFor();
+    assert.equal(await dialog.getByRole("radio", { name: /Built the ingestion pipeline/ }).isChecked(), true, "an existing item stays the default");
+    assert.equal(await dialog.getByLabel(/^Type/).count(), 0, "no kind choice while an existing item is chosen");
+    const newItems = dialog.getByRole("group", { name: "Or start a new evidence item in" });
+    assert.equal(await newItems.getByRole("radio").count(), 2, "every experience is offered");
+    await newItems.getByRole("radio", { name: /Education$/ }).check();
+    await dialog.getByLabel(/^Type/).selectOption("outcome");
+    await dialog.getByRole("button", { name: "Add passage" }).click();
+    await dialog.waitFor({ state: "detached" });
+
+    await page.getByRole("button", { name: "Save draft" }).click();
+    await page.getByText("Draft saved.").waitFor();
+    const saved = patches.at(-1).draft;
+    assert.equal(saved.experiences[0].evidence_items.length, 1, "the existing item is untouched");
+    assert.equal(saved.experiences[1].evidence_items.length, 1);
+    const added = saved.experiences[1].evidence_items[0];
+    assert.deepEqual(added.source_refs, [{ block_id: BLOCKS[2].block_id, start: 0, end: sentence.length }]);
+    assert.equal(added.kind, "outcome");
+    assert.equal(added.summary, sentence);
+    assert.equal(added.attribution, "unspecified");
+    assert.equal(added.activity_status, "unspecified");
+    return { patches: patches.length };
+  });
+
   await scenario("structural-block-offers-exclude-only", async ({ page }) => {
     // F19: a heading or layout block is not evidence; it can be excluded but not added to an experience.
     assert.equal(await block(page, 4).getByRole("button", { name: /^Add to/ }).count(), 0);

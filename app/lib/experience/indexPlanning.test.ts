@@ -115,6 +115,14 @@ function approvedRevision(): CanonicalExperienceRevision {
   });
 }
 
+const PINNED_PLAN_HASH = "121b9c02ae3c07d808da74c047aa3697e42f5ce1dbbb6fc9144daf9a10fb6373";
+
+/** Re-stamps the approved content hash after a test edits an approved revision. */
+function rehash(revision: CanonicalExperienceRevision): CanonicalExperienceRevision {
+  const hash = hashCanonicalRevisionContent(revision);
+  return parseCanonicalExperienceRevision({ ...revision, revision: { ...revision.revision, approved_content_hash: hash } });
+}
+
 describe("experience index plan freeze", () => {
   it("freezes deterministic approved parent-child plans with expected counts and configuration", () => {
     const snapshot = snapshotFixture();
@@ -177,6 +185,49 @@ describe("experience index plan freeze", () => {
           childPlan: incompleteChildPlan,
         }),
       new RegExp(`Approved evidence is missing from child plan: ${missingEvidenceId}`),
+    );
+  });
+
+  it("plans no parent for an experience without evidence and still freezes", () => {
+    const snapshot = snapshotFixture();
+    const base = approvedRevision();
+    const withEmpty = structuredClone(base);
+    withEmpty.experiences.push({
+      ...structuredClone(base.experiences[0]),
+      logical_id: `${REVISION_ID}_experience_9999`,
+      type: "education",
+      context_refs: [{ block_id: "block-0001", start: 0, end: "Project Atlas context.".length }],
+      evidence_items: [],
+    } as (typeof base.experiences)[number]);
+    const revision = rehash(withEmpty);
+
+    const plan = freezeApprovedExperienceIndexPlan({ snapshot, revision });
+
+    const emptyId = `${REVISION_ID}_experience_9999`;
+    assert.equal(plan.parent_plan.parents.some((parent) => parent.logical_experience_id === emptyId), false);
+    assert.equal(plan.expected_parent_count, freezeApprovedExperienceIndexPlan({ snapshot, revision: base }).expected_parent_count);
+    const parentsWithChildren = new Set(plan.child_plan.children.map((child) => child.logical_parent_id));
+    assert.equal(parentsWithChildren.size, plan.expected_parent_count, "every planned parent reaches publication");
+  });
+
+  it("keeps the plan of a revision whose experiences all have evidence unchanged", () => {
+    const plan = freezeApprovedExperienceIndexPlan({ snapshot: snapshotFixture(), revision: approvedRevision() });
+    // Pinned from main before evidence-less experiences were skipped: the planning versions were not bumped, so
+    // revisions indexed earlier must not become stale.
+    assert.equal(plan.plan_hash, PINNED_PLAN_HASH);
+  });
+
+  it("rejects a parent that no child chunk references", () => {
+    const snapshot = snapshotFixture();
+    const revision = approvedRevision();
+    const parentPlan = buildExperienceParentPlan({ snapshot, revision });
+    const childPlan = buildExperienceChildPlan({ snapshot, revision, parentPlan });
+    const extraParent = { ...structuredClone(parentPlan.parents[0]), logical_parent_id: "orphan-parent" };
+    const withOrphan = { ...parentPlan, parents: [...parentPlan.parents, extraParent] };
+
+    assert.throws(
+      () => freezeApprovedExperienceIndexPlan({ snapshot, revision, parentPlan: withOrphan, childPlan }),
+      /Parent context has no child chunk: orphan-parent/,
     );
   });
 

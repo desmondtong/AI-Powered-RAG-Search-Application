@@ -10,6 +10,7 @@ import type {
   ExperienceEntry,
   ExperienceType,
   SourceBlock,
+  SourceSpan,
 } from "./types";
 
 /** `experienceIndex` value for "New experience…" in the chooser. */
@@ -59,19 +60,41 @@ export function addEvidenceFromBlock(draft: CanonicalRevision, block: SourceBloc
     const index = appendExperience(draft, assignment.newExperienceType ?? "project");
     return addEvidenceFromBlock(draft, block, { ...assignment, experienceIndex: index });
   }
-  const experience = draft.experiences[assignment.experienceIndex];
+  const index = pushEvidenceItem(draft, block, { block_id: block.block_id, start: 0, end: block.text.length }, assignment);
+  if (index !== null) {
+    draft.block_dispositions = (draft.block_dispositions ?? []).filter((entry) => entry.block_id !== block.block_id);
+  }
+  return index;
+}
+
+/** What the reviewer chose for a new evidence item in the selection popover. */
+export type SpanAssignment = Omit<BlockAssignment, "newExperienceType">;
+
+/**
+ * Adds a new evidence item in an existing experience whose only passage is `span`, a selection inside `block`; the
+ * summary is the selected text. Block dispositions are left alone: a selection never covers a disposed block whole,
+ * which is "Add to …"'s job. Mutates `draft`. Returns the new item's index, or null when the experience does not
+ * exist or the span is empty or outside the block.
+ */
+export function addEvidenceFromSpan(draft: CanonicalRevision, block: SourceBlock, span: SourceSpan, assignment: SpanAssignment): number | null {
+  if (span.block_id !== block.block_id || span.start < 0 || span.end > block.text.length || span.end <= span.start) return null;
+  return pushEvidenceItem(draft, block, span, assignment);
+}
+
+/** The one evidence-item builder behind "Add to …" and the selection popover. */
+function pushEvidenceItem(draft: CanonicalRevision, block: SourceBlock, span: SourceSpan, assignment: SpanAssignment): number | null {
+  const experience = assignment.experienceIndex >= 0 ? draft.experiences[assignment.experienceIndex] : undefined;
   if (!experience || block.text.length === 0) return null;
   const item: EvidenceItem = {
     logical_id: uniqueEvidenceId(draft, assignment.experienceIndex),
     kind: assignment.kind,
-    summary: summaryFromBlock(block.text),
-    source_refs: [{ block_id: block.block_id, start: 0, end: block.text.length }],
+    summary: summaryFromBlock(block.text.slice(span.start, span.end)),
+    source_refs: [{ block_id: span.block_id, start: span.start, end: span.end }],
     skills: [],
     attribution: assignment.attribution,
     activity_status: assignment.activity_status,
   };
   experience.evidence_items.push(item);
-  draft.block_dispositions = (draft.block_dispositions ?? []).filter((entry) => entry.block_id !== block.block_id);
   return experience.evidence_items.length - 1;
 }
 

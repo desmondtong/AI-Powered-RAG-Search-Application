@@ -88,7 +88,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
       {
         kind: "steps",
         items: [
-          `Select text in the document, then ${REVIEW.attachSelection}, to add it as a source passage for a field or evidence item. On a touch screen, select text and use the bar that appears under it.`,
+          `Select text in the document, then ${REVIEW.attachSelection}, to add it as a source passage for a field or evidence item, or choose ${REVIEW.attachToNewItem} an experience to start a new evidence item from it, which is how an experience with no evidence gets its first. On a touch screen, select text and use the bar that appears under it.`,
           `Or select ${ADD_PASSAGE.label} on an evidence item: ${ADD_PASSAGE.select} lets you pick the sentence in the document, and ${ADD_PASSAGE.choose} picks a paragraph or sentence from a list, by keyboard if you like.`,
           `Resolve each ${REVIEW.unassigned} paragraph: ${REVIEW.addTo} puts it on an experience (or a new one), and ${REVIEW.exclude} leaves it out. When the rest is contact details or filler, Exclude all remaining above the document leaves them all out at once, and Undo brings them back.`,
           `Open each experience card, check its fields and evidence, then tick ${RAIL.markChecked}. The approval checklist asks before you approve with unchecked experiences, so nothing is approved unread by accident.`,

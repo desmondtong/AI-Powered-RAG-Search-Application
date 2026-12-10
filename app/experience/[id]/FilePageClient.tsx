@@ -42,9 +42,11 @@ import {
   evidenceHighlights,
   evidenceSpanKey,
   evidenceTargets,
+  experienceLabel,
   initialOpenCard,
   parseEvidenceSpanKey,
 } from "@/app/lib/experience/workspace/review";
+import { experienceTypeLabel } from "@/app/lib/experience/workspace/labels";
 import { describeRevisions, versionForRevision } from "@/app/lib/experience/workspace/revisionLabels";
 import { rangeToSpan } from "@/app/lib/experience/workspace/selection";
 import { canInspectJson, toStageView, type StageAction } from "@/app/lib/experience/workspace/stage";
@@ -68,7 +70,7 @@ import { evidenceAnchorId } from "./_components/EvidenceCard";
 import ExperienceRail, { cardTitle, experienceAnchorId, type RemovedExperience } from "./_components/ExperienceRail";
 import FailureInset from "./_components/FailureInset";
 import PassagePicker, { type PassagePickerState } from "./_components/PassagePicker";
-import SpanPopover, { type PopoverState } from "./_components/SpanPopover";
+import SpanPopover, { type PopoverState, type SpanTarget } from "./_components/SpanPopover";
 import BlockAssignPopover, { type BlockAssignState } from "./_components/BlockAssignPopover";
 import PhoneTabs from "./_components/PhoneTabs";
 import StageHeader from "./_components/StageHeader";
@@ -460,6 +462,14 @@ export default function FilePageClient({
   const dispositions = useMemo(() => (draft ? blockDispositions(draft) : new Map()), [draft]);
   const [assign, setAssign] = useState<BlockAssignState | null>(null);
   const targets = useMemo(() => evidenceTargets(draft, REVIEW.noSpan), [draft]);
+  const newItemTargets = useMemo(
+    () =>
+      (draft?.experiences ?? []).map((experience, experienceIndex) => ({
+        experienceIndex,
+        label: `${experienceLabel(experience, experienceIndex)} · ${experienceTypeLabel(experience.type)}`,
+      })),
+    [draft],
+  );
 
   const documentRef = useRef<HTMLDivElement>(null);
   const lastRange = useRef<Range | null>(null);
@@ -539,10 +549,23 @@ export default function FilePageClient({
     documentRef.current?.focus({ preventScroll: true });
   };
 
-  const addSpan = (target: EvidenceRef, span: SourceSpan) => {
-    const item = draft?.experiences[target.experienceIndex]?.evidence_items[target.evidenceIndex];
-    editor.addEvidenceSpan(target.experienceIndex, target.evidenceIndex, span);
-    setEmphasised(evidenceSpanKey(target.experienceIndex, target.evidenceIndex, item?.source_refs.length ?? 0));
+  const addSpan = (target: SpanTarget, span: SourceSpan) => {
+    if ("newItem" in target) {
+      const block = blocksById.get(span.block_id);
+      if (!block) return;
+      const evidenceIndex = draft?.experiences[target.experienceIndex]?.evidence_items.length ?? 0;
+      editor.addEvidenceFromSpan(block, span, {
+        experienceIndex: target.experienceIndex,
+        kind: target.newItem.kind,
+        attribution: "unspecified",
+        activity_status: "unspecified",
+      });
+      setEmphasised(evidenceSpanKey(target.experienceIndex, evidenceIndex, 0));
+    } else {
+      const item = draft?.experiences[target.experienceIndex]?.evidence_items[target.evidenceIndex];
+      editor.addEvidenceSpan(target.experienceIndex, target.evidenceIndex, span);
+      setEmphasised(evidenceSpanKey(target.experienceIndex, target.evidenceIndex, item?.source_refs.length ?? 0));
+    }
     setSelecting(null);
     setPopover(null);
     lastRange.current = null;
@@ -1535,6 +1558,7 @@ export default function FilePageClient({
         <SpanPopover
           state={popover}
           targets={targets}
+          newItemTargets={newItemTargets}
           preferred={selecting}
           documentRef={documentRef}
           onAdd={addSpan}

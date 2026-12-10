@@ -4,12 +4,14 @@ import { useCallback, useRef, useState } from "react";
 import type { Notice } from "@/app/components/NoticeProvider";
 import {
   addEvidenceFromBlock as addEvidenceFromBlockTo,
+  addEvidenceFromSpan as addEvidenceFromSpanTo,
   excludeBlocks as excludeBlocksIn,
   removeExperienceAt,
   restoreExclusion,
   setBlockDisposition as setDisposition,
   setExperienceTypeAt,
   type BlockAssignment,
+  type SpanAssignment,
 } from "@/app/lib/experience/workspace/blockResolution";
 import { NOTICES } from "@/app/lib/experience/workspace/copy";
 import {
@@ -211,6 +213,15 @@ export function useDraftEditor(
     [update],
   );
 
+  /** Selection popover's "New evidence item in …": a new item whose only passage is the selected span. */
+  const addEvidenceFromSpan = useCallback(
+    (block: SourceBlock, span: SourceSpan, assignment: SpanAssignment) =>
+      update((next) => {
+        addEvidenceFromSpanTo(next, block, span, assignment);
+      }),
+    [update],
+  );
+
   /** "Exclude" (or "Undo exclusion" with null) on a block. Saved with the draft like any other edit. */
   const setBlockDisposition = useCallback(
     (blockId: string, disposition: "excluded" | null) =>
@@ -367,6 +378,7 @@ export function useDraftEditor(
     addEvidenceSpan,
     removeEvidenceSpan,
     addEvidenceFromBlock,
+    addEvidenceFromSpan,
     setBlockDisposition,
     excludeBlocks,
     acknowledge,

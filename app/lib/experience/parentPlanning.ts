@@ -410,6 +410,10 @@ export function buildExperienceParentPlan(input: BuildParentPlanInput): Experien
 
   revision.experiences.forEach((experience) => {
     const logicalExperienceId = requireLogicalId(experience.logical_id, "Experience parent planning");
+    // Parents reach the index only through their child chunks, and children come only from evidence. An experience
+    // with no evidence would plan a parent that publication never sees, so it stays in approved content (computed
+    // facts read it there) and adds nothing to the index.
+    if (experience.evidence_items.length === 0) return;
     const ranges: RawSourceRange[] = [];
     for (const span of experience.context_refs) {
       addRange(ranges, blocks, span);
@@ -834,6 +838,12 @@ function assertChildPlanMatches(
 
   const blocks = snapshotBlockMap(snapshot);
   const parentIds = new Set(parentPlan.parents.map((parent) => parent.logical_parent_id));
+  // Publication counts parents through their staged children, so a parent without one would fail it after embedding.
+  const childlessParentIds = new Set(parentIds);
+  for (const child of childPlan.children) childlessParentIds.delete(child.logical_parent_id);
+  if (childlessParentIds.size > 0) {
+    throw new Error(`Parent context has no child chunk: ${[...childlessParentIds].join(", ")}`);
+  }
   const seenChunkIds = new Set<string>();
   for (const child of childPlan.children) {
     if (!parentIds.has(child.logical_parent_id)) {

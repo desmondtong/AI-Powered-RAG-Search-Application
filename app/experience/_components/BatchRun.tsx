@@ -4,14 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLeaveGuard } from "@/app/components/LeaveGuardProvider";
 import { useNotice } from "@/app/components/NoticeProvider";
-import {
-  indexSource,
-  processSource,
-  runBatch,
-  type BatchEntry,
-  type BatchKind,
-  type BatchStepState,
-} from "@/app/lib/experience/workspace/batch";
+import { indexSource, processSource, runBatch, type BatchEntry, type BatchKind, type BatchStepState } from "@/app/lib/experience/workspace/batch";
 import { BATCH, LEAVE_GUARD } from "@/app/lib/experience/workspace/copy";
 import ConfirmInline from "./ConfirmInline";
 import { Button } from "./ui";
@@ -75,12 +68,7 @@ export function useBatchRun(refresh: () => Promise<unknown>) {
           const result =
             kind === "process"
               ? await processSource(entry.id, fetcher, onState)
-              : await indexSource(
-                  entry.id,
-                  entry.revisionId ?? "",
-                  fetcher,
-                  onState,
-                );
+              : await indexSource(entry.id, entry.revisionId ?? "", fetcher, onState);
           void refresh();
           return result;
         },
@@ -93,12 +81,7 @@ export function useBatchRun(refresh: () => Promise<unknown>) {
       setRunning(false);
       setStopping(false);
       const done = final.filter((entry) => entry.state === "done").length;
-      if (done > 0)
-        notice.success(
-          kind === "process"
-            ? BATCH.processDone(done, final.length)
-            : BATCH.indexDone(done, final.length),
-        );
+      if (done > 0) notice.success(kind === "process" ? BATCH.processDone(done, final.length) : BATCH.indexDone(done, final.length));
     },
     [notice, refresh],
   );
@@ -112,60 +95,30 @@ export function useBatchRun(refresh: () => Promise<unknown>) {
 }
 
 /** Per-file progress, Stop while running, and the leave confirmation when a link is chosen mid-run. */
-export function BatchStatus({
-  batch,
-}: {
-  batch: ReturnType<typeof useBatchRun>;
-}) {
+export function BatchStatus({ batch }: { batch: ReturnType<typeof useBatchRun> }) {
   const { pending, pendingReason, resolve } = useLeaveGuard();
   if (!batch.run) return null;
   return (
-    <section
-      aria-label={
-        batch.run.kind === "process" ? BATCH.processTitle : BATCH.indexTitle
-      }
-      className="mt-4 border-t border-hairline pt-3"
-    >
+    <section aria-label={batch.run.kind === "process" ? BATCH.processTitle : BATCH.indexTitle} className="mt-4 border-t border-hairline pt-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-label-md font-semibold text-ink-secondary">
-          {batch.run.kind === "process" ? BATCH.processTitle : BATCH.indexTitle}
-        </h3>
+        <h3 className="text-label-md font-semibold text-ink-secondary">{batch.run.kind === "process" ? BATCH.processTitle : BATCH.indexTitle}</h3>
         {batch.running && (
-          <Button
-            variant="secondary"
-            className="min-h-8 px-3 py-1"
-            onClick={batch.stop}
-            disabled={batch.stopping}
-          >
+          <Button variant="secondary" className="min-h-8 px-3 py-1" onClick={batch.stop} disabled={batch.stopping}>
             {batch.stopping ? BATCH.stopping : BATCH.stop}
           </Button>
         )}
       </div>
       <ul aria-live="polite" className="mt-1 divide-y divide-hairline">
         {batch.run.entries.map((entry) => (
-          <li
-            key={entry.id}
-            className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2 text-body-md"
-          >
-            <span className="min-w-0 flex-1 truncate text-ink">
-              {entry.name}
-            </span>
-            <span className={`text-body-sm font-semibold ${TONE[entry.state]}`}>
-              {BATCH.state[entry.state]}
-            </span>
+          <li key={entry.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2 text-body-md">
+            <span className="min-w-0 flex-1 truncate text-ink">{entry.name}</span>
+            <span className={`text-body-sm font-semibold ${TONE[entry.state]}`}>{BATCH.state[entry.state]}</span>
             {!batch.running && (
-              <Link
-                href={`/experience/${entry.id}`}
-                className="text-body-sm font-semibold text-cobalt hover:underline"
-              >
+              <Link href={`/experience/${entry.id}`} className="text-body-sm font-semibold text-cobalt hover:underline">
                 Open
               </Link>
             )}
-            {entry.message && (
-              <span className="basis-full text-body-sm text-red">
-                {entry.message}
-              </span>
-            )}
+            {entry.message && <span className="basis-full text-body-sm text-red">{entry.message}</span>}
           </li>
         ))}
       </ul>

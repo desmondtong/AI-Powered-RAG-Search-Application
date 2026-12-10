@@ -1,17 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import {
-  indexSource,
-  indexableSources,
-  processSource,
-  runBatch,
-  type BatchEntry,
-  type Fetcher,
-} from "./batch";
+import { indexSource, indexableSources, processSource, runBatch, type BatchEntry, type Fetcher } from "./batch";
 
-function fake(
-  routes: Record<string, Array<{ status?: number; json: unknown }>>,
-): { fetcher: Fetcher; calls: string[] } {
+function fake(routes: Record<string, Array<{ status?: number; json: unknown }>>): { fetcher: Fetcher; calls: string[] } {
   const calls: string[] = [];
   const fetcher: Fetcher = async (url, init) => {
     const key = `${init?.method ?? "GET"} ${url}`;
@@ -33,24 +24,15 @@ describe("batch processing (F17)", () => {
       "POST /api/experiences/a/parse": [{ json: {} }],
     });
     const states: string[] = [];
-    assert.deepEqual(
-      await processSource("a", fetcher, (state) => states.push(state)),
-      { ok: true },
-    );
-    assert.deepEqual(calls, [
-      "POST /api/experiences/a/extract",
-      "GET /api/experiences/a",
-      "POST /api/experiences/a/parse",
-    ]);
+    assert.deepEqual(await processSource("a", fetcher, (state) => states.push(state)), { ok: true });
+    assert.deepEqual(calls, ["POST /api/experiences/a/extract", "GET /api/experiences/a", "POST /api/experiences/a/parse"]);
     assert.deepEqual(states, ["extracting", "parsing"]);
   });
 
   it("does not parse when extraction did not finish", async () => {
     const { fetcher, calls } = fake({
       "POST /api/experiences/a/extract": [{ json: {} }],
-      "GET /api/experiences/a": [
-        { json: { source: { status: "extracting" } } },
-      ],
+      "GET /api/experiences/a": [{ json: { source: { status: "extracting" } } }],
     });
     const result = await processSource("a", fetcher, () => {});
     assert.equal(result.ok, false);
@@ -104,11 +86,7 @@ describe("batch processing (F17)", () => {
       },
       { stopped: () => stop, onUpdate: (list) => snapshots.push(list) },
     );
-    assert.deepEqual(
-      ran,
-      ["a"],
-      "the running file finishes, no later file starts",
-    );
+    assert.deepEqual(ran, ["a"], "the running file finishes, no later file starts");
     assert.deepEqual(
       final.map((entry) => entry.state),
       ["done", "not-started", "not-started"],
@@ -125,17 +103,10 @@ describe("batch processing (F17)", () => {
       name: id,
       state: "waiting",
     }));
-    const final = await runBatch(
-      entries,
-      async (entry) =>
-        entry.id === "a"
-          ? { ok: false, message: "Parsing failed." }
-          : { ok: true },
-      {
-        stopped: () => false,
-        onUpdate: () => {},
-      },
-    );
+    const final = await runBatch(entries, async (entry) => (entry.id === "a" ? { ok: false, message: "Parsing failed." } : { ok: true }), {
+      stopped: () => false,
+      onUpdate: () => {},
+    });
     assert.deepEqual(
       final.map((entry) => [entry.state, entry.message ?? null]),
       [

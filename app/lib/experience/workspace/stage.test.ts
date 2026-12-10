@@ -142,11 +142,20 @@ describe("stage view mapping", () => {
     assert.match(view.helper, /continue indexing to finish/);
   });
 
-  it("indexed: every step done, S6 reads Indexed and nothing is primary", () => {
+  it("keeps one label per step in every state (F20)", () => {
+    const labels = new Set<string>();
+    for (const status of ["uploaded", "extracting", "extracted", "parsing", "draft", "approved", "indexing", "indexed", "failed", "deleting"]) {
+      const view = toStageView({ id: "s", file_name: "f.docx", status, latest_draft_revision_id: "d", latest_approved_revision_id: "a", active_revision_id: "a" });
+      labels.add(view.steps.map((step) => step.label).join(","));
+    }
+    assert.deepEqual([...labels], ["Upload,Extract,Parse,Review,Approve,Index"]);
+  });
+
+  it("indexed: every step done, S6 still reads Index and nothing is primary", () => {
     const summary = source("indexed", { active_revision_id: R1, latest_approved_revision_id: R1, active_version_number: 2, latest_approved_version_number: 2 });
     for (const view of [toStageView(summary), toStageView(summary, pageDetail(summary))]) {
       assert.deepEqual(states(view), ["done", "done", "done", "done", "done", "done"]);
-      assert.equal(view.steps[5].label, "Indexed");
+      assert.equal(view.steps[5].label, "Index");
       assert.equal(view.primary, null);
       assert.equal(view.secondary, null);
       assert.doesNotMatch(JSON.stringify(view), /Try a job description|try-jd/, "the notice is the only shortcut to Fit Check");
@@ -205,7 +214,7 @@ describe("stage view mapping", () => {
     assert.equal(toStageView(later, { ...detail, source: later }).helper, before);
   });
 
-  it("indexed with a newer draft: Review (new draft) is current and the searchable version is named", () => {
+  it("indexed with a newer draft: Review is current and the searchable version is named", () => {
     const summary = source("draft", {
       active_revision_id: R1,
       latest_approved_revision_id: R1,
@@ -215,7 +224,7 @@ describe("stage view mapping", () => {
     });
     const view = toStageView(summary, draftDetail(summary, 2));
     assert.deepEqual(states(view), ["done", "done", "done", "current", "upcoming", "upcoming"]);
-    assert.equal(view.steps[3].label, "Review (new draft)");
+    assert.equal(view.steps[3].label, "Review");
     assert.equal(view.label, "Indexed · version 2 · new draft in review");
     assert.equal(view.helper, "The indexed version stays searchable until the new draft is approved and indexed.");
     assert.equal(view.primary?.label, "Continue review");

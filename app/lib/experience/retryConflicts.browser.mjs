@@ -180,6 +180,60 @@ try {
   }
 
   {
+    // A failed extraction is stated once, by the inset; the error code sits behind Details with a copy action.
+    const scenario = "extract-failed";
+    const context = await browser.newContext({ serviceWorkers: "block" });
+    const unexpected = [];
+    const pageErrors = [];
+    const MESSAGE = "The document could not be read. It may be password protected.";
+    const source = {
+      id: "failed-fixture",
+      file_name: "Synthetic failed fixture.pdf",
+      status: "failed",
+      latest_extraction_id: null,
+      latest_draft_revision_id: null,
+      latest_approved_revision_id: null,
+      active_revision_id: null,
+      actions: ["retry"],
+      failure: { stage: "extracting", message: MESSAGE, code: "extract-unreadable", recoverable_action: "retry-extract" },
+      cleanup_error: null,
+      created_at: "2026-11-14T10:00:00.000Z",
+      updated_at: "2026-11-14T10:00:00.000Z",
+    };
+    await context.route("**/*", async (route) => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (url.origin !== base.origin) {
+        unexpected.push(request.url());
+        return route.abort();
+      }
+      if (!url.pathname.startsWith("/api/")) return route.continue();
+      if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [source] } });
+      if (url.pathname === "/api/experiences/failed-fixture" && request.method() === "GET") {
+        return route.fulfill({ json: { source, latest_extraction: null, latest_revision: null, approved_versions: [] } });
+      }
+      unexpected.push(request.url());
+      return route.abort();
+    });
+    const page = await context.newPage();
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    await page.goto(new URL("/experience/failed-fixture", base).href);
+    const alert = page.getByRole("alert").filter({ hasText: MESSAGE });
+    await alert.waitFor();
+    const body = await page.locator("main").innerText();
+    assert.equal(body.split(MESSAGE).length - 1, 1, "The failure message is stated once");
+    assert.doesNotMatch(body, /to run this stage again/);
+    assert.equal(await page.getByText("Error code: extract-unreadable").isVisible(), false, "The code waits behind Details");
+    await alert.getByText("Details", { exact: true }).click();
+    await page.getByText("Error code: extract-unreadable").waitFor();
+    assert.equal(await alert.getByRole("button", { name: "Copy code" }).count(), 1);
+    assert.deepEqual(pageErrors, []);
+    assert.deepEqual(unexpected, [], "No real or unmocked API request may escape");
+    reports.push({ scenario, status: "PASS", externalRequests: unexpected.length });
+    await context.close();
+  }
+
+  {
     // A file over the 10 MB upload limit is refused in the drop zone and never sent.
     const scenario = "oversized-upload";
     const context = await browser.newContext({ serviceWorkers: "block" });
@@ -224,6 +278,52 @@ try {
     reports.push({ scenario, status: "PASS", uploads: uploads.length, externalRequests: unexpected.length });
     await context.close();
   }
+  {
+    // Two files upload one after another, each with its own status; the page stays on the list and starts nothing.
+    const scenario = "multi-file-upload";
+    const context = await browser.newContext({ serviceWorkers: "block" });
+    const uploads = [];
+    const unexpected = [];
+    const pageErrors = [];
+    await context.route("**/*", async (route) => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (url.origin !== base.origin) {
+        unexpected.push(request.url());
+        return route.abort();
+      }
+      if (!url.pathname.startsWith("/api/")) return route.continue();
+      if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [] } });
+      if (url.pathname === "/api/experiences" && request.method() === "POST") {
+        uploads.push(Date.now());
+        const id = `upload-${uploads.length}`;
+        return route.fulfill({ status: 201, json: { upload_state: "uploaded", source: { id, file_name: `${id}.docx`, status: "uploaded" } } });
+      }
+      unexpected.push(request.url());
+      return route.abort();
+    });
+    const page = await context.newPage();
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    await page.goto(new URL("/experience", base).href);
+    const input = page.locator('input[type="file"]');
+    await input.waitFor({ state: "attached" });
+    await input.setInputFiles([
+      { name: "First experience.docx", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", buffer: Buffer.from("one") },
+      { name: "Second experience.pdf", mimeType: "application/pdf", buffer: Buffer.from("two") },
+    ]);
+    const list = page.getByRole("heading", { name: "Uploads" }).locator("..");
+    await page.waitForFunction(() => document.querySelectorAll("li").length >= 2 && [...document.querySelectorAll("li")].filter((li) => li.textContent?.includes("Uploaded")).length === 2);
+    assert.equal(await list.getByRole("link", { name: "Open" }).count(), 2);
+    assert.equal(uploads.length, 2);
+    assert.equal(new URL(page.url()).pathname, "/experience", "A batch stays on the list");
+    const autostart = await page.evaluate(() => Object.keys(sessionStorage).filter((key) => key.startsWith("jdfit:autostart:")));
+    assert.deepEqual(autostart, [], "A batch starts nothing on its own");
+    assert.deepEqual(pageErrors, []);
+    assert.deepEqual(unexpected, [], "No real or unmocked API request may escape");
+    reports.push({ scenario, status: "PASS", uploads: uploads.length });
+    await context.close();
+  }
+
   console.log(JSON.stringify({ status: "PASS", checks: reports }, null, 2));
 } finally {
   await browser.close();

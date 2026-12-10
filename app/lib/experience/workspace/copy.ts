@@ -66,11 +66,19 @@ export const EXPERIENCE_PAGE = {
 
 export const DROP_ZONE = {
   title: "Upload experience file",
-  body: "Drop a DOCX or selectable-text PDF here, or browse. Max 10 MB.",
+  body: "Drop DOCX or selectable-text PDF files here, or browse. Max 10 MB each.",
+  /** Touch screens cannot drop files, so the compact chooser only states the formats. */
+  bodyTouch: "DOCX or selectable-text PDF, max 10 MB each.",
   browse: "Browse files",
   uploading: "Uploading…",
   accept: ".pdf,.docx",
   tooLarge: "This file is larger than 10 MB. Upload a smaller or split document.",
+  batchTitle: "Uploads",
+  batchState: { waiting: "Waiting", uploading: "Uploading…", done: "Uploaded", failed: "Not uploaded" },
+  batchDone: (uploaded: number, total: number) =>
+    uploaded === total
+      ? `Uploaded ${total} files. Open each one to start processing.`
+      : `Uploaded ${uploaded} of ${total} files. Open each uploaded one to start processing.`,
 } as const;
 
 export const ACTION_LABELS = {
@@ -250,13 +258,6 @@ export const REVIEW = {
   noSkills: "None listed",
 } as const;
 
-/** How each experience type is named in the rail and captions. */
-export const EXPERIENCE_TYPE_LABELS = {
-  project: "Project",
-  "general-experience": "General experience",
-  education: "Education",
-} as const;
-
 /** Card title when an experience has no title of its own. */
 export const UNTITLED_EXPERIENCE = {
   project: "Untitled project",
@@ -274,7 +275,6 @@ export const INDEXING = {
   starting: "Making it searchable · preparing passages",
   progressLabel: "Passages ready",
 } as const;
-
 
 export function conflictCopy(input: { latest: number | null; notIndexed: number | null; searchable: number | null }) {
   const latest = input.latest === null ? "a newer version" : `version ${input.latest}`;

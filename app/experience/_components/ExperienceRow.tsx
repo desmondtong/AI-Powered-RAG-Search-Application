@@ -13,6 +13,7 @@ import {
   formatFileSize,
   formatTimestamp,
 } from "@/app/lib/experience/workspace/copy";
+import { primaryHref as primaryHrefOf } from "@/app/lib/experience/workspace/listGroups";
 import { toStageView, type StageTone } from "@/app/lib/experience/workspace/stage";
 import { readApiErrorMessage, type SourceSummary } from "@/app/lib/experience/workspace/types";
 import ConfirmInline from "./ConfirmInline";
@@ -79,7 +80,9 @@ export default function ExperienceRow({ source, onChanged }: { source: SourceSum
     }
   }
 
-  const primaryHref = view.primary?.id === "upload-different" ? "/experience" : href;
+  const primaryHref = primaryHrefOf(source, view);
+  // A draft's review instruction is stated once by its group, not on every row.
+  const helper = source.status === "draft" ? "" : view.helper;
   const dated = view.metaFact ?? (source.updated_at ? `Updated ${formatTimestamp(source.updated_at)}` : "");
   const meta = [fileTypeLabel(source.file_type, source.file_name), formatFileSize(source.file_size), dated]
     .filter(Boolean)
@@ -97,7 +100,7 @@ export default function ExperienceRow({ source, onChanged }: { source: SourceSum
           </div>
           <p className="mt-0.5 text-body-sm text-ink-muted">{meta}</p>
           <p className={`mt-2 text-body-md font-semibold ${TONE_TEXT[view.tone]}`}>{view.label}</p>
-          {view.helper && <p className="text-body-sm text-ink-secondary">{view.helper}</p>}
+          {helper && <p className="text-body-sm text-ink-secondary">{helper}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {view.primary?.id === "retry-delete" ? (

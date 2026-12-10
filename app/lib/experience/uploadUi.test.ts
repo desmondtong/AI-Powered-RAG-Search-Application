@@ -6,6 +6,7 @@ import {
   getDocumentsUploadErrorMessage,
   isDocumentsUploadSuccess,
   oversizedUploadMessage,
+  pickedFiles,
   shouldAutostart,
   uploadedSourceId,
 } from "./uploadUi";
@@ -18,7 +19,7 @@ describe("experience upload UI contracts", () => {
     assert.equal(experience.endpoint, "/api/experiences");
     assert.equal(experience.accept, ".pdf,.docx");
     assert.equal(experience.title, "Upload experience file");
-    assert.equal(experience.body, "Drop a DOCX or selectable-text PDF here, or browse. Max 10 MB.");
+    assert.equal(experience.body, "Drop DOCX or selectable-text PDF files here, or browse. Max 10 MB each.");
     assert.equal("hint" in experience, false);
     assert.deepEqual(getDocumentsUploadConfig(), experience);
   });
@@ -34,6 +35,13 @@ describe("experience upload UI contracts", () => {
     assert.equal(oversizedUploadMessage({ size: limit }), null, "exactly at the limit is accepted, as on the server");
     assert.equal(oversizedUploadMessage({ size: limit + 1 }), experience.tooLargeMessage);
     assert.equal(oversizedUploadMessage({ size: 0 }), null, "empty files are left to the server's empty-file error");
+  });
+
+  it("keeps every picked or dropped file, in order", () => {
+    const files = [{ name: "a.docx" }, { name: "b.pdf" }] as unknown as File[];
+    const list = { length: files.length, item: (index: number) => files[index] ?? null };
+    assert.deepEqual(pickedFiles(list).map((file) => file.name), ["a.docx", "b.pdf"]);
+    assert.deepEqual(pickedFiles(null), []);
   });
 
   it("interprets experience upload responses", () => {

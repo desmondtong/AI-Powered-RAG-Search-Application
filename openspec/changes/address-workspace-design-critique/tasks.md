@@ -21,19 +21,19 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-09T15-26-37Z__app.m
   - "N of M passages ready" instead of embeddings/chunks (F35)
   - the indexed meta date from the searchable version's `approved_at` (D7, F37)
   Verify with updated `copy.test.ts` and `stage.test.ts`.
-- [ ] 2.2 State failures once, with the API message, and move the error code behind a "Details" disclosure with a copy action (F26). Files: `FilePageClient.tsx`, `FailureInset.tsx`. Verify with a stage test plus the extract-failed state in `retryConflicts.browser.mjs`.
-- [ ] 2.3 Redraw upcoming `Stepper.tsx` dots as rings with the new token (F20). Verify by measuring contrast in the browser in both themes.
+- [x] 2.2 State failures once, with the API message, and move the error code behind a "Details" disclosure with a copy action (F26). Files: `FilePageClient.tsx`, `FailureInset.tsx`. Verify with a stage test plus the extract-failed state in `retryConflicts.browser.mjs`.
+- [x] 2.3 Redraw upcoming `Stepper.tsx` dots as rings with the new token (F20). Verify by measuring contrast in the browser in both themes.
 
 ## 3. Experience list and upload
 
-- [ ] 3.1 Group list rows into "Needs you", "In progress" and "Indexed", with a summary line and one next-step helper per group. Drop the per-row draft helper (F17), and move "How it works" beside the H1 (F18). Verify with an `experienceListContracts.test.ts` update and `shell.browser.mjs`.
-- [ ] 3.2 Point the draft row's primary action to `/experience/<id>?review=1`, and make the file page open the workspace for that param (D4, F3). Verify with a `review.browser.mjs` step that goes from list to rail in one click.
-- [ ] 3.3 Multi-file upload in `DropZone.tsx` (D11, F33):
+- [x] 3.1 Group list rows into "Needs you", "In progress" and "Indexed", with a summary line and one next-step helper per group. Drop the per-row draft helper (F17), and move "How it works" beside the H1 (F18). Verify with an `experienceListContracts.test.ts` update and `shell.browser.mjs`.
+- [x] 3.2 Point the draft row's primary action to `/experience/<id>?review=1`, and make the file page open the workspace for that param (D4, F3). Verify with a `review.browser.mjs` step that goes from list to rail in one click.
+- [x] 3.3 Multi-file upload in `DropZone.tsx` (D11, F33):
   - sequential uploads with a per-file status list
   - stay on the list when two or more files are added
   - a single file still navigates as before
   Verify with an `uploadUi.test.ts` update and a browser step that uses a mocked upload.
-- [ ] 3.4 On coarse pointers or at phone width, render the drop zone as a compact chooser with the icon inline beside the heading (F32, F41). Verify with an emulated phone screenshot and a rerun of `impeccable detect` at 390×844 on `/experience` that shows no `icon-tile-stack`.
+- [x] 3.4 On coarse pointers or at phone width, render the drop zone as a compact chooser with the icon inline beside the heading (F32, F41). Verify with an emulated phone screenshot and a rerun of `impeccable detect` at 390×844 on `/experience` that shows no `icon-tile-stack`.
 
 ## 4. Review workspace
 

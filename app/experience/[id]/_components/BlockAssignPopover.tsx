@@ -4,7 +4,14 @@ import { Popover } from "@base-ui/react/popover";
 import { useCallback, useRef, useState } from "react";
 import { CloseIcon } from "@/app/components/icons";
 import type { BlockAssignment } from "@/app/lib/experience/workspace/blockResolution";
-import { EXPERIENCE_TYPE_LABELS, REVIEW } from "@/app/lib/experience/workspace/copy";
+import { REVIEW } from "@/app/lib/experience/workspace/copy";
+import {
+  activityStatusLabel,
+  attributionLabel,
+  evidenceKindHint,
+  evidenceKindLabel,
+  experienceTypeLabel,
+} from "@/app/lib/experience/workspace/labels";
 import { experienceLabel } from "@/app/lib/experience/workspace/review";
 import {
   ACTIVITY_STATUSES,
@@ -108,7 +115,7 @@ export default function BlockAssignPopover({
                         />
                         <span className="min-w-0">
                           {experienceLabel(experience, index)}
-                          <span className="text-ink-muted"> · {EXPERIENCE_TYPE_LABELS[experience.type]}</span>
+                          <span className="text-ink-muted"> · {experienceTypeLabel(experience.type)}</span>
                         </span>
                       </label>
                     ))}
@@ -121,17 +128,18 @@ export default function BlockAssignPopover({
                   <select className={SELECT_CLASS} value={kind} onChange={(event) => setKind(event.target.value as EvidenceKind)}>
                     {EVIDENCE_KINDS.map((option) => (
                       <option key={option} value={option}>
-                        {option}
+                        {evidenceKindLabel(option)}
                       </option>
                     ))}
                   </select>
+                  <span className="mt-1 block text-body-sm text-ink-muted">{evidenceKindHint(kind)}</span>
                 </label>
                 <label className="text-label-md text-ink-secondary">
                   {REVIEW.addToAttribution}
                   <select className={SELECT_CLASS} value={attribution} onChange={(event) => setAttribution(event.target.value as Attribution)}>
                     {ATTRIBUTIONS.map((option) => (
                       <option key={option} value={option}>
-                        {option}
+                        {attributionLabel(option)}
                       </option>
                     ))}
                   </select>
@@ -141,7 +149,7 @@ export default function BlockAssignPopover({
                   <select className={SELECT_CLASS} value={status} onChange={(event) => setStatus(event.target.value as ActivityStatus)}>
                     {ACTIVITY_STATUSES.map((option) => (
                       <option key={option} value={option}>
-                        {option}
+                        {activityStatusLabel(option)}
                       </option>
                     ))}
                   </select>

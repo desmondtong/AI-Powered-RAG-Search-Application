@@ -2,6 +2,7 @@
 
 import { CloseIcon, LinkIcon, WarningIcon } from "@/app/components/icons";
 import { MISSING_SPAN, REVIEW } from "@/app/lib/experience/workspace/copy";
+import { activityStatusLabel, attributionLabel, evidenceKindHint, evidenceKindLabel } from "@/app/lib/experience/workspace/labels";
 import { spanExcerpt } from "@/app/lib/experience/workspace/review";
 import {
   ACTIVITY_STATUSES,
@@ -101,17 +102,26 @@ function EditableEvidenceCard({
   return (
     <li id={evidenceAnchorId(experienceIndex, evidenceIndex)} className={`scroll-mt-24 rounded-control border p-3 ${tone}`}>
       <div className="flex flex-wrap items-center gap-1.5">
-        <PillSelect label="Kind" value={item.kind} options={EVIDENCE_KINDS} onChange={(value) => onChange((next) => void (next.kind = value))} />
+        <PillSelect
+          label="Kind"
+          value={item.kind}
+          options={EVIDENCE_KINDS}
+          labelOf={evidenceKindLabel}
+          hintOf={evidenceKindHint}
+          onChange={(value) => onChange((next) => void (next.kind = value))}
+        />
         <PillSelect
           label="Attribution"
           value={item.attribution}
           options={ATTRIBUTIONS}
+          labelOf={attributionLabel}
           onChange={(value) => onChange((next) => void (next.attribution = value))}
         />
         <PillSelect
           label="Activity status"
           value={item.activity_status}
           options={ACTIVITY_STATUSES}
+          labelOf={activityStatusLabel}
           onChange={(value) => onChange((next) => void (next.activity_status = value))}
         />
       </div>
@@ -225,15 +235,15 @@ function ReadOnlyEvidenceCard({ experienceIndex, evidenceIndex, item, blocksById
       <div className="flex flex-wrap items-center gap-1.5">
         <Pill>
           <span className="sr-only">Kind: </span>
-          {item.kind}
+          {evidenceKindLabel(item.kind)}
         </Pill>
         <Pill>
           <span className="sr-only">Attribution: </span>
-          {item.attribution}
+          {attributionLabel(item.attribution)}
         </Pill>
         <Pill>
           <span className="sr-only">Activity status: </span>
-          {item.activity_status}
+          {activityStatusLabel(item.activity_status)}
         </Pill>
       </div>
 

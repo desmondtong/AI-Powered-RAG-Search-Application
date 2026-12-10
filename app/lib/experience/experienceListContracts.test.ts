@@ -32,6 +32,16 @@ describe("experience list page contracts", () => {
     assert.match(dropZone, /role="alert"/, "upload errors are shown in place");
   });
 
+  it("uploads two or more files one after another, stays on the list and starts nothing on its own", () => {
+    const dropZone = read("app/experience/_components/DropZone.tsx");
+    assert.match(dropZone, /\bmultiple\b/);
+    assert.match(dropZone, /files\.length === 1 \? uploadSingle\(files\[0\]\) : uploadMany\(files\)/);
+    const many = dropZone.slice(dropZone.indexOf("const uploadMany"), dropZone.indexOf("const send"));
+    assert.match(many, /for \(const \[index, file\] of files\.entries\(\)\)/);
+    assert.match(many, /await send\(file\)/, "uploads run one at a time");
+    assert.doesNotMatch(many, /router\.push|autostartKey|sessionStorage/, "a batch neither navigates nor autostarts");
+  });
+
   it("rejects an oversized file before building the upload request", () => {
     const dropZone = read("app/experience/_components/DropZone.tsx");
     const check = dropZone.indexOf("oversizedUploadMessage(file)");
@@ -87,7 +97,9 @@ describe("experience list page contracts", () => {
 
   it("renders a row helper only when the stage view provides one", () => {
     const row = read("app/experience/_components/ExperienceRow.tsx");
-    assert.match(row, /view\.helper &&/);
+    assert.match(row, /view\.helper/);
+    assert.match(row, /helper &&/);
+    assert.match(row, /source\.status === "draft" \? ""/, "a draft row leaves the review instruction to its group");
     assert.match(row, /view\.metaFact/);
   });
 

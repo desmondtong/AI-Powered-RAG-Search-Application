@@ -105,7 +105,7 @@ function detail(draftVersion, draft) {
   };
 }
 
-async function scenario(name, body) {
+async function scenario(name, body, { fromList = false } = {}) {
   const context = await browser.newContext({ serviceWorkers: "block" });
   const unexpected = [];
   const pageErrors = [];
@@ -135,8 +135,14 @@ async function scenario(name, body) {
   const page = await context.newPage();
   page.on("pageerror", (error) => pageErrors.push(`${name}: ${error.message}`));
   try {
-    await page.goto(new URL(`/experience/${SOURCE_ID}`, base).href);
-    await page.getByRole("button", { name: "Start review" }).click();
+    if (fromList) {
+      // The list row's review action opens the workspace in one click.
+      await page.goto(new URL("/experience", base).href);
+      await page.getByRole("link", { name: "Start review" }).click();
+    } else {
+      await page.goto(new URL(`/experience/${SOURCE_ID}`, base).href);
+      await page.getByRole("button", { name: "Start review" }).click();
+    }
     await page.getByRole("heading", { name: "Before you can approve" }).waitFor();
     const details = (await body({ page, patches })) ?? {};
     assert.deepEqual(pageErrors, [], `${name}: page errors`);
@@ -165,6 +171,15 @@ try {
     assert.match(await page.getByRole("button", { name: /^Atlas Pipeline Project/ }).innerText(), /Project · 1 evidence/);
     assert.match(await page.locator("body").innerText(), /Untitled education\s*Education · 0 evidence/);
   });
+
+  await scenario(
+    "list-to-rail",
+    async ({ page }) => {
+      assert.match(page.url(), /\/experience\/review-fixture\?review=1$/);
+      assert.equal(await approveButton(page).count(), 1, "the rail and its gate are open");
+    },
+    { fromList: true },
+  );
 
   await scenario("exclude-and-undo", async ({ page }) => {
     await page.getByRole("button", { name: "Exclude b4" }).click();

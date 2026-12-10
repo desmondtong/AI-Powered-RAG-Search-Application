@@ -32,7 +32,7 @@ export default function TopBar({ account }: { account?: ReactNode }) {
   };
 
   return (
-    <header className="sticky top-0 z-30 h-14 border-b border-hairline bg-card">
+    <header className="sticky top-0 z-30 h-14 border-b border-hairline bg-card print:hidden">
       <div className="mx-auto flex h-full max-w-[1536px] items-center gap-2 px-4 sm:gap-8 sm:px-6">
         <Link href="/" onNavigate={guarded("/")} className="flex shrink-0 items-center gap-2 font-heading text-title-sm font-bold text-ink">
           <span aria-hidden className="grid size-6 place-items-center rounded-control bg-cobalt text-label-md text-on-cobalt">

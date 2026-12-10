@@ -10,6 +10,7 @@ import {
   findRecentCheck,
   readRecentChecks,
   removeRecentCheck,
+  restoreRecentCheck,
   type CheckStorage,
   type RecentCheck,
 } from "./recentChecks";
@@ -50,6 +51,15 @@ describe("recent fit checks", () => {
     assert.equal(findRecentCheck(storage, "b")?.id, "b");
     assert.equal(findRecentCheck(storage, "a"), null);
     assert.deepEqual(clearRecentChecks(storage), []);
+  });
+
+  it("restores a removed check at its old index for Undo (F8)", () => {
+    const storage = memory();
+    for (const id of ["c", "b", "a"]) addRecentCheck(storage, check(id));
+    const removed = readRecentChecks(storage)[1];
+    removeRecentCheck(storage, removed.id);
+    assert.deepEqual(restoreRecentCheck(storage, removed, 1).map((entry) => entry.id), ["a", "b", "c"]);
+    assert.deepEqual(restoreRecentCheck(storage, removed, 99).map((entry) => entry.id), ["a", "c", "b"], "no duplicate, index clamped");
   });
 
   it("survives a full quota by dropping the oldest, and never throws", () => {

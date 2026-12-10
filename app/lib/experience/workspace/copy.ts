@@ -428,16 +428,47 @@ export const FIT_CHECK = {
   gapsNote:
     "A gap means your indexed files don't say it, not that you can't do it. If you have done it and it belongs in a file you already indexed, such as your CV, update that file, open it here and choose Upload new version. If it's a different document, upload it as a new file.",
   diagnosticsSummary: "Report details · model, prompt versions, retrieval counts",
+  recent: (count: number) => `Recent (${count})`,
   recentTitle: "Recent checks",
   recentNote: "Kept in this browser only.",
   recentClear: "Clear all",
+  recentClearConfirm: (count: number) => `Clear all ${count} recent ${count === 1 ? "check" : "checks"}?`,
+  recentClearBody: "They are removed from this browser. Reports are not stored anywhere else.",
   recentRemove: "Remove check",
-  staleNote: "The job description changed since this report. Evaluate again to update it.",
+  recentRemoved: "Check removed.",
+  newCheck: "New check",
+  edit: "Edit",
+  staleNote: "This report is for the previous job description. Evaluate again to update it.",
+  evaluate: "Evaluate fit",
+  evaluating: "Evaluating…",
+  usualWait: "Usually 20–40 seconds",
+  cancel: "Cancel",
+  copySummary: "Copy summary",
+  copied: "Summary copied.",
+  copyFailed: "Could not copy. Select the report text instead.",
+  print: "Print",
+  meaningsTitle: "What these mean",
+  gapsLinkHint: "Go to requirement",
   evaluateAgain: "Evaluate again",
 } as const;
 
 function capitalise(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** "just now", "5 min ago", "3 h ago", "2 days ago", then the date; for recent-check entries (D5). */
+export function formatRelativeTime(value: string | null | undefined, now: number = Date.now()): string {
+  if (!value) return "";
+  const time = new Date(value).getTime();
+  if (Number.isNaN(time)) return value;
+  const minutes = Math.round((now - time) / 60000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.round(hours / 24);
+  if (days < 7) return `${days} ${days === 1 ? "day" : "days"} ago`;
+  return new Date(time).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
 /** "Nov 14, 2026, 3:05 PM" in the viewer's locale and zone; falls back to the raw value. */

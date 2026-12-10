@@ -13,10 +13,11 @@ import {
   countByFit,
   filterAnnouncement,
   filterGroups,
-  gapNextStep,
   groupAssessmentsByFit,
   interpretJdFitResponse,
   isReportStale,
+  reportSummaryText,
+  evaluationStage,
   networkErrorState,
   orderedGaps,
   reportHeaderLine,
@@ -100,18 +101,18 @@ describe("JD-fit Search page states", () => {
     assert.equal(groups[0].items[0].requirement?.text, fixture.requirements[0].text);
   });
 
-  it("captions citations with file, experience title and kinds", () => {
-    const base = validResponseFixture().assessments[0].citations[0];
+  it("captions citations with file and experience title, without evidence kinds (F23)", () => {
+    const base = { ...validResponseFixture().assessments[0].citations[0], evidence_kinds: ["contribution", "outcome"] };
     assert.equal(
-      citationCaption({ ...base, source_file_name: "atlas.docx", experience_title: "Project Atlas", experience_type: "project", evidence_kinds: ["contribution", "outcome"] }),
-      "atlas.docx · Project Atlas · Contribution, Outcome",
+      citationCaption({ ...base, source_file_name: "atlas.docx", experience_title: "Project Atlas", experience_type: "project" }),
+      "atlas.docx · Project Atlas",
     );
     assert.equal(
-      citationCaption({ ...base, source_file_name: "cv.docx", experience_title: null, experience_type: "general-experience", evidence_kinds: ["responsibility"] }),
-      "cv.docx · General experience · Responsibility",
+      citationCaption({ ...base, source_file_name: "cv.docx", experience_title: null, experience_type: "general-experience" }),
+      "cv.docx · General experience",
     );
-    assert.equal(citationCaption({ ...base, source_file_name: "cv.docx", experience_title: null, experience_type: "project", evidence_kinds: [] }), "cv.docx");
-    assert.equal(citationCaption({ ...base, source_file_name: "", experience_title: "Beacon", experience_type: "project", evidence_kinds: [] }), "Experience file · Beacon");
+    assert.equal(citationCaption({ ...base, source_file_name: "cv.docx", experience_title: null, experience_type: "project" }), "cv.docx");
+    assert.equal(citationCaption({ ...base, source_file_name: "", experience_title: "Beacon", experience_type: "project" }), "Experience file · Beacon");
   });
 
   it("links citations to the file page with the cited span and revision", () => {
@@ -140,44 +141,73 @@ describe("JD-fit Search page states", () => {
       required: { strong: 1, partial: 0, weak: 0, missing: 0 },
       preferred: { strong: 0, partial: 0, weak: 0, missing: 1 },
     });
-    assert.equal(verdictSentence(report), "Covers 1 of 1 required and 0 of 1 preferred requirements.");
+    assert.equal(verdictSentence(report), "Fully covers 1 of 1 required requirement. Covers none of 1 preferred requirement.");
     const requiredGap = {
       ...report,
       requirements: report.requirements.map((requirement) => ({ ...requirement, importance: "required" as const })),
       gaps: report.gaps.map((gap) => ({ ...gap, importance: "required" as const })),
     };
-    assert.equal(verdictSentence(requiredGap), "Covers 1 of 2 required requirements. Biggest gap: Kubernetes operations.");
+    assert.equal(verdictSentence(requiredGap), "Fully covers 1 of 2 required requirements. Biggest gap: Kubernetes operations.");
   });
 
-  it("lists required gaps first, each with an honest next step", () => {
+  it("states full and partial coverage separately, dropping zero terms (F32)", () => {
+    const base = validResponseFixture();
+    const assessment = base.assessments[0];
+    const requirement = base.requirements[0];
+    const fits = ["strong", "strong", "partial", "weak"] as const;
+    const report = {
+      ...base,
+      requirements: fits.map((_, index) => ({ ...requirement, requirement_id: `R${index}`, text: `Req ${index}`, importance: "required" as const })),
+      assessments: fits.map((fit, index) => ({ ...assessment, requirement_id: `R${index}`, fit })),
+      gaps: [{ requirement_id: "R3", text: "Req 3", importance: "required" as const, fit: "weak" as const }],
+    };
+    assert.equal(verdictSentence(report), "Fully covers 2 and partly covers 1 of 4 required requirements. Biggest gap: Req 3.");
+    const partOnly = { ...report, assessments: report.assessments.map((entry) => ({ ...entry, fit: "partial" as const })), gaps: [] };
+    assert.equal(verdictSentence(partOnly), "Partly covers 4 of 4 required requirements.");
+  });
+
+  it("summarises a report as plain text with one quote per requirement and the gaps (F30)", () => {
+    const report = validResponseFixture();
+    const text = reportSummaryText(report, "Senior engineer");
+    assert.match(text, /^Fit report: Senior engineer\n\nFully covers 1 of 1 required requirement\./);
+    assert.ok(text.includes(`"${report.assessments[0].citations[0].quote.trim()}"`));
+    assert.match(text, /Gaps \(1\)\n- Kubernetes operations/);
+    assert.doesNotMatch(text, /<|>|\*\*/);
+  });
+
+  it("advances the typical evaluation stages on elapsed time (F11)", () => {
+    assert.deepEqual([0, 3999, 4000, 11999, 12000, 90000].map(evaluationStage), [0, 0, 1, 1, 2, 2]);
+  });
+
+  it("lists required gaps first and gives the advice once (F2, F9)", () => {
     const gaps = [
       { requirement_id: "R2", text: "B", importance: "preferred" as const, fit: "missing" as const },
       { requirement_id: "R3", text: "C", importance: "required" as const, fit: "weak" as const },
     ];
     assert.deepEqual(orderedGaps(gaps).map((gap) => gap.requirement_id), ["R3", "R2"]);
-    assert.match(gapNextStep({ fit: "missing" }), /Not in your indexed files/);
-    assert.match(gapNextStep({ fit: "weak" }), /only in passing/);
     // F2: an updated file goes in as a new version, never as a second upload.
     assert.match(FIT_CHECK.gapsNote, /Upload new version/);
-    for (const text of [FIT_CHECK.gapsNote, gapNextStep({ fit: "weak" }), gapNextStep({ fit: "missing" })]) {
-      assert.doesNotMatch(text, /upload it again|re-upload/i);
-    }
+    assert.doesNotMatch(FIT_CHECK.gapsNote, /upload it again|re-upload/i);
+    assert.equal(read("app/components/FitReport.tsx").split("FIT_CHECK.gapsNote").length - 1, 1, "advice appears once");
   });
 
   it("marks a report stale once the JD text changes, ignoring surrounding whitespace", () => {
     assert.equal(isReportStale("  Senior engineer \n", "Senior engineer"), false);
     assert.equal(isReportStale("Senior engineer, Go", "Senior engineer"), true);
     assert.equal(isReportStale("anything", null), false);
+    assert.equal(isReportStale("   ", "Senior engineer"), false, "an emptied box is not a new JD (F21)");
   });
 
   it("never shows a numeric score or percentage", () => {
     for (const fit of FIT_GROUP_ORDER) {
       assert.doesNotMatch(FIT_LABEL_DISPLAY[fit].text, /\d|%/);
       assert.match(FIT_LABEL_DISPLAY[fit].className, /fit-/);
+      assert.doesNotMatch(FIT_LABEL_DISPLAY[fit].className, /amber/, "amber means review needs you, not a fit (F10)");
+      assert.ok(FIT_LABEL_DISPLAY[fit].definition.length > 0);
       assert.doesNotMatch(FIT_LABEL_DISPLAY[fit].className, /dark:|#/);
     }
     const base = validResponseFixture().assessments[0].citations[0];
-    assert.doesNotMatch(citationCaption({ ...base, experience_title: "Atlas", evidence_kinds: ["outcome"] }), /%/);
+    assert.doesNotMatch(citationCaption({ ...base, experience_title: "Atlas" }), /%/);
     assert.equal(reportHeaderLine(3, 2, 4210), "3 requirements · 2 files searched · 4.2 s");
     assert.equal(reportHeaderLine(1, null, null), "1 requirement");
     const report = [read("app/components/FitReport.tsx"), read("app/components/JdFitPanel.tsx")].join("\n");
@@ -211,8 +241,8 @@ describe("JD-fit Search page states", () => {
     const panel = read("app/components/JdFitPanel.tsx");
     const report = read("app/components/FitReport.tsx");
     for (const marker of [
-      "{loading && (",
-      "<FitReportSkeleton />",
+      "{loading && <FitReportSkeleton onCancel={cancel} />}",
+      "inFlight.current?.abort()",
       "busy={loading}",
       'aria-live="polite"',
       'view.kind === "error"',

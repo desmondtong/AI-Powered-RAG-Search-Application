@@ -85,7 +85,7 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
             if (event.key === "Escape") manager.close();
           }}
           // The phone approve bar publishes its height, so a notice never covers Approve (F4).
-          className="fixed right-4 bottom-[calc(var(--approve-bar-height,0px)+1rem)] left-4 z-50 sm:right-auto sm:w-[22.5rem]"
+          className="fixed right-4 bottom-[calc(var(--approve-bar-height,0px)+1rem)] left-4 z-50 sm:right-auto sm:w-[22.5rem] print:hidden"
         >
           <NoticeList />
         </Toast.Viewport>

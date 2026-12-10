@@ -76,7 +76,7 @@
 
 - **Verdict:** "Fully covers {strong} and partly covers {partial} of {total} required requirements", the same for preferred, then "Biggest gap: …". Zero terms are dropped ("Fully covers 3 of 3 required requirements.").
 - **Gaps:** one section after the groups, listing each weak or missing requirement as a link to its card, required first, followed by the advice once. The per-gap boilerplate goes.
-- **Ramp:** Strong `green` solid, Partial `green` at reduced strength, Weak `cobalt-wash` outline, Not in your files yet the existing neutral outline. Amber returns to meaning "review needs you". Each step has 3:1 against its neighbour in the bar.
+- **Ramp:** Strong `green` solid, Partial `green` at reduced strength, Weak `cobalt-wash` outline, Not in your files yet the existing neutral outline. Amber returns to meaning "review needs you". Segments sit on the ground with a 2 px gap, and each has a 3:1 edge (fill or border) against it; 3:1 between neighbours is not reachable on a monotonic four-step ramp between solid green and the ground, so the gap and edges separate them. Measured ratios are recorded in `globals.css`.
 - **Legend:** each filter button gets a one-line definition underneath (visible on wide screens, in a "What these mean" disclosure on phones).
 - **Captions:** evidence kinds leave the captions; "Adjusted" becomes "We raised this from Weak because your files show …" using the existing adjustment reason.
 - **Wait (F11):** the evaluating card shows three staged lines (Reading the job description → Searching your files → Comparing requirements) advanced on elapsed time with "Usually 20–40 seconds", a skeleton at the card token's contrast, and Cancel (AbortController). Stages are labelled as typical, not as server progress.

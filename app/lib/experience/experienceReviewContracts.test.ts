@@ -139,7 +139,7 @@ describe("experience review UI contracts", () => {
 
   it("makes evidence and span removals undoable locally, through update and with no request", () => {
     const editor = read(EDITOR);
-    assert.match(editor, /export interface UndoToken \{\s*restore: \(\) => void;\s*\}/);
+    assert.match(editor, /export interface UndoToken \{\s*restore: \((at\?: number)?\) => void;\s*\}/);
     for (const name of ["removeEvidence", "removeEvidenceSpan"]) {
       const start = editor.indexOf(`const ${name} = useCallback(`);
       assert.notEqual(start, -1, name);

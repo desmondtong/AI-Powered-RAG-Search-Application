@@ -28,8 +28,8 @@ import {
 export type DraftPhase = "saving" | "approving" | null;
 
 /** Restores one local removal. A no-op once a different draft revision is loaded. */
+/** `restore` puts the removed thing back; `at` overrides its original position (placeholders shift as others undo). */
 export interface UndoToken {
-  /** Puts the removed thing back; `at` overrides its original position (removal placeholders shift as others undo). */
   restore: (at?: number) => void;
 }
 

@@ -16,14 +16,15 @@ export const JD_FIT_ENDPOINT = "/api/jd-fit";
 export const FIT_GROUP_ORDER: readonly JdFitFitLabel[] = ["strong", "partial", "weak", "missing"];
 
 /**
- * Categorical fit labels only: no numeric score or percentage is ever shown. Classes use the Porcelain & Cobalt
- * fit tokens, so light and dark themes are a token swap.
+ * Categorical fit labels only: no numeric score or percentage is ever shown. The badges form a ramp whose strength
+ * falls from Strong to "Not in your files yet": solid green, green wash, cobalt wash, outline. Amber stays the review
+ * "needs you" colour and is not used here (F10). `definition` is the one line under each legend button (F24).
  */
-export const FIT_LABEL_DISPLAY: Record<JdFitFitLabel, { text: string; className: string }> = {
-  strong: { text: "Strong", className: "bg-fit-strong-wash text-fit-strong" },
-  partial: { text: "Partial", className: "bg-fit-partial-wash text-fit-partial" },
-  weak: { text: "Weak", className: "bg-fit-weak-wash text-fit-weak" },
-  missing: { text: "Not in your files yet", className: "border border-fit-none-border text-fit-none" },
+export const FIT_LABEL_DISPLAY: Record<JdFitFitLabel, { text: string; className: string; definition: string }> = {
+  strong: { text: "Strong", className: "bg-fit-strong text-on-fit-strong", definition: "Your files show this directly, with detail." },
+  partial: { text: "Partial", className: "bg-fit-partial-wash text-fit-partial", definition: "Your files show some of it, or something close." },
+  weak: { text: "Weak", className: "bg-fit-weak-wash text-fit-weak", definition: "Mentioned only in passing, without detail." },
+  missing: { text: "Not in your files yet", className: "border border-fit-none-border text-fit-none", definition: "Nothing in your indexed files says this." },
 };
 
 export interface FitGroup {
@@ -42,22 +43,10 @@ export function groupAssessmentsByFit(report: Pick<JdFitResponse, "assessments" 
   }));
 }
 
-/** "contribution" → "Contribution": kinds are single schema words, shown title-cased (JD-fit stays isolated from ingestion UI). */
-function kindLabel(kind: string) {
-  const words = kind.replace(/[-_]+/g, " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
-/**
- * "file name · experience title · evidence kinds". A null title reads "General experience" for general experience
- * and is left out for a project; an empty kinds list is left out.
- */
-export function citationCaption(
-  citation: Pick<JdFitCitation, "source_file_name" | "experience_title" | "experience_type" | "evidence_kinds">,
-): string {
+/** "file name · experience title". A null title reads "General experience" for general experience and is left out for a project (F23). */
+export function citationCaption(citation: Pick<JdFitCitation, "source_file_name" | "experience_title" | "experience_type">): string {
   const title = citation.experience_title ?? (citation.experience_type === "general-experience" ? "General experience" : null);
-  const kinds = citation.evidence_kinds.length > 0 ? citation.evidence_kinds.map(kindLabel).join(", ") : null;
-  return [citation.source_file_name || "Experience file", title, kinds].filter(Boolean).join(" · ");
+  return [citation.source_file_name || "Experience file", title].filter(Boolean).join(" · ");
 }
 
 /**
@@ -139,9 +128,6 @@ export function filterAnnouncement(fit: JdFitFitLabel | null, count: number): st
   return count === 0 ? `No requirements are ${label}.` : `Showing ${count} ${label} ${noun}.`;
 }
 
-/** "Covered" means strong or partial: the files say it, fully or in part. */
-const COVERED: ReadonlySet<JdFitFitLabel> = new Set(["strong", "partial"]);
-
 export type FitCounts = Record<JdFitFitLabel, number>;
 
 function emptyCounts(): FitCounts {
@@ -158,18 +144,27 @@ export function requirementBreakdown(report: Pick<JdFitResponse, "assessments" |
   return breakdown;
 }
 
+function total(counts: FitCounts) {
+  return JD_FIT_FIT_LABELS.reduce((sum, fit) => sum + counts[fit], 0);
+}
+
+/** "Fully covers 2 and partly covers 1 of 4 required requirements." Zero terms are dropped (F32). */
+function coverageSentence(counts: FitCounts, importance: "required" | "preferred"): string | null {
+  const all = total(counts);
+  if (all === 0) return null;
+  const terms = [counts.strong > 0 ? `fully covers ${counts.strong}` : null, counts.partial > 0 ? `partly covers ${counts.partial}` : null].filter(Boolean);
+  const head = terms.length === 0 ? "Covers none" : terms.join(" and ");
+  return `${head.charAt(0).toUpperCase()}${head.slice(1)} of ${all} ${importance} ${all === 1 ? "requirement" : "requirements"}.`;
+}
+
 /**
- * The report's opening sentence, computed rather than generated: "Covers 5 of 7 required and 2 of 4 preferred
- * requirements. Biggest gap: Kubernetes in production." The gap is the first required weak or missing requirement.
+ * The report's opening sentences, computed rather than generated: full and partial coverage of the required and then
+ * the preferred requirements, then "Biggest gap: …", the first required weak or missing requirement.
  */
 export function verdictSentence(report: Pick<JdFitResponse, "assessments" | "requirements" | "gaps">): string {
   const { required, preferred } = requirementBreakdown(report);
-  const covered = (counts: FitCounts) => JD_FIT_FIT_LABELS.filter((fit) => COVERED.has(fit)).reduce((sum, fit) => sum + counts[fit], 0);
-  const total = (counts: FitCounts) => JD_FIT_FIT_LABELS.reduce((sum, fit) => sum + counts[fit], 0);
-  const parts: string[] = [];
-  if (total(required) > 0) parts.push(`${covered(required)} of ${total(required)} required`);
-  if (total(preferred) > 0) parts.push(`${covered(preferred)} of ${total(preferred)} preferred`);
-  const head = parts.length > 0 ? `Covers ${parts.join(" and ")} requirements.` : "No requirements were found in this job description.";
+  const parts = [coverageSentence(required, "required"), coverageSentence(preferred, "preferred")].filter(Boolean);
+  const head = parts.length > 0 ? parts.join(" ") : "No requirements were found in this job description.";
   const gap = report.gaps.find((entry) => entry.importance === "required");
   return gap ? `${head} Biggest gap: ${trimSentence(gap.text)}.` : head;
 }
@@ -183,15 +178,38 @@ export function orderedGaps(gaps: readonly JdFitGap[]): JdFitGap[] {
   return [...gaps.filter((gap) => gap.importance === "required"), ...gaps.filter((gap) => gap.importance === "preferred")];
 }
 
-/**
- * What a gap is, in one short line; the advice on how to close it is said once for the whole section (F9). An updated
- * CV goes in as "Upload new version" on the file it replaces, never as a second upload (F2).
- */
-export function gapNextStep(gap: Pick<JdFitGap, "fit">): string {
-  return gap.fit === "weak" ? "Mentioned only in passing." : "Not in your indexed files.";
+/** Whether the JD in the box differs from the one the report was made for. An empty box is not a new JD (F21). */
+export function isReportStale(currentJd: string, reportJd: string | null | undefined): boolean {
+  return reportJd !== null && reportJd !== undefined && currentJd.trim() !== "" && currentJd.trim() !== reportJd.trim();
 }
 
-/** Whether the JD in the box differs from the one the report was made for. */
-export function isReportStale(currentJd: string, reportJd: string | null | undefined): boolean {
-  return reportJd !== null && reportJd !== undefined && currentJd.trim() !== reportJd.trim();
+/** The typical stages of an evaluation, advanced on elapsed time; they describe a usual run, not server progress (F11). */
+export const EVALUATION_STAGES = ["Reading the job description", "Searching your files", "Comparing requirements"] as const;
+
+export function evaluationStage(elapsedMs: number): number {
+  return elapsedMs < 4000 ? 0 : elapsedMs < 12000 ? 1 : 2;
+}
+
+/** The report as plain text for "Copy summary" (F30): verdict, each requirement with its fit and one quote, then gaps. */
+export function reportSummaryText(report: JdFitResponse, title?: string | null): string {
+  const lines: string[] = [];
+  if (title) lines.push(`Fit report: ${title}`, "");
+  lines.push(verdictSentence(report), "");
+  for (const group of groupAssessmentsByFit(report)) {
+    if (group.items.length === 0) continue;
+    lines.push(`${FIT_LABEL_DISPLAY[group.fit].text} (${group.items.length})`);
+    for (const { assessment, requirement } of group.items) {
+      const importance = requirement?.importance === "preferred" ? "preferred" : "required";
+      lines.push(`- ${requirement?.text ?? assessment.requirement_id} (${importance})`);
+      const quote = assessment.citations[0];
+      if (quote) lines.push(`  "${quote.quote.trim()}" (${citationCaption(quote)})`);
+    }
+    lines.push("");
+  }
+  const gaps = orderedGaps(report.gaps);
+  if (gaps.length > 0) {
+    lines.push(`Gaps (${gaps.length})`);
+    for (const gap of gaps) lines.push(`- ${gap.text} (${gap.importance}, ${FIT_LABEL_DISPLAY[gap.fit].text})`);
+  }
+  return lines.join("\n").trimEnd();
 }

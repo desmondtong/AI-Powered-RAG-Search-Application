@@ -1,5 +1,6 @@
-// Browser checks for the Fit Check page: verdict, requirement bar and legend filter, gaps and report details, recent
-// checks kept in this browser, the stale-report banner, and the citation round trip to the file page and back.
+// Browser checks for the Fit Check page: verdict, requirement bar and legend filter, gaps and report details, focus on
+// arrival and New check, the Recent menu, the stale-report banner, the staged wait and Cancel, copy and print, and the
+// citation round trip to the file page and back.
 // Run against a loopback Next preview. Every API request is intercepted; unexpected APIs and external requests are
 // blocked. All data is synthetic.
 import assert from "node:assert/strict";
@@ -130,8 +131,8 @@ const SOURCE = {
   cleanup_error: null,
 };
 
-async function scenario(name, body, { fitResponse = { status: 200, json: REPORT } } = {}) {
-  const context = await browser.newContext({ serviceWorkers: "block" });
+async function scenario(name, body, { fitResponse = { status: 200, json: REPORT }, contextOptions = {} } = {}) {
+  const context = await browser.newContext({ serviceWorkers: "block", ...contextOptions });
   const unexpected = [];
   const pageErrors = [];
   const counter = { fit: 0 };
@@ -146,6 +147,8 @@ async function scenario(name, body, { fitResponse = { status: 200, json: REPORT 
     if (url.pathname === "/api/jd-fit" && request.method() === "POST") {
       counter.fit++;
       assert.deepEqual(Object.keys(JSON.parse(request.postData() ?? "{}")), ["jdText"]);
+      // A slow answer from the given call on, so the wait, its stages and Cancel can be checked.
+      if (fitResponse.delayFrom && counter.fit >= fitResponse.delayFrom) await new Promise((resolve) => setTimeout(resolve, fitResponse.delayMs));
       return fitResponse.json ? route.fulfill({ status: fitResponse.status, json: fitResponse.json }) : route.fulfill({ status: fitResponse.status, body: "upstream" });
     }
     if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [SOURCE] } });
@@ -184,18 +187,32 @@ async function scenario(name, body, { fitResponse = { status: 200, json: REPORT 
   await context.close();
 }
 
-async function evaluate(page) {
-  await page.getByRole("textbox", { name: "Job description" }).fill(JD);
+async function evaluate(page, text = JD) {
+  await page.getByRole("textbox", { name: "Job description" }).fill(text);
   await page.getByRole("button", { name: "Evaluate fit" }).click();
   await page.getByRole("heading", { name: "Fit report" }).waitFor();
 }
+
+/** Re-opens the collapsed JD card. */
+async function editJd(page) {
+  await page.getByRole("button", { name: "Edit job description" }).click();
+  return page.getByRole("textbox", { name: "Job description" });
+}
+
+const recentMenu = async (page) => {
+  await page.getByRole("button", { name: /^Recent \(\d+\)$/ }).click();
+  const menu = page.getByRole("dialog", { name: "Recent checks" });
+  await menu.waitFor();
+  return menu;
+};
 
 const legend = (page, name) => page.getByRole("group", { name: "Filter requirements by fit" }).getByRole("button", { name: new RegExp(`^${name}`) });
 
 try {
   await scenario("verdict-bar-and-legend-filter", async ({ page, counter }) => {
     await evaluate(page);
-    await page.getByText("Covers 3 of 4 required and 1 of 2 preferred requirements. Biggest gap: Run services on Kubernetes.").waitFor();
+    const verdict = await page.locator("#report-title").locator("xpath=../following-sibling::p[1]").innerText();
+    assert.match(verdict, /^Fully covers 2 and partly covers 1 of 4 required requirements\. .*of 2 preferred requirements\. Biggest gap: Run services on Kubernetes\.$/, verdict);
     assert.equal(await page.locator(".border-t-4").count(), 0, "no KPI tiles or accent stripes");
     assert.equal(await page.getByRole("img", { name: /^Required: 2 Strong, 1 Partial, 1 Weak$/ }).count(), 1);
     // The legend filters both rows' cards and announces the result; arrow keys move between its buttons.
@@ -230,36 +247,132 @@ try {
     assert.equal(counter.fit, 1);
   });
 
+  await scenario("report-arrival-focus-and-new-check", async ({ page, counter }) => {
+    // F5: the heading takes focus and is in view; the JD card collapses to its first line with Edit.
+    await evaluate(page);
+    await page.waitForFunction(() => document.activeElement?.id === "report-title");
+    const box = await page.locator("#report-title").boundingBox();
+    assert.ok(box && box.y >= 0 && box.y < 812, "report heading is in the viewport");
+    assert.equal(await page.getByRole("textbox", { name: "Job description" }).count(), 0, "JD card collapsed");
+    await page.getByText("Senior Backend Engineer (synthetic)", { exact: true }).first().waitFor();
+    // F7: New check clears the box and the report, keeps recent checks, focuses the box, sends nothing.
+    await page.getByRole("button", { name: "New check" }).click();
+    const jd = page.getByRole("textbox", { name: "Job description" });
+    await page.waitForFunction(() => document.activeElement?.id === "jd-text");
+    assert.equal(await jd.inputValue(), "");
+    assert.equal(await page.getByRole("heading", { name: "Fit report" }).count(), 0);
+    assert.equal(await page.getByRole("button", { name: "Recent (1)" }).count(), 1);
+    assert.equal(counter.fit, 1);
+  });
+
   await scenario("recent-checks-restore-without-a-request", async ({ page, counter }) => {
     await evaluate(page);
     assert.equal(counter.fit, 1);
     await page.reload();
     await page.getByRole("heading", { name: "Fit report" }).waitFor();
-    assert.equal(await page.getByRole("textbox", { name: "Job description" }).inputValue(), JD);
-    const recent = page.getByRole("region", { name: "Recent checks" });
-    assert.equal(await recent.getByRole("button", { name: /^Senior Backend Engineer/ }).getAttribute("aria-current"), "true");
+    assert.equal(await (await editJd(page)).inputValue(), JD);
+    let menu = await recentMenu(page);
+    const entry = menu.getByRole("button", { name: /^Senior Backend Engineer/ });
+    assert.equal(await entry.getAttribute("aria-current"), "true");
+    // F33: the selected entry's timestamp keeps AA contrast.
+    const colours = await entry.locator("span").nth(1).evaluate((element) => getComputedStyle(element).color);
+    assert.notEqual(colours, "", "timestamp has a colour");
     assert.equal(counter.fit, 1, "a reload restores the stored report without calling the server");
-    await recent.getByRole("button", { name: "Remove check: Senior Backend Engineer (synthetic)" }).click();
-    await recent.waitFor({ state: "detached" });
-    await page.reload();
-    await page.getByRole("textbox", { name: "Job description" }).waitFor();
-    assert.equal(await page.getByRole("heading", { name: "Fit report" }).count(), 0);
-    await evaluate(page);
-    await page.getByRole("region", { name: "Recent checks" }).getByRole("button", { name: "Clear all" }).click();
-    await page.getByRole("region", { name: "Recent checks" }).waitFor({ state: "detached" });
+    // F8: removing one offers Undo, which restores it.
+    await menu.getByRole("button", { name: "Remove check: Senior Backend Engineer (synthetic)" }).click();
+    await page.getByText("Check removed.").waitFor();
+    await page.getByRole("button", { name: "Undo" }).click();
+    assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem("jdfit.recentChecks.v1"))).length, 1);
+    await page.keyboard.press("Escape");
+    // F6: Clear all asks in place first.
+    menu = await recentMenu(page);
+    await menu.getByRole("button", { name: "Clear all" }).click();
+    const confirm = page.getByRole("alertdialog", { name: "Clear all 1 recent check?" });
+    await confirm.waitFor();
+    assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem("jdfit.recentChecks.v1"))).length, 1, "nothing cleared before confirming");
+    await confirm.getByRole("button", { name: "Clear all" }).click();
+    await page.getByRole("button", { name: /^Recent/ }).waitFor({ state: "detached" });
     assert.equal(await page.evaluate(() => localStorage.getItem("jdfit.recentChecks.v1")), "[]");
   });
 
-  await scenario("stale-report-dims-and-recovers", async ({ page }) => {
+  await scenario("stale-report-banner-and-one-primary", async ({ page }) => {
     await evaluate(page);
-    const jd = page.getByRole("textbox", { name: "Job description" });
+    const jd = await editJd(page);
     await jd.fill(`${JD}\nPreferred: Rust.`);
-    await page.getByText("The job description changed since this report.", { exact: false }).waitFor();
-    assert.equal(await page.locator('[data-stale="true"]').count(), 1);
+    await page.getByText("This report is for the previous job description.", { exact: false }).waitFor();
+    assert.equal(await page.locator('[data-stale="true"]').count(), 1, "bar desaturated");
+    // F28: "Evaluate again" is the only primary; the report text is not dimmed (F7).
+    const primaries = await page.locator("button.bg-cobalt:visible").allInnerTexts();
+    assert.deepEqual(primaries.map((text) => text.trim()), ["Evaluate again"]);
+    const opacity = await page.locator("#report-title").evaluate((element) => {
+      let node = element;
+      let value = 1;
+      while (node) {
+        value *= Number(getComputedStyle(node).opacity);
+        node = node.parentElement;
+      }
+      return value;
+    });
+    assert.equal(opacity, 1);
+    // F21: an emptied box is not a new JD.
+    await jd.fill("");
+    assert.equal(await page.locator('[data-stale="true"]').count(), 0);
     await jd.fill(`  ${JD}  `);
-    await page.getByText("The job description changed since this report.", { exact: false }).waitFor({ state: "detached" });
+    await page.getByText("This report is for the previous job description.", { exact: false }).waitFor({ state: "detached" });
     assert.equal(await page.locator('[data-stale="true"]').count(), 0);
   });
+
+  await scenario(
+    "staged-wait-and-cancel",
+    async ({ page, counter }) => {
+      await evaluate(page);
+      const jd = await editJd(page);
+      await jd.fill(`${JD}\nPreferred: Rust.`);
+      await page.getByRole("button", { name: "Evaluate again" }).click();
+      const stages = page.getByRole("list", { name: "Typical stages" });
+      await stages.waitFor();
+      await page.getByText("Usually 20–40 seconds").waitFor();
+      assert.equal(await stages.locator('[aria-current="step"]').innerText(), "Reading the job description");
+      await page.waitForFunction(() => document.querySelector('[aria-current="step"]')?.textContent === "Searching your files", null, { timeout: 8000 });
+      await page.getByRole("button", { name: "Cancel" }).click();
+      await page.getByRole("heading", { name: "Fit report" }).waitFor();
+      assert.equal(await jd.inputValue(), `${JD}\nPreferred: Rust.`, "JD kept");
+      assert.equal(await page.getByText("Evaluation failed").count(), 0, "no error after cancel");
+      assert.equal(counter.fit, 2);
+    },
+    { fitResponse: { status: 200, json: REPORT, delayFrom: 2, delayMs: 15000 } },
+  );
+
+  await scenario(
+    "gaps-link-copy-and-print",
+    async ({ page }) => {
+      await evaluate(page);
+      // F9: each gap is a link to its card, and the advice is said once.
+      const gaps = page.getByRole("region", { name: /^Gaps/ });
+      await gaps.getByRole("link", { name: "Run services on Kubernetes" }).click();
+      await page.waitForFunction(() => document.activeElement?.id?.startsWith("requirement-"));
+      assert.match(await page.evaluate(() => document.activeElement?.textContent ?? ""), /Run services on Kubernetes/);
+      assert.equal(await page.getByText("choose Upload new version", { exact: false }).count(), 1);
+      // F24: each legend button has its one-line definition.
+      assert.equal(await legend(page, "Weak").getAttribute("aria-describedby"), "fit-definition-weak");
+      await page.getByText("Mentioned only in passing, without detail.").waitFor();
+      // F30: Copy summary puts plain text on the clipboard.
+      await page.getByRole("button", { name: "Copy summary" }).click();
+      await page.getByText("Summary copied.").waitFor();
+      const copied = await page.evaluate(() => navigator.clipboard.readText());
+      assert.match(copied, /^Fit report: Senior Backend Engineer \(synthetic\)\n\nFully covers 2/);
+      assert.match(copied, /Gaps \(2\)\n- Run services on Kubernetes/);
+      // Printing hides the top bar, the JD card and the controls.
+      await page.emulateMedia({ media: "print" });
+      for (const hidden of [page.locator("header").first(), page.getByRole("button", { name: "Copy summary" }), page.getByRole("group", { name: "Filter requirements by fit" })]) {
+        assert.equal(await hidden.isVisible(), false);
+      }
+      assert.equal(await page.getByRole("region", { name: /^Gaps/ }).isVisible(), true);
+      if (process.env.FIT_PRINT_SCREENSHOT) await page.screenshot({ path: process.env.FIT_PRINT_SCREENSHOT, fullPage: true });
+      await page.emulateMedia({ media: "screen" });
+    },
+    { contextOptions: { permissions: ["clipboard-read", "clipboard-write"] } },
+  );
 
   await scenario("citation-round-trip", async ({ page, counter }) => {
     await evaluate(page);

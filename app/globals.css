@@ -60,16 +60,27 @@
   --disabled-bg: light-dark(#e2e8f0, #181f2c);
   --disabled-text: light-dark(#94a3b8, #657285);
 
+  /* Fit ramp (F10): strength falls from Strong to "Not in your files yet"; amber stays the review "needs you" colour.
+     Bar segments sit on the ground with a 2 px gap, and each has a 3:1 edge against it (fill or border):
+       Strong   solid fit-strong          light 5.02:1 on card,  dark 7.04:1
+       Partial  green wash, green border  border 5.02:1 / 7.04:1
+       Weak     cobalt wash, cobalt edge  border 4.56:1 / 5.42:1
+       None     card, neutral outline     border 3.52:1 / 3.57:1
+     Badge text: white on Strong 5.02:1, dark ink on Strong 7.70:1; Partial #166534 on wash 6.49:1, dark 5.57:1;
+     Weak cobalt on cobalt wash 8.68:1, dark 5.76:1; None ink-secondary 7.58:1, dark 6.97:1. */
   --fit-strong: light-dark(#15803d, #52b788);
+  --on-fit-strong: light-dark(#ffffff, #0b1019);
   --fit-strong-wash: light-dark(#dcfce7, rgba(82, 183, 136, 0.14));
-  --fit-partial: light-dark(#b45309, #e0a045);
-  --fit-partial-wash: light-dark(#fef3c7, rgba(224, 160, 69, 0.12));
-  --fit-weak: light-dark(#475569, #98a5b7);
-  --fit-weak-wash: light-dark(#e6eaf0, rgba(152, 165, 183, 0.12));
-  /* "Not in your files yet" is neutral, not a grade: outlined ink-secondary text (7.58:1 on card light, 6.97:1 dark).
-     Red stays reserved for destructive and failed states; sand means unassigned text in review. */
+  --fit-partial: light-dark(#166534, #52b788);
+  --fit-partial-wash: light-dark(#dcfce7, rgba(82, 183, 136, 0.14));
+  --fit-partial-border: light-dark(#15803d, #52b788);
+  --fit-weak: light-dark(#1f3a93, #8ea4f0);
+  --fit-weak-wash: light-dark(#e8eeff, rgba(111, 139, 232, 0.16));
+  --fit-weak-border: light-dark(#5a72c0, #6f8be8);
   --fit-none: light-dark(#475569, #98a5b7);
-  --fit-none-border: light-dark(#94a3b8, #3a475b);
+  --fit-none-border: light-dark(#7a8aa0, #657285);
+  /* Links on the cobalt evidence wash (F34): dark #6f8be8 was 4.32:1 there; #8ea4f0 is 5.76:1. Light 8.68:1. */
+  --cobalt-on-wash: light-dark(#1f3a93, #8ea4f0);
 }
 
 :root[data-theme="light"] {
@@ -127,13 +138,17 @@
   --color-disabled-text: var(--disabled-text);
 
   --color-fit-strong: var(--fit-strong);
+  --color-on-fit-strong: var(--on-fit-strong);
   --color-fit-strong-wash: var(--fit-strong-wash);
   --color-fit-partial: var(--fit-partial);
   --color-fit-partial-wash: var(--fit-partial-wash);
+  --color-fit-partial-border: var(--fit-partial-border);
   --color-fit-weak: var(--fit-weak);
   --color-fit-weak-wash: var(--fit-weak-wash);
+  --color-fit-weak-border: var(--fit-weak-border);
   --color-fit-none: var(--fit-none);
   --color-fit-none-border: var(--fit-none-border);
+  --color-cobalt-on-wash: var(--cobalt-on-wash);
   --color-step-upcoming: var(--step-upcoming);
 
   --shadow-raised: var(--raised-shadow);

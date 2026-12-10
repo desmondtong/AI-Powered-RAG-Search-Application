@@ -37,7 +37,12 @@ import {
   validateExperienceSourceFile,
   type ExperienceSourceFileDescriptor,
 } from "./extractionValidation";
-import { storeExperienceSourceFile, type ExperienceSourceStorageClient } from "./sourceStorage";
+import {
+  buildExperienceSourceStoragePath,
+  hashExperienceSourceBytes,
+  storeExperienceSourceFile,
+  type ExperienceSourceStorageClient,
+} from "./sourceStorage";
 import { StructuredGenerationError, generateValidatedStructuredExperienceDraft } from "./structuredGeneration";
 import { freezeApprovedExperienceIndexPlan } from "./parentPlanning";
 import { numberApprovedVersions, versionNumberMap, type ApprovedRevisionRow } from "./versionNumbers";
@@ -523,6 +528,126 @@ export async function uploadExperienceSourceFromFile(file: File, client?: Experi
     },
     upload_state: stored.uploadState,
     next_action: stored.status === "uploaded" ? "extract" : availableExperienceActions(stored.status)[0] ?? null,
+  };
+}
+
+/** Statuses in which a source's file must not be swapped: work is running or the source is going away. */
+const VERSION_BUSY_STATUSES = new Set(["extracting", "parsing", "indexing", "deleted", "cleanup-pending"]);
+
+/**
+ * "Upload new version" (design D2): give an existing source a new file without creating a second source. The source
+ * keeps its ID and its latest approved and active revisions, so its indexed version stays searchable until a revision
+ * parsed from the new file is published; it returns to `uploaded` with no latest extraction or draft. The swap is one
+ * guarded row update (the same pattern as indexing completion), so a concurrent lease or change makes it miss.
+ */
+export async function uploadExperienceSourceVersion(sourceId: string, file: File, client?: ExperienceServiceClient) {
+  if (!file) {
+    throw new ExperienceApiError("file-required", "Experience source file is required.", 400);
+  }
+  const supabase = getClient(client);
+  const bytes = Buffer.from(await file.arrayBuffer());
+  validateExperienceSourceFile({ bytes, fileName: file.name, fileType: file.type });
+  const source = (await getSourceRow(sourceId, supabase)) as SourceRow & {
+    execution_token?: string | null;
+    execution_token_expires_at?: string | null;
+  };
+  const leaseLive =
+    Boolean(source.execution_token) &&
+    (!source.execution_token_expires_at || Date.parse(source.execution_token_expires_at) > Date.now());
+  if (VERSION_BUSY_STATUSES.has(source.status) || leaseLive) {
+    throw new ExperienceApiError("source-busy", "This file is being processed. Try again when the current step finishes.", 409);
+  }
+
+  const previous = { hash: source.original_byte_sha256, path: source.storage_path, status: source.status, token: source.execution_token ?? null };
+  const byteSha256 = hashExperienceSourceBytes(bytes);
+  if (byteSha256 === previous.hash) {
+    throw new ExperienceApiError("same-file", "This is already the current file.", 409);
+  }
+  const { data: duplicates, error: duplicateError } = await supabase
+    .from("experience_sources")
+    .select("id, original_file_name")
+    .eq("original_byte_sha256", byteSha256)
+    .is("deleted_at", null)
+    .limit(1);
+  if (duplicateError) {
+    throw new ExperienceApiError("source-read-failed", errorMessage(duplicateError), 500);
+  }
+  const duplicate = firstRow<{ id: string; original_file_name: string }>(duplicates);
+  if (duplicate) {
+    throw new ExperienceApiError("duplicate-source", `This file is already uploaded as ${duplicate.original_file_name}.`, 409, {
+      source_id: duplicate.id,
+      file_name: duplicate.original_file_name,
+    });
+  }
+
+  const fileName = file.name.trim();
+  const fileType = file.type || "application/octet-stream";
+  const storagePath = buildExperienceSourceStoragePath(byteSha256, fileName);
+  const { error: uploadError } = await supabase.storage.from(source.storage_bucket).upload(storagePath, bytes, {
+    contentType: fileType,
+    upsert: false,
+  });
+  const alreadyStored = Boolean(uploadError) && /already exists|duplicate|409/i.test(`${uploadError?.message ?? ""} ${(uploadError as { statusCode?: string } | null)?.statusCode ?? ""}`);
+  if (uploadError && !alreadyStored) {
+    throw new ExperienceApiError("source-upload-failed", errorMessage(uploadError), 500);
+  }
+  const discardUpload = async () => {
+    if (!alreadyStored) await supabase.storage.from(source.storage_bucket).remove([storagePath]);
+  };
+
+  const uploadedAt = new Date().toISOString();
+  let swap = supabase
+    .from("experience_sources")
+    .update({
+      original_byte_sha256: byteSha256,
+      original_file_name: fileName,
+      original_file_type: fileType,
+      original_file_size: bytes.byteLength,
+      storage_path: storagePath,
+      storage_uploaded_at: uploadedAt,
+      status: "uploaded",
+      failure: null,
+      latest_extraction_id: null,
+      latest_draft_revision_id: null,
+    })
+    .eq("id", source.id)
+    .eq("original_byte_sha256", previous.hash)
+    .eq("status", previous.status)
+    .is("deleted_at", null);
+  swap = previous.token ? swap.eq("execution_token", previous.token) : swap.is("execution_token", null);
+  const { data: swapped, error: swapError } = await swap.select("id");
+  if (swapError) {
+    await discardUpload();
+    if (swapError.code === "23505") {
+      throw new ExperienceApiError("duplicate-source", "This file is already uploaded as another experience file.", 409);
+    }
+    throw new ExperienceApiError("source-version-failed", errorMessage(swapError), 500);
+  }
+  if (!Array.isArray(swapped) || swapped.length === 0) {
+    await discardUpload();
+    throw new ExperienceApiError("source-changed", "This file changed while uploading. Refresh and try again.", 409);
+  }
+
+  if (previous.path !== storagePath) {
+    // The replaced file is no longer referenced: extractions keep their own text. Failing to remove it is not fatal.
+    const { error: removeError } = await supabase.storage.from(source.storage_bucket).remove([previous.path]);
+    if (removeError) console.warn(`Could not remove the previous file of source ${source.id}: ${errorMessage(removeError)}`);
+  }
+
+  return {
+    source: {
+      id: source.id,
+      file_name: fileName,
+      file_type: fileType,
+      file_size: bytes.byteLength,
+      byte_sha256: byteSha256,
+      status: "uploaded",
+      storage_uploaded_at: uploadedAt,
+      active_revision_id: source.active_revision_id,
+      latest_approved_revision_id: source.latest_approved_revision_id,
+      actions: availableExperienceActions("uploaded"),
+    },
+    next_action: "extract",
   };
 }
 

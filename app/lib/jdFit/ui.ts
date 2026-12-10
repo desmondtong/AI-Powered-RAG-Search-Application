@@ -17,15 +17,79 @@ export const FIT_GROUP_ORDER: readonly JdFitFitLabel[] = ["strong", "partial", "
 
 /**
  * Categorical fit labels only: no numeric score or percentage is ever shown. The badges form a ramp whose strength
- * falls from Strong to "Not in your files yet": solid green, green wash, cobalt wash, outline. Amber stays the review
- * "needs you" colour and is not used here (F10). `definition` is the one line under each legend button (F24).
+ * falls from Strong to "Not in your files yet": solid green, green wash, slate wash, dashed outline. Cobalt stays the
+ * evidence colour and amber the review "needs you" colour; neither is used here (F9, F10). `definition` is the one line
+ * under each legend button (F24).
  */
 export const FIT_LABEL_DISPLAY: Record<JdFitFitLabel, { text: string; className: string; definition: string }> = {
   strong: { text: "Strong", className: "bg-fit-strong text-on-fit-strong", definition: "Your files show this directly, with detail." },
   partial: { text: "Partial", className: "bg-fit-partial-wash text-fit-partial", definition: "Your files show some of it, or something close." },
-  weak: { text: "Weak", className: "bg-fit-weak-wash text-fit-weak", definition: "Mentioned only in passing, without detail." },
-  missing: { text: "Not in your files yet", className: "border border-fit-none-border text-fit-none", definition: "Nothing in your indexed files says this." },
+  weak: { text: "Weak", className: "border border-fit-weak-border bg-fit-weak-wash text-fit-weak", definition: "Mentioned only in passing, without detail." },
+  missing: {
+    text: "Not in your files yet",
+    className: "border border-dashed border-fit-none-border text-fit-none",
+    definition: "Nothing in your indexed files says this.",
+  },
 };
+
+/** Importance as the report shows it (F14); the API keeps `required` and `preferred`. */
+export const IMPORTANCE_DISPLAY = {
+  required: { one: "Must-have", many: "must-haves" },
+  preferred: { one: "Nice-to-have", many: "nice-to-haves" },
+} as const;
+
+export function importanceLabel(importance: "required" | "preferred" | undefined): string {
+  return IMPORTANCE_DISPLAY[importance === "preferred" ? "preferred" : "required"].one;
+}
+
+/** The Gaps section stands on its own only when most requirements are gaps (F22); otherwise the groups already show them. */
+export function showGapsSection(report: Pick<JdFitResponse, "gaps" | "requirements">): boolean {
+  return report.gaps.length > report.requirements.length / 2;
+}
+
+/** Fit Check's soft minimum (F7): below this many characters the box probably holds a title, not a description. */
+export const SHORT_JD_CHARACTERS = 150;
+
+/** Length with whitespace runs collapsed and the ends trimmed, so pasted line breaks do not count. */
+export function jdLength(text: string): number {
+  return text.replace(/\s+/g, " ").trim().length;
+}
+
+export function isShortJd(text: string): boolean {
+  const length = jdLength(text);
+  return length > 0 && length < SHORT_JD_CHARACTERS;
+}
+
+/**
+ * The line under the JD box (F6): what Fit Check searches. Plain counts in, so this module imports nothing from the
+ * experience workspace. Null when the file list did not load; `waiting` is null when every live file is indexed.
+ */
+export function searchScope(counts: { indexed: number; waiting: number } | null): { searches: string; waiting: string | null } | null {
+  if (!counts) return null;
+  const indexed = Math.max(0, counts.indexed);
+  const waiting = Math.max(0, counts.waiting);
+  return {
+    searches: `Searches ${indexed} indexed ${indexed === 1 ? "file" : "files"}`,
+    waiting: waiting > 0 ? `${waiting} not indexed yet` : null,
+  };
+}
+
+const MODEL_FAILURE = "The model's answer could not be used this time. Try again.";
+
+/**
+ * The shown cause for a failed check (F30), by error code. Codes the table does not name keep the server's message.
+ * The panel adds "Your job description is still here." under every one.
+ */
+export function failureMessage(code: string, fallback: string): string {
+  if (code === "jd-too-long") return `${trimSentence(fallback)}. Shorten it and try again.`;
+  if (code === "too-many-requirements") return fallback;
+  if (code === "no-requirements") return "No job requirements were found in this text. Paste the full job description, including its requirements.";
+  if (code === "deadline-exceeded") return "The check took longer than its time limit. Try again; a shorter job description finishes faster.";
+  if (code.startsWith("model-")) return MODEL_FAILURE;
+  if (code === "retrieval-failed") return "Your indexed files could not be searched just now. Try again in a moment.";
+  if (code === "network-error") return "Could not reach the server. Check your connection and try again.";
+  return fallback;
+}
 
 export interface FitGroup {
   fit: JdFitFitLabel;
@@ -148,18 +212,19 @@ function total(counts: FitCounts) {
   return JD_FIT_FIT_LABELS.reduce((sum, fit) => sum + counts[fit], 0);
 }
 
-/** "Fully covers 2 and partly covers 1 of 4 required requirements." Zero terms are dropped (F32). */
+/** "Fully covers 2 and partly covers 1 of 4 must-haves." Zero terms are dropped (F32). */
 function coverageSentence(counts: FitCounts, importance: "required" | "preferred"): string | null {
   const all = total(counts);
   if (all === 0) return null;
   const terms = [counts.strong > 0 ? `fully covers ${counts.strong}` : null, counts.partial > 0 ? `partly covers ${counts.partial}` : null].filter(Boolean);
   const head = terms.length === 0 ? "Covers none" : terms.join(" and ");
-  return `${head.charAt(0).toUpperCase()}${head.slice(1)} of ${all} ${importance} ${all === 1 ? "requirement" : "requirements"}.`;
+  const noun = all === 1 ? IMPORTANCE_DISPLAY[importance].one.toLowerCase() : IMPORTANCE_DISPLAY[importance].many;
+  return `${head.charAt(0).toUpperCase()}${head.slice(1)} of ${all} ${noun}.`;
 }
 
 /**
- * The report's opening sentences, computed rather than generated: full and partial coverage of the required and then
- * the preferred requirements, then "Biggest gap: …", the first required weak or missing requirement.
+ * The report's opening sentences, computed rather than generated: full and partial coverage of the must-haves and then
+ * the nice-to-haves, then "Biggest gap: …", the first must-have that is weak or missing.
  */
 export function verdictSentence(report: Pick<JdFitResponse, "assessments" | "requirements" | "gaps">): string {
   const { required, preferred } = requirementBreakdown(report);
@@ -199,8 +264,7 @@ export function reportSummaryText(report: JdFitResponse, title?: string | null):
     if (group.items.length === 0) continue;
     lines.push(`${FIT_LABEL_DISPLAY[group.fit].text} (${group.items.length})`);
     for (const { assessment, requirement } of group.items) {
-      const importance = requirement?.importance === "preferred" ? "preferred" : "required";
-      lines.push(`- ${requirement?.text ?? assessment.requirement_id} (${importance})`);
+      lines.push(`- ${requirement?.text ?? assessment.requirement_id} (${importanceLabel(requirement?.importance)})`);
       const quote = assessment.citations[0];
       if (quote) lines.push(`  "${quote.quote.trim()}" (${citationCaption(quote)})`);
     }
@@ -209,7 +273,7 @@ export function reportSummaryText(report: JdFitResponse, title?: string | null):
   const gaps = orderedGaps(report.gaps);
   if (gaps.length > 0) {
     lines.push(`Gaps (${gaps.length})`);
-    for (const gap of gaps) lines.push(`- ${gap.text} (${gap.importance}, ${FIT_LABEL_DISPLAY[gap.fit].text})`);
+    for (const gap of gaps) lines.push(`- ${gap.text} (${importanceLabel(gap.importance)}, ${FIT_LABEL_DISPLAY[gap.fit].text})`);
   }
   return lines.join("\n").trimEnd();
 }

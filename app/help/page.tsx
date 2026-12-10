@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PAGE_COLUMN, PageShell } from "@/app/components/PageShell";
 import { HELP_PAGE, HELP_SECTIONS, type HelpBlock } from "@/app/lib/experience/workspace/help";
 
 export const metadata: Metadata = { title: HELP_PAGE.title };
 
+/** Paragraphs, steps and definitions keep a readable measure (F34): `max-w-prose` holds lines to about 65 characters. */
 function Block({ block }: { block: HelpBlock }) {
-  if (block.kind === "paragraph") return <p className="text-body-md text-pretty text-ink-secondary">{block.text}</p>;
+  if (block.kind === "paragraph") return <p className="max-w-prose text-body-md text-pretty text-ink-secondary">{block.text}</p>;
+  if (block.kind === "link") {
+    return (
+      <p>
+        <Link href={block.href} className="text-body-md font-semibold text-cobalt hover:text-cobalt-hover hover:underline">
+          {block.text}
+        </Link>
+      </p>
+    );
+  }
   if (block.kind === "steps") {
     return (
       <ol className="space-y-2">
@@ -17,7 +28,7 @@ function Block({ block }: { block: HelpBlock }) {
             >
               {index + 1}
             </span>
-            <span className="pt-0.5 text-pretty">{item}</span>
+            <span className="max-w-prose pt-0.5 text-pretty">{item}</span>
           </li>
         ))}
       </ol>
@@ -28,7 +39,7 @@ function Block({ block }: { block: HelpBlock }) {
       {block.items.map((item) => (
         <div key={item.term} className="contents">
           <dt className="text-body-md font-semibold text-ink">{item.term}</dt>
-          <dd className="mb-2 text-body-md text-pretty text-ink-secondary sm:mb-0">{item.description}</dd>
+          <dd className="mb-2 max-w-prose text-body-md text-pretty text-ink-secondary sm:mb-0">{item.description}</dd>
         </div>
       ))}
     </dl>

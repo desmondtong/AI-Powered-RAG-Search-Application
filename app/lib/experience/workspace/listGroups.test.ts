@@ -37,6 +37,12 @@ describe("experience list groups", () => {
     for (const group of groupSources(sources)) assert.match(group.helper, /^[A-Z][^.]*\.$/);
   });
 
+  it("does not point at a button beside each file, which phones put under the text (F17)", () => {
+    const needsYou = groupSources(sources).find((group) => group.id === "needs-you");
+    assert.equal(needsYou?.helper, "Each file is waiting on you.");
+    for (const group of groupSources(sources)) assert.doesNotMatch(group.helper, /beside/);
+  });
+
   it("sends review actions straight to the workspace", () => {
     const draft = sources[1];
     assert.equal(primaryHref(draft, toStageView(draft)), "/experience/b?review=1");

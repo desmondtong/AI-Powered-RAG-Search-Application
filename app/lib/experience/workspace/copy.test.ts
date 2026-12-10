@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   ACTION_LABELS,
+  EXPERIENCE_PAGE,
+  FIT_CHECK,
+  NAV,
+  indexedShort,
   formatRelativeTime,
   EXPLANATIONS,
   HOW_IT_WORKS,
@@ -172,9 +176,20 @@ describe("copy classes", () => {
     assert.equal(indexingProgress(12, 30), "Making it searchable · 12 of 30 passages ready");
   });
 
-  it("the Edit control is labelled Edit, with the version note as its description", () => {
-    assert.equal(ACTION_LABELS["edit-approved"], "Edit");
+  it("the edit control says it starts a new version (F26), with the version note as its description", () => {
+    assert.equal(ACTION_LABELS["edit-approved"], "Edit as new version");
     assert.match(editApprovedNote(3), /^Starts a draft for version 3\./);
+  });
+
+  it("no two help links share a label: Experience's is How review works, Fit Check's How Fit Check works (F5)", () => {
+    const labels = [EXPERIENCE_PAGE.howItWorks, FIT_CHECK.howItWorks, NAV.matching, NAV.howItWorks];
+    assert.equal(new Set(labels).size, labels.length);
+    assert.equal(EXPERIENCE_PAGE.howItWorks, "How review works");
+  });
+
+  it("the phone pill says how many files are indexed in words (F5)", () => {
+    assert.equal(indexedShort(3), "3 indexed");
+    assert.equal(indexedShort(0), "None indexed");
   });
 
   it("the top-bar pill does not restate that indexed files are searchable", () => {

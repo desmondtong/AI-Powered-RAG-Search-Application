@@ -293,21 +293,22 @@ try {
       const page = await newPage();
       await page.goto(url("/"));
       const nav = primaryNav(page);
-      const DESTINATIONS = ["Fit Check", "Experience", "How it works", "Help"];
+      const DESTINATIONS = ["Fit Check", "Experience", "Help"];
       assert.deepEqual(
         await nav.getByRole("link").evaluateAll((links) => links.map((link) => link.textContent.trim())),
         DESTINATIONS,
-        "four destinations in order; How it works keeps its name while showing an icon",
+        "three text destinations in order (F16)",
       );
+      assert.equal(await nav.locator("svg").count(), 0, "no icon-only destination");
       for (const name of DESTINATIONS) await nav.getByRole("link", { name, exact: true }).waitFor();
       // While the summary loads, a skeleton holds the pill's place; the account button does not move when it lands.
       await page.locator("[data-pill-skeleton]").waitFor();
       const accountBefore = await page.getByRole("button", { name: "Account", exact: true }).boundingBox();
       const pill = page.locator("header p[aria-live]");
-      await pill.getByText("3", { exact: true }).waitFor();
+      await pill.getByText("3 indexed", { exact: true }).waitFor();
       const accountAfter = await page.getByRole("button", { name: "Account", exact: true }).boundingBox();
       assert.equal(accountAfter.x, accountBefore.x, "no shift in the top bar when the count arrives");
-      assert.equal(await pill.locator("svg").count(), 1, "a file icon beside the number on phones");
+      assert.equal(await pill.locator("svg").count(), 0, "the phone pill says it in words (F5)");
       assert.match(await pill.textContent(), /3 files indexed/, "the full wording stays for assistive technology");
       await page.getByRole("button", { name: "Account", exact: true }).waitFor();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 375), "no horizontal scroll at 375 px");
@@ -334,10 +335,57 @@ try {
     await page.locator("header").getByText("3 files indexed", { exact: true }).filter({ visible: true }).waitFor();
     await page.locator("header").getByText("JD Fit Check", { exact: true }).waitFor({ state: "visible" });
     await primaryNav(page).getByRole("link", { name: "Fit Check", exact: true }).and(page.locator('[aria-current="page"]')).waitFor();
-    await primaryNav(page).getByText("How it works", { exact: true }).waitFor({ state: "visible" });
+    assert.equal(await primaryNav(page).getByText("How it works", { exact: true }).count(), 0, "the explainer is reached from Help (F16)");
   });
 
-  const SECTIONS = ["Fit Check", "Experience", "Reviewing a draft", "When something goes wrong", "Settings"];
+  await scenario("help-current-on-explainer", {}, async ({ newPage }) => {
+    // F16, F25: Help's last section links to the explainer, and Help stays current there.
+    const page = await newPage();
+    await page.goto(url("/help#matching"));
+    await page.locator("main").filter({ visible: true }).getByRole("link", { name: "Open the explainer" }).click();
+    await page.waitForURL(url("/how-it-works"));
+    await page.getByRole("heading", { level: 1, name: "How it works" }).waitFor();
+    assert.equal(await primaryNav(page).locator('[aria-current="page"]').innerText(), "Help");
+  });
+
+  await scenario("explainer-heading-lines-up", { contextOptions: { viewport: { width: 1440, height: 900 } } }, async ({ newPage }) => {
+    // F24: the explainer's heading starts at the same x as Help's.
+    const page = await newPage();
+    const left = async (path) => {
+      await page.goto(url(path));
+      const heading = page.getByRole("heading", { level: 1 }).first();
+      await heading.waitFor();
+      return (await heading.boundingBox()).x;
+    };
+    const help = await left("/help");
+    const explainer = await left("/how-it-works");
+    assert.ok(Math.abs(help - explainer) <= 1, `Help at ${help}, How it works at ${explainer}`);
+  });
+
+  await scenario("help-measure", { contextOptions: { viewport: { width: 1440, height: 900 } } }, async ({ newPage }) => {
+    // F34: no paragraph, step or definition runs much past 75 characters per line at 1440 px.
+    const page = await newPage();
+    await page.goto(url("/help"));
+    await page.getByRole("heading", { level: 1, name: "Help" }).waitFor();
+    const widest = await page.evaluate(() => {
+      const main = [...document.querySelectorAll("main")].find((element) => element.offsetParent !== null);
+      const probe = document.createElement("span");
+      let worst = 0;
+      for (const element of main.querySelectorAll("section p, section ol li span:last-child, section dd")) {
+        const style = getComputedStyle(element);
+        probe.style.font = style.font;
+        probe.textContent = "abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789 ".repeat(2);
+        document.body.append(probe);
+        const perChar = probe.getBoundingClientRect().width / probe.textContent.length;
+        probe.remove();
+        worst = Math.max(worst, element.getBoundingClientRect().width / perChar);
+      }
+      return worst;
+    });
+    assert.ok(widest <= 80, `widest line holds about ${Math.round(widest)} characters`);
+  });
+
+  const SECTIONS = ["Fit Check", "Experience", "Reviewing a draft", "When something goes wrong", "Settings", "How the matching works"];
   // Next keeps previously visited routes in the DOM, hidden, after client-side navigation; look at the shown page only.
   const visibleMain = (page) => page.locator("main").filter({ visible: true });
   const sectionHeadings = (page) => visibleMain(page).locator("section h2");
@@ -435,7 +483,25 @@ try {
       );
       const review = main.getByRole("link", { name: "Start review" }).last();
       assert.match((await review.getAttribute("href")) ?? "", /\/experience\/b\?review=1$/, "review opens the workspace directly");
-      assert.equal(await main.getByText("Each file is waiting on the button beside it.").count(), 1, "one helper per group");
+      assert.equal(await main.getByText("Each file is waiting on you.").count(), 1, "one helper per group (F17)");
+    },
+  );
+
+  await scenario(
+    "row-overflow-pinned-on-phones",
+    { sources: [indexedSource("a"), { ...indexedSource("b"), status: "draft", active_revision_id: null, latest_approved_revision_id: null, active_version_number: null, latest_approved_version_number: null, latest_draft_revision_id: "b-r1", actions: ["review", "parse"] }], contextOptions: { viewport: { width: 390, height: 844 } } },
+    async ({ newPage }) => {
+      // F19: the row's overflow button sits top-right beside the name, never on a line of its own.
+      const page = await newPage();
+      await page.goto(url("/experience"));
+      const rows = page.locator("main").filter({ visible: true }).locator("li:has(a[href^='/experience/'])");
+      await rows.first().waitFor();
+      for (const row of await rows.all()) {
+        const menu = row.getByRole("button", { name: /^More actions for/ });
+        const [menuBox, nameBox] = await Promise.all([menu.boundingBox(), row.locator("a").first().boundingBox()]);
+        assert.ok(menuBox.y < nameBox.y + nameBox.height, "overflow on the name's line");
+        assert.ok(menuBox.x > nameBox.x + nameBox.width, "overflow right of the name");
+      }
     },
   );
 
@@ -457,8 +523,9 @@ try {
     await page.goto(url("/experience"));
     await page.getByRole("heading", { level: 1, name: "Experience" }).waitFor();
     assert.equal(await page.getByText("Text is pulled out and frozen as the source of every citation.").count(), 0);
-    // The top bar also has a "How it works" destination; this is the list's link to Help.
-    await visibleMain(page).getByRole("link", { name: "How it works", exact: true }).click();
+    // F5: the list's link to Help has its own name, so no two links share a label.
+    assert.equal(await page.getByRole("link", { name: "How it works", exact: true }).count(), 0);
+    await visibleMain(page).getByRole("link", { name: "How review works", exact: true }).click();
     await page.waitForURL(url("/help#experience"));
     await page.getByRole("heading", { name: "Experience", level: 2 }).waitFor();
   });
@@ -534,7 +601,7 @@ try {
     const processing = page.getByRole("region", { name: "Processing" });
     await processing.getByText("Extracting…").waitFor();
     // Leaving mid-run asks first.
-    await page.getByRole("link", { name: "How it works", exact: true }).first().click();
+    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Help", exact: true }).click();
     await page.getByText("Leave while files are processing?").waitFor();
     await page.getByRole("button", { name: "Stay" }).click();
     await processing.getByRole("button", { name: "Stop" }).click();
@@ -545,7 +612,10 @@ try {
     assert.equal(await processing.getByText("Not started").count(), 2);
     // Index all approved runs the index sequence for each approved file in turn.
     calls.length = 0;
-    await page.getByRole("button", { name: "Index all 2 approved" }).click();
+    // F18: Index all sits on the Needs you heading row, not in a card of its own.
+    const indexAll = page.getByRole("button", { name: "Index all 2 approved" });
+    assert.equal(await indexAll.evaluate((element) => Boolean(element.parentElement?.querySelector("h2"))), true, "beside the group heading");
+    await indexAll.click();
     await page.getByRole("region", { name: "Indexing" }).getByText("Done").nth(1).waitFor();
     assert.deepEqual(calls, ["index ok1", "index ok2"]);
     assert.deepEqual(pageErrors, []);

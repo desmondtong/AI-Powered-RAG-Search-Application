@@ -20,6 +20,8 @@ export const NAV = {
   experience: "Experience",
   howItWorks: "How it works",
   help: "Help",
+  /** Help's last section, the way to the RAG explainer now that it is no longer a top-bar destination (F16, F25). */
+  matching: "How the matching works",
 } as const;
 
 export const ACCOUNT_MENU = {
@@ -47,6 +49,11 @@ export function indexedPill(count: number): string {
   return count === 0 ? "No files indexed" : `${plural(count, "file", "files")} indexed`;
 }
 
+/** The phone pill (F5): "3 indexed" in words rather than an icon and a bare number. */
+export function indexedShort(count: number): string {
+  return count === 0 ? "None indexed" : `${count} indexed`;
+}
+
 export const STAGE_NAMES = ["Upload", "Extract", "Parse", "Review", "Approve", "Index"] as const;
 export type StageName = (typeof STAGE_NAMES)[number];
 
@@ -62,7 +69,7 @@ export const HOW_IT_WORKS: ReadonlyArray<{ name: StageName; description: string 
 
 export const EXPERIENCE_PAGE = {
   title: "Experience",
-  howItWorks: "How it works",
+  howItWorks: "How review works",
   empty: "No experience files yet. Upload one to get started.",
   loadError: "Your experience files could not be loaded.",
 } as const;
@@ -123,7 +130,7 @@ export const ACTION_LABELS = {
   "index-now": "Index now",
   "continue-indexing": "Continue indexing",
   "retry-index": "Retry indexing",
-  "edit-approved": "Edit",
+  "edit-approved": "Edit as new version",
   reparse: "Re-parse into a new draft",
   "download-original": "Download original",
   "inspect-json": "Inspect accepted JSON",
@@ -245,6 +252,7 @@ export const NOTICES = {
   experienceRemoved: "Experience removed.",
   evidenceRemoved: "Evidence removed.",
   spanRemoved: "Passage removed.",
+  excludedMany: (count: number) => `Excluded ${plural(count, "paragraph", "paragraphs")}.`,
   undo: "Undo",
   uploaded: (fileName: string) => `Uploaded ${fileName}.`,
   deleted: (fileName: string) => `Deleted ${fileName}.`,
@@ -254,9 +262,11 @@ export const NOTICES = {
 export const GATE = {
   title: "Before you can approve",
   warnings: (count: number) => `I've read the ${plural(count, "extraction warning", "extraction warnings")}`,
-  unassignedBlock: (label: string) => `${label} is unassigned: add it to an experience or exclude it`,
+  unassignedBlocks: (count: number) => `${plural(count, "paragraph", "paragraphs")} not used yet`,
+  unassignedHint: "Add each one to an experience or exclude it.",
   missingSpans: (count: number) =>
-    `${plural(count, "evidence item", "evidence items")} still ${count === 1 ? "needs" : "need"} a source passage`,
+    `${plural(count, "evidence item", "evidence items")} ${count === 1 ? "needs" : "need"} a source passage`,
+  fieldErrors: (count: number) => `${count} fields need fixing`,
   nothingToIndex: "Nothing to index: keep at least one evidence item",
   footer: (version: number) => `Approving freezes version ${version}. Indexing is a separate step you start yourself.`,
   approveLocked: (remaining: number) => `Approve · ${plural(remaining, "item", "items")} left`,
@@ -266,6 +276,8 @@ export const GATE = {
   approving: "Approving…",
   staleVersion: "This draft changed since you opened it. Reload the current draft before approving.",
   reload: "Reload draft",
+  goToFirst: "Go to the first one",
+  showWhere: "Show where",
   noBlockers: "No blockers",
   noBlockersBody: "Check each experience against its source, then approve.",
   howToReview: "How to review",
@@ -295,7 +307,7 @@ export const RAIL = {
   collapseAll: "Collapse all",
   expandAll: "Expand all",
   checked: "Checked",
-  markChecked: "Mark checked",
+  markChecked: "Checked against source",
   removeExperience: "Remove experience",
   type: "Type",
   newExperience: "New experience…",
@@ -312,14 +324,21 @@ export const RAIL = {
 
 export const REVIEW_TABS = {
   label: "Review sections",
+  readLabel: "Approved version sections",
   document: "Document",
   experiences: "Experiences",
   checklist: "Checklist",
 } as const;
 
 /** The keyboard passage picker (design D3, F3). */
+/** One "Add passage" menu per evidence item (F20). */
+export const ADD_PASSAGE = {
+  label: "Add passage",
+  select: "Select in document",
+  choose: "Choose from list",
+} as const;
+
 export const PICKER = {
-  open: "Choose passage",
   title: "Choose a source passage",
   description: (item: string) => `For: ${item}`,
   filter: "Filter paragraphs",
@@ -334,8 +353,7 @@ export const PICKER = {
 } as const;
 
 export const MISSING_SPAN = {
-  body: "No source passage. Select the sentence in the document that says this, or remove the item.",
-  select: "Select from source",
+  body: "No source passage. Add the sentence in the document that says this, or remove the item.",
   remove: "Remove",
 } as const;
 
@@ -350,7 +368,8 @@ export const REVIEW = {
   attachSelection: "Attach selection",
   selectWithinBlock: "Select text within one paragraph. Add further passages one paragraph at a time.",
   addSpan: "Add passage",
-  addPassageShort: "+ passage",
+  showSource: "Show source",
+  hideSource: "Hide source",
   selectFirst: "Select text in one paragraph of the document first.",
   selectionBar: "Selected text",
   attachTo: "Attach to …",
@@ -366,6 +385,7 @@ export const REVIEW = {
   excluded: "excluded",
   addTo: "Add to …",
   exclude: "Exclude",
+  excludeAll: (count: number) => `Exclude all remaining (${count})`,
   undoExclusion: "Undo exclusion",
   addToTitle: (blockLabel: string) => `Add ${blockLabel} to an experience`,
   addToExperience: "Experience",
@@ -505,6 +525,12 @@ export const FIT_CHECK = {
   meaningsTitle: "What these mean",
   gapsLinkHint: "Go to requirement",
   evaluateAgain: "Evaluate again",
+  howItWorks: "How Fit Check works",
+  shortTitle: "This looks like a title, not a full job description",
+  shortBody: "A full description gives a more useful report.",
+  evaluateAnyway: "Evaluate anyway",
+  keepEditing: "Keep editing",
+  stillHere: "Your job description is still here.",
 } as const;
 
 function capitalise(text: string) {

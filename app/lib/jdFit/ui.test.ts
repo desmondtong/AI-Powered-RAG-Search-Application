@@ -23,6 +23,13 @@ import {
   reportHeaderLine,
   requirementBreakdown,
   verdictSentence,
+  failureMessage,
+  importanceLabel,
+  isShortJd,
+  jdLength,
+  searchScope,
+  SHORT_JD_CHARACTERS,
+  showGapsSection,
 } from "./ui";
 
 const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
@@ -141,13 +148,13 @@ describe("JD-fit Search page states", () => {
       required: { strong: 1, partial: 0, weak: 0, missing: 0 },
       preferred: { strong: 0, partial: 0, weak: 0, missing: 1 },
     });
-    assert.equal(verdictSentence(report), "Fully covers 1 of 1 required requirement. Covers none of 1 preferred requirement.");
+    assert.equal(verdictSentence(report), "Fully covers 1 of 1 must-have. Covers none of 1 nice-to-have.");
     const requiredGap = {
       ...report,
       requirements: report.requirements.map((requirement) => ({ ...requirement, importance: "required" as const })),
       gaps: report.gaps.map((gap) => ({ ...gap, importance: "required" as const })),
     };
-    assert.equal(verdictSentence(requiredGap), "Fully covers 1 of 2 required requirements. Biggest gap: Kubernetes operations.");
+    assert.equal(verdictSentence(requiredGap), "Fully covers 1 of 2 must-haves. Biggest gap: Kubernetes operations.");
   });
 
   it("states full and partial coverage separately, dropping zero terms (F32)", () => {
@@ -161,18 +168,68 @@ describe("JD-fit Search page states", () => {
       assessments: fits.map((fit, index) => ({ ...assessment, requirement_id: `R${index}`, fit })),
       gaps: [{ requirement_id: "R3", text: "Req 3", importance: "required" as const, fit: "weak" as const }],
     };
-    assert.equal(verdictSentence(report), "Fully covers 2 and partly covers 1 of 4 required requirements. Biggest gap: Req 3.");
+    assert.equal(verdictSentence(report), "Fully covers 2 and partly covers 1 of 4 must-haves. Biggest gap: Req 3.");
     const partOnly = { ...report, assessments: report.assessments.map((entry) => ({ ...entry, fit: "partial" as const })), gaps: [] };
-    assert.equal(verdictSentence(partOnly), "Partly covers 4 of 4 required requirements.");
+    assert.equal(verdictSentence(partOnly), "Partly covers 4 of 4 must-haves.");
   });
 
   it("summarises a report as plain text with one quote per requirement and the gaps (F30)", () => {
     const report = validResponseFixture();
     const text = reportSummaryText(report, "Senior engineer");
-    assert.match(text, /^Fit report: Senior engineer\n\nFully covers 1 of 1 required requirement\./);
+    assert.match(text, /^Fit report: Senior engineer\n\nFully covers 1 of 1 must-have\./);
     assert.ok(text.includes(`"${report.assessments[0].citations[0].quote.trim()}"`));
     assert.match(text, /Gaps \(1\)\n- Kubernetes operations/);
     assert.doesNotMatch(text, /<|>|\*\*/);
+  });
+
+  it("uses Must-have and Nice-to-have everywhere a person reads importance (F14)", () => {
+    const report = validResponseFixture();
+    const text = reportSummaryText(report);
+    assert.match(text, /\(Must-have\)|\(Nice-to-have\)/);
+    assert.doesNotMatch(text, /\((required|preferred)[,)]/);
+    assert.equal(importanceLabel("required"), "Must-have");
+    assert.equal(importanceLabel("preferred"), "Nice-to-have");
+    for (const file of ["app/components/FitReport.tsx", "app/lib/jdFit/ui.ts"]) {
+      assert.doesNotMatch(read(file), /required requirement/, file);
+    }
+  });
+
+  it("shows the Gaps section only when more than half of the requirements are gaps (F22)", () => {
+    const report = validResponseFixture();
+    const requirements = [0, 1, 2, 3].map((index) => ({ ...report.requirements[0], requirement_id: `R${index}` }));
+    const gap = (id: string) => ({ requirement_id: id, text: id, importance: "required" as const, fit: "missing" as const });
+    assert.equal(showGapsSection({ requirements, gaps: [gap("R0")] }), false, "few gaps: the groups already show them");
+    assert.equal(showGapsSection({ requirements, gaps: [gap("R0"), gap("R1")] }), false, "exactly half is not most");
+    assert.equal(showGapsSection({ requirements, gaps: [gap("R0"), gap("R1"), gap("R2")] }), true);
+  });
+
+  it("asks before evaluating a job description shorter than 150 characters, ignoring whitespace runs (F7)", () => {
+    assert.equal(SHORT_JD_CHARACTERS, 150);
+    assert.equal(isShortJd("Engineer"), true);
+    assert.equal(isShortJd(""), false, "an empty box is handled by the required-text rule");
+    assert.equal(isShortJd("a".repeat(149)), true);
+    assert.equal(isShortJd("a".repeat(150)), false);
+    assert.equal(jdLength("  Senior \n\n\t engineer  "), "Senior engineer".length);
+    assert.equal(isShortJd(`${"word ".repeat(20)}\n\n\n${"   ".repeat(50)}`), true, "padding does not count");
+  });
+
+  it("states what Fit Check searches, and nothing when the list did not load (F6)", () => {
+    assert.deepEqual(searchScope({ indexed: 2, waiting: 5 }), { searches: "Searches 2 indexed files", waiting: "5 not indexed yet" });
+    assert.deepEqual(searchScope({ indexed: 1, waiting: 0 }), { searches: "Searches 1 indexed file", waiting: null });
+    assert.equal(searchScope(null), null);
+  });
+
+  it("maps failure codes to their causes (F30)", () => {
+    assert.equal(failureMessage("jd-too-long", "The job description is 30,000 characters; the limit is 20,000."), "The job description is 30,000 characters; the limit is 20,000. Shorten it and try again.");
+    assert.equal(failureMessage("too-many-requirements", "Over 40 requirements."), "Over 40 requirements.");
+    assert.match(failureMessage("no-requirements", "x"), /No job requirements were found/);
+    assert.match(failureMessage("deadline-exceeded", "x"), /longer than its time limit/);
+    for (const code of ["model-blocked", "model-empty-response", "model-incomplete", "model-invalid-output", "model-truncated"]) {
+      assert.equal(failureMessage(code, "x"), "The model's answer could not be used this time. Try again.", code);
+    }
+    assert.match(failureMessage("retrieval-failed", "x"), /could not be searched/);
+    assert.match(failureMessage("network-error", "x"), /Could not reach the server/);
+    assert.equal(failureMessage("jd-fit-failed", "Server said no."), "Server said no.");
   });
 
   it("advances the typical evaluation stages on elapsed time (F11)", () => {

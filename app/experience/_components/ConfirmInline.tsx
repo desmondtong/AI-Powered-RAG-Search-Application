@@ -9,6 +9,8 @@ import { Button } from "./ui";
  * An optional third action (`secondaryLabel`/`onSecondary`) sits between confirm and cancel; the leave guard uses it
  * for "Save and leave", and the markup is unchanged when it is absent. `tone="caution"` is for a confirmation that is not
  * destructive (approving with unchecked experiences): amber ground and a primary confirm instead of red.
+ * `order="save-first"` (the leave guard, F4) leads with the secondary action as the primary button, then the confirm as
+ * red ghost text, then cancel; focus still lands on cancel.
  */
 export default function ConfirmInline({
   title,
@@ -23,8 +25,10 @@ export default function ConfirmInline({
   onSecondary,
   onCancel,
   tone = "destructive",
+  order = "confirm-first",
 }: {
   tone?: "destructive" | "caution";
+  order?: "confirm-first" | "save-first";
   title: string;
   body: string;
   confirmLabel: string;
@@ -78,13 +82,26 @@ export default function ConfirmInline({
             </p>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button variant={caution ? "primary" : "destructive"} onClick={onConfirm} busy={busy} disabled={secondaryBusy}>
-              {confirmLabel}
-            </Button>
-            {secondaryLabel && onSecondary && (
-              <Button variant="primary" onClick={onSecondary} busy={secondaryBusy} disabled={busy}>
-                {secondaryLabel}
-              </Button>
+            {order === "save-first" && secondaryLabel && onSecondary ? (
+              <>
+                <Button variant="primary" onClick={onSecondary} busy={secondaryBusy} disabled={busy}>
+                  {secondaryLabel}
+                </Button>
+                <Button variant="destructive-ghost" onClick={onConfirm} busy={busy} disabled={secondaryBusy}>
+                  {confirmLabel}
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant={caution ? "primary" : "destructive"} onClick={onConfirm} busy={busy} disabled={secondaryBusy}>
+                  {confirmLabel}
+                </Button>
+                {secondaryLabel && onSecondary && (
+                  <Button variant="primary" onClick={onSecondary} busy={secondaryBusy} disabled={busy}>
+                    {secondaryLabel}
+                  </Button>
+                )}
+              </>
             )}
             <Button ref={cancelRef} variant="secondary" onClick={onCancel} disabled={anyBusy}>
               {cancelLabel}

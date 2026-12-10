@@ -136,8 +136,15 @@ const DocumentPane = forwardRef<
                 isUnassigned ? "bg-sand-wash" : disposition || isUnsearchable ? "bg-subtle" : ""
               }`}
             >
-              <div className="select-none pt-0.5 text-label-md tabular-nums text-ink-secondary" aria-hidden>
-                {index + 1}
+              {/* Unassigned rows ring their number in sand (F28), a second cue beside the wash and the pill. */}
+              <div className="select-none pt-0.5" aria-hidden>
+                <span
+                  className={`inline-grid min-w-6 place-items-center rounded-full px-1 text-label-md tabular-nums ${
+                    isUnassigned ? "border border-sand-edge font-semibold text-sand-label" : "text-ink-secondary"
+                  }`}
+                >
+                  {index + 1}
+                </span>
               </div>
               <div className="min-w-0">
                 {isUnsearchable && !resolvable && (

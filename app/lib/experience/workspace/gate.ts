@@ -11,7 +11,13 @@ export type GateTarget =
   | { kind: "reload" }
   | { kind: "none" };
 
-export type GateItemKind = "ack-warnings" | "unassigned-block" | "missing-spans" | "no-evidence" | "field-error";
+export type GateItemKind = "ack-warnings" | "unassigned-blocks" | "missing-spans" | "no-evidence" | "field-error" | "field-errors";
+
+/** One link inside a grouped line: a paragraph of "4 paragraphs not used yet", or one error of "2 fields need fixing". */
+export interface GateLink {
+  label: string;
+  target: GateTarget;
+}
 
 export interface GateItem {
   kind: GateItemKind;
@@ -23,6 +29,8 @@ export interface GateItem {
   target: GateTarget;
   /** Additional targets, e.g. every evidence item that lacks a span. */
   targets?: GateTarget[];
+  /** Named links for a grouped line, rendered as wrapping chips (F3). */
+  links?: GateLink[];
   /** A stale draft or approval version: the fix is to reload the current draft. */
   stale?: boolean;
   /** How many things this line stands for; a grouped "N evidence items" line counts N towards `remaining`. */
@@ -119,9 +127,10 @@ export function isStaleVersionError(error: Pick<DraftFieldError, "code">) {
 }
 
 /**
- * The single "Before you can approve" checklist: the warnings acknowledgement (only when relevant), one item per
- * unassigned block (resolved in the document pane with "Add to …" or "Exclude", never by a checkbox), evidence items
- * without a span, the no-usable-evidence condition and server errors from the last save or approval. Approve is
+ * The single "Before you can approve" checklist: the warnings acknowledgement (only when relevant), one grouped line for
+ * the unassigned blocks (resolved in the document pane with "Add to …" or "Exclude", never by a checkbox), evidence items
+ * without a span, the no-usable-evidence condition and server errors from the last save or approval (grouped when two
+ * or more). Each grouped line counts every thing it stands for, so `remaining` is the same as one line per thing. Approve is
  * enabled only when nothing remains; with unsaved edits the button saves first ("Save & approve").
  */
 export function buildApprovalGate(
@@ -148,15 +157,19 @@ export function buildApprovalGate(
     });
   }
 
-  for (const blockId of unassigned) {
+  if (unassigned.length > 0) {
+    // One line for every unassigned block (F3): the list never needs its own scroll, and each paragraph stays one link.
+    const links = unassigned.map((blockId) => ({ label: labels.get(blockId) ?? blockId, target: { kind: "block", blockId } as GateTarget }));
     items.push({
-      kind: "unassigned-block",
-      key: `unassigned-${blockId}`,
-      label: GATE.unassignedBlock(labels.get(blockId) ?? blockId),
+      kind: "unassigned-blocks",
+      key: "unassigned-blocks",
+      label: GATE.unassignedBlocks(unassigned.length),
       done: false,
       checkbox: false,
-      target: { kind: "block", blockId },
-      count: 1,
+      target: links[0].target,
+      targets: links.map((link) => link.target),
+      links,
+      count: unassigned.length,
     });
   }
 
@@ -185,20 +198,47 @@ export function buildApprovalGate(
     items.push({ kind: "no-evidence", key: "no-evidence", label: GATE.nothingToIndex, done: false, checkbox: false, target: { kind: "none" }, count: 1 });
   }
 
-  fieldErrors.forEach((error, index) => {
-    if (COVERED_CODES.has(error.code)) return;
-    const stale = isStaleVersionError(error);
+  const uncovered = fieldErrors.filter((error) => !COVERED_CODES.has(error.code));
+  const stale = uncovered.filter(isStaleVersionError);
+  const fixable = uncovered.filter((error) => !isStaleVersionError(error));
+  stale.forEach((error, index) => {
     items.push({
       kind: "field-error",
-      key: `field-error-${index}-${error.path}-${error.code}`,
-      label: stale ? GATE.staleVersion : error.message,
+      key: `field-error-stale-${index}-${error.code}`,
+      label: GATE.staleVersion,
       done: false,
       checkbox: false,
-      target: stale ? { kind: "reload" } : targetForPath(error.path),
-      stale,
+      target: { kind: "reload" },
+      stale: true,
       count: 1,
     });
   });
+  if (fixable.length === 1) {
+    const [error] = fixable;
+    items.push({
+      kind: "field-error",
+      key: `field-error-${error.path}-${error.code}`,
+      label: error.message,
+      done: false,
+      checkbox: false,
+      target: targetForPath(error.path),
+      count: 1,
+    });
+  } else if (fixable.length > 1) {
+    // Two or more errors read as one line with a link per error (F3), so the gate keeps one line per kind.
+    const links = fixable.map((error) => ({ label: error.message, target: targetForPath(error.path) }));
+    items.push({
+      kind: "field-errors",
+      key: "field-errors",
+      label: GATE.fieldErrors(fixable.length),
+      done: false,
+      checkbox: false,
+      target: links[0].target,
+      targets: links.map((link) => link.target),
+      links,
+      count: fixable.length,
+    });
+  }
 
   const remaining = items.filter((item) => !item.done).reduce((total, item) => total + item.count, 0);
   const state: GateButtonState = remaining > 0 ? "locked" : dirty ? "save-and-approve" : "approve";

@@ -130,9 +130,10 @@ export default function ExperienceRow({
     .join(" · ");
 
   return (
-    <li onClick={openFromRow} className="cursor-pointer rounded-panel border border-hairline bg-card p-4 transition-colors hover:border-hairline-strong sm:p-5">
+    <li onClick={openFromRow} className="relative cursor-pointer rounded-panel border border-hairline bg-card p-4 transition-colors hover:border-hairline-strong sm:p-5">
       <div className="flex flex-col gap-4 md:flex-row md:items-center">
-        <div className="min-w-0 flex-1">
+        {/* Below md the overflow button is pinned top-right (F19), so the name line leaves room for it. */}
+        <div className="min-w-0 flex-1 max-md:pr-10">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <Link href={href} className="min-w-0 truncate font-heading text-title-sm text-ink hover:text-cobalt">
               {source.file_name}
@@ -143,7 +144,7 @@ export default function ExperienceRow({
           <p className={`mt-2 text-body-md font-semibold ${TONE_TEXT[view.tone]}`}>{view.label}</p>
           {helper && <p className="text-body-sm text-ink-secondary">{helper}</p>}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className={`flex shrink-0 items-center gap-2 ${view.primary ? "" : "max-md:contents"}`}>
           {view.primary?.id === "retry-delete" ? (
             <Button variant={isPrimary ? "primary" : "secondary"} onClick={() => setConfirming("retry-delete")} disabled={busy}>
               {view.primary.label}
@@ -154,7 +155,11 @@ export default function ExperienceRow({
               <ArrowIcon size={16} />
             </ButtonLink>
           ) : null}
-          {view.primary?.id === "retry-delete" ? null : <OverflowMenu items={overflow} label={`More actions for ${source.file_name}`} />}
+          {view.primary?.id === "retry-delete" ? null : (
+            <div className="max-md:absolute max-md:right-3 max-md:top-3">
+              <OverflowMenu items={overflow} label={`More actions for ${source.file_name}`} />
+            </div>
+          )}
         </div>
       </div>
       <input

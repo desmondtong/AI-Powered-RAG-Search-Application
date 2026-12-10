@@ -488,7 +488,7 @@ async function captureGifs(browser, baseUrl) {
     await page.goto(url(baseUrl, "/experience"));
     await page.getByText("orchard-sensor-analytics.pdf").first().waitFor();
     await pause(page, 1200);
-    await page.locator('input[type="file"]').setInputFiles({
+    await page.getByRole("region", { name: "Upload experience file" }).locator('input[type="file"]').setInputFiles({
       name: FILE,
       mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       buffer: Buffer.from("synthetic docx placeholder"),
@@ -501,7 +501,14 @@ async function captureGifs(browser, baseUrl) {
     await pause(page, 1800);
     await smoothScroll(page, 260);
     await pause(page, 1200);
+    // Tick each experience as checked against its source, so Approve goes straight through.
+    for (const box of await page.getByRole("checkbox", { name: /^Checked against source/ }).filter({ visible: true }).all()) {
+      await box.check();
+      await pause(page, 400);
+    }
     await page.getByRole("button", { name: /^Approve$/ }).click();
+    const anyway = page.getByRole("button", { name: "Approve anyway" });
+    if (await anyway.isVisible().catch(() => false)) await anyway.click();
     const indexNow = page.getByRole("button", { name: "Index now" });
     await indexNow.waitFor({ timeout: 10_000 });
     await smoothScroll(page, 0);
@@ -535,7 +542,7 @@ async function captureGifs(browser, baseUrl) {
       await pause(page, 1300);
     }
     // The downgraded claim at the end of the report.
-    await page.getByText("Adjusted: a claim without valid evidence was removed.").scrollIntoViewIfNeeded();
+    await page.getByText("A claim without valid evidence was removed from this assessment.").scrollIntoViewIfNeeded();
     await pause(page, 2000);
     await smoothScroll(page, Math.max(0, (bar?.y ?? 0) - 120));
     await pause(page, 800);

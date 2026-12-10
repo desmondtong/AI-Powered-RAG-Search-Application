@@ -3,24 +3,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { NAV, PRODUCT_NAME, indexedPill } from "@/app/lib/experience/workspace/copy";
-import { FileIcon, PipelineIcon } from "./icons";
+import { NAV, PRODUCT_NAME, indexedPill, indexedShort } from "@/app/lib/experience/workspace/copy";
 import { useLeaveGuard } from "./LeaveGuardProvider";
 import { useWorkspaceSummary } from "./WorkspaceSummaryProvider";
 
 const DESTINATIONS = [
   { href: "/", label: NAV.fitCheck, matches: (path: string) => path === "/" },
   { href: "/experience", label: NAV.experience, matches: (path: string) => path === "/experience" || path.startsWith("/experience/") },
-  // Phones show an icon for this destination so four fit at 375 px; the label stays its accessible name.
-  { href: "/how-it-works", label: NAV.howItWorks, matches: (path: string) => path === "/how-it-works", compact: true },
-  { href: "/help", label: NAV.help, matches: (path: string) => path === "/help" },
+  // The RAG explainer is reached from Help's "How the matching works" section, so Help stays current there (F16).
+  { href: "/help", label: NAV.help, matches: (path: string) => path === "/help" || path === "/how-it-works" },
 ] as const;
 
 /**
- * The application top bar: wordmark, four destinations, the indexed-file pill and the account slot. `account` is
+ * The application top bar: wordmark, three destinations, the indexed-file pill and the account slot. `account` is
  * rendered by the root layout (a Suspense-wrapped server read of the IAP identity) and placed at the right end.
  */
-const PILL_BOX = "flex h-7 shrink-0 justify-center rounded-full border min-w-12 sm:min-w-[8.75rem]";
+const PILL_BOX = "flex h-7 shrink-0 justify-center rounded-full border min-w-[5.5rem] sm:min-w-[8.75rem]";
 
 export default function TopBar({ account }: { account?: ReactNode }) {
   const pathname = usePathname() ?? "/";
@@ -54,14 +52,7 @@ export default function TopBar({ account }: { account?: ReactNode }) {
                   current ? "border-cobalt text-cobalt" : "border-transparent text-ink-secondary hover:text-ink"
                 }`}
               >
-                {"compact" in destination && destination.compact ? (
-                  <>
-                    <PipelineIcon size={18} className="sm:hidden" />
-                    <span className="sr-only sm:not-sr-only">{destination.label}</span>
-                  </>
-                ) : (
-                  destination.label
-                )}
+                {destination.label}
               </Link>
             );
           })}
@@ -81,10 +72,9 @@ export default function TopBar({ account }: { account?: ReactNode }) {
             >
               <span aria-hidden className={`hidden size-2 rounded-full sm:inline ${indexedCount > 0 ? "bg-green" : "bg-ink-subtle"}`} />
               <span className="hidden sm:inline">{indexedPill(indexedCount)}</span>
-              {/* Phones show a file icon and the number; assistive technology still hears the full wording. */}
-              <FileIcon size={13} className="sm:hidden" />
+              {/* Phones say it in words, "3 indexed" (F5); assistive technology still hears the full wording. */}
               <span aria-hidden className="tabular-nums sm:hidden">
-                {indexedCount}
+                {indexedShort(indexedCount)}
               </span>
               <span className="sr-only sm:hidden">{indexedPill(indexedCount)}</span>
             </p>

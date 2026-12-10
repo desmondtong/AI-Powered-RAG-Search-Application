@@ -55,7 +55,7 @@ describe("experience review UI contracts", () => {
     assert.doesNotMatch(editor, /review_acknowledgements\.unassigned_blocks\s*=/);
     assert.match(read("app/lib/experience/workspace/types.ts"), /field_errors/);
     const rail = read("app/experience/[id]/_components/ExperienceRail.tsx") + read("app/experience/[id]/_components/EvidenceCard.tsx");
-    for (const token of ["title", "organization", "role", "technologies", "EVIDENCE_KINDS", "ATTRIBUTIONS", "ACTIVITY_STATUSES", "MISSING_SPAN.select", "MISSING_SPAN.remove"]) {
+    for (const token of ["title", "organization", "role", "technologies", "EVIDENCE_KINDS", "ATTRIBUTIONS", "ACTIVITY_STATUSES", "ADD_PASSAGE.select", "ADD_PASSAGE.choose", "MISSING_SPAN.remove"]) {
       assert.match(rail, escape(token));
     }
   });

@@ -44,21 +44,20 @@ export function ApproveUncheckedConfirm({
 }
 
 /**
- * "Before you can approve": one checklist for the warnings acknowledgement, each unassigned block (fixed in the
- * document with "Add to …" or "Exclude"), missing spans, the no-evidence condition and the last save or approval
- * errors. The button reads "Approve · N items left" (locked), "Save & approve" or "Approve". A clear gate says "No
- * blockers" rather than claiming the review is done; the non-blocking "N of M checked" tally sits beside the button.
- * Below `lg` the sticky approve bar carries the button instead, so this one is hidden there.
+ * "Before you can approve": one checklist for the warnings acknowledgement, the unassigned blocks (one line, a link per
+ * paragraph, fixed in the document with "Add to …" or "Exclude"), missing spans, the no-evidence condition and the last
+ * save or approval errors. A clear gate says "No blockers" rather than claiming the review is done, and the
+ * non-blocking "N of M checked" tally sits under the list. The gate never scrolls inside itself and carries no Approve
+ * button (F2, F3): the compact sticky header holds Approve at `lg` and up and the bottom approve bar below it, so review
+ * keeps one primary control. On wide screens the unchecked confirmation opens here.
  */
 export default function ApprovalGate({
   gate,
   acknowledgements,
-  busy,
   phase,
   onAcknowledge,
   onJump,
   onReload,
-  onApprove,
   onConfirmApprove,
   onKeepReviewing,
   confirming,
@@ -76,17 +75,13 @@ export default function ApprovalGate({
   className?: string;
   blockLabelFor: (blockId: string) => string;
   acknowledgements: { warnings: boolean };
-  busy: boolean;
   phase: "saving" | "approving" | null;
   onAcknowledge: (field: "warnings", value: boolean) => void;
   onJump: (target: GateTarget) => void;
   onReload: () => void;
-  onApprove: () => void;
 }) {
   const progress = reviewProgress(gate, tally);
   const pill = statusPill(gate, progress);
-  const locked = gate.button.state === "locked";
-  const label = phase === "saving" ? GATE.saving : phase === "approving" ? GATE.approving : gate.button.label;
 
   return (
     <section aria-labelledby="approval-gate-title" className={`rounded-panel border border-hairline bg-card p-4 ${className}`}>
@@ -122,7 +117,7 @@ export default function ApprovalGate({
           <p className="text-body-sm text-ink-secondary">{GATE.noBlockersBody}</p>
         </div>
       ) : (
-        <ul className="mt-3 max-h-64 space-y-2 overflow-auto lg:max-h-48">
+        <ul className="mt-3 space-y-2">
           {gate.items.map((item) => (
             <GateRow
               key={item.key}
@@ -139,27 +134,11 @@ export default function ApprovalGate({
       )}
 
       {confirming && (
-        <div className="mt-4 max-lg:hidden">
+        <div data-gate-confirm className="mt-4 scroll-mt-40 max-lg:hidden">
           <ApproveUncheckedConfirm count={progress.unchecked} busy={phase !== null} onConfirm={onConfirmApprove} onKeepReviewing={onKeepReviewing} />
         </div>
       )}
-      <div className={`mt-4 flex items-center gap-3 max-lg:hidden ${confirming ? "hidden" : ""}`}>
-        <Button
-          variant="primary"
-          className="flex-1"
-          busy={phase !== null}
-          disabled={locked || busy}
-          onClick={onApprove}
-          aria-describedby="approval-gate-footer"
-          aria-keyshortcuts="Meta+Enter Control+Enter"
-          title={GATE.approveHint}
-        >
-          {locked && <LockIcon size={16} />}
-          {label}
-        </Button>
-        <span className="shrink-0 text-body-sm tabular-nums text-ink-secondary">{GATE.checkedTally(tally.checked, tally.total)}</span>
-      </div>
-      <p className="mt-3 text-body-sm tabular-nums text-ink-secondary lg:hidden">{GATE.checkedTally(tally.checked, tally.total)}</p>
+      <p className="mt-3 text-body-sm tabular-nums text-ink-secondary">{GATE.checkedTally(tally.checked, tally.total)}</p>
       <p id="approval-gate-footer" className="mt-2 text-body-sm text-ink-muted">
         {gate.footer}
       </p>
@@ -197,19 +176,50 @@ function GateRow({
     );
   }
 
-  const tone = item.kind === "field-error" ? "text-red" : "text-amber-text";
+  const tone = item.kind === "field-error" || item.kind === "field-errors" ? "text-red" : "text-amber-text";
   return (
     <li className="flex items-start gap-2 rounded-control border border-hairline p-2 text-body-md">
       <WarningIcon size={16} className={`mt-0.5 shrink-0 ${tone}`} />
       <div className="min-w-0 flex-1">
         <p className="text-ink">{item.label}</p>
-        {item.stale ? (
+        {item.kind === "unassigned-blocks" && item.links ? (
+          <>
+            <p className="text-body-sm text-ink-secondary">{GATE.unassignedHint}</p>
+            {/* Every paragraph stays one link and the chips wrap; the list never scrolls inside the gate (F3). */}
+            <ul aria-label={item.label} className="mt-1.5 flex flex-wrap gap-1.5">
+              {item.links.map((link) => (
+                <li key={link.label}>
+                  <button
+                    type="button"
+                    onClick={() => onJump(link.target)}
+                    className="relative hit-44 rounded-full border border-sand-border bg-sand-wash px-2 text-label-md text-sand-label hover:underline"
+                  >
+                    {link.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : item.kind === "field-errors" && item.links ? (
+          <ul className="mt-1 space-y-1">
+            {item.links.map((link, index) => (
+              <li key={index} className="text-body-sm text-ink-secondary">
+                {link.label}{" "}
+                {link.target.kind !== "none" && (
+                  <button type="button" onClick={() => onJump(link.target)} className="font-semibold text-cobalt hover:underline">
+                    {GATE.showWhere}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : item.stale ? (
           <button type="button" onClick={onReload} className="text-body-sm font-semibold text-cobalt hover:underline">
             {GATE.reload}
           </button>
         ) : item.target.kind !== "none" ? (
           <button type="button" onClick={() => onJump(item.target)} className="text-body-sm font-semibold text-cobalt hover:underline">
-            {item.kind === "missing-spans" ? "Go to the first one" : item.kind === "unassigned-block" ? `Go to ${item.target.kind === "block" ? blockLabelFor(item.target.blockId) : "block"}` : "Show where"}
+            {item.kind === "missing-spans" ? GATE.goToFirst : GATE.showWhere}
           </button>
         ) : null}
       </div>
@@ -277,6 +287,40 @@ function WarningsRow({
         </ul>
       </details>
     </li>
+  );
+}
+
+/**
+ * Approve in the compact sticky header at `lg` and up (F2): the same state, label and handler as the phone bar, so the
+ * review keeps one primary control and the label still tracks "Approve · N items left".
+ */
+export function HeaderApprove({
+  gate,
+  busy,
+  phase,
+  onApprove,
+}: {
+  gate: Gate;
+  busy: boolean;
+  phase: "saving" | "approving" | null;
+  onApprove: () => void;
+}) {
+  const locked = gate.button.state === "locked";
+  const label = phase === "saving" ? GATE.saving : phase === "approving" ? GATE.approving : gate.button.label;
+  return (
+    <Button
+      variant="primary"
+      data-header-approve
+      busy={phase !== null}
+      disabled={locked || busy}
+      onClick={onApprove}
+      aria-describedby="approval-gate-footer"
+      aria-keyshortcuts="Meta+Enter Control+Enter"
+      title={GATE.approveHint}
+    >
+      {locked && <LockIcon size={16} />}
+      {label}
+    </Button>
   );
 }
 

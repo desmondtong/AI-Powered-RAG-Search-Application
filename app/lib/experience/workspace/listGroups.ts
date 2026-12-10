@@ -12,7 +12,7 @@ export interface ListGroup {
 }
 
 const GROUP_COPY: Record<ListGroupId, { title: string; helper: string }> = {
-  "needs-you": { title: "Needs you", helper: "Each file is waiting on the button beside it." },
+  "needs-you": { title: "Needs you", helper: "Each file is waiting on you." },
   "in-progress": { title: "In progress", helper: "These finish on their own, so you can leave this page." },
   indexed: { title: "Indexed", helper: "Fit Check searches these files." },
 };

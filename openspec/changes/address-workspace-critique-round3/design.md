@@ -92,18 +92,21 @@
 
 - **Add passage (F20):** one "Add passage" pill per item opens a small menu (the existing `OverflowMenu` pattern: button + `role="menu"`, arrow keys, Escape) with "Select in document" (existing `onSelectFromSource`) and "Choose from list" (existing `onChoosePassage`, anchored to the Add passage button so focus returns there). The needs-attention box of an item without a span uses the same control plus Remove. `PICKER.open` and `REVIEW.addPassageShort`/`select` copy are replaced.
 - **Checked against source (F21):** the pill toggle becomes a native checkbox with a visible label, same `checks.toggle` handler and position on the card header; the label shortens to "Checked" below `sm` only if it does not fit, keeping the full accessible name.
+- **As built:** the checkbox sits on its own row under the card header (the header row has no room for a visible label beside the title and count at 390 px), with a 44 px hit area. On phones each item also gets "Show source" (D2) beside Add passage.
 - **Edit as new version (F26):** `ACTION_LABELS["edit-approved"]` = "Edit as new version", which feeds the header button, overflow and list.
 
 ### D9. Batch exclude (F29)
 
 - A pure `excludeBlocks(draft, blockIds)` in `blockResolution.ts` sets `excluded` dispositions for the given unassigned blocks and returns the previous dispositions, so undo restores exactly those entries. It reuses the single-block exclude logic.
 - The document pane header shows "Exclude all remaining (N)" (secondary, small) when `gate.unassignedBlockIds.length >= 2`. It runs through the editor as one local edit and calls the existing `offerUndo` with "Excluded N paragraphs." and Undo.
+- **As built:** the button is a ghost button, not secondary, so it does not compete with Attach selection beside it; excluding is undoable, and the gate already lists the paragraphs it acts on.
 
 ### D10. Colour and disabled state (F10, F28, F35)
 
 - **Switch (F10):** off track border `ink-muted`, off thumb `ink-secondary`; on unchanged. Ratios recorded beside the component.
 - **Unassigned edge (F28):** unassigned blocks get a 3 px left edge in a new `--sand-edge` token (light `#c8a76a`-range, dark a solid sand that reaches 3:1 on the card), and the dark sand wash rises from 0.12 to 0.18 alpha. Layout rows keep no edge. Values are measured and recorded in `globals.css`.
-- **Disabled primary (F35):** the primary variant's disabled state adds a `border-hairline-strong` border and keeps `disabled-text`; locked Approve already shows a lock icon, and disabled "Evaluate fit" keeps its icon. WCAG exempts disabled controls, so the aim is to read as unavailable and differ from secondary (secondary disabled has no strong border).
+- **As built (F28):** a bar down one side of a rounded row is on Impeccable's craft-floor list of patterns to avoid, so the sand edge is drawn as a ring around the paragraph number instead (`border-sand-edge`, number in `font-semibold text-sand-label`). It marks unassigned rows at a glance in both themes without a side stripe; the token and the dark wash change are as above.
+- **Disabled primary (F35):** the primary variant's disabled state adds a `border-step-upcoming` border (as built; `hairline-strong` measured 1.54:1 on the dark card, too faint) and keeps `disabled-text`; locked Approve already shows a lock icon, and disabled "Evaluate fit" keeps its icon. WCAG exempts disabled controls, so the aim is to read as unavailable and differ from secondary (secondary disabled has no strong border).
 
 ## Evaluation plan
 

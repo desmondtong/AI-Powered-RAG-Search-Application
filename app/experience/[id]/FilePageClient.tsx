@@ -29,7 +29,7 @@ import {
   REVIEW_TABS,
   SEARCHABLE_PANEL,
 } from "@/app/lib/experience/workspace/copy";
-import { blockLabels, buildApprovalGate, experienceSpans, type GateTarget } from "@/app/lib/experience/workspace/gate";
+import { blockLabels, buildApprovalGate, experienceSpans, reviewProgress, type GateTarget } from "@/app/lib/experience/workspace/gate";
 import { blockDispositions, suggestedExperienceIndex, type BlockAssignment } from "@/app/lib/experience/workspace/blockResolution";
 import {
   blockNumbers as numberBlocks,
@@ -386,6 +386,20 @@ export default function FilePageClient({
     draft?.experiences.length ?? 0,
   );
   const checks = useCheckedMarks(draft);
+
+  // ---- Approve, asking first while experiences are unchecked (design D1, F1) ----------------------------------
+  const [confirmApprove, setConfirmApprove] = useState(false);
+  const review = gate ? reviewProgress(gate, checks.tally) : null;
+  if (confirmApprove && review && !review.confirmBeforeApprove) setConfirmApprove(false);
+  const requestApprove = () => {
+    if (!gate || gate.button.state === "locked") return;
+    if (review?.confirmBeforeApprove) setConfirmApprove(true);
+    else void editor.approve();
+  };
+  const confirmApproveAnyway = () => {
+    setConfirmApprove(false);
+    void editor.approve();
+  };
   const [tab, setTab] = useState<ReviewTab>("document");
   const approvedCollapse = useRailCollapse(approvedDoc?.revision.revision.revision_id ?? null, 0, approvedDoc?.revision.experiences.length ?? 0);
   const dispositions = useMemo(() => (draft ? blockDispositions(draft) : new Map()), [draft]);
@@ -533,6 +547,13 @@ export default function FilePageClient({
     } else if (target.kind === "acknowledgement") {
       setTab("checklist");
     }
+  };
+
+  /** "Keep reviewing": close the confirmation and open the first experience nobody has checked yet. */
+  const keepReviewing = () => {
+    setConfirmApprove(false);
+    const index = checks.firstUnchecked();
+    if (index !== null) jumpTo({ kind: "experience", experienceIndex: index });
   };
 
   /** A highlight in the document: reveal the evidence card that cites it and emphasise the span. */
@@ -1147,13 +1168,25 @@ export default function FilePageClient({
                     onAcknowledge={editor.acknowledge}
                     onJump={jumpTo}
                     onReload={() => void editor.reload()}
-                    onApprove={() => void editor.approve()}
+                    onApprove={requestApprove}
+                    confirming={confirmApprove}
+                    onConfirmApprove={confirmApproveAnyway}
+                    onKeepReviewing={keepReviewing}
                   />
                 </div>
               </div>
             </div>
           </div>
-          <ApproveBar gate={gate} busy={busy} phase={editor.phase} tally={checks.tally} onApprove={() => void editor.approve()} />
+          <ApproveBar
+            gate={gate}
+            busy={busy}
+            phase={editor.phase}
+            tally={checks.tally}
+            onApprove={requestApprove}
+            confirming={confirmApprove}
+            onConfirmApprove={confirmApproveAnyway}
+            onKeepReviewing={keepReviewing}
+          />
         </div>
       ) : approvedView.status !== "idle" ? (
         approvedDoc ? (

@@ -8,8 +8,8 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-10T02-51-05Z__app.m
 
 ## 2. P1: approval means reviewed (F1)
 
-- [ ] 2.1 Add `gate.review` (`blocked` / `unchecked` / `ready`) and a combined progress value to `gate.ts` (D1). Verify with `gate.test.ts` cases for 0 of N, some, and all checked, with and without blockers.
-- [ ] 2.2 Update `ApprovalGate.tsx` and `ApproveBar`: neutral pill "N to check", neutral bar, green only in `ready`, and the inline "Approve without checking N experiences?" confirm with "Keep reviewing" opening the first unchecked card. Verify with a `review.browser.mjs` step: with nothing checked the pill is not green and Approve asks first; with all checked it approves directly.
+- [x] 2.1 Add `gate.review` (`blocked` / `unchecked` / `ready`) and a combined progress value to `gate.ts` (D1). Verify with `gate.test.ts` cases for 0 of N, some, and all checked, with and without blockers.
+- [x] 2.2 Update `ApprovalGate.tsx` and `ApproveBar`: neutral pill "N to check", neutral bar, green only in `ready`, and the inline "Approve without checking N experiences?" confirm with "Keep reviewing" opening the first unchecked card. Verify with a `review.browser.mjs` step: with nothing checked the pill is not green and Approve asks first; with all checked it approves directly.
 
 ## 3. P1: upload new version (F2)
 

@@ -228,6 +228,12 @@ export const GATE = {
   checkedTally: (checked: number, total: number) => `${checked} of ${total} checked`,
   left: (count: number) => `${count} left`,
   ready: "Ready",
+  toCheck: (count: number) => `${count} to check`,
+  progressLabel: "Review progress",
+  confirmUncheckedTitle: (count: number) => `Approve without checking ${plural(count, "experience", "experiences")}?`,
+  confirmUncheckedBody: "Checking each experience against its source is how you know the draft says what your file says. You can still approve now.",
+  approveAnyway: "Approve anyway",
+  keepReviewing: "Keep reviewing",
 } as const;
 
 export const RAIL = {

@@ -110,6 +110,7 @@ async function scenario(name, body, { fromList = false, warnings = [], rejectPat
   const unexpected = [];
   const pageErrors = [];
   const patches = [];
+  const approvals = [];
   let draft = canonical();
   let version = 1;
   await context.route("**/*", async (route) => {
@@ -133,6 +134,11 @@ async function scenario(name, body, { fromList = false, warnings = [], rejectPat
       version += 1;
       return route.fulfill({ json: { revision_id: "r1", draft_version: version, next_action: "review" } });
     }
+    if (url.pathname === `/api/experiences/${SOURCE_ID}/approve` && request.method() === "POST") {
+      // Count the request; answer stale so the page stays in review.
+      approvals.push(request.postDataJSON());
+      return route.fulfill({ status: 409, json: { error: { code: "approval-candidate-stale", message: "Stale." } } });
+    }
     unexpected.push(`${request.method()} ${request.url()}`);
     return route.abort();
   });
@@ -149,7 +155,7 @@ async function scenario(name, body, { fromList = false, warnings = [], rejectPat
     }
     // Narrow screens keep the checklist in its own tab, so wait for the gate to exist rather than be visible.
     await page.locator("#approval-gate-title").waitFor({ state: "attached" });
-    const details = (await body({ page, patches })) ?? {};
+    const details = (await body({ page, patches, approvals })) ?? {};
     assert.deepEqual(pageErrors, [], `${name}: page errors`);
     assert.deepEqual(unexpected, [], `${name}: no real or unmocked request may escape`);
     reports.push({ scenario: name, status: "PASS", ...details });
@@ -198,6 +204,34 @@ try {
     await page.getByRole("button", { name: "Undo exclusion for b4" }).click();
     assert.equal(await blockState(page, 3), "unassigned");
     assert.equal(await approveButton(page).innerText(), "Approve · 2 items left");
+  });
+
+  await scenario("approve-asks-while-unchecked", async ({ page, patches, approvals }) => {
+    await page.getByRole("button", { name: "Exclude b3" }).click();
+    await page.getByRole("button", { name: "Exclude b4" }).click();
+    const gate = page.locator("#review-panel-checklist");
+    await gate.getByText("No blockers", { exact: true }).waitFor();
+    // F1: no blockers is not "Ready" while nothing has been checked.
+    await gate.getByText("2 to check", { exact: true }).waitFor();
+    assert.equal(await gate.getByText("Ready", { exact: true }).count(), 0);
+    const barClass = await gate.getByRole("progressbar").locator("div").getAttribute("class");
+    assert.doesNotMatch(barClass, /bg-green/, "the bar is not green before anything is checked");
+    await approveButton(page).click();
+    const confirm = page.getByRole("alertdialog", { name: "Approve without checking 2 experiences?" });
+    await confirm.waitFor();
+    assert.equal(approvals.length, 0, "nothing is approved before the confirmation");
+    await confirm.getByRole("button", { name: "Keep reviewing" }).click();
+    await confirm.waitFor({ state: "detached" });
+    // "Keep reviewing" opened the first unchecked experience.
+    await page.waitForFunction(() => document.activeElement?.id?.startsWith("experience-"));
+    await page.getByRole("button", { name: "Mark checked: Atlas Pipeline" }).click();
+    await page.getByRole("button", { name: "Mark checked: Untitled education" }).click();
+    await gate.getByText("Ready", { exact: true }).waitFor();
+    assert.match(await gate.getByRole("progressbar").locator("div").getAttribute("class"), /bg-green/);
+    await approveButton(page).click();
+    await page.waitForFunction(() => document.body.innerText.includes("Reload draft"));
+    assert.equal(patches.length, 1, "save & approve saved first");
+    assert.equal(approvals.length, 1, "with every experience checked, Approve sends at once");
   });
 
   await scenario("add-to-dismiss-and-rescue", async ({ page, patches }) => {

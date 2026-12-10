@@ -227,6 +227,7 @@ try {
     await menu.waitFor();
     assert.match(await menu.innerText(), /desmond@example\.com/);
     assert.deepEqual(await menu.getByRole("menuitem").allInnerTexts(), ["Settings"]);
+    assert.deepEqual(await menu.getByRole("menuitemradio").allInnerTexts(), ["Auto", "Light", "Dark"]);
     assert.equal(await page.getByText(/sign out|log out|logout/i).count(), 0, "no sign-out anywhere");
     await menu.getByRole("menuitem", { name: "Settings" }).click();
     await page.waitForURL(url("/settings"));
@@ -255,16 +256,32 @@ try {
       await avatar.focus();
       await page.keyboard.press(key);
       await page.getByRole("menu").waitFor();
-      await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "menuitem");
-      assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Settings", `${key} focuses the first item`);
+      await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "menuitemradio");
+      assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), "Auto", `${key} focuses the first item`);
       await page.keyboard.press("Escape");
       await page.getByRole("menu").waitFor({ state: "hidden" });
       assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("aria-label")), "Account: desmond@example.com");
     }
     await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "menuitemradio");
+    await page.keyboard.press("End");
     await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "menuitem");
     await page.keyboard.press("Enter");
     await page.waitForURL(url("/settings"));
+  });
+
+  // F25: Appearance in the account menu applies at once and the Settings page agrees.
+  await scenario("account-menu-appearance", { contextOptions: { colorScheme: "light" } }, async ({ newPage }) => {
+    const page = await newPage();
+    await page.goto(url("/experience"));
+    await page.getByRole("button", { name: "Account", exact: true }).click();
+    const dark = page.getByRole("menuitemradio", { name: "Dark" });
+    await dark.click();
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "dark");
+    assert.equal(await dark.getAttribute("aria-checked"), "true", "the menu stays open and shows the choice");
+    await page.keyboard.press("Escape");
+    await page.goto(url("/settings"));
+    await expectChecked(page, "Dark");
   });
 
   await scenario(

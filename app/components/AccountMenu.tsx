@@ -3,9 +3,11 @@
 import { Menu } from "@base-ui/react/menu";
 import Link from "next/link";
 import type { AccountIdentity } from "@/app/lib/experience/workspace/account";
-import { ACCOUNT_MENU } from "@/app/lib/experience/workspace/copy";
-import { PersonIcon } from "./icons";
+import { APPEARANCES, type Appearance } from "@/app/lib/experience/workspace/appearance";
+import { ACCOUNT_MENU, SETTINGS_PAGE } from "@/app/lib/experience/workspace/copy";
+import { CheckIcon, PersonIcon } from "./icons";
 import { useLeaveGuard } from "./LeaveGuardProvider";
+import { useAppearance } from "./useAppearance";
 
 const AVATAR = "grid size-8 shrink-0 place-items-center rounded-full";
 const SETTINGS_HREF = "/settings";
@@ -18,11 +20,37 @@ export function AvatarPlaceholder() {
 /**
  * The top bar's account avatar and menu (add-account-settings-and-help, design Decision 2). The identity comes from
  * IAP and is shown only; there is deliberately no sign-out. Without an identity (local runs) the avatar is neutral and
- * the menu offers Settings alone. Built like `OverflowMenu`: non-modal Base UI Menu, Escape returns focus.
+ * the menu offers Appearance and Settings. Built like `OverflowMenu`: non-modal Base UI Menu, Escape returns focus.
+ * Appearance is a radio group that applies at once and stays in step with the Settings page (F25).
  */
 export default function AccountMenu({ identity }: { identity: AccountIdentity | null }) {
   const { intercept } = useLeaveGuard();
   const label = identity ? ACCOUNT_MENU.signedInLabel(identity.email) : ACCOUNT_MENU.anonymousLabel;
+  const [appearance, setAppearance] = useAppearance();
+
+  const appearanceGroup = (
+    <Menu.Group>
+      <Menu.GroupLabel className="px-3 pb-1 pt-1.5 text-label-md font-semibold text-ink-secondary">{SETTINGS_PAGE.appearanceTitle}</Menu.GroupLabel>
+      <Menu.RadioGroup value={appearance ?? ""} onValueChange={(value) => setAppearance(value as Appearance)}>
+        {APPEARANCES.map((option) => (
+          <Menu.RadioItem
+            key={option}
+            value={option}
+            closeOnClick={false}
+            className="flex w-full cursor-default select-none items-center gap-2 rounded-control px-3 py-2 text-left text-body-md text-ink outline-none data-highlighted:bg-subtle"
+          >
+            <span className="grid size-4 place-items-center">
+              <Menu.RadioItemIndicator>
+                <CheckIcon size={14} className="text-cobalt" />
+              </Menu.RadioItemIndicator>
+            </span>
+            {SETTINGS_PAGE.options[option].label}
+          </Menu.RadioItem>
+        ))}
+      </Menu.RadioGroup>
+    </Menu.Group>
+  );
+  const separator = <div role="separator" className="mx-1 my-1 h-px bg-hairline" />;
 
   const settings = (
     <Menu.LinkItem
@@ -57,15 +85,15 @@ export default function AccountMenu({ identity }: { identity: AccountIdentity | 
       <Menu.Portal>
         <Menu.Positioner side="bottom" align="end" sideOffset={6} className="z-40 outline-none">
           <Menu.Popup aria-label={label} className="min-w-56 max-w-80 rounded-panel border border-hairline bg-raised p-1 shadow-raised outline-none">
-            {identity ? (
-              <Menu.Group>
-                <Menu.GroupLabel className="truncate px-3 pb-2 pt-1.5 text-body-sm text-ink-secondary">{identity.email}</Menu.GroupLabel>
-                <div role="separator" className="mx-1 mb-1 h-px bg-hairline" />
-                {settings}
-              </Menu.Group>
-            ) : (
-              settings
+            {identity && (
+              <>
+                <p className="truncate px-3 pb-2 pt-1.5 text-body-sm text-ink-secondary">{identity.email}</p>
+                {separator}
+              </>
             )}
+            {appearanceGroup}
+            {separator}
+            {settings}
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>

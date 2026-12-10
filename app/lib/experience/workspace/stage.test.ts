@@ -131,7 +131,7 @@ describe("stage view mapping", () => {
     assert.equal(view.helper, "Index now to make it searchable in Fit Check.");
     assert.match(view.metaFact ?? "", /^Approved /);
     assert.ok(ids(view).includes("edit-approved"));
-    assert.ok(ids(view).includes("inspect-json"));
+    assert.ok(!ids(view).includes("inspect-json"), "accepted JSON moved to Technical details (F12)");
   });
 
   it("indexing: Index running and Continue indexing is primary", () => {

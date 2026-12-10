@@ -175,12 +175,12 @@ const visiblePrimaries = (page) =>
 try {
   await scenario("block-states-and-gate", async ({ page }) => {
     assert.equal(await blockState(page, 4), "structural");
-    assert.match(await block(page, 4).innerText(), /structural/);
+    assert.match(await block(page, 4).innerText(), /Heading or layout/);
     assert.equal(await blockState(page, 2), "unassigned");
     assert.equal(await blockState(page, 3), "unassigned");
     assert.equal(await blockState(page, 1), null, "a cited block carries no state");
-    await page.getByText("b3 is unassigned: add it to an experience or exclude it").waitFor();
-    await page.getByText("b4 is unassigned: add it to an experience or exclude it").waitFor();
+    await page.getByText("Paragraph 3 is unassigned: add it to an experience or exclude it").waitFor();
+    await page.getByText("Paragraph 4 is unassigned: add it to an experience or exclude it").waitFor();
     assert.equal(await page.getByRole("checkbox").count(), 0, "no checkbox dismisses unassigned blocks");
     assert.equal(await approveButton(page).innerText(), "Approve · 2 items left");
     assert.match(await page.getByRole("button", { name: /^Atlas Pipeline Project/ }).innerText(), /Project · 1 evidence/);
@@ -197,18 +197,18 @@ try {
   );
 
   await scenario("exclude-and-undo", async ({ page }) => {
-    await page.getByRole("button", { name: "Exclude b4" }).click();
+    await page.getByRole("button", { name: "Exclude Paragraph 4" }).click();
     assert.equal(await blockState(page, 3), "excluded");
     await page.getByText("Unsaved changes").waitFor();
     assert.equal(await approveButton(page).innerText(), "Approve · 1 item left");
-    await page.getByRole("button", { name: "Undo exclusion for b4" }).click();
+    await page.getByRole("button", { name: "Undo exclusion for Paragraph 4" }).click();
     assert.equal(await blockState(page, 3), "unassigned");
     assert.equal(await approveButton(page).innerText(), "Approve · 2 items left");
   });
 
   await scenario("approve-asks-while-unchecked", async ({ page, patches, approvals }) => {
-    await page.getByRole("button", { name: "Exclude b3" }).click();
-    await page.getByRole("button", { name: "Exclude b4" }).click();
+    await page.getByRole("button", { name: "Exclude Paragraph 3" }).click();
+    await page.getByRole("button", { name: "Exclude Paragraph 4" }).click();
     const gate = page.locator("#review-panel-checklist");
     await gate.getByText("No blockers", { exact: true }).waitFor();
     // F1: no blockers is not "Ready" while nothing has been checked.
@@ -236,6 +236,7 @@ try {
 
   await scenario("choose-passage-by-keyboard", async ({ page, patches }) => {
     // F3: attach a sentence without a pointer.
+    await page.locator("#evidence-0-0").getByRole("button", { name: /^Edit evidence/ }).click();
     const trigger = rail(page).getByRole("button", { name: "Choose passage" }).first();
     await trigger.focus();
     await page.keyboard.press("Enter");
@@ -269,9 +270,9 @@ try {
   });
 
   await scenario("add-to-dismiss-and-rescue", async ({ page, patches }) => {
-    const addTo = page.getByRole("button", { name: "Add to … b3" });
+    const addTo = page.getByRole("button", { name: "Add to … Paragraph 3" });
     await addTo.click();
-    const dialog = page.getByRole("dialog", { name: "Add b3 to an experience" });
+    const dialog = page.getByRole("dialog", { name: "Add Paragraph 3 to an experience" });
     await dialog.waitFor();
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "detached" });
@@ -281,9 +282,9 @@ try {
     await addTo.click();
     await dialog.waitFor();
     assert.equal(await dialog.getByRole("radio", { name: /Atlas Pipeline/ }).isChecked(), true, "the nearest cited block's experience is suggested");
-    await dialog.getByLabel("Kind").selectOption("contribution");
-    await dialog.getByLabel("Attribution").selectOption("team");
-    await dialog.getByLabel("Activity status").selectOption("completed");
+    await dialog.getByLabel(/^Type/).selectOption("contribution");
+    await dialog.getByLabel(/^Whose work/).selectOption("team");
+    await dialog.getByLabel(/^Status/).selectOption("completed");
     await dialog.getByRole("button", { name: "Add evidence" }).click();
     await dialog.waitFor({ state: "detached" });
     assert.equal(await blockState(page, 2), null, "the rescued block is now cited");
@@ -291,13 +292,14 @@ try {
     assert.match(await page.getByRole("button", { name: /^Atlas Pipeline Project/ }).innerText(), /2 evidence/);
 
     // Rail: choose a newer kind and edit skills on the rescued item.
-    const kinds = page.getByLabel("Kind");
-    await kinds.nth(1).selectOption("reflection");
-    await page.getByRole("button", { name: /^Skills: None listed\. Edit$/ }).click();
+    const rescued = page.locator("#evidence-0-1");
+    await rescued.getByRole("button", { name: /^Edit evidence/ }).click();
+    await rescued.getByLabel(/^Type/).selectOption("reflection");
+    await rescued.getByRole("button", { name: /^Skills: None listed\. Edit$/ }).click();
     await page.getByRole("textbox", { name: "Skills" }).fill("mentoring, code review");
     await page.keyboard.press("Enter");
 
-    await page.getByRole("button", { name: "Exclude b4" }).click();
+    await page.getByRole("button", { name: "Exclude Paragraph 4" }).click();
     assert.equal(await approveButton(page).innerText(), "Save & approve", "the gate clears once every block is resolved");
     await page.getByText("No blockers", { exact: true }).first().waitFor();
     assert.doesNotMatch(await page.locator("#review-panel-checklist").innerText(), /Everything is checked/);
@@ -316,16 +318,31 @@ try {
     return { patches: patches.length };
   });
 
-  await scenario("structural-block-rescued", async ({ page }) => {
-    await page.getByRole("button", { name: "Add to … b5" }).click();
-    const dialog = page.getByRole("dialog", { name: "Add b5 to an experience" });
-    await dialog.getByRole("radio", { name: /Education/ }).check();
-    await dialog.getByRole("button", { name: "Add evidence" }).click();
-    await dialog.waitFor({ state: "detached" });
-    assert.equal(await blockState(page, 4), null, "the structural disposition is removed");
-    assert.match(await page.locator("body").innerText(), /Untitled education\s*Education · 1 evidence/);
+  await scenario("structural-block-offers-exclude-only", async ({ page }) => {
+    // F19: a heading or layout block is not evidence; it can be excluded but not added to an experience.
+    assert.equal(await block(page, 4).getByRole("button", { name: /^Add to/ }).count(), 0);
+    await page.getByRole("button", { name: "Exclude Paragraph 5" }).click();
+    assert.equal(await blockState(page, 4), "excluded");
   });
 
+  await scenario("plain-vocabulary-and-read-only-items", async ({ page }) => {
+    // F12: no pipeline words in review: no "b3" labels and no "span".
+    const text = await page.locator("main").innerText();
+    assert.doesNotMatch(text, /\bb\d+\b/, "no bN labels");
+    assert.doesNotMatch(text, /\bspans?\b/i, "no 'span' wording");
+    assert.match(text, /Heading or layout/);
+    assert.equal(await page.getByRole("menuitem", { name: /JSON/ }).count(), 0);
+    // F13 and F14: an expanded card's items read as text with labelled pills and one Edit each.
+    const item = page.locator("#evidence-0-0");
+    assert.match(await item.innerText(), /Type\s*Contribution[\s\S]*Whose work\s*Solo[\s\S]*Status\s*Finished/);
+    assert.equal(await item.locator("select, textarea, input").count(), 0, "no inline editors until Edit");
+    assert.equal(await item.getByRole("button", { name: /^Edit evidence/ }).count(), 1);
+    await item.getByRole("button", { name: /^Edit evidence/ }).click();
+    await page.waitForFunction(() => document.activeElement?.tagName === "SELECT" && document.activeElement.closest("#evidence-0-0"));
+    assert.equal(await item.locator("select").count(), 3);
+    await item.getByRole("button", { name: "Done" }).click();
+    assert.equal(await item.locator("select").count(), 0);
+  });
 
   await scenario("plain-labels-one-primary-and-collapsed-cards", async ({ page }) => {
     const railText = await rail(page).innerText();
@@ -338,7 +355,7 @@ try {
     assert.equal(await page.getByRole("button", { name: /^Atlas Pipeline/ }).first().getAttribute("aria-expanded"), "true");
     assert.equal(await page.getByRole("button", { name: /^Untitled education/ }).first().getAttribute("aria-expanded"), "false");
     const controls = await page.locator("main").locator("button, input, select, textarea, a").count();
-    assert.ok(controls < 120, `${controls} controls on open`);
+    assert.ok(controls < 100, `${controls} controls on open`);
     await page.getByRole("button", { name: "Collapse all" }).click();
     assert.equal(await page.getByRole("button", { name: /^Atlas Pipeline/ }).first().getAttribute("aria-expanded"), "false");
     await page.getByRole("button", { name: "Expand all" }).click();
@@ -354,7 +371,8 @@ try {
   });
 
   await scenario("gate-link-opens-collapsed-card", async ({ page }) => {
-    await page.getByRole("button", { name: "Remove span from b2" }).click();
+    await page.locator("#evidence-0-0").getByRole("button", { name: /^Edit evidence/ }).click();
+    await page.getByRole("button", { name: "Remove passage from Paragraph 2" }).click();
     await page.getByRole("button", { name: "Collapse all" }).click();
     await page.getByRole("button", { name: "Go to the first one" }).click();
     await page.waitForFunction(() => document.activeElement?.id === "evidence-0-0");
@@ -370,7 +388,7 @@ try {
       await page.getByText("Text in block-0003 may be out of order.").waitFor();
       assert.equal(await box.isDisabled(), false);
       await box.check();
-      await page.getByRole("button", { name: "b3", exact: true }).click();
+      await page.getByRole("button", { name: "Paragraph 3", exact: true }).click();
       await page.waitForFunction(() => document.activeElement?.id === "block-block-0003");
       // Checked marks are a tally only.
       const before = await approveButton(page).innerText();
@@ -434,7 +452,7 @@ try {
       assert.ok(box && box.y + box.height <= 812, "Approve is visible without scrolling");
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "nothing scrolls sideways");
       await tab("Checklist").click();
-      await page.getByRole("button", { name: "Go to b3" }).click();
+      await page.getByRole("button", { name: "Go to Paragraph 3" }).click();
       assert.equal(await tab("Document").getAttribute("aria-selected"), "true", "a gate link switches to the block's tab");
       // Coarse pointers get at least 44 px hit areas on the small controls.
       const hitAreas = (selectors) =>
@@ -449,15 +467,17 @@ try {
           selectors,
         );
       await tab("Experiences").click();
-      const sizes = await hitAreas(['[aria-label^="Remove span from"]', "label:has(> select)"]);
-      await page.getByRole("button", { name: "+ span" }).click();
+      await page.locator("#evidence-0-0").getByRole("button", { name: /^Edit evidence/ }).click();
+      const sizes = await hitAreas(['[aria-label^="Remove passage from"]', "label:has(select) > span.hit-44", '[data-edit-item], [aria-label^="Mark checked"]']);
+      await page.getByRole("button", { name: "+ passage" }).click();
       sizes.push(...(await hitAreas(['[aria-label="Dismiss hint"]'])));
       for (const [selector, width, height] of sizes) assert.ok(width >= 44 && height >= 44, `${selector}: ${width}×${height}`);
       // F4: a notice sits above the approve bar instead of covering Approve.
       await page.keyboard.press("Escape");
       await tab("Experiences").click();
-      await page.getByRole("button", { name: /^Remove span from/ }).first().click();
-      const toast = page.getByText("Span removed.");
+      await page.locator("#evidence-0-0").getByRole("button", { name: /^Edit evidence/ }).click().catch(() => {});
+      await page.getByRole("button", { name: /^Remove passage from/ }).first().click();
+      const toast = page.getByText("Passage removed.");
       await toast.waitFor();
       const approveBox = await approveButton(page).boundingBox();
       const toastBox = await toast.boundingBox();
@@ -527,7 +547,7 @@ try {
     page.on("pageerror", (error) => pageErrors.push(error.message));
     await page.goto(new URL(`/experience/${SOURCE_ID}`, base).href);
     // Blocks 1 and 2 are cited; 3, 4 and 5 are not.
-    await page.getByText("3 blocks are not searchable.").waitFor();
+    await page.getByText("3 paragraphs are not searchable.").waitFor();
     assert.equal(await page.locator('[data-block-state="unsearchable"]').count(), 3);
     // The structural heading keeps its own pill; the other two say "not searchable".
     assert.equal(await page.getByText("not searchable", { exact: true }).count(), 2);

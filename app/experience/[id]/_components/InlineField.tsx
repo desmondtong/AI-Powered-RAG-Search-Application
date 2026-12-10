@@ -137,22 +137,22 @@ export function PillSelect<T extends string>({
 }) {
   const hint = hintOf?.(value);
   return (
-    <label
-      title={hint}
-      className="relative hit-44 inline-flex items-center gap-1 rounded-full border border-hairline bg-subtle py-0.5 pl-2 pr-1 text-label-md text-ink-secondary focus-within:border-cobalt"
-    >
-      <span className="sr-only">{label}</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value as T)}
-        className="cursor-pointer bg-transparent pr-1 text-label-md text-ink focus:outline-none"
-      >
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {labelOf(option)}
-          </option>
-        ))}
-      </select>
+    // The label is visible before the pill (F13), and still names the select.
+    <label title={hint} className="inline-flex items-center gap-1.5">
+      <span className="text-label-md font-normal text-ink-muted">{label}</span>
+      <span className="relative hit-44 inline-flex items-center gap-1 rounded-full border border-hairline bg-subtle py-0.5 pl-2 pr-1 text-label-md text-ink-secondary focus-within:border-cobalt">
+        <select
+          value={value}
+          onChange={(event) => onChange(event.target.value as T)}
+          className="cursor-pointer bg-transparent pr-1 text-label-md text-ink focus:outline-none"
+        >
+          {options.map((option) => (
+            <option key={option} value={option}>
+              {labelOf(option)}
+            </option>
+          ))}
+        </select>
+      </span>
       {hint && <span className="sr-only">. {hint}</span>}
     </label>
   );

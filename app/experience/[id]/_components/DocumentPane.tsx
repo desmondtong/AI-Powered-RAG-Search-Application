@@ -83,7 +83,7 @@ const DocumentPane = forwardRef<
         className="divide-y divide-hairline focus:outline-none"
       >
         {ordered.map((block, index) => {
-          const label = `b${index + 1}`;
+          const label = `Paragraph ${index + 1}`;
           const isUnassigned = unassigned?.has(block.block_id) ?? false;
           const isUnsearchable = unsearchable?.has(block.block_id) ?? false;
           const disposition = dispositions?.get(block.block_id) ?? null;
@@ -101,8 +101,8 @@ const DocumentPane = forwardRef<
                 isUnassigned ? "bg-sand-wash" : disposition || isUnsearchable ? "bg-subtle" : ""
               }`}
             >
-              <div className="select-none pt-0.5 text-label-md text-ink-muted" aria-hidden>
-                {label}
+              <div className="select-none pt-0.5 text-label-md tabular-nums text-ink-muted" aria-hidden>
+                {index + 1}
               </div>
               <div className="min-w-0">
                 {isUnsearchable && !resolvable && (
@@ -115,20 +115,23 @@ const DocumentPane = forwardRef<
                     {isUnassigned ? <Pill tone="sand">{REVIEW.unassigned}</Pill> : <Pill>{disposition === "structural" ? REVIEW.structural : REVIEW.excluded}</Pill>}
                     {actions && (
                       <>
-                        <button
-                          type="button"
-                          id={addToButtonId(block.block_id)}
-                          className={ACTION_CLASS}
-                          aria-label={`${REVIEW.addTo} ${label}`}
-                          onClick={(event) => actions.onAddTo(block.block_id, event.currentTarget)}
-                        >
-                          {REVIEW.addTo}
-                        </button>
+                        {/* Headings and layout are not evidence: they offer Exclude only (F19). */}
+                        {disposition !== "structural" && (
+                          <button
+                            type="button"
+                            id={addToButtonId(block.block_id)}
+                            className={ACTION_CLASS}
+                            aria-label={`${REVIEW.addTo} ${label}`}
+                            onClick={(event) => actions.onAddTo(block.block_id, event.currentTarget)}
+                          >
+                            {REVIEW.addTo}
+                          </button>
+                        )}
                         {disposition === "excluded" ? (
                           <button type="button" className={ACTION_CLASS} aria-label={`${REVIEW.undoExclusion} for ${label}`} onClick={() => actions.onUndoExclusion(block.block_id)}>
                             {REVIEW.undoExclusion}
                           </button>
-                        ) : disposition === null ? (
+                        ) : disposition === null || disposition === "structural" ? (
                           <button type="button" className={ACTION_CLASS} aria-label={`${REVIEW.exclude} ${label}`} onClick={() => actions.onExclude(block.block_id)}>
                             {REVIEW.exclude}
                           </button>
@@ -137,7 +140,7 @@ const DocumentPane = forwardRef<
                     )}
                   </div>
                 )}
-                <span className="sr-only">Block {label}: </span>
+                <span className="sr-only">{label}: </span>
                 <div
                   data-block-id={block.block_id}
                   data-block-text

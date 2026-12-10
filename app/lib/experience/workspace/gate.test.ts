@@ -57,7 +57,7 @@ const ALL_BLOCKS: SourceSpan[] = [
 
 describe("approval gate", () => {
   it("labels blocks by document order and computes unassigned blocks from every field", () => {
-    assert.deepEqual([...blockLabels(BLOCKS)], [["blk-a", "b1"], ["blk-b", "b2"], ["blk-c", "b3"]]);
+    assert.deepEqual([...blockLabels(BLOCKS)], [["blk-a", "Paragraph 1"], ["blk-b", "Paragraph 2"], ["blk-c", "Paragraph 3"]]);
     const d = draft([experience([evidence([ALL_BLOCKS[0]])], [ALL_BLOCKS[2]])]);
     assert.deepEqual(unassignedBlocks(d, BLOCKS), ["blk-b"]);
   });
@@ -99,8 +99,8 @@ describe("approval gate", () => {
     const gate = buildApprovalGate(draft([experience([evidence([ALL_BLOCKS[1]])])], { warnings: false, unassigned_blocks: true }), detail(), [], false);
     const items = gate.items.filter((entry) => entry.kind === "unassigned-block");
     assert.deepEqual(items.map((item) => item.label), [
-      "b1 is unassigned: add it to an experience or exclude it",
-      "b3 is unassigned: add it to an experience or exclude it",
+      "Paragraph 1 is unassigned: add it to an experience or exclude it",
+      "Paragraph 3 is unassigned: add it to an experience or exclude it",
     ]);
     assert.deepEqual(items.map((item) => item.target), [{ kind: "block", blockId: "blk-a" }, { kind: "block", blockId: "blk-c" }]);
     assert.ok(items.every((item) => !item.checkbox && !item.done), "the version 1 acknowledgement no longer dismisses them");
@@ -136,7 +136,7 @@ describe("approval gate", () => {
       true,
     );
     const item = gate.items.find((entry) => entry.kind === "missing-spans");
-    assert.equal(item?.label, "2 evidence items still need a source span");
+    assert.equal(item?.label, "2 evidence items still need a source passage");
     assert.deepEqual(item?.targets, [
       { kind: "evidence", experienceIndex: 0, evidenceIndex: 1 },
       { kind: "evidence", experienceIndex: 1, evidenceIndex: 0 },
@@ -149,7 +149,7 @@ describe("approval gate", () => {
     const gate = buildApprovalGate(draft([experience([evidence(ALL_BLOCKS), evidence([]), evidence([])])]), detail(["w"]), [], false);
     assert.equal(gate.remaining, 3);
     assert.equal(gate.button.label, "Approve · 3 items left");
-    assert.equal(gate.items.find((item) => item.kind === "missing-spans")?.label, "2 evidence items still need a source span");
+    assert.equal(gate.items.find((item) => item.kind === "missing-spans")?.label, "2 evidence items still need a source passage");
   });
 
   it("flags zero evidence as nothing to index", () => {

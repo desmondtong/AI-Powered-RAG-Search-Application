@@ -61,7 +61,7 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-10T02-51-05Z__app.m
 - [x] 10.4 Centre the `PageShell` column (F27). Verify at 1440 that left and right margins match on all pages.
 - [x] 10.5 Help: "When something goes wrong" and updated Fit Check, Experience, Review and Settings sections (F29). Verify with `help.test.ts`.
 - [x] 10.6 "Copy summary" and a print stylesheet (F30). Verify with a `fitCheck.browser.mjs` clipboard check and print emulation screenshot.
-- [ ] 10.7 `text-pretty` app-wide (F35). Verify the detector no longer reports stragglers at 390 on the file and Fit Check pages.
+- [x] 10.7 `text-pretty` app-wide (F35). Verify the detector no longer reports stragglers at 390 on the file and Fit Check pages.
 
 ## 11. Verification and close
 

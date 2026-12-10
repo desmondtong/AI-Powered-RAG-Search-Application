@@ -196,6 +196,7 @@ export const NOTICES = {
   /** The searchable notice's action: the only shortcut from an indexing outcome to Fit Check. */
   tryJd: "Try a job description",
   draftCreated: (version: number) => `Draft for version ${version} created.`,
+  experienceRemoved: "Experience removed.",
   evidenceRemoved: "Evidence removed.",
   spanRemoved: "Span removed.",
   undo: "Undo",
@@ -219,6 +220,34 @@ export const GATE = {
   approving: "Approving…",
   staleVersion: "This draft changed since you opened it. Reload the current draft before approving.",
   reload: "Reload draft",
+  noBlockers: "No blockers",
+  noBlockersBody: "Check each experience against its source, then approve.",
+  howToReview: "How to review",
+  showWarnings: (count: number) => `Read the ${plural(count, "warning", "warnings")}`,
+  readFirst: "Open the warnings to tick this.",
+  checkedTally: (checked: number, total: number) => `${checked} of ${total} checked`,
+  left: (count: number) => `${count} left`,
+  ready: "Ready",
+} as const;
+
+export const RAIL = {
+  collapseAll: "Collapse all",
+  expandAll: "Expand all",
+  checked: "Checked",
+  markChecked: "Mark checked",
+  removeExperience: "Remove experience",
+  type: "Type",
+  newExperience: "New experience…",
+  needsSpan: (count: number) => `${count} ${count === 1 ? "needs" : "need"} a span`,
+  errors: (count: number) => `${count} error${count === 1 ? "" : "s"}`,
+  sameAsSource: "Same as its source",
+} as const;
+
+export const REVIEW_TABS = {
+  label: "Review sections",
+  document: "Document",
+  experiences: "Experiences",
+  checklist: "Checklist",
 } as const;
 
 export const MISSING_SPAN = {
@@ -256,6 +285,8 @@ export const REVIEW = {
   addToConfirm: "Add evidence",
   skills: "Skills",
   noSkills: "None listed",
+  notSearchable: "not searchable",
+  notSearchableFact: (count: number) => `${count} ${count === 1 ? "block is" : "blocks are"} not searchable.`,
 } as const;
 
 /** Card title when an experience has no title of its own. */
@@ -317,6 +348,16 @@ export const LEAVE_GUARD = {
   save: "Save and leave",
   stay: "Stay",
   saving: "Saving…",
+  indexingTitle: "Leave while indexing?",
+  indexingBody: "Indexing stops when you leave. Come back and choose Continue indexing to finish.",
+  indexingLeave: "Leave",
+} as const;
+
+export const SEARCHABLE_PANEL = {
+  title: "Searchable now",
+  body: (version: number) => `Version ${version} is searchable in Fit Check.`,
+  action: "Try a job description",
+  dismiss: "Dismiss",
 } as const;
 
 export const FAILURE = {

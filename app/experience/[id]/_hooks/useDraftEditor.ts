@@ -2,7 +2,13 @@
 
 import { useCallback, useRef, useState } from "react";
 import type { Notice } from "@/app/components/NoticeProvider";
-import { addEvidenceFromBlock as addEvidenceFromBlockTo, setBlockDisposition as setDisposition, type BlockAssignment } from "@/app/lib/experience/workspace/blockResolution";
+import {
+  addEvidenceFromBlock as addEvidenceFromBlockTo,
+  removeExperienceAt,
+  setBlockDisposition as setDisposition,
+  setExperienceTypeAt,
+  type BlockAssignment,
+} from "@/app/lib/experience/workspace/blockResolution";
 import { NOTICES } from "@/app/lib/experience/workspace/copy";
 import {
   cloneRevision,
@@ -13,6 +19,7 @@ import {
   type DraftFieldError,
   type EvidenceItem,
   type ExperienceEntry,
+  type ExperienceType,
   type SourceBlock,
   type SourceDetail,
   type SourceSpan,
@@ -134,6 +141,30 @@ export function useDraftEditor(
       return token;
     },
     [updateExperience, undoable],
+  );
+
+  /** Removes a whole experience locally; the token puts it back at the same position (design D5). */
+  const removeExperience = useCallback(
+    (experienceIndex: number): UndoToken | null => {
+      const experience = draftRef.current?.experiences[experienceIndex];
+      if (!experience) return null;
+      const token = undoable<ExperienceEntry>(experience, (next, restored) => {
+        next.experiences.splice(experienceIndex, 0, restored);
+      });
+      update((next) => {
+        removeExperienceAt(next, experienceIndex);
+      });
+      return token;
+    },
+    [update, undoable],
+  );
+
+  const setExperienceType = useCallback(
+    (experienceIndex: number, type: ExperienceType) =>
+      update((next) => {
+        setExperienceTypeAt(next, experienceIndex, type);
+      }),
+    [update],
   );
 
   const addEvidenceSpan = useCallback(
@@ -314,6 +345,8 @@ export function useDraftEditor(
     updateExperience,
     updateEvidence,
     removeEvidence,
+    removeExperience,
+    setExperienceType,
     addEvidenceSpan,
     removeEvidenceSpan,
     addEvidenceFromBlock,

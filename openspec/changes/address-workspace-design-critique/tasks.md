@@ -37,33 +37,33 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-09T15-26-37Z__app.m
 
 ## 4. Review workspace
 
-- [ ] 4.1 Use labels from 1.2 in `InlineField.tsx`, `EvidenceCard.tsx` and `BlockAssignPopover.tsx`, including the kind hints (F6). Verify with `review.test.ts` and `review.browser.mjs` assertions that no raw enum text is visible.
-- [ ] 4.2 Restructure `ExperienceRail.tsx` (D4, F4):
+- [x] 4.1 Use labels from 1.2 in `InlineField.tsx`, `EvidenceCard.tsx` and `BlockAssignPopover.tsx`, including the kind hints (F6). Verify with `review.test.ts` and `review.browser.mjs` assertions that no raw enum text is visible.
+- [x] 4.2 Restructure `ExperienceRail.tsx` (D4, F4):
   - collapsible cards with summary lines
   - initial expansion of the first card with an open item
   - "Collapse all" and "Expand all"
   - gate links expand their target card
   - the gate pinned below the rail's scroll area
   Verify with a `review.browser.mjs` step that counts controls on open (well under 286 on the fixture), checks that Approve stays visible after scrolling the rail, and follows a gate link into a collapsed card.
-- [ ] 4.3 Rework the gate in `ApprovalGate.tsx` and `gate.ts` (F1, F2):
+- [x] 4.3 Rework the gate in `ApprovalGate.tsx` and `gate.ts` (F1, F2):
   - "No blockers" copy
   - an expandable warnings list that enables the acknowledgement only once opened, with warnings linked to their blocks
   - per-card "Checked" marks stored as described in D4
   - an "N of M checked" tally
   - a "How to review" link to `/help#review`
   Verify with `gate.test.ts` and a browser step showing the checkbox enabling only after the list opens.
-- [ ] 4.4 Make "Save draft" a secondary control beside the unsaved pill, so Approve is the only primary (F25). Verify in the browser that one primary is visible.
-- [ ] 4.5 Add `removeExperience` (undoable), `setExperienceType`, and "New experience…" under "Add to …" in `useDraftEditor` and the card menu (D5, F7). Verify with unit tests on draft mutation and undo, plus a browser step: remove, undo, save a type change against mocked validation errors.
-- [ ] 4.6 Make document highlights focusable buttons that reveal their evidence card (F24). Give cited spans their own style and dim other highlights while a citation shows (F16). Verify with keyboard Enter on a highlight in `review.browser.mjs`.
-- [ ] 4.7 Show a summary only once when it duplicates its span, after normalising case, whitespace and punctuation (F38). Verify with a unit test of the comparison.
-- [ ] 4.8 Below `lg`, add Document / Experiences / Checklist tabs and a sticky bottom approve bar, with gate and rail links switching tabs (D4, F5). Verify with a browser step at 375×812: Approve is visible without scrolling, and a gate link switches tab.
-- [ ] 4.9 Apply `.hit-44` to span remove, hint dismiss, pill selects and "+ span" (F22). Verify with an emulated coarse pointer by measuring the bounding hit areas.
-- [ ] 4.10 Mark "not searchable" blocks in the read-only approved view and add their count to the header fact (F23). Verify by opening an indexed fixture in the browser.
+- [x] 4.4 Make "Save draft" a secondary control beside the unsaved pill, so Approve is the only primary (F25). Verify in the browser that one primary is visible.
+- [x] 4.5 Add `removeExperience` (undoable), `setExperienceType`, and "New experience…" under "Add to …" in `useDraftEditor` and the card menu (D5, F7). Verify with unit tests on draft mutation and undo, plus a browser step: remove, undo, save a type change against mocked validation errors.
+- [x] 4.6 Make document highlights focusable buttons that reveal their evidence card (F24). Give cited spans their own style and dim other highlights while a citation shows (F16). Verify with keyboard Enter on a highlight in `review.browser.mjs`.
+- [x] 4.7 Show a summary only once when it duplicates its span, after normalising case, whitespace and punctuation (F38). Verify with a unit test of the comparison.
+- [x] 4.8 Below `lg`, add Document / Experiences / Checklist tabs and a sticky bottom approve bar, with gate and rail links switching tabs (D4, F5). Verify with a browser step at 375×812: Approve is visible without scrolling, and a gate link switches tab.
+- [x] 4.9 Apply `.hit-44` to span remove, hint dismiss, pill selects and "+ span" (F22). Verify with an emulated coarse pointer by measuring the bounding hit areas.
+- [x] 4.10 Mark "not searchable" blocks in the read-only approved view and add their count to the header fact (F23). Verify by opening an indexed fixture in the browser.
 
 ## 5. Indexing completion and leave guard
 
-- [ ] 5.1 Extend `LeaveGuardProvider` with an `indexing` reason: a Stay or Leave confirmation plus `beforeunload` (D8, F39). Verify with a browser step that clicks a top-bar link mid-sequence against a mocked slow index.
-- [ ] 5.2 After this page's sequence completes, show the dismissible "Searchable now · Try a job description" panel (D9, F40). Verify in the browser that it shows after completion, disappears on dismiss and is absent after reload.
+- [x] 5.1 Extend `LeaveGuardProvider` with an `indexing` reason: a Stay or Leave confirmation plus `beforeunload` (D8, F39). Verify with a browser step that clicks a top-bar link mid-sequence against a mocked slow index.
+- [x] 5.2 After this page's sequence completes, show the dismissible "Searchable now · Try a job description" panel (D9, F40). Verify in the browser that it shows after completion, disappears on dismiss and is absent after reload.
 
 ## 6. Fit report: lead with proof
 

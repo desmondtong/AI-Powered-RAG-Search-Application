@@ -8,7 +8,12 @@ import {
   evidenceTargets,
   experienceErrors,
   firstBlockNumber,
+  initialOpenCard,
+  normaliseForComparison,
+  parseEvidenceSpanKey,
+  railCardSummary,
   spanExcerpt,
+  summaryRepeatsSpan,
 } from "./review";
 import type { CanonicalRevision, EvidenceItem, ExperienceEntry, SourceSpan } from "./types";
 
@@ -100,5 +105,34 @@ describe("review presentation helpers", () => {
     assert.equal(spanExcerpt("Hello   wide\nworld", { block_id: "b", start: 0, end: 18 }), "Hello wide world");
     assert.equal(spanExcerpt("abcdefghij", { block_id: "b", start: 0, end: 10 }, 5), "abcd…");
     assert.equal(spanExcerpt(undefined, { block_id: "b", start: 0, end: 1 }), "");
+  });
+  it("treats a summary that only differs from its single span in case, spacing or punctuation as a repeat", () => {
+    const text = (id: string) => (id === "b" ? "Built the Atlas ingestion pipeline in Python." : undefined);
+    const span = { block_id: "b", start: 0, end: 45 };
+    assert.equal(normaliseForComparison("  Built the ATLAS ingestion-pipeline, in Python "), "built the atlas ingestion pipeline in python");
+    assert.equal(summaryRepeatsSpan("built the Atlas ingestion pipeline in python", [span], text), true);
+    assert.equal(summaryRepeatsSpan("Built the Atlas pipeline.", [span], text), false);
+    assert.equal(summaryRepeatsSpan("Built the Atlas ingestion pipeline in Python.", [span, span], text), false, "two spans are not one repeat");
+    assert.equal(summaryRepeatsSpan("", [span], text), false);
+  });
+
+  it("parses evidence span keys and ignores others", () => {
+    assert.deepEqual(parseEvidenceSpanKey(evidenceSpanKey(2, 5, 1)), { experienceIndex: 2, evidenceIndex: 5, spanIndex: 1 });
+    assert.equal(parseEvidenceSpanKey("citation"), null);
+  });
+
+  it("summarises a collapsed card and opens review on the first card that needs attention", () => {
+    const span = [{ block_id: "b", start: 0, end: 1 }];
+    const cards = [
+      experience("A", [item("x", span)]),
+      experience("B", [item("x", span)]),
+      experience("C", [item("x", span), item("y", []), item("z", span), item("w", span)]),
+    ];
+    assert.equal(railCardSummary(cards[2], 0, "Project"), "Project · 4 evidence · 1 needs a span");
+    assert.equal(railCardSummary(cards[0], 2, "Project"), "Project · 1 evidence · 2 errors");
+    assert.equal(initialOpenCard(draft(cards), []), 2);
+    assert.equal(initialOpenCard(draft(cards.slice(0, 2)), []), 0);
+    assert.equal(initialOpenCard(draft(cards.slice(0, 2)), [{ path: "experiences.1.title", code: "x", message: "m" }]), 1);
+    assert.equal(initialOpenCard(draft([]), []), null);
   });
 });

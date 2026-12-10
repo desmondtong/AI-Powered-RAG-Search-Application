@@ -78,7 +78,7 @@ function coverage(draft) {
   };
 }
 
-function detail(draftVersion, draft) {
+function detail(draftVersion, draft, warnings = []) {
   return {
     source: {
       id: SOURCE_ID,
@@ -94,7 +94,7 @@ function detail(draftVersion, draft) {
       failure: null,
       cleanup_error: null,
     },
-    latest_extraction: { id: "x1", blocks: BLOCKS, warnings: [] },
+    latest_extraction: { id: "x1", blocks: BLOCKS, warnings },
     latest_revision: {
       id: "r1",
       status: "draft",
@@ -105,8 +105,8 @@ function detail(draftVersion, draft) {
   };
 }
 
-async function scenario(name, body, { fromList = false } = {}) {
-  const context = await browser.newContext({ serviceWorkers: "block" });
+async function scenario(name, body, { fromList = false, warnings = [], rejectPatch = null, contextOptions = {} } = {}) {
+  const context = await browser.newContext({ serviceWorkers: "block", ...contextOptions });
   const unexpected = [];
   const pageErrors = [];
   const patches = [];
@@ -121,10 +121,14 @@ async function scenario(name, body, { fromList = false } = {}) {
     }
     if (!url.pathname.startsWith("/api/")) return route.continue();
     if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [detail(version, draft).source] } });
-    if (url.pathname === `/api/experiences/${SOURCE_ID}` && request.method() === "GET") return route.fulfill({ json: detail(version, draft) });
+    if (url.pathname === `/api/experiences/${SOURCE_ID}` && request.method() === "GET") return route.fulfill({ json: detail(version, draft, warnings) });
     if (url.pathname === `/api/experiences/${SOURCE_ID}/draft` && request.method() === "PATCH") {
       const body = request.postDataJSON();
       patches.push(body);
+      const rejection = rejectPatch?.(body.draft);
+      if (rejection) {
+        return route.fulfill({ status: 422, json: { error: { code: "draft-invalid", message: "Draft is invalid.", details: { field_errors: rejection } } } });
+      }
       draft = body.draft;
       version += 1;
       return route.fulfill({ json: { revision_id: "r1", draft_version: version, next_action: "review" } });
@@ -143,7 +147,8 @@ async function scenario(name, body, { fromList = false } = {}) {
       await page.goto(new URL(`/experience/${SOURCE_ID}`, base).href);
       await page.getByRole("button", { name: "Start review" }).click();
     }
-    await page.getByRole("heading", { name: "Before you can approve" }).waitFor();
+    // Narrow screens keep the checklist in its own tab, so wait for the gate to exist rather than be visible.
+    await page.locator("#approval-gate-title").waitFor({ state: "attached" });
     const details = (await body({ page, patches })) ?? {};
     assert.deepEqual(pageErrors, [], `${name}: page errors`);
     assert.deepEqual(unexpected, [], `${name}: no real or unmocked request may escape`);
@@ -156,6 +161,10 @@ async function scenario(name, body, { fromList = false } = {}) {
 const block = (page, index) => page.locator(`[data-block-id="${BLOCKS[index].block_id}"]`).first();
 const approveButton = (page) => page.getByRole("button", { name: /^(Approve|Save & approve)/ });
 const blockState = (page, index) => block(page, index).getAttribute("data-block-state");
+const rail = (page) => page.locator("#review-panel-experiences");
+/** Visible elements styled as the primary button. */
+const visiblePrimaries = (page) =>
+  page.evaluate(() => [...document.querySelectorAll("button, a")].filter((el) => el.className.includes("bg-cobalt text-on-cobalt") && el.checkVisibility()).map((el) => el.textContent?.trim()));
 
 try {
   await scenario("block-states-and-gate", async ({ page }) => {
@@ -222,6 +231,8 @@ try {
 
     await page.getByRole("button", { name: "Exclude b4" }).click();
     assert.equal(await approveButton(page).innerText(), "Save & approve", "the gate clears once every block is resolved");
+    await page.getByText("No blockers", { exact: true }).first().waitFor();
+    assert.doesNotMatch(await page.locator("#review-panel-checklist").innerText(), /Everything is checked/);
     await page.getByRole("button", { name: "Save draft" }).click();
     await page.getByText("Draft saved.").waitFor();
     const saved = patches.at(-1).draft;
@@ -246,6 +257,194 @@ try {
     assert.equal(await blockState(page, 4), null, "the structural disposition is removed");
     assert.match(await page.locator("body").innerText(), /Untitled education\s*Education · 1 evidence/);
   });
+
+
+  await scenario("plain-labels-one-primary-and-collapsed-cards", async ({ page }) => {
+    const railText = await rail(page).innerText();
+    assert.doesNotMatch(railText, /\b(contribution|individual|unspecified|completed|general-experience)\b/, "no raw schema values are visible");
+    assert.match(railText, /Contribution/);
+    assert.match(railText, /Solo/);
+    assert.match(railText, /Finished/);
+    assert.deepEqual(await visiblePrimaries(page), [await approveButton(page).innerText()], "Approve is the only primary control");
+    // The first card is open, the education card starts collapsed.
+    assert.equal(await page.getByRole("button", { name: /^Atlas Pipeline/ }).first().getAttribute("aria-expanded"), "true");
+    assert.equal(await page.getByRole("button", { name: /^Untitled education/ }).first().getAttribute("aria-expanded"), "false");
+    const controls = await page.locator("main").locator("button, input, select, textarea, a").count();
+    assert.ok(controls < 120, `${controls} controls on open`);
+    await page.getByRole("button", { name: "Collapse all" }).click();
+    assert.equal(await page.getByRole("button", { name: /^Atlas Pipeline/ }).first().getAttribute("aria-expanded"), "false");
+    await page.getByRole("button", { name: "Expand all" }).click();
+    assert.equal(await page.getByRole("button", { name: /^Untitled education/ }).first().getAttribute("aria-expanded"), "true");
+    // The gate stays visible however far the rail scrolls.
+    await rail(page).evaluate((element) => element.scrollTo(0, element.scrollHeight));
+    await page.mouse.wheel(0, 2000);
+    const box = await approveButton(page).boundingBox();
+    const viewport = page.viewportSize();
+    assert.ok(box && box.y >= 0 && box.y + box.height <= viewport.height, "Approve stays in view");
+    assert.equal(await page.getByRole("link", { name: "How to review" }).getAttribute("href"), "/help#review");
+    return { controls };
+  });
+
+  await scenario("gate-link-opens-collapsed-card", async ({ page }) => {
+    await page.getByRole("button", { name: "Remove span from b2" }).click();
+    await page.getByRole("button", { name: "Collapse all" }).click();
+    await page.getByRole("button", { name: "Go to the first one" }).click();
+    await page.waitForFunction(() => document.activeElement?.id === "evidence-0-0");
+    assert.equal(await page.getByRole("button", { name: /^Atlas Pipeline/ }).first().getAttribute("aria-expanded"), "true");
+  });
+
+  await scenario(
+    "warnings-open-before-ticking",
+    async ({ page }) => {
+      const box = page.getByRole("checkbox", { name: "I've read the 1 extraction warning" });
+      assert.equal(await box.isDisabled(), true, "the acknowledgement waits until the warnings are read");
+      await page.getByText("Read the 1 warning", { exact: true }).click();
+      await page.getByText("Text in block-0003 may be out of order.").waitFor();
+      assert.equal(await box.isDisabled(), false);
+      await box.check();
+      await page.getByRole("button", { name: "b3", exact: true }).click();
+      await page.waitForFunction(() => document.activeElement?.id === "block-block-0003");
+      // Checked marks are a tally only.
+      const before = await approveButton(page).innerText();
+      await page.getByRole("button", { name: "Mark checked: Atlas Pipeline" }).click();
+      await page.getByText("1 of 2 checked", { exact: true }).first().waitFor();
+      assert.equal(await approveButton(page).innerText(), before, "marks never change the gate");
+    },
+    { warnings: ["Text in block-0003 may be out of order."] },
+  );
+
+  await scenario(
+    "remove-undo-and-type-change",
+    async ({ page, patches }) => {
+      await page.getByRole("button", { name: "Collapse all" }).click();
+      await page.getByRole("button", { name: "Expand all" }).click();
+      await page.getByRole("button", { name: "Remove experience: Untitled education" }).click();
+      assert.doesNotMatch(await rail(page).innerText(), /Untitled education/);
+      await page.getByRole("button", { name: "Undo" }).click();
+      await rail(page).getByText("Untitled education").first().waitFor();
+      await rail(page).getByLabel("Type").first().selectOption("education");
+      await page.getByRole("button", { name: "Save draft" }).click();
+      await rail(page).getByText("Education needs an institution.").waitFor();
+      assert.equal(patches.at(-1).draft.experiences[0].type, "education");
+      assert.equal(patches.at(-1).draft.experiences.length, 2, "the removed experience was restored");
+    },
+    {
+      rejectPatch: (draft) =>
+        draft.experiences[0].type === "education" ? [{ path: "experiences.0.organization", code: "required", message: "Education needs an institution." }] : null,
+    },
+  );
+
+  await scenario("highlight-reveals-its-card", async ({ page }) => {
+    await page.getByRole("button", { name: "Collapse all" }).click();
+    const mark = page.getByRole("button", { name: "Evidence: Built the ingestion pipeline." });
+    await mark.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.activeElement?.id === "evidence-0-0");
+  });
+
+  await scenario(
+    "phone-tabs-bar-and-hit-areas",
+    async ({ page }) => {
+      const tab = (name) => page.getByRole("tab", { name: new RegExp(`^${name}`) });
+      assert.equal(await tab("Document").getAttribute("aria-selected"), "true");
+      const approve = approveButton(page);
+      const box = await approve.boundingBox();
+      assert.ok(box && box.y + box.height <= 812, "Approve is visible without scrolling");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "nothing scrolls sideways");
+      await tab("Checklist").click();
+      await page.getByRole("button", { name: "Go to b3" }).click();
+      assert.equal(await tab("Document").getAttribute("aria-selected"), "true", "a gate link switches to the block's tab");
+      // Coarse pointers get at least 44 px hit areas on the small controls.
+      const hitAreas = (selectors) =>
+        page.evaluate(
+          (list) =>
+            list.map((selector) => {
+              const element = [...document.querySelectorAll(selector)].find((candidate) => candidate.checkVisibility());
+              if (!element) return [selector, 0, 0];
+              const after = getComputedStyle(element, "::after");
+              return [selector, parseFloat(after.width), parseFloat(after.height)];
+            }),
+          selectors,
+        );
+      await tab("Experiences").click();
+      const sizes = await hitAreas(['[aria-label^="Remove span from"]', "label:has(> select)"]);
+      await page.getByRole("button", { name: "+ span" }).click();
+      sizes.push(...(await hitAreas(['[aria-label="Dismiss hint"]'])));
+      for (const [selector, width, height] of sizes) assert.ok(width >= 44 && height >= 44, `${selector}: ${width}×${height}`);
+    },
+    { contextOptions: { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true } },
+  );
+
+  {
+    // The read-only approved view marks blocks that no experience cites as "not searchable" and counts them.
+    const scenarioName = "approved-not-searchable";
+    const context = await browser.newContext({ serviceWorkers: "block" });
+    const unexpected = [];
+    const pageErrors = [];
+    const approved = canonical();
+    approved.revision = { ...approved.revision, revision_id: "a1", status: "approved" };
+    approved.review_acknowledgements = { warnings: true, unassigned_blocks: true };
+    const source = {
+      id: SOURCE_ID,
+      file_name: "Synthetic review fixture.docx",
+      status: "indexed",
+      latest_extraction_id: "x1",
+      latest_draft_revision_id: null,
+      latest_approved_revision_id: "a1",
+      active_revision_id: "a1",
+      active_version_number: 1,
+      latest_approved_version_number: 1,
+      actions: ["edit-approved"],
+      failure: null,
+      cleanup_error: null,
+    };
+    await context.route("**/*", async (route) => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (url.origin !== base.origin) {
+        unexpected.push(request.url());
+        return route.abort();
+      }
+      if (!url.pathname.startsWith("/api/")) return route.continue();
+      if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [source] } });
+      if (url.pathname === `/api/experiences/${SOURCE_ID}` && request.method() === "GET") {
+        return route.fulfill({
+          json: {
+            source,
+            latest_extraction: { id: "x1", blocks: BLOCKS, warnings: [] },
+            latest_revision: { id: "a1", status: "approved", draft_version: 1, draft_json: null },
+            approved_versions: [{ revision_id: "a1", version_number: 1, approved_at: "2026-11-11T10:00:00.000Z" }],
+          },
+        });
+      }
+      if (url.pathname.endsWith("/revisions/a1/export")) {
+        return route.fulfill({
+          json: {
+            revision: approved,
+            source_blocks: BLOCKS,
+            content_hash: "synthetic",
+            exported_at: "2026-11-16T00:00:00.000Z",
+            resolved_source_refs: [],
+            configuration_versions: {},
+          },
+        });
+      }
+      unexpected.push(request.url());
+      return route.abort();
+    });
+    const page = await context.newPage();
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    await page.goto(new URL(`/experience/${SOURCE_ID}`, base).href);
+    // Blocks 1 and 2 are cited; 3, 4 and 5 are not.
+    await page.getByText("3 blocks are not searchable.").waitFor();
+    assert.equal(await page.locator('[data-block-state="unsearchable"]').count(), 3);
+    // The structural heading keeps its own pill; the other two say "not searchable".
+    assert.equal(await page.getByText("not searchable", { exact: true }).count(), 2);
+    assert.deepEqual(pageErrors, []);
+    assert.deepEqual(unexpected, [], "No real or unmocked API request may escape");
+    reports.push({ scenario: scenarioName, status: "PASS" });
+    await context.close();
+  }
 
   console.log(JSON.stringify(reports, null, 2));
 } finally {

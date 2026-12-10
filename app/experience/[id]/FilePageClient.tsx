@@ -25,10 +25,19 @@ import {
   formatTimestamp,
   indexingProgress,
   type ActionId,
+  REVIEW_TABS,
+  SEARCHABLE_PANEL,
 } from "@/app/lib/experience/workspace/copy";
-import { blockLabels, buildApprovalGate, type GateTarget } from "@/app/lib/experience/workspace/gate";
+import { blockLabels, buildApprovalGate, experienceSpans, type GateTarget } from "@/app/lib/experience/workspace/gate";
 import { blockDispositions, suggestedExperienceIndex, type BlockAssignment } from "@/app/lib/experience/workspace/blockResolution";
-import { blockNumbers as numberBlocks, evidenceHighlights, evidenceSpanKey, evidenceTargets } from "@/app/lib/experience/workspace/review";
+import {
+  blockNumbers as numberBlocks,
+  evidenceHighlights,
+  evidenceSpanKey,
+  evidenceTargets,
+  initialOpenCard,
+  parseEvidenceSpanKey,
+} from "@/app/lib/experience/workspace/review";
 import { describeRevisions, versionForRevision } from "@/app/lib/experience/workspace/revisionLabels";
 import { rangeToSpan } from "@/app/lib/experience/workspace/selection";
 import { toStageView, type StageAction } from "@/app/lib/experience/workspace/stage";
@@ -45,7 +54,7 @@ import { IN_PROGRESS_STATUSES, usePolling } from "../_components/usePolling";
 import { useStageTransitions } from "../_components/useStageTransitions";
 import { Button, ButtonLink, Hint, Pill } from "../_components/ui";
 import AcceptedJsonPanel from "./_components/AcceptedJsonPanel";
-import ApprovalGate from "./_components/ApprovalGate";
+import ApprovalGate, { ApproveBar } from "./_components/ApprovalGate";
 import ConflictPanel from "./_components/ConflictPanel";
 import DocumentPane, { CITATION_KEY, blockAnchorId, spanAnchorId } from "./_components/DocumentPane";
 import { evidenceAnchorId } from "./_components/EvidenceCard";
@@ -57,9 +66,17 @@ import StageHeader from "./_components/StageHeader";
 import { useApprovedView } from "./_hooks/useApprovedView";
 import { useDraftEditor, type UndoToken } from "./_hooks/useDraftEditor";
 import { useIndexSequence } from "./_hooks/useIndexSequence";
+import { useCheckedMarks, useRailCollapse } from "./_hooks/useReviewRail";
 import { useStageRunner } from "./_hooks/useStageRunner";
 
 type Confirming = null | "delete" | "retry-delete";
+type ReviewTab = "document" | "experiences" | "checklist";
+const REVIEW_TAB_IDS: readonly ReviewTab[] = ["document", "experiences", "checklist"];
+
+/** Runs after the next paint, once a tab switch or card expansion has rendered the target. */
+function afterRender(callback: () => void) {
+  requestAnimationFrame(() => requestAnimationFrame(callback));
+}
 type EvidenceRef = { experienceIndex: number; evidenceIndex: number };
 
 const INDEX_ACTIONS: ReadonlySet<ActionId> = new Set(["index-now", "continue-indexing", "retry-index"]);
@@ -167,6 +184,8 @@ export default function FilePageClient({
   });
 
   const [reviewing, setReviewing] = useState(openReview);
+  // "Searchable now" after this page's own index sequence finished; memory only, so a reload never shows it (D9).
+  const [panelDismissed, setPanelDismissed] = useState(false);
   const [actionBusy, setActionBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [exportDoc, setExportDoc] = useState<{ title: string; doc: AcceptedRevisionExport } | null>(null);
@@ -182,6 +201,10 @@ export default function FilePageClient({
   }, [source, runner.running, indexing.running]);
   const view = effectiveSource ? toStageView(effectiveSource, detail) : null;
   const revisions = source ? describeRevisions(source, detail) : null;
+  const searchablePanel =
+    indexing.stopReason === "indexed" && !panelDismissed
+      ? (revisions?.searchable?.versionNumber ?? revisions?.latestApproved?.versionNumber ?? null)
+      : null;
 
   const blocks = useMemo(() => detail?.latest_extraction?.blocks ?? [], [detail]);
   const blocksById = useMemo(() => new Map(blocks.map((block) => [block.block_id, block])), [blocks]);
@@ -197,6 +220,12 @@ export default function FilePageClient({
   );
   const approvedDoc = approvedView.status === "ready" ? approvedView.doc : null;
   const approvedNumbers = useMemo(() => numberBlocks(approvedDoc?.source_blocks ?? []), [approvedDoc]);
+  // Blocks no field of the approved revision references: Fit Check never searches them.
+  const unsearchable = useMemo(() => {
+    if (!approvedDoc) return new Set<string>();
+    const referenced = new Set(approvedDoc.revision.experiences.flatMap(experienceSpans).map((span) => span.block_id));
+    return new Set(approvedDoc.source_blocks.map((block) => block.block_id).filter((blockId) => !referenced.has(blockId)));
+  }, [approvedDoc]);
 
   // ---- Citation from a Fit Check report ("Open in source") -------------------------------------------------
   const citeTarget = useMemo(() => parseCiteParam(cite, rev), [cite, rev]);
@@ -241,8 +270,12 @@ export default function FilePageClient({
   const showReview = Boolean(view && hasDraft && (reviewing || view.primary?.id !== "start-review"));
 
   // ---- Leave guard for unsaved edits (design Decision 5) ---------------------------------------------------
-  const { register, intercept, pending: leavePending, resolve: resolveLeave } = useLeaveGuard();
+  const { register, intercept, pending: leavePending, pendingReason, resolve: resolveLeave } = useLeaveGuard();
   const dirtyRef = useRef(false);
+  const indexingRef = useRef(false);
+  useEffect(() => {
+    indexingRef.current = indexing.running;
+  }, [indexing.running]);
   const saveRef = useRef(editor.save);
   useEffect(() => {
     dirtyRef.current = editor.dirty;
@@ -250,16 +283,23 @@ export default function FilePageClient({
   useEffect(() => {
     saveRef.current = editor.save;
   }, [editor.save]);
-  useEffect(() => {
-    if (!hasDraft) return;
-    return register({ isDirty: () => dirtyRef.current, save: async () => (await saveRef.current()) !== null });
-  }, [hasDraft, register]);
+  // One blocker covers both reasons: unsaved edits (with save) and a running index (Stay or Leave only).
+  useEffect(
+    () =>
+      register({
+        isDirty: () => dirtyRef.current || indexingRef.current,
+        reason: () => (dirtyRef.current ? "unsaved" : "indexing"),
+        save: async () => (await saveRef.current()) !== null,
+      }),
+    [register],
+  );
 
   // Browser-level exits (close, reload, a typed URL) get the browser's own prompt while the draft is dirty. A leave
   // the user already chose in the in-page confirmation is not asked again, even when it unloads the document.
   const leaving = useRef(false);
+  const guardExits = editor.dirty || indexing.running;
   useEffect(() => {
-    if (!editor.dirty) return;
+    if (!guardExits) return;
     const warn = (event: BeforeUnloadEvent) => {
       if (leaving.current) return;
       event.preventDefault();
@@ -267,7 +307,7 @@ export default function FilePageClient({
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [editor.dirty]);
+  }, [guardExits]);
 
   // The back button: while dirty, a duplicate history entry sits on top of this page, so Back first lands here,
   // where the guard can ask. Leaving goes two steps back. A clean draft only forgets the entry; it is not popped,
@@ -324,6 +364,16 @@ export default function FilePageClient({
     [draft, detail, editor.fieldErrors, editor.dirty],
   );
   const unassigned = useMemo(() => new Set(gate?.unassignedBlockIds ?? []), [gate]);
+
+  // ---- Rail cards, checked marks and narrow-screen tabs (design D4) ----------------------------------------
+  const railCollapse = useRailCollapse(
+    draft?.revision.revision_id ?? null,
+    initialOpenCard(draft, editor.fieldErrors),
+    draft?.experiences.length ?? 0,
+  );
+  const checks = useCheckedMarks(draft);
+  const [tab, setTab] = useState<ReviewTab>("document");
+  const approvedCollapse = useRailCollapse(approvedDoc?.revision.revision.revision_id ?? null, 0, approvedDoc?.revision.experiences.length ?? 0);
   const dispositions = useMemo(() => (draft ? blockDispositions(draft) : new Map()), [draft]);
   const [assign, setAssign] = useState<BlockAssignState | null>(null);
   const targets = useMemo(() => evidenceTargets(draft, REVIEW.noSpan), [draft]);
@@ -397,14 +447,18 @@ export default function FilePageClient({
   const showSpanIn = (revision: CanonicalRevision | null) => (experienceIndex: number, evidenceIndex: number, spanIndex: number) => {
     const key = evidenceSpanKey(experienceIndex, evidenceIndex, spanIndex);
     setEmphasised(key);
-    if (!scrollToId(spanAnchorId(key))) {
-      const span = revision?.experiences[experienceIndex]?.evidence_items[evidenceIndex]?.source_refs[spanIndex];
-      if (span) scrollToId(blockAnchorId(span.block_id));
-    }
+    setTab("document");
+    afterRender(() => {
+      if (!scrollToId(spanAnchorId(key))) {
+        const span = revision?.experiences[experienceIndex]?.evidence_items[evidenceIndex]?.source_refs[spanIndex];
+        if (span) scrollToId(blockAnchorId(span.block_id));
+      }
+    });
   };
   const showSpan = showSpanIn(draft);
 
   const selectFromSource = (experienceIndex: number, evidenceIndex: number) => {
+    setTab("document");
     setSelecting({ experienceIndex, evidenceIndex });
     setSelectionHint("Select the sentence in the document that supports this item, then choose Add span.");
     documentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -446,10 +500,38 @@ export default function FilePageClient({
     if (token) notice.success(text, { action: { label: NOTICES.undo, onClick: token.restore } });
   };
 
+  /** Gate and rail links: open the tab and card that hold the target, then scroll to it and focus it. */
   const jumpTo = (target: GateTarget) => {
-    if (target.kind === "evidence") scrollToId(evidenceAnchorId(target.experienceIndex, target.evidenceIndex));
-    else if (target.kind === "experience") scrollToId(experienceAnchorId(target.experienceIndex));
-    else if (target.kind === "block") scrollToId(blockAnchorId(target.blockId));
+    const focusAfter = (id: string) =>
+      afterRender(() => {
+        const element = scrollToId(id);
+        element?.focus({ preventScroll: true });
+      });
+    if (target.kind === "evidence" || target.kind === "experience") {
+      setTab("experiences");
+      railCollapse.expand(target.experienceIndex);
+      focusAfter(
+        target.kind === "evidence" ? evidenceAnchorId(target.experienceIndex, target.evidenceIndex) : experienceAnchorId(target.experienceIndex),
+      );
+    } else if (target.kind === "block") {
+      setTab("document");
+      focusAfter(blockAnchorId(target.blockId));
+    } else if (target.kind === "acknowledgement") {
+      setTab("checklist");
+    }
+  };
+
+  /** A highlight in the document: reveal the evidence card that cites it and emphasise the span. */
+  const revealSpan = (key: string) => {
+    const parsed = parseEvidenceSpanKey(key);
+    if (!parsed) return;
+    setEmphasised(key);
+    jumpTo({ kind: "evidence", experienceIndex: parsed.experienceIndex, evidenceIndex: parsed.evidenceIndex });
+  };
+  const describeSpanIn = (revision: CanonicalRevision | null) => (key: string) => {
+    const parsed = parseEvidenceSpanKey(key);
+    const summary = parsed ? revision?.experiences[parsed.experienceIndex]?.evidence_items[parsed.evidenceIndex]?.summary : null;
+    return summary ? `Evidence: ${summary}` : null;
   };
 
   // A different draft revision starts with no emphasised span.
@@ -655,7 +737,8 @@ export default function FilePageClient({
     if (showReview) {
       const saving = editor.phase === "saving";
       return (
-        <Button variant="primary" onClick={() => void editor.save()} busy={saving} disabled={!saving && (!editor.dirty || busy)}>
+        // Secondary on purpose: Approve is the only primary control in review (design D4).
+        <Button variant="secondary" onClick={() => void editor.save()} busy={saving} disabled={!saving && (!editor.dirty || busy)}>
           {saving ? REVIEW.saving : REVIEW.saveDraft}
         </Button>
       );
@@ -705,7 +788,15 @@ export default function FilePageClient({
   const processing = runner.running || source.status === "extracting" || source.status === "parsing";
   // One sentence at most: the stage helper, or the instruction for work this page itself is doing. A failure is
   // stated once, by the inset below the header, so the header adds no sentence of its own.
-  const guidance = showReview ? REVIEW_GUIDANCE : indexing.running ? INDEXING.keepOpen : view.tone === "failed" ? "" : view.helper;
+  const guidance = showReview
+    ? REVIEW_GUIDANCE
+    : indexing.running
+      ? INDEXING.keepOpen
+      : view.tone === "failed"
+        ? ""
+        : approvedDoc && unsearchable.size > 0
+          ? [view.helper, REVIEW.notSearchableFact(unsearchable.size)].filter(Boolean).join(" ")
+          : view.helper;
 
   // Type, size and one dated fact. The searchable version is added only when the label does not already name a version.
   const metaParts = [
@@ -825,7 +916,18 @@ export default function FilePageClient({
         />
       )}
 
-      {leavePending ? (
+      {leavePending && pendingReason === "indexing" ? (
+        <div className="mt-4">
+          <ConfirmInline
+            title={LEAVE_GUARD.indexingTitle}
+            body={LEAVE_GUARD.indexingBody}
+            confirmLabel={LEAVE_GUARD.indexingLeave}
+            cancelLabel={LEAVE_GUARD.stay}
+            onConfirm={() => void chooseLeave("leave")}
+            onCancel={() => void chooseLeave("stay")}
+          />
+        </div>
+      ) : leavePending ? (
         <div className="mt-4">
           <ConfirmInline
             title={LEAVE_GUARD.title}
@@ -857,6 +959,28 @@ export default function FilePageClient({
         </div>
       ) : null}
 
+      {searchablePanel && (
+        <section aria-labelledby="searchable-now-title" className="mt-4 flex flex-wrap items-center gap-3 rounded-panel border border-green-border bg-green-wash p-4">
+          <div className="min-w-0 flex-1">
+            <h2 id="searchable-now-title" className="font-heading text-title-sm text-ink">
+              {SEARCHABLE_PANEL.title}
+            </h2>
+            <p className="text-body-md text-ink-secondary">{SEARCHABLE_PANEL.body(searchablePanel)}</p>
+          </div>
+          <ButtonLink href="/" variant="secondary">
+            {SEARCHABLE_PANEL.action}
+          </ButtonLink>
+          <button
+            type="button"
+            onClick={() => setPanelDismissed(true)}
+            aria-label={SEARCHABLE_PANEL.dismiss}
+            className="relative hit-44 grid size-8 place-items-center rounded-control text-ink-secondary hover:bg-card hover:text-ink"
+          >
+            <CloseIcon size={14} />
+          </button>
+        </section>
+      )}
+
       {exportDoc && <AcceptedJsonPanel title={exportDoc.title} exportDoc={exportDoc.doc} onClose={() => setExportDoc(null)} />}
 
       {citation?.kind === "different-version" && (
@@ -872,76 +996,133 @@ export default function FilePageClient({
       {citation?.kind === "highlight" && <p className="mt-4 text-body-md text-ink-secondary">{CITATION.highlighted}</p>}
 
       {showReview && draft && gate ? (
-        <div className="mt-6 grid gap-6 lg:grid-cols-12">
-          <div className="min-w-0 lg:col-span-8">
-            {selectionHint && (
-              <div className="mb-2 flex items-start justify-between gap-2 rounded-control border border-evidence-border bg-evidence-wash px-3 py-2 text-body-md text-evidence-text">
-                <p>{selectionHint}</p>
-                <button
-                  type="button"
-                  onClick={() => setSelectionHint(null)}
-                  aria-label="Dismiss hint"
-                  className="grid size-6 shrink-0 place-items-center rounded-control hover:bg-card"
-                >
-                  <CloseIcon size={12} />
-                </button>
-              </div>
-            )}
-            <DocumentPane
-              ref={documentRef}
-              blocks={blocks}
-              highlights={highlights}
-              unassigned={unassigned}
-              dispositions={dispositions}
-              actions={{
-                onAddTo: openAssign,
-                onExclude: (blockId) => editor.setBlockDisposition(blockId, "excluded"),
-                onUndoExclusion: (blockId) => editor.setBlockDisposition(blockId, null),
-              }}
-              emphasised={emphasised}
-              onPointerSelect={onPointerSelect}
-              toolbar={
-                <Button className="min-h-8 px-3 py-1" onClick={() => openPopoverFor(lastRange.current, true)}>
-                  {REVIEW.attachSelection}
-                </Button>
-              }
-            />
+        <div className="mt-6 max-lg:pb-28">
+          {/* Below lg the three parts become tabs; gate and rail links switch to the tab that holds their target. */}
+          <div role="tablist" aria-label={REVIEW_TABS.label} className="mb-4 flex gap-1 rounded-panel border border-hairline bg-card p-1 lg:hidden">
+            {REVIEW_TAB_IDS.map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                id={`review-tab-${id}`}
+                aria-selected={tab === id}
+                aria-controls={`review-panel-${id}`}
+                tabIndex={tab === id ? 0 : -1}
+                onClick={() => setTab(id)}
+                onKeyDown={(event) => {
+                  if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+                  event.preventDefault();
+                  const step = event.key === "ArrowRight" ? 1 : -1;
+                  const next = REVIEW_TAB_IDS[(REVIEW_TAB_IDS.indexOf(id) + step + REVIEW_TAB_IDS.length) % REVIEW_TAB_IDS.length];
+                  setTab(next);
+                  document.getElementById(`review-tab-${next}`)?.focus();
+                }}
+                className={`flex-1 rounded-control px-3 py-2 text-label-md font-semibold ${
+                  tab === id ? "bg-evidence-wash text-evidence-text" : "text-ink-secondary hover:text-ink"
+                }`}
+              >
+                {REVIEW_TABS[id]}
+                {id === "checklist" && gate.remaining > 0 && <span className="ml-1 tabular-nums">· {gate.remaining}</span>}
+              </button>
+            ))}
           </div>
-          <div className="min-w-0 space-y-4 lg:col-span-4">
-            <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:space-y-4 lg:overflow-auto lg:pr-1">
-              <ApprovalGate
-                gate={gate}
-                acknowledgements={draft.review_acknowledgements}
-                busy={busy}
-                phase={editor.phase}
-                blockLabelFor={(blockId) => labels.get(blockId) ?? blockId}
-                onAcknowledge={editor.acknowledge}
-                onJump={jumpTo}
-                onReload={() => void editor.reload()}
-                onApprove={() => void editor.approve()}
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div
+              id="review-panel-document"
+              role="tabpanel"
+              aria-labelledby="review-tab-document"
+              className={`min-w-0 lg:col-span-8 ${tab === "document" ? "" : "max-lg:hidden"}`}
+            >
+              {selectionHint && (
+                <div className="mb-2 flex items-start justify-between gap-2 rounded-control border border-evidence-border bg-evidence-wash px-3 py-2 text-body-md text-evidence-text">
+                  <p>{selectionHint}</p>
+                  <button
+                    type="button"
+                    onClick={() => setSelectionHint(null)}
+                    aria-label="Dismiss hint"
+                    className="relative hit-44 grid size-6 shrink-0 place-items-center rounded-control hover:bg-card"
+                  >
+                    <CloseIcon size={12} />
+                  </button>
+                </div>
+              )}
+              <DocumentPane
+                ref={documentRef}
+                blocks={blocks}
+                highlights={highlights}
+                unassigned={unassigned}
+                dispositions={dispositions}
+                actions={{
+                  onAddTo: openAssign,
+                  onExclude: (blockId) => editor.setBlockDisposition(blockId, "excluded"),
+                  onUndoExclusion: (blockId) => editor.setBlockDisposition(blockId, null),
+                }}
+                emphasised={emphasised}
+                onPointerSelect={onPointerSelect}
+                onRevealSpan={revealSpan}
+                describeSpan={describeSpanIn(draft)}
+                toolbar={
+                  <Button className="min-h-8 px-3 py-1" onClick={() => openPopoverFor(lastRange.current, true)}>
+                    {REVIEW.attachSelection}
+                  </Button>
+                }
               />
-              <div className="mt-4 lg:mt-0">
-                <ExperienceRail
-                  mode="edit"
-                  draft={draft}
-                  blocks={blocks}
-                  blockNumbers={numbers}
-                  fieldErrors={editor.fieldErrors}
-                  selecting={selecting}
-                  handlers={{
-                    updateExperience: editor.updateExperience,
-                    updateEvidence: editor.updateEvidence,
-                    removeEvidence: (experienceIndex, evidenceIndex) =>
-                      offerUndo(NOTICES.evidenceRemoved, editor.removeEvidence(experienceIndex, evidenceIndex)),
-                    removeEvidenceSpan: (experienceIndex, evidenceIndex, spanIndex) =>
-                      offerUndo(NOTICES.spanRemoved, editor.removeEvidenceSpan(experienceIndex, evidenceIndex, spanIndex)),
-                    showSpan,
-                    selectFromSource,
-                  }}
-                />
+            </div>
+            {/* Wide screens: the rail scrolls on its own and the gate stays pinned below it. */}
+            <div className="min-w-0 lg:col-span-4">
+              <div className="flex flex-col gap-4 lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)]">
+                <div
+                  id="review-panel-experiences"
+                  role="tabpanel"
+                  aria-labelledby="review-tab-experiences"
+                  className={`min-w-0 lg:min-h-0 lg:flex-1 lg:overflow-auto lg:pr-1 ${tab === "experiences" ? "" : "max-lg:hidden"}`}
+                >
+                  <ExperienceRail
+                    mode="edit"
+                    draft={draft}
+                    blocks={blocks}
+                    blockNumbers={numbers}
+                    fieldErrors={editor.fieldErrors}
+                    selecting={selecting}
+                    collapse={railCollapse}
+                    checks={checks}
+                    handlers={{
+                      updateExperience: editor.updateExperience,
+                      updateEvidence: editor.updateEvidence,
+                      removeEvidence: (experienceIndex, evidenceIndex) =>
+                        offerUndo(NOTICES.evidenceRemoved, editor.removeEvidence(experienceIndex, evidenceIndex)),
+                      removeEvidenceSpan: (experienceIndex, evidenceIndex, spanIndex) =>
+                        offerUndo(NOTICES.spanRemoved, editor.removeEvidenceSpan(experienceIndex, evidenceIndex, spanIndex)),
+                      removeExperience: (experienceIndex) => offerUndo(NOTICES.experienceRemoved, editor.removeExperience(experienceIndex)),
+                      setExperienceType: editor.setExperienceType,
+                      showSpan,
+                      selectFromSource,
+                    }}
+                  />
+                </div>
+                <div
+                  id="review-panel-checklist"
+                  role="tabpanel"
+                  aria-labelledby="review-tab-checklist"
+                  className={`lg:shrink-0 ${tab === "checklist" ? "" : "max-lg:hidden"}`}
+                >
+                  <ApprovalGate
+                    gate={gate}
+                    tally={checks.tally}
+                    acknowledgements={draft.review_acknowledgements}
+                    busy={busy}
+                    phase={editor.phase}
+                    blockLabelFor={(blockId) => labels.get(blockId) ?? blockId}
+                    onAcknowledge={editor.acknowledge}
+                    onJump={jumpTo}
+                    onReload={() => void editor.reload()}
+                    onApprove={() => void editor.approve()}
+                  />
+                </div>
               </div>
             </div>
           </div>
+          <ApproveBar gate={gate} busy={busy} phase={editor.phase} tally={checks.tally} onApprove={() => void editor.approve()} />
         </div>
       ) : approvedView.status !== "idle" ? (
         approvedDoc ? (
@@ -952,6 +1133,15 @@ export default function FilePageClient({
                 highlights={approvedHighlights}
                 dispositions={blockDispositions(approvedDoc.revision)}
                 emphasised={emphasised}
+                unsearchable={unsearchable}
+                onRevealSpan={(key) => {
+                  const parsed = parseEvidenceSpanKey(key);
+                  if (!parsed) return;
+                  setEmphasised(key);
+                  approvedCollapse.expand(parsed.experienceIndex);
+                  afterRender(() => scrollToId(evidenceAnchorId(parsed.experienceIndex, parsed.evidenceIndex))?.focus({ preventScroll: true }));
+                }}
+                describeSpan={describeSpanIn(approvedDoc.revision)}
               />
             </div>
             <div className="min-w-0 lg:col-span-4">
@@ -961,6 +1151,7 @@ export default function FilePageClient({
                   draft={approvedDoc.revision}
                   blocks={approvedDoc.source_blocks}
                   blockNumbers={approvedNumbers}
+                  collapse={approvedCollapse}
                   onShowSpan={showSpanIn(approvedDoc.revision)}
                 />
               </div>

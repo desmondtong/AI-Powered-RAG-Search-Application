@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { REVIEW, UNTITLED_EXPERIENCE } from "@/app/lib/experience/workspace/copy";
+import { CheckIcon } from "@/app/components/icons";
+import { RAIL, REVIEW, UNTITLED_EXPERIENCE } from "@/app/lib/experience/workspace/copy";
 import { experienceTypeLabel } from "@/app/lib/experience/workspace/labels";
-import { evidenceErrors, experienceErrors, firstBlockNumber } from "@/app/lib/experience/workspace/review";
+import { evidenceErrors, experienceErrors, firstBlockNumber, railCardSummary, summaryRepeatsSpan } from "@/app/lib/experience/workspace/review";
+import { EXPERIENCE_TYPES, type ExperienceType } from "@/app/lib/experience/workspace/types";
 import type {
   CanonicalRevision,
   DraftFieldError,
@@ -14,7 +15,7 @@ import type {
 } from "@/app/lib/experience/workspace/types";
 import { Pill } from "../../_components/ui";
 import EvidenceCard from "./EvidenceCard";
-import InlineField from "./InlineField";
+import InlineField, { PillSelect } from "./InlineField";
 import StaticField from "./StaticField";
 
 export function experienceAnchorId(experienceIndex: number) {
@@ -28,18 +29,35 @@ export interface RailHandlers {
   removeEvidenceSpan: (experienceIndex: number, evidenceIndex: number, spanIndex: number) => void;
   showSpan: (experienceIndex: number, evidenceIndex: number, spanIndex: number) => void;
   selectFromSource: (experienceIndex: number, evidenceIndex: number) => void;
+  removeExperience: (experienceIndex: number) => void;
+  setExperienceType: (experienceIndex: number, type: ExperienceType) => void;
+}
+
+/** Which cards are expanded, owned by the page so gate links and highlights can open a card before scrolling. */
+export interface RailCollapse {
+  isOpen: (experienceIndex: number) => boolean;
+  toggle: (experienceIndex: number) => void;
+  setAll: (open: boolean) => void;
+}
+
+/** Non-blocking "Checked" marks on editable cards (design D4). */
+export interface RailChecks {
+  isChecked: (experienceIndex: number) => boolean;
+  toggle: (experienceIndex: number) => void;
 }
 
 type EvidenceRef = { experienceIndex: number; evidenceIndex: number };
 
 /** The rail either edits a draft or shows an approved revision read-only (design Decision 4). */
 export type RailMode =
-  | { mode: "edit"; fieldErrors: readonly DraftFieldError[]; selecting: EvidenceRef | null; handlers: RailHandlers }
+  | { mode: "edit"; fieldErrors: readonly DraftFieldError[]; selecting: EvidenceRef | null; handlers: RailHandlers; checks: RailChecks }
   | { mode: "read"; onShowSpan: (experienceIndex: number, evidenceIndex: number, spanIndex: number) => void };
 
 interface CardShared {
   experience: ExperienceEntry;
   experienceIndex: number;
+  open: boolean;
+  onToggle: () => void;
   blocksById: ReadonlyMap<string, SourceBlock>;
   blockNumbers: ReadonlyMap<string, number>;
 }
@@ -61,20 +79,20 @@ function CardHeader({
   experience,
   open,
   onToggle,
+  summary,
   badges,
 }: {
   experience: ExperienceEntry;
   open: boolean;
   onToggle: () => void;
+  summary: string;
   badges?: React.ReactNode;
 }) {
   return (
     <button type="button" aria-expanded={open} onClick={onToggle} className="flex w-full items-start justify-between gap-3 p-4 text-left">
       <span className="min-w-0">
         <span className="block break-words font-heading text-title-sm text-ink">{cardTitle(experience)}</span>
-        <span className="text-body-sm text-ink-muted">
-          {experienceTypeLabel(experience.type)} · {experience.evidence_items.length} evidence
-        </span>
+        <span className="text-body-sm text-ink-muted">{summary}</span>
       </span>
       <span className="flex shrink-0 items-center gap-1.5">
         {badges}
@@ -94,8 +112,11 @@ function EditableExperienceCard({
   fieldErrors,
   selecting,
   handlers,
+  checks,
+  open,
+  onToggle,
 }: CardShared & Extract<RailMode, { mode: "edit" }>) {
-  const [open, setOpen] = useState(true);
+  const checked = checks.isChecked(experienceIndex);
   const ownErrors = experienceErrors(fieldErrors, experienceIndex);
   const missing = experience.evidence_items.filter((item) => item.source_refs.length === 0).length;
   const caption = (refs: SourceBackedString["source_refs"]) => captionFor(refs, blockNumbers);
@@ -103,21 +124,56 @@ function EditableExperienceCard({
   const update = (updater: (experience: ExperienceEntry) => void) => handlers.updateExperience(experienceIndex, updater);
 
   return (
-    <li id={experienceAnchorId(experienceIndex)} className="scroll-mt-24 rounded-panel border border-hairline bg-card">
-      <CardHeader
-        experience={experience}
-        open={open}
-        onToggle={() => setOpen((value) => !value)}
-        badges={
-          <>
-            {missing > 0 && <Pill tone="amber">{missing} need a span</Pill>}
-            {ownErrors.length > 0 && <Pill tone="red">{ownErrors.length} error{ownErrors.length === 1 ? "" : "s"}</Pill>}
-          </>
-        }
-      />
+    <li id={experienceAnchorId(experienceIndex)} tabIndex={-1} className="scroll-mt-24 rounded-panel border border-hairline bg-card focus:outline-2 focus:outline-cobalt">
+      <div className="flex items-start">
+        <div className="min-w-0 flex-1">
+          <CardHeader
+            experience={experience}
+            open={open}
+            onToggle={onToggle}
+            // Open items show as pills beside the title, so the summary line names only the type and evidence count.
+            summary={`${experienceTypeLabel(experience.type)} · ${experience.evidence_items.length} evidence`}
+            badges={
+              <>
+                {missing > 0 && <Pill tone="amber">{RAIL.needsSpan(missing)}</Pill>}
+                {ownErrors.length > 0 && <Pill tone="red">{RAIL.errors(ownErrors.length)}</Pill>}
+              </>
+            }
+          />
+        </div>
+        <button
+          type="button"
+          aria-pressed={checked}
+          aria-label={`${RAIL.markChecked}: ${cardTitle(experience)}`}
+          onClick={() => checks.toggle(experienceIndex)}
+          className={`relative hit-44 mr-3 mt-3.5 inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-label-md ${
+            checked ? "border-green-border bg-green-wash text-green" : "border-hairline text-ink-secondary hover:text-ink"
+          }`}
+        >
+          {checked && <CheckIcon size={12} />}
+          {checked ? RAIL.checked : RAIL.markChecked}
+        </button>
+      </div>
 
       {open && (
         <div className="space-y-3 border-t border-hairline p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <PillSelect
+              label={RAIL.type}
+              value={experience.type}
+              options={EXPERIENCE_TYPES}
+              labelOf={experienceTypeLabel}
+              onChange={(type) => handlers.setExperienceType(experienceIndex, type)}
+            />
+            <button
+              type="button"
+              onClick={() => handlers.removeExperience(experienceIndex)}
+              aria-label={`${RAIL.removeExperience}: ${cardTitle(experience)}`}
+              className="relative hit-44 text-body-sm text-ink-muted hover:text-red"
+            >
+              {RAIL.removeExperience}
+            </button>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
             <InlineField
               label="Title"
@@ -199,6 +255,7 @@ function EditableExperienceCard({
                     blocksById={blocksById}
                     blockNumbers={blockNumbers}
                     errors={evidenceErrors(fieldErrors, experienceIndex, evidenceIndex)}
+                    repeatsSource={summaryRepeatsSpan(item.summary, item.source_refs, (id) => blocksById.get(id)?.text)}
                     selecting={selecting?.experienceIndex === experienceIndex && selecting.evidenceIndex === evidenceIndex}
                     onChange={(updater) => handlers.updateEvidence(experienceIndex, evidenceIndex, updater)}
                     onRemove={() => handlers.removeEvidence(experienceIndex, evidenceIndex)}
@@ -217,13 +274,25 @@ function EditableExperienceCard({
 }
 
 /** The same card for an approved revision: every field as text, every evidence item read-only. */
-function ReadOnlyExperienceCard({ experience, experienceIndex, blocksById, blockNumbers, onShowSpan }: CardShared & Extract<RailMode, { mode: "read" }>) {
-  const [open, setOpen] = useState(true);
+function ReadOnlyExperienceCard({
+  experience,
+  experienceIndex,
+  blocksById,
+  blockNumbers,
+  onShowSpan,
+  open,
+  onToggle,
+}: CardShared & Extract<RailMode, { mode: "read" }>) {
   const caption = (refs: SourceBackedString["source_refs"]) => captionFor(refs, blockNumbers);
 
   return (
-    <li id={experienceAnchorId(experienceIndex)} className="scroll-mt-24 rounded-panel border border-hairline bg-card">
-      <CardHeader experience={experience} open={open} onToggle={() => setOpen((value) => !value)} />
+    <li id={experienceAnchorId(experienceIndex)} tabIndex={-1} className="scroll-mt-24 rounded-panel border border-hairline bg-card focus:outline-2 focus:outline-cobalt">
+      <CardHeader
+        experience={experience}
+        open={open}
+        onToggle={onToggle}
+        summary={railCardSummary(experience, 0, experienceTypeLabel(experience.type))}
+      />
 
       {open && (
         <div className="space-y-3 border-t border-hairline p-4">
@@ -258,6 +327,7 @@ function ReadOnlyExperienceCard({ experience, experienceIndex, blocksById, block
                     item={item}
                     blocksById={blocksById}
                     blockNumbers={blockNumbers}
+                    repeatsSource={summaryRepeatsSpan(item.summary, item.source_refs, (id) => blocksById.get(id)?.text)}
                     onShowSpan={(spanIndex) => onShowSpan(experienceIndex, evidenceIndex, spanIndex)}
                   />
                 ))}
@@ -275,18 +345,28 @@ export default function ExperienceRail({
   draft,
   blocks,
   blockNumbers,
+  collapse,
   ...mode
 }: {
   draft: CanonicalRevision;
   blocks: readonly SourceBlock[];
   blockNumbers: ReadonlyMap<string, number>;
+  collapse: RailCollapse;
 } & RailMode) {
   const blocksById = new Map(blocks.map((block) => [block.block_id, block]));
+  const anyOpen = draft.experiences.some((_, index) => collapse.isOpen(index));
   return (
     <section aria-labelledby="experience-rail-title" className="min-w-0">
-      <h2 id="experience-rail-title" className="mb-2 font-heading text-title-sm text-ink">
-        {REVIEW.railTitle} · {draft.experiences.length}
-      </h2>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h2 id="experience-rail-title" className="font-heading text-title-sm text-ink">
+          {REVIEW.railTitle} · {draft.experiences.length}
+        </h2>
+        {draft.experiences.length > 1 && (
+          <button type="button" onClick={() => collapse.setAll(!anyOpen)} className="relative hit-44 text-body-sm font-semibold text-cobalt hover:underline">
+            {anyOpen ? RAIL.collapseAll : RAIL.expandAll}
+          </button>
+        )}
+      </div>
       {draft.experiences.length === 0 ? (
         <p className="rounded-panel border border-hairline bg-card p-4 text-body-md text-ink-secondary">
           {mode.mode === "read" ? "This version has no experiences." : "No experiences were found in this draft."}
@@ -301,6 +381,8 @@ export default function ExperienceRail({
                 experienceIndex={experienceIndex}
                 blocksById={blocksById}
                 blockNumbers={blockNumbers}
+                open={collapse.isOpen(experienceIndex)}
+                onToggle={() => collapse.toggle(experienceIndex)}
                 {...mode}
               />
             ) : (
@@ -310,6 +392,8 @@ export default function ExperienceRail({
                 experienceIndex={experienceIndex}
                 blocksById={blocksById}
                 blockNumbers={blockNumbers}
+                open={collapse.isOpen(experienceIndex)}
+                onToggle={() => collapse.toggle(experienceIndex)}
                 {...mode}
               />
             ),

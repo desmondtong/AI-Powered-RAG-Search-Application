@@ -51,9 +51,20 @@ const DocumentPane = forwardRef<
     title?: string;
     toolbar?: ReactNode;
     onPointerSelect?: () => void;
+    /** Read-only views: blocks nothing references, which Fit Check will never search. Shown muted and marked. */
+    unsearchable?: ReadonlySet<string>;
+    /** Makes evidence highlights focusable buttons that reveal their evidence card (design D4). */
+    onRevealSpan?: (key: string) => void;
+    /** The accessible name of a highlight, e.g. "Evidence: Built the ingestion pipeline". */
+    describeSpan?: (key: string) => string | null;
   }
->(function DocumentPane({ blocks, highlights, unassigned, dispositions, actions, emphasised, title = REVIEW.documentTitle, toolbar, onPointerSelect }, ref) {
+>(function DocumentPane(
+  { blocks, highlights, unassigned, dispositions, actions, emphasised, title = REVIEW.documentTitle, toolbar, onPointerSelect, unsearchable, onRevealSpan, describeSpan },
+  ref,
+) {
   const ordered = orderedBlocks(blocks);
+  // While a citation is shown, it is the one passage in focus: other highlights step back.
+  const showsCitation = [...highlights.values()].some((ranges) => ranges.some((range) => range.key === CITATION_KEY));
   return (
     <section aria-labelledby="document-pane-title" className="min-w-0 rounded-panel border border-hairline bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-4 py-3">
@@ -74,6 +85,7 @@ const DocumentPane = forwardRef<
         {ordered.map((block, index) => {
           const label = `b${index + 1}`;
           const isUnassigned = unassigned?.has(block.block_id) ?? false;
+          const isUnsearchable = unsearchable?.has(block.block_id) ?? false;
           const disposition = dispositions?.get(block.block_id) ?? null;
           const resolvable = isUnassigned || disposition !== null;
           const segments = segmentBlock(block.text, highlights.get(block.block_id) ?? []);
@@ -82,14 +94,22 @@ const DocumentPane = forwardRef<
             <div
               key={block.block_id}
               id={blockAnchorId(block.block_id)}
+              tabIndex={-1}
               data-block-id={block.block_id}
-              data-block-state={isUnassigned ? "unassigned" : (disposition ?? undefined)}
-              className={`grid scroll-mt-24 grid-cols-[2.5rem_minmax(0,1fr)] gap-2 px-3 py-3 sm:px-4 ${isUnassigned ? "bg-sand-wash" : disposition ? "bg-subtle" : ""}`}
+              data-block-state={isUnassigned ? "unassigned" : isUnsearchable ? "unsearchable" : (disposition ?? undefined)}
+              className={`grid scroll-mt-24 grid-cols-[2.5rem_minmax(0,1fr)] gap-2 px-3 py-3 focus:outline-2 focus:-outline-offset-2 focus:outline-cobalt sm:px-4 ${
+                isUnassigned ? "bg-sand-wash" : disposition || isUnsearchable ? "bg-subtle" : ""
+              }`}
             >
               <div className="select-none pt-0.5 text-label-md text-ink-muted" aria-hidden>
                 {label}
               </div>
               <div className="min-w-0">
+                {isUnsearchable && !resolvable && (
+                  <div className="mb-1 select-none">
+                    <Pill>{REVIEW.notSearchable}</Pill>
+                  </div>
+                )}
                 {resolvable && (
                   <div className="mb-1 flex select-none flex-wrap items-center gap-1.5">
                     {isUnassigned ? <Pill tone="sand">{REVIEW.unassigned}</Pill> : <Pill>{disposition === "structural" ? REVIEW.structural : REVIEW.excluded}</Pill>}
@@ -121,22 +141,53 @@ const DocumentPane = forwardRef<
                 <div
                   data-block-id={block.block_id}
                   data-block-text
-                  className={`whitespace-pre-wrap break-words text-body-lg ${disposition && !isUnassigned ? "text-ink-muted" : "text-ink"}`}
+                  className={`whitespace-pre-wrap break-words text-body-lg ${(disposition && !isUnassigned) || isUnsearchable ? "text-ink-muted" : "text-ink"}`}
                 >
                   {segments.map((segment) => {
                     if (segment.keys.length === 0) return <span key={segment.start}>{segment.text}</span>;
                     const anchors = segment.keys.filter((key) => !anchored.has(key));
                     anchors.forEach((key) => anchored.add(key));
                     const isCitation = segment.keys.includes(CITATION_KEY);
-                    const isEmphasised = isCitation || (emphasised ? segment.keys.includes(emphasised) : false);
+                    const isEmphasised = !isCitation && (emphasised ? segment.keys.includes(emphasised) : false);
+                    const evidenceKey = segment.keys.find((key) => key !== CITATION_KEY) ?? null;
+                    const revealable = Boolean(onRevealSpan && evidenceKey);
+                    const name = revealable && evidenceKey ? describeSpan?.(evidenceKey) : null;
+                    const look = isCitation
+                      ? "border-b-[3px] border-cobalt bg-evidence-wash font-medium text-ink"
+                      : showsCitation
+                        ? "border-b border-hairline-strong bg-transparent text-ink-secondary"
+                        : "border-b-2 border-evidence-border bg-evidence-wash text-evidence-text";
                     return (
                       <mark
                         key={segment.start}
                         id={anchors[0] ? spanAnchorId(anchors[0]) : undefined}
                         data-span-keys={segment.keys.join(" ")}
-                        className={`scroll-mt-24 rounded-sm border-b-2 border-evidence-border bg-evidence-wash text-evidence-text [box-decoration-break:clone] ${
+                        data-citation={isCitation || undefined}
+                        role={revealable ? "button" : undefined}
+                        tabIndex={revealable ? 0 : undefined}
+                        aria-label={name ?? undefined}
+                        onClick={
+                          revealable && evidenceKey
+                            ? () => {
+                                // A drag that selects text inside a highlight is a selection, not a click.
+                                if (window.getSelection()?.isCollapsed === false) return;
+                                onRevealSpan?.(evidenceKey);
+                              }
+                            : undefined
+                        }
+                        onKeyDown={
+                          revealable && evidenceKey
+                            ? (event) => {
+                                if (event.key === "Enter" || event.key === " ") {
+                                  event.preventDefault();
+                                  onRevealSpan?.(evidenceKey);
+                                }
+                              }
+                            : undefined
+                        }
+                        className={`scroll-mt-24 rounded-sm [box-decoration-break:clone] ${look} ${
                           isEmphasised ? "outline-2 outline-cobalt" : ""
-                        }`}
+                        } ${revealable ? "cursor-pointer focus-visible:outline-2 focus-visible:outline-cobalt" : ""}`}
                       >
                         {segment.text}
                       </mark>

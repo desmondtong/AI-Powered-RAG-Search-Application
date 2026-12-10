@@ -1,9 +1,25 @@
 import { experienceSpans, orderedBlocks } from "./gate";
-import type { ActivityStatus, Attribution, BlockDispositionKind, CanonicalRevision, EvidenceItem, EvidenceKind, SourceBlock } from "./types";
+import type {
+  ActivityStatus,
+  Attribution,
+  BlockDispositionKind,
+  CanonicalRevision,
+  EvidenceItem,
+  EvidenceKind,
+  ExperienceEntry,
+  ExperienceType,
+  SourceBlock,
+} from "./types";
+
+/** `experienceIndex` value for "New experience…" in the chooser. */
+export const NEW_EXPERIENCE = -1;
 
 /** What the reviewer chose in the "Add to …" chooser. */
 export interface BlockAssignment {
+  /** An existing experience, or NEW_EXPERIENCE to start one from this block. */
   experienceIndex: number;
+  /** The type of the new experience when `experienceIndex` is NEW_EXPERIENCE. */
+  newExperienceType?: ExperienceType;
   kind: EvidenceKind;
   attribution: Attribution;
   activity_status: ActivityStatus;
@@ -37,6 +53,11 @@ function uniqueEvidenceId(draft: CanonicalRevision, experienceIndex: number) {
  * the experience or block does not exist.
  */
 export function addEvidenceFromBlock(draft: CanonicalRevision, block: SourceBlock, assignment: BlockAssignment): number | null {
+  if (assignment.experienceIndex === NEW_EXPERIENCE) {
+    if (block.text.length === 0) return null;
+    const index = appendExperience(draft, assignment.newExperienceType ?? "project");
+    return addEvidenceFromBlock(draft, block, { ...assignment, experienceIndex: index });
+  }
   const experience = draft.experiences[assignment.experienceIndex];
   if (!experience || block.text.length === 0) return null;
   const item: EvidenceItem = {
@@ -77,4 +98,44 @@ export function suggestedExperienceIndex(draft: CanonicalRevision, blocks: reado
     if (after !== undefined) return after;
   }
   return 0;
+}
+
+function uniqueExperienceId(draft: CanonicalRevision) {
+  const taken = new Set(draft.experiences.map((experience) => experience.logical_id).filter(Boolean));
+  for (let counter = 1; ; counter += 1) {
+    const candidate = `review_experience_${String(counter).padStart(4, "0")}`;
+    if (!taken.has(candidate)) return candidate;
+  }
+}
+
+/** Appends an empty experience of `type` with a unique logical id. Mutates `draft`; returns its index. */
+export function appendExperience(draft: CanonicalRevision, type: ExperienceType): number {
+  const empty = () => ({ value: null, source_refs: [] });
+  const experience: ExperienceEntry = {
+    logical_id: uniqueExperienceId(draft),
+    type,
+    title: empty(),
+    organization: empty(),
+    role: empty(),
+    period: { start: empty(), end: empty(), precision: "unknown" },
+    technologies: { value: [], source_refs: [] },
+    context_refs: [],
+    evidence_items: [],
+  } as ExperienceEntry;
+  draft.experiences.push(experience);
+  return draft.experiences.length - 1;
+}
+
+/**
+ * Removes an experience and returns it, so the caller can offer undo. Blocks only it cited become unassigned again
+ * through the gate's usual recomputation. Mutates `draft`.
+ */
+export function removeExperienceAt(draft: CanonicalRevision, experienceIndex: number): ExperienceEntry | null {
+  return draft.experiences.splice(experienceIndex, 1)[0] ?? null;
+}
+
+/** Changes an experience's type only; fields the new type does not allow surface as field errors on save. */
+export function setExperienceTypeAt(draft: CanonicalRevision, experienceIndex: number, type: ExperienceType) {
+  const experience = draft.experiences[experienceIndex];
+  if (experience) experience.type = type;
 }

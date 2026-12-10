@@ -3,8 +3,8 @@
 import { Popover } from "@base-ui/react/popover";
 import { useCallback, useRef, useState } from "react";
 import { CloseIcon } from "@/app/components/icons";
-import type { BlockAssignment } from "@/app/lib/experience/workspace/blockResolution";
-import { REVIEW } from "@/app/lib/experience/workspace/copy";
+import { NEW_EXPERIENCE, type BlockAssignment } from "@/app/lib/experience/workspace/blockResolution";
+import { RAIL, REVIEW } from "@/app/lib/experience/workspace/copy";
 import {
   activityStatusLabel,
   attributionLabel,
@@ -17,10 +17,12 @@ import {
   ACTIVITY_STATUSES,
   ATTRIBUTIONS,
   EVIDENCE_KINDS,
+  EXPERIENCE_TYPES,
   type ActivityStatus,
   type Attribution,
   type CanonicalRevision,
   type EvidenceKind,
+  type ExperienceType,
 } from "@/app/lib/experience/workspace/types";
 import { Button } from "../../_components/ui";
 
@@ -52,10 +54,14 @@ export default function BlockAssignPopover({
   onAdd: (assignment: BlockAssignment) => void;
   onClose: () => void;
 }) {
-  const [experienceIndex, setExperienceIndex] = useState(Math.min(state.suggestedExperienceIndex, Math.max(0, draft.experiences.length - 1)));
+  const [experienceIndex, setExperienceIndex] = useState(
+    draft.experiences.length === 0 ? NEW_EXPERIENCE : Math.min(state.suggestedExperienceIndex, draft.experiences.length - 1),
+  );
   const [kind, setKind] = useState<EvidenceKind>("contribution");
   const [attribution, setAttribution] = useState<Attribution>("unspecified");
   const [status, setStatus] = useState<ActivityStatus>("unspecified");
+  const [newType, setNewType] = useState<ExperienceType>("project");
+  const creating = experienceIndex === NEW_EXPERIENCE;
   const panelRef = useRef<HTMLDivElement>(null);
 
   const focusTarget = useCallback(
@@ -88,40 +94,65 @@ export default function BlockAssignPopover({
             <form
               onSubmit={(event) => {
                 event.preventDefault();
-                if (draft.experiences[experienceIndex]) onAdd({ experienceIndex, kind, attribution, activity_status: status });
+                if (creating || draft.experiences[experienceIndex]) {
+                  onAdd({ experienceIndex, newExperienceType: creating ? newType : undefined, kind, attribution, activity_status: status });
+                }
               }}
             >
               <blockquote className="mt-2 line-clamp-3 border-l-2 border-evidence-border pl-3 text-body-sm whitespace-pre-wrap text-ink-secondary">{state.text}</blockquote>
-              {draft.experiences.length === 0 ? (
-                <p className="mt-3 text-body-md text-ink-secondary">There are no experiences to add this block to.</p>
-              ) : (
-                <fieldset className="mt-3">
-                  <legend className="text-label-caps uppercase text-ink-muted">{REVIEW.addToExperience}</legend>
-                  <div className="mt-2 max-h-40 space-y-1 overflow-auto pr-1">
-                    {draft.experiences.map((experience, index) => (
-                      <label
-                        key={experience.logical_id ?? index}
-                        className={`flex cursor-pointer items-start gap-2 rounded-control border px-3 py-2 text-body-sm ${
-                          experienceIndex === index ? "border-cobalt bg-evidence-wash text-evidence-text" : "border-hairline text-ink hover:bg-subtle"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="block-experience"
-                          value={index}
-                          checked={experienceIndex === index}
-                          onChange={() => setExperienceIndex(index)}
-                          className="mt-0.5 accent-cobalt"
-                        />
-                        <span className="min-w-0">
-                          {experienceLabel(experience, index)}
-                          <span className="text-ink-muted"> · {experienceTypeLabel(experience.type)}</span>
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-              )}
+              <fieldset className="mt-3">
+                <legend className="text-label-caps uppercase text-ink-muted">{REVIEW.addToExperience}</legend>
+                <div className="mt-2 max-h-40 space-y-1 overflow-auto pr-1">
+                  {draft.experiences.map((experience, index) => (
+                    <label
+                      key={experience.logical_id ?? index}
+                      className={`flex cursor-pointer items-start gap-2 rounded-control border px-3 py-2 text-body-sm ${
+                        experienceIndex === index ? "border-cobalt bg-evidence-wash text-evidence-text" : "border-hairline text-ink hover:bg-subtle"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="block-experience"
+                        value={index}
+                        checked={experienceIndex === index}
+                        onChange={() => setExperienceIndex(index)}
+                        className="mt-0.5 accent-cobalt"
+                      />
+                      <span className="min-w-0">
+                        {experienceLabel(experience, index)}
+                        <span className="text-ink-muted"> · {experienceTypeLabel(experience.type)}</span>
+                      </span>
+                    </label>
+                  ))}
+                  <label
+                    className={`flex cursor-pointer items-start gap-2 rounded-control border px-3 py-2 text-body-sm ${
+                      creating ? "border-cobalt bg-evidence-wash text-evidence-text" : "border-dashed border-hairline-strong text-ink hover:bg-subtle"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="block-experience"
+                      value={NEW_EXPERIENCE}
+                      checked={creating}
+                      onChange={() => setExperienceIndex(NEW_EXPERIENCE)}
+                      className="mt-0.5 accent-cobalt"
+                    />
+                    <span>{RAIL.newExperience}</span>
+                  </label>
+                </div>
+                {creating && (
+                  <label className="mt-2 block text-label-md text-ink-secondary">
+                    {RAIL.type}
+                    <select className={SELECT_CLASS} value={newType} onChange={(event) => setNewType(event.target.value as ExperienceType)}>
+                      {EXPERIENCE_TYPES.map((option) => (
+                        <option key={option} value={option}>
+                          {experienceTypeLabel(option)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </fieldset>
               <div className="mt-3 grid gap-2 sm:grid-cols-3">
                 <label className="text-label-md text-ink-secondary">
                   {REVIEW.addToKind}
@@ -157,7 +188,7 @@ export default function BlockAssignPopover({
               </div>
               <div className="mt-3 flex justify-end gap-2">
                 <Button onClick={onClose}>{REVIEW.cancel}</Button>
-                <Button type="submit" variant="primary" disabled={draft.experiences.length === 0}>
+                <Button type="submit" variant="primary">
                   {REVIEW.addToConfirm}
                 </Button>
               </div>

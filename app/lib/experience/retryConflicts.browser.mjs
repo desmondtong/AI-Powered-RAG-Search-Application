@@ -155,7 +155,12 @@ try {
       // The indexed page has no primary action; the searchable notice is the only shortcut to Fit Check, and the
       // approved revision is shown read-only from the export route.
       await page.getByRole("button", { name: "Try a job description" }).waitFor();
-      assert.equal(await page.getByRole("link", { name: "Try a job description" }).count(), 0);
+      // This page's own sequence finished, so the "Searchable now" panel offers Fit Check until it is dismissed.
+      const panel = page.getByRole("region", { name: "Searchable now" });
+      await panel.waitFor();
+      assert.equal(await panel.getByRole("link", { name: "Try a job description" }).getAttribute("href"), "/");
+      await panel.getByRole("button", { name: "Dismiss" }).click();
+      await panel.waitFor({ state: "detached" });
       assert.equal(await page.getByRole("button", { name: /^(Index now|Index version \d+|Continue indexing)$/ }).count(), 0);
       await page.getByText("This version has no experiences.").waitFor();
       await page.getByRole("button", { name: "More actions for Synthetic retry fixture.docx" }).click();
@@ -278,6 +283,87 @@ try {
     reports.push({ scenario, status: "PASS", uploads: uploads.length, externalRequests: unexpected.length });
     await context.close();
   }
+  {
+    // Leaving mid-sequence asks first: Stay keeps indexing, Leave goes. A reload never shows the "Searchable now" panel.
+    const scenario = "leave-while-indexing";
+    const context = await browser.newContext({ serviceWorkers: "block" });
+    const unexpected = [];
+    const pageErrors = [];
+    let posts = 0;
+    const source = {
+      id: "slow-fixture",
+      file_name: "Synthetic slow fixture.docx",
+      status: "approved",
+      latest_approved_revision_id: "s1",
+      active_revision_id: null,
+      latest_draft_revision_id: null,
+      active_version_number: null,
+      latest_approved_version_number: 1,
+      actions: ["index"],
+      failure: null,
+      cleanup_error: null,
+    };
+    await context.route("**/*", async (route) => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (url.origin !== base.origin) {
+        unexpected.push(request.url());
+        return route.abort();
+      }
+      if (!url.pathname.startsWith("/api/")) return route.continue();
+      if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [source] } });
+      if (url.pathname === "/api/experiences/slow-fixture" && request.method() === "GET") {
+        return route.fulfill({
+          json: {
+            source,
+            latest_extraction: { id: "x1", blocks: [], warnings: [] },
+            latest_revision: { id: "s1", status: "approved", draft_version: 1, draft_json: null },
+            approved_versions: [{ revision_id: "s1", version_number: 1, approved_at: "2026-11-11T10:00:00.000Z" }],
+          },
+        });
+      }
+      if (url.pathname === "/api/experiences/slow-fixture/index" && request.method() === "POST") {
+        posts++;
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        return route.fulfill({ json: { status: "indexing", next_action: "index", progress: { total_chunks: 50, prepared_chunks: posts, remaining_chunks: 50 - posts } } }).catch(() => {});
+      }
+      if (/\/revisions\/s1\/export$/.test(url.pathname)) {
+        return route.fulfill({
+          json: {
+            revision: { revision: { revision_id: "s1", status: "approved", draft_version: 1 }, experiences: [], review_acknowledgements: { warnings: true, unassigned_blocks: true } },
+            source_blocks: [],
+            content_hash: "synthetic",
+            exported_at: "2026-11-16T00:00:00.000Z",
+            resolved_source_refs: [],
+            configuration_versions: {},
+          },
+        });
+      }
+      unexpected.push(request.url());
+      return route.abort();
+    });
+    const page = await context.newPage();
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    await page.goto(new URL("/experience/slow-fixture", base).href);
+    await page.getByRole("button", { name: "Index now", exact: true }).click();
+    await page.getByText(/passages ready/).first().waitFor();
+    const fitCheck = page.getByRole("navigation").getByRole("link", { name: "Fit Check" });
+    await fitCheck.click();
+    await page.getByText("Leave while indexing?").waitFor();
+    await page.getByRole("button", { name: "Stay" }).click();
+    assert.equal(new URL(page.url()).pathname, "/experience/slow-fixture", "Stay keeps the page");
+    const before = posts;
+    await page.waitForTimeout(1000);
+    assert.ok(posts > before, "indexing carries on after Stay");
+    await fitCheck.click();
+    await page.getByRole("button", { name: "Leave", exact: true }).click();
+    await page.waitForURL((url) => url.pathname === "/");
+    assert.deepEqual(pageErrors, []);
+    assert.deepEqual(unexpected, [], "No real or unmocked API request may escape");
+    reports.push({ scenario, status: "PASS", posts });
+    await context.close();
+  }
+
   {
     // Two files upload one after another, each with its own status; the page stays on the list and starts nothing.
     const scenario = "multi-file-upload";

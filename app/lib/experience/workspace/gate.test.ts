@@ -87,6 +87,14 @@ describe("approval gate", () => {
     assert.equal(acked.remaining, 0);
   });
 
+  it("carries each warning's text and links the blocks it names", () => {
+    const gate = buildApprovalGate(draft([experience([evidence(ALL_BLOCKS)])]), detail(["Table in blk-b was flattened.", "Low contrast scan."]), [], false);
+    assert.deepEqual(gate.warnings, [
+      { text: "Table in blk-b was flattened.", blockIds: ["blk-b"] },
+      { text: "Low contrast scan.", blockIds: [] },
+    ]);
+  });
+
   it("lists one open item per unassigned block, each linking to its block, with no checkbox to dismiss them", () => {
     const gate = buildApprovalGate(draft([experience([evidence([ALL_BLOCKS[1]])])], { warnings: false, unassigned_blocks: true }), detail(), [], false);
     const items = gate.items.filter((entry) => entry.kind === "unassigned-block");

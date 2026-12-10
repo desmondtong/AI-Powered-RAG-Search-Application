@@ -211,16 +211,9 @@ export async function prepareExperienceEmbeddingBatch(
 
   const rows = normalizeRows<ExperienceIndexStagingRow>(data);
   const rowsByChunk = new Map(rows.map((row) => [row.logical_chunk_key, row]));
-  const validChunkKeys = new Set(frozenPlan.child_plan.children.map((child) => child.logical_chunk_id));
-  for (const row of rows) {
-    if (!validChunkKeys.has(row.logical_chunk_key)) {
-      continue;
-    }
-    if (!isCompatibleStagingRow(row, frozenPlan)) {
-      throw new Error(`Existing embedding checkpoint is incompatible with the frozen plan: ${row.logical_chunk_key}`);
-    }
-  }
-
+  // A retained row from another plan or configuration (for example after parent planning changed) is not a checkpoint
+  // for this plan: its chunk is prepared again, and the first staging call discards the revision's stale rows under the
+  // indexing lease (design D2a).
   const preparedChunkKeys = new Set(
     frozenPlan.child_plan.children
       .filter((child) => {

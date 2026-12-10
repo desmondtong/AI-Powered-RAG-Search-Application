@@ -4,6 +4,7 @@ import {
   NEW_EXPERIENCE,
   RESCUED_SUMMARY_MAX,
   addEvidenceFromBlock,
+  addEvidenceFromSpan,
   blockDispositions,
   excludeBlocks,
   removeExperienceAt,
@@ -84,6 +85,37 @@ describe("rescuing blocks in review", () => {
     assert.equal(summary.length, RESCUED_SUMMARY_MAX);
     assert.ok(summary.endsWith("…"));
     assert.equal(addEvidenceFromBlock(next, BLOCKS[2], { experienceIndex: 5, kind: "outcome", attribution: "team", activity_status: "completed" }), null);
+  });
+
+  it("starts an evidence item from a selection in an experience without evidence", () => {
+    const next = cloneRevision(draft());
+    next.experiences[1].evidence_items = [];
+    const block = BLOCKS[4];
+    const span = { block_id: "b-tail", start: 10, end: 16 };
+    const index = addEvidenceFromSpan(next, block, span, { experienceIndex: 1, kind: "outcome", attribution: "unspecified", activity_status: "unspecified" });
+    assert.equal(index, 0);
+    const item = next.experiences[1].evidence_items[0];
+    assert.deepEqual(item.source_refs, [span]);
+    assert.equal(item.summary, "Beacon");
+    assert.equal(item.kind, "outcome");
+    assert.equal(item.attribution, "unspecified");
+    assert.equal(item.activity_status, "unspecified");
+    assert.deepEqual(item.skills, []);
+    assert.equal(item.logical_id, "beacon_review_0001");
+  });
+
+  it("leaves dispositions alone and refuses a bad selection or experience", () => {
+    const next = cloneRevision(draft());
+    const before = structuredClone(next.block_dispositions);
+    const assignment = { experienceIndex: 0, kind: "contribution", attribution: "team", activity_status: "completed" } as const;
+    assert.equal(addEvidenceFromSpan(next, BLOCKS[2], { block_id: "b-missed", start: 0, end: 8 }, assignment), 1);
+    assert.deepEqual(next.block_dispositions, before, "a partial selection does not resolve the block");
+    assert.equal(next.experiences[0].evidence_items[1].logical_id, "atlas_review_0002", "skips the id already taken");
+    assert.equal(addEvidenceFromSpan(next, BLOCKS[2], { block_id: "b-tail", start: 0, end: 4 }, assignment), null, "span from another block");
+    assert.equal(addEvidenceFromSpan(next, BLOCKS[2], { block_id: "b-missed", start: 3, end: 3 }, assignment), null, "empty span");
+    assert.equal(addEvidenceFromSpan(next, BLOCKS[2], { block_id: "b-missed", start: 0, end: 999 }, assignment), null, "past the block");
+    assert.equal(addEvidenceFromSpan(next, BLOCKS[2], { block_id: "b-missed", start: 0, end: 8 }, { ...assignment, experienceIndex: 7 }), null);
+    assert.equal(addEvidenceFromSpan(next, BLOCKS[2], { block_id: "b-missed", start: 0, end: 8 }, { ...assignment, experienceIndex: NEW_EXPERIENCE }), null);
   });
 
   it("excludes a block and undoes the exclusion back to unassigned", () => {

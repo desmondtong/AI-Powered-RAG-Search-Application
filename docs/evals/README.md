@@ -28,3 +28,11 @@ Evaluation runs whose numbers decide a default. Each folder is a run directory w
 
 Comparisons against baseline B and between candidates are in [`comparisons/`](comparisons/).
 
+## Decided without runs
+
+Pipeline changes whose decision rule showed no evaluation could move, so no run directory was written.
+
+| Change | Evaluation | Why no run | Record |
+| --- | --- | --- | --- |
+| `fix-evidence-less-experiences` (2026-12-11) | Parse coverage, live JD-fit | Parent planning only drops parents for experiences without evidence; every revision that could publish before freezes to the same plan hash | Experience README, "Evidence-less Experience Decision Record" |
+

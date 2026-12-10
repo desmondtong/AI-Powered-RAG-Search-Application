@@ -337,7 +337,7 @@ export default function FitReport({
   filesSearched,
   elapsedMs,
   stale = false,
-  showDetails = true,
+  showDetails = false,
   onAnnounce,
 }: {
   report: JdFitResponse;

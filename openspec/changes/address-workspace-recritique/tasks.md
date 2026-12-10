@@ -56,7 +56,7 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-10T02-51-05Z__app.m
 ## 10. P3: consistency, help and polish
 
 - [x] 10.1 Hide "Add to …" on structural blocks (F19) and keep one label per stepper step (F20). Verify with `review.test.ts` and `stage.test.ts`.
-- [ ] 10.2 "Show technical report details" switch on Settings gating "Report details" (F22); captions without kinds and a plain adjusted sentence (F23); legend definitions (F24). Verify with unit tests and `fitCheck.browser.mjs`.
+- [x] 10.2 "Show technical report details" switch on Settings gating "Report details" (F22); captions without kinds and a plain adjusted sentence (F23); legend definitions (F24). Verify with unit tests and `fitCheck.browser.mjs`.
 - [ ] 10.3 Appearance radio group in the account menu (F25). Verify in the browser that choosing Dark in the menu updates Settings.
 - [ ] 10.4 Centre the `PageShell` column (F27). Verify at 1440 that left and right margins match on all pages.
 - [ ] 10.5 Help: "When something goes wrong" and updated Fit Check, Experience, Review and Settings sections (F29). Verify with `help.test.ts`.

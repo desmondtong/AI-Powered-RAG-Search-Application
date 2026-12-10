@@ -235,7 +235,14 @@ try {
       (await gaps.locator("li").allInnerTexts()).map((text) => text.split("\n")[0]),
       ["Run services on Kubernetes", "Build event-driven systems with Kafka"],
     );
+    // F22: report details are off by default and come back with the Settings switch.
+    assert.equal(await page.getByRole("button", { name: /^Report details/ }).count(), 0, "details hidden by default");
+    await page.evaluate(() => {
+      localStorage.setItem("jdfit.reportDetails.v1", "on");
+      window.dispatchEvent(new Event("jdfit:report-details"));
+    });
     const details = page.getByRole("button", { name: /^Report details/ });
+    await details.waitFor();
     assert.equal(await details.getAttribute("aria-expanded"), "false");
     const order = await page.evaluate(() => {
       const gapsBox = document.getElementById("fit-gaps-title")?.getBoundingClientRect().top ?? 0;
@@ -245,6 +252,18 @@ try {
     });
     assert.ok(order, "cards, then gaps, then report details");
     assert.equal(counter.fit, 1);
+  });
+
+  await scenario("settings-report-details-switch", async ({ page }) => {
+    await page.goto(new URL("/settings", base).href);
+    const toggle = page.getByRole("switch", { name: /Show technical report details/ });
+    assert.equal(await toggle.getAttribute("aria-checked"), "false", "off by default");
+    await toggle.press("Space");
+    assert.equal(await toggle.getAttribute("aria-checked"), "true");
+    assert.equal(await page.evaluate(() => localStorage.getItem("jdfit.reportDetails.v1")), "on");
+    await page.goto(new URL("/", base).href);
+    await evaluate(page);
+    await page.getByRole("button", { name: /^Report details/ }).waitFor();
   });
 
   await scenario("report-arrival-focus-and-new-check", async ({ page, counter }) => {

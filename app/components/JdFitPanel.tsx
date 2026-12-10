@@ -27,6 +27,7 @@ import {
   type JdFitViewState,
 } from "@/app/lib/jdFit/ui";
 import FitReport, { FitReportSkeleton } from "./FitReport";
+import { useReportDetails } from "./useReportDetails";
 
 /** Shown, with the input disabled, only when the source list loaded and no file is indexed. */
 function FitEmptyState() {
@@ -178,6 +179,7 @@ function newCheckId() {
  */
 export default function JdFitPanel() {
   const { indexedCount } = useWorkspaceSummary();
+  const [showDetails] = useReportDetails();
   const notice = useNotice();
   const [jdText, setJdText] = useState("");
   const [view, setView] = useState<JdFitViewState>({ kind: "idle" });
@@ -411,6 +413,7 @@ export default function JdFitPanel() {
             filesSearched={run.filesSearched}
             elapsedMs={run.elapsedMs}
             stale={stale}
+            showDetails={showDetails}
             onAnnounce={setAnnouncement}
           />
         )}

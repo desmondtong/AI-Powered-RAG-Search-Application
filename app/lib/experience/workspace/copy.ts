@@ -372,6 +372,9 @@ export const CITATION = {
   differentVersion:
     "This citation comes from a version whose text isn't shown here, so it can't be highlighted. The quoted text is:",
   highlighted: "Cited passage highlighted below.",
+  citedFor: "Cited for",
+  backToReport: "Back to report",
+  backToFitCheck: "Back to Fit Check",
 } as const;
 
 export const FIT_CHECK = {
@@ -382,7 +385,13 @@ export const FIT_CHECK = {
   emptyAction: "Upload experience file",
   gapsNote:
     "A gap means your indexed files don't say it, not that you can't do it. If you have done it, add it to your experience file and re-upload.",
-  diagnosticsSummary: "Diagnostics · model, prompt versions, retrieval counts",
+  diagnosticsSummary: "Report details · model, prompt versions, retrieval counts",
+  recentTitle: "Recent checks",
+  recentNote: "Kept in this browser only.",
+  recentClear: "Clear all",
+  recentRemove: "Remove check",
+  staleNote: "The job description changed since this report. Evaluate again to update it.",
+  evaluateAgain: "Evaluate again",
 } as const;
 
 function capitalise(text: string) {

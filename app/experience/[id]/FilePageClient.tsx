@@ -6,8 +6,9 @@ import { useLeaveGuard, type LeaveChoice } from "@/app/components/LeaveGuardProv
 import { useNotice } from "@/app/components/NoticeProvider";
 import { useWorkspaceSummary } from "@/app/components/WorkspaceSummaryProvider";
 import { PAGE_COLUMN, PAGE_CONTAINER } from "@/app/components/PageShell";
-import { BoltIcon, CloseIcon } from "@/app/components/icons";
+import { ArrowIcon, BoltIcon, CloseIcon } from "@/app/components/icons";
 import { autostartKey } from "@/app/lib/experience/uploadUi";
+import { browserStorage, findRecentCheck } from "@/app/lib/jdFit/recentChecks";
 import { parseCiteParam, quoteFromBlocks, resolveCitation, type CitationResolution } from "@/app/lib/experience/workspace/citation";
 import {
   ACTION_LABELS,
@@ -97,10 +98,15 @@ export default function FilePageClient({
   cite,
   rev,
   openReview = false,
+  fromCheck = null,
+  fromRequirement = null,
 }: {
   sourceId: string;
   cite?: string | null;
   rev?: string | null;
+  /** `check` and `req` from a Fit Check citation: the stored check names the requirement this passage was cited for. */
+  fromCheck?: string | null;
+  fromRequirement?: string | null;
   /** `?review=1` from a list row's review action: open the workspace directly when the file has a draft. */
   openReview?: boolean;
 }) {
@@ -252,6 +258,14 @@ export default function FilePageClient({
   }, [citeTarget, sourceId]);
   // A citation resolves against the blocks the user sees: the approved export when the read-only view shows it.
   const citationBlocks = approvedDoc?.source_blocks ?? blocks;
+  // What the passage was cited for, read from the check stored in this browser; the URL carries ids only (D3).
+  const [citedFor, setCitedFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!fromCheck || !fromRequirement) return;
+    const check = findRecentCheck(browserStorage(), fromCheck);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- storage is only readable after hydration
+    setCitedFor(check?.report.requirements.find((requirement) => requirement.requirement_id === fromRequirement)?.text ?? null);
+  }, [fromCheck, fromRequirement]);
   const citation: CitationResolution | null =
     citeTarget && citeQuote.done && detail ? resolveCitation(citationBlocks, citeTarget, citeQuote.quote) : null;
 
@@ -983,6 +997,24 @@ export default function FilePageClient({
 
       {exportDoc && <AcceptedJsonPanel title={exportDoc.title} exportDoc={exportDoc.doc} onClose={() => setExportDoc(null)} />}
 
+      {citeTarget && (
+        <section aria-label={CITATION.citedFor} className="mt-4 flex flex-wrap items-center gap-3 rounded-panel border border-evidence-border bg-evidence-wash px-4 py-3">
+          <p className="min-w-0 flex-1 text-body-md text-evidence-text">
+            {citedFor ? (
+              <>
+                <span className="font-semibold">{CITATION.citedFor}:</span> {citedFor}
+              </>
+            ) : (
+              CITATION.highlighted
+            )}
+          </p>
+          <ButtonLink href={fromCheck ? `/?check=${encodeURIComponent(fromCheck)}` : "/"} variant="secondary">
+            <ArrowIcon size={14} className="rotate-180" />
+            {fromCheck && citedFor ? CITATION.backToReport : CITATION.backToFitCheck}
+          </ButtonLink>
+        </section>
+      )}
+
       {citation?.kind === "different-version" && (
         <section role="note" className="mt-4 rounded-panel border border-amber-border bg-amber-wash p-4">
           <p className="text-body-md text-ink">{CITATION.differentVersion}</p>
@@ -993,7 +1025,6 @@ export default function FilePageClient({
           )}
         </section>
       )}
-      {citation?.kind === "highlight" && <p className="mt-4 text-body-md text-ink-secondary">{CITATION.highlighted}</p>}
 
       {showReview && draft && gate ? (
         <div className="mt-6 max-lg:pb-28">

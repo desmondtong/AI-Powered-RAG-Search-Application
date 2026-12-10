@@ -12,10 +12,15 @@ import {
   countByFit,
   filterAnnouncement,
   filterGroups,
+  gapNextStep,
   groupAssessmentsByFit,
   interpretJdFitResponse,
+  isReportStale,
   networkErrorState,
+  orderedGaps,
   reportHeaderLine,
+  requirementBreakdown,
+  verdictSentence,
 } from "./ui";
 
 const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
@@ -73,7 +78,7 @@ describe("JD-fit Search page states", () => {
     assert.deepEqual(interpretJdFitResponse(502, null), {
       kind: "error",
       code: "request-failed",
-      message: "JD-fit evaluation failed (HTTP 502). Try again.",
+      message: "The fit check could not finish. Try again in a moment.",
       retryable: true,
     });
     assert.equal(interpretJdFitResponse(200, { status: "evaluated" }).kind, "error");
@@ -98,11 +103,11 @@ describe("JD-fit Search page states", () => {
     const base = validResponseFixture().assessments[0].citations[0];
     assert.equal(
       citationCaption({ ...base, source_file_name: "atlas.docx", experience_title: "Project Atlas", experience_type: "project", evidence_kinds: ["contribution", "outcome"] }),
-      "atlas.docx · Project Atlas · contribution, outcome",
+      "atlas.docx · Project Atlas · Contribution, Outcome",
     );
     assert.equal(
       citationCaption({ ...base, source_file_name: "cv.docx", experience_title: null, experience_type: "general-experience", evidence_kinds: ["responsibility"] }),
-      "cv.docx · General experience · responsibility",
+      "cv.docx · General experience · Responsibility",
     );
     assert.equal(citationCaption({ ...base, source_file_name: "cv.docx", experience_title: null, experience_type: "project", evidence_kinds: [] }), "cv.docx");
     assert.equal(citationCaption({ ...base, source_file_name: "", experience_title: "Beacon", experience_type: "project", evidence_kinds: [] }), "Experience file · Beacon");
@@ -118,6 +123,45 @@ describe("JD-fit Search page states", () => {
       citationHref(base),
       `/experience/${base.source_id}?cite=${base.source_span.block_id}:${base.source_span.start}:${base.source_span.end}&rev=${base.revision_id}`,
     );
+  });
+
+  it("carries the check and requirement on citation links, never JD text", () => {
+    const href = citationHref(
+      { source_id: "src-1", revision_id: "rev-9", source_span: { block_id: "block-0002", start: 4, end: 31 } },
+      { checkId: "c1", requirementId: "R1" },
+    );
+    assert.equal(href, "/experience/src-1?cite=block-0002:4:31&rev=rev-9&check=c1&req=R1");
+  });
+
+  it("opens with a computed verdict and splits fit counts by importance", () => {
+    const report = validResponseFixture();
+    assert.deepEqual(requirementBreakdown(report), {
+      required: { strong: 1, partial: 0, weak: 0, missing: 0 },
+      preferred: { strong: 0, partial: 0, weak: 0, missing: 1 },
+    });
+    assert.equal(verdictSentence(report), "Covers 1 of 1 required and 0 of 1 preferred requirements.");
+    const requiredGap = {
+      ...report,
+      requirements: report.requirements.map((requirement) => ({ ...requirement, importance: "required" as const })),
+      gaps: report.gaps.map((gap) => ({ ...gap, importance: "required" as const })),
+    };
+    assert.equal(verdictSentence(requiredGap), "Covers 1 of 2 required requirements. Biggest gap: Kubernetes operations.");
+  });
+
+  it("lists required gaps first, each with an honest next step", () => {
+    const gaps = [
+      { requirement_id: "R2", text: "B", importance: "preferred" as const, fit: "missing" as const },
+      { requirement_id: "R3", text: "C", importance: "required" as const, fit: "weak" as const },
+    ];
+    assert.deepEqual(orderedGaps(gaps).map((gap) => gap.requirement_id), ["R3", "R2"]);
+    assert.match(gapNextStep({ fit: "missing" }), /upload, review, approve and index/);
+    assert.match(gapNextStep({ fit: "weak" }), /only in passing/);
+  });
+
+  it("marks a report stale once the JD text changes, ignoring surrounding whitespace", () => {
+    assert.equal(isReportStale("  Senior engineer \n", "Senior engineer"), false);
+    assert.equal(isReportStale("Senior engineer, Go", "Senior engineer"), true);
+    assert.equal(isReportStale("anything", null), false);
   });
 
   it("never shows a numeric score or percentage", () => {
@@ -140,7 +184,7 @@ describe("JD-fit Search page states", () => {
     const report = read("app/components/FitReport.tsx");
     const ui = read("app/lib/jdFit/ui.ts");
 
-    assert.match(page, /<JdFitPanel \/>/);
+    assert.match(page, /<JdFitPanel initialCheckId=\{[^}]+\} \/>/);
     assert.doesNotMatch(page, /role="tablist"/);
     assert.doesNotMatch(page, /\/api\/search/);
     assert.doesNotMatch(page, /\/api\/jd-fit/);
@@ -182,12 +226,15 @@ describe("JD-fit Search page states", () => {
       "report.gaps",
       "citation.quote",
       "citationCaption(citation)",
-      "citationHref(citation)",
+      "citationHref(citation, from)",
       "Open in source",
       "RequirementCard",
-      "Diagnostics",
+      "ReportDetails",
       "<Disclosure",
-      "<ToggleGroup",
+      "aria-pressed",
+      "verdictSentence(report)",
+      "RequirementBar",
+      "GapsSection",
       "FIT_CHECK.gapsNote",
       "FitReportSkeleton",
       "FIT_GROUP_ORDER.map",
@@ -210,18 +257,20 @@ describe("JD-fit Search page states", () => {
 
   it("announces what a filter shows", () => {
     assert.equal(filterAnnouncement("weak", 2), "Showing 2 Weak requirements.");
-    assert.equal(filterAnnouncement("missing", 1), "Showing 1 Missing requirement.");
+    assert.equal(filterAnnouncement("missing", 1), "Showing 1 Not in your files yet requirement.");
     assert.equal(filterAnnouncement("partial", 0), "No requirements are Partial.");
     assert.equal(filterAnnouncement(null, 7), "Showing all 7 requirements.");
   });
 
-  it("has no intro paragraph or repeated indexed count, and no gaps list below the cards", () => {
+  it("has no intro paragraph, KPI tiles or accent stripes, and ends with gaps then report details", () => {
     const page = read("app/page.tsx");
     const panel = read("app/components/JdFitPanel.tsx");
     const report = read("app/components/FitReport.tsx");
     assert.doesNotMatch(page, /FIT_CHECK\.intro/);
     assert.doesNotMatch(panel, /indexed (file|files)|evaluates against/);
-    assert.doesNotMatch(report, /GapsPanel|gapsTitle|<details/);
+    assert.doesNotMatch(report, /border-t-4|ToggleGroup|tileClassName/);
+    const order = ["<RequirementBar", "{shown.map(", "<GapsSection", "<ReportDetails"].map((marker) => report.indexOf(marker));
+    assert.ok(order.every((index, position) => index > 0 && (position === 0 || index > order[position - 1])), `report order ${order}`);
     assert.doesNotMatch(panel, /Reading requirements, searching your approved experience/);
     assert.match(report, /sticky top-14/, "group headings stay visible under the top bar");
   });

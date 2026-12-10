@@ -33,7 +33,7 @@ function indexedSource(id) {
  * call fail instead. Page errors and escaped requests fail the scenario.
  */
 async function scenario(name, options, body) {
-  const { sources = [], failApi = false, contextOptions = {} } = options;
+  const { sources = [], failApi = false, contextOptions = {}, summaryDelayMs = 0 } = options;
   const context = await browser.newContext({ serviceWorkers: "block", ...contextOptions });
   const unexpected = [];
   const pageErrors = [];
@@ -46,7 +46,10 @@ async function scenario(name, options, body) {
     }
     if (!url.pathname.startsWith("/api/")) return route.continue();
     if (failApi) return route.fulfill({ status: 503, json: { error: { message: "Synthetic outage" } } });
-    if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources } });
+    if (url.pathname === "/api/experiences" && request.method() === "GET") {
+      if (summaryDelayMs) await new Promise((resolve) => setTimeout(resolve, summaryDelayMs));
+      return route.fulfill({ json: { sources } }).catch(() => {});
+    }
     unexpected.push(request.url());
     return route.abort();
   });
@@ -266,7 +269,7 @@ try {
 
   await scenario(
     "top-bar-phone-width",
-    { sources: ["a", "b", "c"].map(indexedSource), contextOptions: { viewport: { width: 375, height: 800 } } },
+    { sources: ["a", "b", "c"].map(indexedSource), summaryDelayMs: 1500, contextOptions: { viewport: { width: 375, height: 800 } } },
     async ({ newPage }) => {
       const page = await newPage();
       await page.goto(url("/"));
@@ -278,8 +281,14 @@ try {
         "four destinations in order; How it works keeps its name while showing an icon",
       );
       for (const name of DESTINATIONS) await nav.getByRole("link", { name, exact: true }).waitFor();
+      // While the summary loads, a skeleton holds the pill's place; the account button does not move when it lands.
+      await page.locator("[data-pill-skeleton]").waitFor();
+      const accountBefore = await page.getByRole("button", { name: "Account", exact: true }).boundingBox();
       const pill = page.locator("header p[aria-live]");
       await pill.getByText("3", { exact: true }).waitFor();
+      const accountAfter = await page.getByRole("button", { name: "Account", exact: true }).boundingBox();
+      assert.equal(accountAfter.x, accountBefore.x, "no shift in the top bar when the count arrives");
+      assert.equal(await pill.locator("svg").count(), 1, "a file icon beside the number on phones");
       assert.match(await pill.textContent(), /3 files indexed/, "the full wording stays for assistive technology");
       await page.getByRole("button", { name: "Account", exact: true }).waitFor();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 375), "no horizontal scroll at 375 px");
@@ -294,9 +303,14 @@ try {
     },
   );
 
-  await scenario("top-bar-wide", { sources: ["a", "b", "c"].map(indexedSource) }, async ({ newPage }) => {
+  await scenario("top-bar-wide", { sources: ["a", "b", "c"].map(indexedSource), summaryDelayMs: 1500 }, async ({ newPage }) => {
     const page = await newPage();
     await page.goto(url("/"));
+    await page.locator("[data-pill-skeleton]").waitFor();
+    const accountBefore = await page.getByRole("button", { name: "Account", exact: true }).boundingBox();
+    await page.locator("header p[aria-live]").waitFor();
+    const accountAfter = await page.getByRole("button", { name: "Account", exact: true }).boundingBox();
+    assert.equal(accountAfter.x, accountBefore.x, "no shift in the top bar when the count arrives");
     // The visible wording; the phone-only screen-reader copy is the hidden second match.
     await page.locator("header").getByText("3 files indexed", { exact: true }).filter({ visible: true }).waitFor();
     await page.locator("header").getByText("JD Fit Check", { exact: true }).waitFor({ state: "visible" });
@@ -304,7 +318,7 @@ try {
     await primaryNav(page).getByText("How it works", { exact: true }).waitFor({ state: "visible" });
   });
 
-  const SECTIONS = ["Fit Check", "Experience", "Settings"];
+  const SECTIONS = ["Fit Check", "Experience", "Reviewing a draft", "Settings"];
   // Next keeps previously visited routes in the DOM, hidden, after client-side navigation; look at the shown page only.
   const visibleMain = (page) => page.locator("main").filter({ visible: true });
   const sectionHeadings = (page) => visibleMain(page).locator("section h2");
@@ -326,6 +340,9 @@ try {
     assert.deepEqual(await toc.getByRole("link").allInnerTexts(), SECTIONS);
     await toc.getByRole("link", { name: "Settings", exact: true }).click();
     await page.waitForURL(url("/help#settings"));
+    await toc.getByRole("link", { name: "Reviewing a draft", exact: true }).click();
+    await page.waitForURL(url("/help#review"));
+    await page.getByRole("heading", { name: "Reviewing a draft", level: 2 }).waitFor();
   });
 
   await scenario("help-anchor-below-top-bar", { contextOptions: { viewport: { width: 1280, height: 600 } } }, async ({ newPage }) => {

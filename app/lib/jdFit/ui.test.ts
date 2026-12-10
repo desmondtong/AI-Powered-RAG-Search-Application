@@ -184,7 +184,7 @@ describe("JD-fit Search page states", () => {
     const report = read("app/components/FitReport.tsx");
     const ui = read("app/lib/jdFit/ui.ts");
 
-    assert.match(page, /<JdFitPanel initialCheckId=\{[^}]+\} \/>/);
+    assert.match(page, /<JdFitPanel \/>/);
     assert.doesNotMatch(page, /role="tablist"/);
     assert.doesNotMatch(page, /\/api\/search/);
     assert.doesNotMatch(page, /\/api\/jd-fit/);

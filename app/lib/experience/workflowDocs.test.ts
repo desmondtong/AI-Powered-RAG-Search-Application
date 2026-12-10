@@ -58,7 +58,7 @@ describe("experience browser workflow documentation", () => {
     assert.match(readme, /`\/experience\/\[id\]`/);
     assert.doesNotMatch(readme.slice(readme.indexOf("## Browser Workflow"), readme.indexOf("## Preflight Checks")), /\/documents|Upload Experience|Edit Approved/);
 
-    assert.match(searchPage, /<JdFitPanel initialCheckId=/);
+    assert.match(searchPage, /<JdFitPanel \/>/);
     assert.doesNotMatch(searchPage, /\/api\/experiences/);
   });
 });

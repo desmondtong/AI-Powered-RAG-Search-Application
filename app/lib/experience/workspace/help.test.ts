@@ -28,12 +28,13 @@ const section = (id: string) => {
 };
 
 describe("Help content", () => {
-  it("has the three feature sections in page order with stable anchors", () => {
+  it("has the four sections in page order with stable anchors", () => {
     assert.deepEqual(
       HELP_SECTIONS.map(({ id, title }) => [id, title]),
       [
         ["fit-check", "Fit Check"],
         ["experience", "Experience"],
+        ["review", "Reviewing a draft"],
         ["settings", "Settings"],
       ],
     );
@@ -49,9 +50,16 @@ describe("Help content", () => {
     }
   });
 
-  it("covers the four fit groups, filtering and opening a citation", () => {
+  it("covers the verdict, four fit groups, the bar's legend filter, citations, back to report and recent checks", () => {
     const text = allText(section("fit-check").blocks);
-    for (const phrase of ["Strong", "Partial", "Weak", "Missing", "Evaluate fit", "count tile", "Open in source"]) {
+    for (const phrase of ["verdict", "Strong", "Partial", "Weak", "Not in your files yet", "Evaluate fit", "legend", "Open in source", "Back to report", "Recent checks", "Evaluate again"]) {
+      assert.ok(text.includes(phrase), phrase);
+    }
+  });
+
+  it("explains reviewing a draft with the on-screen labels", () => {
+    const text = allText(section("review").blocks);
+    for (const phrase of ["Attach selection", "unassigned", "Add to …", "Exclude", "Structural", "Excluded", "Mark checked", "Remove experience", "Re-parse into a new draft", "Contribution", "Outcome", "Solo", "Team", "Not stated"]) {
       assert.ok(text.includes(phrase), phrase);
     }
   });

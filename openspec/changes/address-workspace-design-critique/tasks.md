@@ -93,9 +93,9 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-09T15-26-37Z__app.m
 
 ## 7. Shell, Help and copy polish
 
-- [ ] 7.1 Top-bar pill: reserved-width skeleton while loading, and a file icon plus number at phone width (F30, F31). Verify that the bar does not shift on load, and check `shell.browser.mjs` at 375 px.
-- [ ] 7.2 Add the "Reviewing a draft" Help section at `#review`, and update the Fit Check section for the verdict, bar, back-to-report and recent checks (in-app-help delta, F34). Verify with `help.test.ts` and by checking the TOC entry in the browser.
-- [ ] 7.3 Apply `text-wrap: pretty` to Help copy and recheck the TOC title's contrast (F42, F21). Verify with `impeccable detect` on `/help` at 1440 px reporting no `straggler` or `low-contrast`.
+- [x] 7.1 Top-bar pill: reserved-width skeleton while loading, and a file icon plus number at phone width (F30, F31). Verify that the bar does not shift on load, and check `shell.browser.mjs` at 375 px.
+- [x] 7.2 Add the "Reviewing a draft" Help section at `#review`, and update the Fit Check section for the verdict, bar, back-to-report and recent checks (in-app-help delta, F34). Verify with `help.test.ts` and by checking the TOC entry in the browser.
+- [x] 7.3 Apply `text-wrap: pretty` to Help copy and recheck the TOC title's contrast (F42, F21). Verify with `impeccable detect` on `/help` at 1440 px reporting no `straggler` or `low-contrast`.
 
 ## 8. Integration verification
 

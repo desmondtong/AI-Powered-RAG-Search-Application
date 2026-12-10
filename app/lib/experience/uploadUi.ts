@@ -30,6 +30,17 @@ const UPLOAD_CONFIGS: Record<DocumentsUploadKind, DocumentsUploadConfig> = {
   },
 };
 
+/** Files picked or dropped at once, in order. Two or more are uploaded one after another without leaving the list. */
+export function pickedFiles(list: { length: number; item(index: number): File | null } | null | undefined): File[] {
+  if (!list) return [];
+  const files: File[] = [];
+  for (let index = 0; index < list.length; index++) {
+    const file = list.item(index);
+    if (file) files.push(file);
+  }
+  return files;
+}
+
 export function getDocumentsUploadConfig(kind: DocumentsUploadKind = "experience") {
   return UPLOAD_CONFIGS[kind];
 }

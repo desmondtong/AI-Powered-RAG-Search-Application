@@ -14,5 +14,13 @@ export default async function ExperienceFilePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  return <FilePageClient key={id} sourceId={id} cite={first(query.cite) ?? null} rev={first(query.rev) ?? null} />;
+  return (
+    <FilePageClient
+      key={id}
+      sourceId={id}
+      cite={first(query.cite) ?? null}
+      rev={first(query.rev) ?? null}
+      openReview={first(query.review) === "1"}
+    />
+  );
 }

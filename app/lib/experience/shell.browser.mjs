@@ -368,6 +368,30 @@ try {
     assert.equal(await page.locator("header p[aria-live]").count(), 0, "the pill is omitted when the count cannot load");
   });
 
+  await scenario(
+    "experience-list-groups",
+    {
+      sources: [
+        indexedSource("a"),
+        { ...indexedSource("b"), status: "draft", active_revision_id: null, latest_approved_revision_id: null, active_version_number: null, latest_approved_version_number: null, latest_draft_revision_id: "b-r1", actions: ["review", "parse"] },
+        { ...indexedSource("c"), status: "parsing", active_revision_id: null, latest_approved_revision_id: null, active_version_number: null, latest_approved_version_number: null, actions: [] },
+      ],
+    },
+    async ({ newPage }) => {
+      const page = await newPage();
+      await page.goto(url("/experience"));
+      const main = page.locator("main").filter({ visible: true });
+      await main.getByText("1 needs you · 1 in progress · 1 indexed", { exact: true }).waitFor();
+      assert.deepEqual(
+        (await main.getByRole("heading", { level: 2 }).allInnerTexts()).map((text) => text.replace(/\s+\d+$/, "")),
+        ["Upload experience file", "Needs you", "In progress", "Indexed"],
+      );
+      const review = main.getByRole("link", { name: "Start review" });
+      assert.match((await review.getAttribute("href")) ?? "", /\/experience\/b\?review=1$/, "review opens the workspace directly");
+      assert.equal(await main.getByText("Each file is waiting on the button beside it.").count(), 1, "one helper per group");
+    },
+  );
+
   await scenario("experience-links-to-help", { sources: [indexedSource("a")] }, async ({ newPage }) => {
     const page = await newPage();
     await page.goto(url("/experience"));

@@ -41,6 +41,11 @@ export function evidenceKindLabel(kind: string): string {
   return (EVIDENCE_KIND_LABELS as Record<string, { label: string }>)[kind]?.label ?? titleCase(kind);
 }
 
+/** The one-line hint for a kind, or an empty string for a value outside the schema. */
+export function evidenceKindHint(kind: string): string {
+  return (EVIDENCE_KIND_LABELS as Record<string, { hint: string }>)[kind]?.hint ?? "";
+}
+
 export function attributionLabel(value: string): string {
   return (ATTRIBUTION_LABELS as Record<string, string>)[value] ?? titleCase(value);
 }

@@ -119,15 +119,25 @@ export function PillSelect<T extends string>({
   label,
   value,
   options,
+  labelOf,
+  hintOf,
   onChange,
 }: {
   label: string;
   value: T;
   options: readonly T[];
+  /** Plain-language text for each option; the raw value stays the option value that is saved. */
+  labelOf: (value: T) => string;
+  /** One-line explanation of the chosen value, offered as the control's description. */
+  hintOf?: (value: T) => string;
   onChange: (value: T) => void;
 }) {
+  const hint = hintOf?.(value);
   return (
-    <label className="inline-flex items-center gap-1 rounded-full border border-hairline bg-subtle py-0.5 pl-2 pr-1 text-label-md text-ink-secondary focus-within:border-cobalt">
+    <label
+      title={hint}
+      className="relative hit-44 inline-flex items-center gap-1 rounded-full border border-hairline bg-subtle py-0.5 pl-2 pr-1 text-label-md text-ink-secondary focus-within:border-cobalt"
+    >
       <span className="sr-only">{label}</span>
       <select
         value={value}
@@ -136,10 +146,11 @@ export function PillSelect<T extends string>({
       >
         {options.map((option) => (
           <option key={option} value={option}>
-            {option}
+            {labelOf(option)}
           </option>
         ))}
       </select>
+      {hint && <span className="sr-only">. {hint}</span>}
     </label>
   );
 }

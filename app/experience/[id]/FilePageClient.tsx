@@ -75,7 +75,18 @@ function scrollToId(id: string) {
  * sequence, the review workspace for drafts and the in-page delete confirmation. Every request uses the existing
  * `/api/experiences` routes and bodies.
  */
-export default function FilePageClient({ sourceId, cite, rev }: { sourceId: string; cite?: string | null; rev?: string | null }) {
+export default function FilePageClient({
+  sourceId,
+  cite,
+  rev,
+  openReview = false,
+}: {
+  sourceId: string;
+  cite?: string | null;
+  rev?: string | null;
+  /** `?review=1` from a list row's review action: open the workspace directly when the file has a draft. */
+  openReview?: boolean;
+}) {
   const router = useRouter();
   const { refresh: refreshSummary } = useWorkspaceSummary();
   const [detail, setDetail] = useState<SourceDetail | null>(null);
@@ -155,7 +166,7 @@ export default function FilePageClient({ sourceId, cite, rev }: { sourceId: stri
     linkToFile: false,
   });
 
-  const [reviewing, setReviewing] = useState(false);
+  const [reviewing, setReviewing] = useState(openReview);
   const [actionBusy, setActionBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [exportDoc, setExportDoc] = useState<{ title: string; doc: AcceptedRevisionExport } | null>(null);

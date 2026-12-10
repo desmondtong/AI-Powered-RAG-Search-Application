@@ -102,7 +102,6 @@ export function canInspectJson(source: SourceSummary) {
 function commonOverflow(source: SourceSummary, detail: SourceDetail | null | undefined, extra: StageAction[] = []): StageAction[] {
   const items: StageAction[] = [...extra];
   if (canEditApproved(source, detail)) {
-    const labels = describeRevisions(source, detail);
     items.push(action("edit-approved"));
   }
   if (["draft", "indexed"].includes(source.status) && has(source, "parse")) {

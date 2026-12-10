@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { EXPERIENCE_TYPE_LABELS, REVIEW, UNTITLED_EXPERIENCE } from "@/app/lib/experience/workspace/copy";
+import { REVIEW, UNTITLED_EXPERIENCE } from "@/app/lib/experience/workspace/copy";
+import { experienceTypeLabel } from "@/app/lib/experience/workspace/labels";
 import { evidenceErrors, experienceErrors, firstBlockNumber } from "@/app/lib/experience/workspace/review";
 import type {
   CanonicalRevision,
@@ -72,7 +73,7 @@ function CardHeader({
       <span className="min-w-0">
         <span className="block break-words font-heading text-title-sm text-ink">{cardTitle(experience)}</span>
         <span className="text-body-sm text-ink-muted">
-          {EXPERIENCE_TYPE_LABELS[experience.type]} · {experience.evidence_items.length} evidence
+          {experienceTypeLabel(experience.type)} · {experience.evidence_items.length} evidence
         </span>
       </span>
       <span className="flex shrink-0 items-center gap-1.5">

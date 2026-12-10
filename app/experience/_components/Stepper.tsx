@@ -18,7 +18,7 @@ const DOT: Record<StepState, string> = {
   failed: "bg-red",
   // Not-started stages are hollow rings in a token that keeps 3:1 against card and ground in both themes.
   upcoming: "border-[1.5px] border-step-upcoming",
-  neutral: "border-[1.5px] border-step-upcoming opacity-60",
+  neutral: "border-[1.5px] border-dashed border-step-upcoming",
 };
 
 /** Compact six-dot stepper for list rows. The step names and states are available to screen readers. */

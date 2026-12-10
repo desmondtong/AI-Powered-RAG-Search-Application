@@ -5,6 +5,7 @@ import { useNotice } from "@/app/components/NoticeProvider";
 import { PAGE_COLUMN, PageShell } from "@/app/components/PageShell";
 import { useWorkspaceSummary } from "@/app/components/WorkspaceSummaryProvider";
 import { EXPERIENCE_PAGE } from "@/app/lib/experience/workspace/copy";
+import { groupSources, groupSummary } from "@/app/lib/experience/workspace/listGroups";
 import DropZone from "./_components/DropZone";
 import ExperienceRow from "./_components/ExperienceRow";
 import { IN_PROGRESS_STATUSES, usePolling } from "./_components/usePolling";
@@ -18,6 +19,7 @@ export default function ExperienceListPage() {
   // A file that finishes processing or indexing while the list polls gets one notice with a link to it.
   const notice = useNotice();
   useStageTransitions(status === "ready" ? sources : null, notice);
+  const groups = groupSources(sources);
 
   return (
     <PageShell
@@ -30,7 +32,6 @@ export default function ExperienceListPage() {
       }
     >
       <div className={PAGE_COLUMN}>
-
       <DropZone />
 
       <section aria-label="Experience files" aria-busy={status === "loading"} className="mt-6">
@@ -48,14 +49,26 @@ export default function ExperienceListPage() {
         ) : sources.length === 0 ? (
           <p className="rounded-panel border border-hairline bg-card p-6 text-body-md text-ink-secondary">{EXPERIENCE_PAGE.empty}</p>
         ) : (
-          <ul className="space-y-3">
-            {sources.map((source) => (
-              <ExperienceRow key={source.id} source={source} onChanged={refresh} />
+          <>
+            <p className="text-body-md font-semibold text-ink-secondary">{groupSummary(groups)}</p>
+            {groups.map((group) => (
+              <section key={group.id} aria-labelledby={`group-${group.id}`} className="mt-6 first-of-type:mt-3">
+                <div className="flex flex-wrap items-baseline gap-x-3">
+                  <h2 id={`group-${group.id}`} className="font-heading text-title-sm text-ink">
+                    {group.title} <span className="tabular-nums text-ink-muted">{group.items.length}</span>
+                  </h2>
+                  <p className="text-body-sm text-ink-secondary">{group.helper}</p>
+                </div>
+                <ul className="mt-2 space-y-3">
+                  {group.items.map(({ source }) => (
+                    <ExperienceRow key={source.id} source={source} onChanged={refresh} />
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
+          </>
         )}
       </section>
-
       </div>
     </PageShell>
   );

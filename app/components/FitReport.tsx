@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { ArrowIcon, LinkIcon, WarningIcon } from "@/app/components/icons";
+import { useEffect, useRef, useState } from "react";
+import { ArrowIcon, CheckIcon, LinkIcon, WarningIcon } from "@/app/components/icons";
+import { useNotice } from "@/app/components/NoticeProvider";
 import { Button, Disclosure } from "@/app/experience/_components/ui";
 import type { JdFitAssessment, JdFitCitation, JdFitFitLabel, JdFitGap, JdFitRequirement, JdFitResponse } from "@/app/lib/jdFit/contracts";
 import {
@@ -10,13 +11,15 @@ import {
   FIT_LABEL_DISPLAY,
   citationCaption,
   citationHref,
+  EVALUATION_STAGES,
   countByFit,
+  evaluationStage,
   filterAnnouncement,
   filterGroups,
-  gapNextStep,
   groupAssessmentsByFit,
   orderedGaps,
   reportHeaderLine,
+  reportSummaryText,
   requirementBreakdown,
   verdictSentence,
   type FitCounts,
@@ -36,13 +39,17 @@ function ImportancePill({ importance }: { importance: JdFitRequirement["importan
   );
 }
 
-/** Solid fills for the bar and legend swatches; "Not in your files yet" is an outline on the ground colour (design D2). */
+/** Bar and legend swatches: a ramp from solid to outline, each with a 3:1 edge against the ground (F10, globals.css). */
 const SEGMENT_CLASS: Record<JdFitFitLabel, string> = {
   strong: "bg-fit-strong",
-  partial: "bg-fit-partial",
-  weak: "bg-fit-weak",
-  missing: "border border-fit-none-border bg-ground",
+  partial: "border border-fit-partial-border bg-fit-partial-wash",
+  weak: "border border-fit-weak-border bg-fit-weak-wash",
+  missing: "border border-fit-none-border bg-card",
 };
+
+export function requirementAnchorId(requirementId: string) {
+  return `requirement-${requirementId}`;
+}
 
 function Citation({ citation, from }: { citation: JdFitCitation; from: { checkId: string; requirementId: string } | null }) {
   return (
@@ -50,7 +57,7 @@ function Citation({ citation, from }: { citation: JdFitCitation; from: { checkId
       <blockquote className="text-body-md whitespace-pre-wrap text-evidence-text">“{citation.quote}”</blockquote>
       <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2 text-body-sm text-ink-secondary">
         <span className="min-w-0 break-words">{citationCaption(citation)}</span>
-        <Link href={citationHref(citation, from)} className="inline-flex shrink-0 items-center gap-1 font-semibold text-cobalt hover:underline">
+        <Link href={citationHref(citation, from)} className="inline-flex shrink-0 items-center gap-1 font-semibold text-cobalt-on-wash hover:underline print:hidden">
           <LinkIcon size={14} />
           Open in source
         </Link>
@@ -71,9 +78,13 @@ function RequirementCard({
 }) {
   const from = checkId ? { checkId, requirementId: assessment.requirement_id } : null;
   return (
-    <li className="rounded-panel border border-hairline bg-card p-4">
+    <li
+      id={requirementAnchorId(assessment.requirement_id)}
+      tabIndex={-1}
+      className="scroll-mt-28 rounded-panel border border-hairline bg-card p-4 break-inside-avoid focus:outline-2 focus:outline-cobalt"
+    >
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <p className="min-w-0 font-heading text-title-sm text-ink">{requirement?.text ?? assessment.requirement_id}</p>
+        <p className="min-w-0 font-heading text-title-sm text-ink text-pretty">{requirement?.text ?? assessment.requirement_id}</p>
         {requirement && <ImportancePill importance={requirement.importance} />}
       </div>
       {assessment.citations.length > 0 && (
@@ -87,14 +98,14 @@ function RequirementCard({
       {assessment.downgraded && (
         <p className="mt-2 flex items-start gap-1.5 text-body-sm text-amber-text">
           <WarningIcon size={14} className="mt-0.5 shrink-0" />
-          Adjusted: a claim without valid evidence was removed.
+          A claim without valid evidence was removed from this assessment.
         </p>
       )}
     </li>
   );
 }
 
-function BarRow({ label, counts }: { label: string; counts: FitCounts }) {
+function BarRow({ label, counts, stale }: { label: string; counts: FitCounts; stale: boolean }) {
   const total = FIT_GROUP_ORDER.reduce((sum, fit) => sum + counts[fit], 0);
   if (total === 0) return null;
   const summary = FIT_GROUP_ORDER.filter((fit) => counts[fit] > 0)
@@ -105,7 +116,7 @@ function BarRow({ label, counts }: { label: string; counts: FitCounts }) {
       <span className="text-label-md text-ink-secondary">
         {label} <span className="tabular-nums text-ink-muted">{total}</span>
       </span>
-      <div role="img" aria-label={`${label}: ${summary}`} className="flex h-3 gap-0.5 overflow-hidden rounded-full">
+      <div role="img" aria-label={`${label}: ${summary}`} className={`flex h-3 gap-0.5 overflow-hidden rounded-full ${stale ? "grayscale" : ""}`}>
         {FIT_GROUP_ORDER.filter((fit) => counts[fit] > 0).map((fit) => (
           <span key={fit} className={`h-full min-w-2 first:rounded-l-full last:rounded-r-full ${SEGMENT_CLASS[fit]}`} style={{ flexGrow: counts[fit] }} />
         ))}
@@ -121,10 +132,12 @@ function BarRow({ label, counts }: { label: string; counts: FitCounts }) {
 function RequirementBar({
   report,
   filter,
+  stale,
   onChoose,
 }: {
   report: JdFitResponse;
   filter: JdFitFitLabel | null;
+  stale: boolean;
   onChoose: (fit: JdFitFitLabel | null) => void;
 }) {
   const breakdown = requirementBreakdown(report);
@@ -137,55 +150,86 @@ function RequirementBar({
     legend.current[(index + step + FIT_GROUP_ORDER.length) % FIT_GROUP_ORDER.length]?.focus();
   };
   return (
-    <div className="mt-4 space-y-2">
-      <BarRow label="Required" counts={breakdown.required} />
-      <BarRow label="Preferred" counts={breakdown.preferred} />
-      <div role="group" aria-label="Filter requirements by fit" className="flex flex-wrap gap-2 pt-2">
+    <div data-stale={stale ? "true" : undefined} className="mt-4 space-y-2">
+      <BarRow label="Required" counts={breakdown.required} stale={stale} />
+      <BarRow label="Preferred" counts={breakdown.preferred} stale={stale} />
+      <div role="group" aria-label="Filter requirements by fit" className="grid gap-x-3 gap-y-2 pt-2 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
         {FIT_GROUP_ORDER.map((fit, index) => (
-          <button
-            key={fit}
-            ref={(element) => {
-              legend.current[index] = element;
-            }}
-            type="button"
-            aria-pressed={filter === fit}
-            onClick={() => onChoose(filter === fit ? null : fit)}
-            onKeyDown={(event) => onKeyDown(event, index)}
-            className={`relative hit-44 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-label-md transition-colors motion-reduce:transition-none ${
-              filter === fit ? "border-cobalt bg-evidence-wash text-ink" : "border-hairline bg-card text-ink-secondary hover:text-ink"
-            }`}
-          >
-            <span aria-hidden className={`size-2.5 rounded-full ${SEGMENT_CLASS[fit]}`} />
-            {FIT_LABEL_DISPLAY[fit].text}
-            <span className="tabular-nums text-ink-muted">{counts[fit]}</span>
-          </button>
+          <div key={fit} className="min-w-0">
+            <button
+              ref={(element) => {
+                legend.current[index] = element;
+              }}
+              type="button"
+              aria-pressed={filter === fit}
+              aria-describedby={`fit-definition-${fit}`}
+              onClick={() => onChoose(filter === fit ? null : fit)}
+              onKeyDown={(event) => onKeyDown(event, index)}
+              className={`relative hit-44 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-label-md transition-colors motion-reduce:transition-none ${
+                filter === fit ? "border-cobalt bg-evidence-wash text-ink" : "border-hairline bg-card text-ink-secondary hover:text-ink"
+              }`}
+            >
+              <span aria-hidden className={`size-2.5 rounded-full ${SEGMENT_CLASS[fit]}`} />
+              {FIT_LABEL_DISPLAY[fit].text}
+              <span className="tabular-nums text-ink-muted">{counts[fit]}</span>
+            </button>
+            {/* One-line definitions under the buttons on wide screens; phones get them in "What these mean" (F24). */}
+            <p id={`fit-definition-${fit}`} className="mt-1 hidden px-1 text-body-sm text-ink-secondary text-pretty sm:block">
+              {FIT_LABEL_DISPLAY[fit].definition}
+            </p>
+          </div>
         ))}
+      </div>
+      <div className="sm:hidden print:hidden">
+        <Disclosure title={FIT_CHECK.meaningsTitle} className="bg-card">
+          <dl className="space-y-2 text-body-sm">
+            {FIT_GROUP_ORDER.map((fit) => (
+              <div key={fit}>
+                <dt className="font-semibold text-ink">{FIT_LABEL_DISPLAY[fit].text}</dt>
+                <dd className="text-ink-secondary">{FIT_LABEL_DISPLAY[fit].definition}</dd>
+              </div>
+            ))}
+          </dl>
+        </Disclosure>
       </div>
     </div>
   );
 }
 
-/** Weak and missing requirements, required first, each with what would change it. */
+/**
+ * Weak and missing requirements once, required first, each a link to its card; the advice on closing a gap is said
+ * once, after the list (F9).
+ */
 function GapsSection({ gaps }: { gaps: readonly JdFitGap[] }) {
   if (gaps.length === 0) return null;
+  const go = (event: React.MouseEvent, requirementId: string) => {
+    const card = document.getElementById(requirementAnchorId(requirementId));
+    if (!card) return;
+    event.preventDefault();
+    card.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    card.focus({ preventScroll: true });
+  };
   return (
-    <section aria-labelledby="fit-gaps-title" className="rounded-panel border border-hairline bg-card p-5">
+    <section aria-labelledby="fit-gaps-title" className="rounded-panel border border-hairline bg-card p-5 break-inside-avoid">
       <h3 id="fit-gaps-title" className="font-heading text-title-md text-ink">
         Gaps <span className="tabular-nums text-ink-muted">{gaps.length}</span>
       </h3>
-      <p className="mt-1 text-body-md text-ink-secondary">{FIT_CHECK.gapsNote}</p>
-      <ol className="mt-3 divide-y divide-hairline">
+      <ol className="mt-2 divide-y divide-hairline">
         {orderedGaps(gaps).map((gap) => (
-          <li key={gap.requirement_id} className="py-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold text-ink">{gap.text}</span>
-              <ImportancePill importance={gap.importance} />
-              <FitBadge fit={gap.fit} />
-            </div>
-            <p className="mt-1 text-body-sm text-ink-secondary">{gapNextStep(gap)}</p>
+          <li key={gap.requirement_id} className="flex flex-wrap items-center gap-2 py-2.5">
+            <a
+              href={`#${requirementAnchorId(gap.requirement_id)}`}
+              onClick={(event) => go(event, gap.requirement_id)}
+              className="min-w-0 font-semibold text-cobalt text-pretty hover:underline"
+            >
+              {gap.text}
+            </a>
+            <ImportancePill importance={gap.importance} />
+            <FitBadge fit={gap.fit} />
           </li>
         ))}
       </ol>
+      <p className="mt-3 border-t border-hairline pt-3 text-body-md text-ink-secondary text-pretty">{FIT_CHECK.gapsNote}</p>
     </section>
   );
 }
@@ -218,26 +262,66 @@ function ReportDetails({ report }: { report: JdFitResponse }) {
   );
 }
 
-/** Placeholders in the report's own layout while the evaluation runs. */
-export function FitReportSkeleton() {
+/**
+ * The wait (F11): typical stages advanced on elapsed time, labelled as the usual duration rather than live progress,
+ * placeholders in the report's own layout at a contrast that reads on the card, and Cancel.
+ */
+export function FitReportSkeleton({ onCancel }: { onCancel?: () => void }) {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const started = performance.now();
+    const timer = window.setInterval(() => setElapsed(performance.now() - started), 500);
+    return () => window.clearInterval(timer);
+  }, []);
+  const stage = evaluationStage(elapsed);
+  const bar = "animate-pulse rounded-full bg-hairline motion-reduce:animate-none";
   return (
-    <div className="space-y-5">
-      <p className="text-body-sm text-ink-muted">Evaluating · this can take up to a minute.</p>
+    <section aria-labelledby="evaluating-title" className="space-y-5 rounded-panel border border-hairline bg-card p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="evaluating-title" className="font-heading text-title-md text-ink">
+            {FIT_CHECK.evaluating}
+          </h2>
+          <p className="text-body-sm text-ink-secondary">{FIT_CHECK.usualWait}</p>
+        </div>
+        {onCancel && (
+          <Button variant="secondary" onClick={onCancel}>
+            {FIT_CHECK.cancel}
+          </Button>
+        )}
+      </div>
+      <ol className="space-y-1.5" aria-label="Typical stages">
+        {EVALUATION_STAGES.map((label, index) => (
+          <li
+            key={label}
+            aria-current={index === stage ? "step" : undefined}
+            className={`flex items-center gap-2 text-body-md ${index === stage ? "font-semibold text-ink" : index < stage ? "text-ink-secondary" : "text-ink-muted"}`}
+          >
+            <span aria-hidden className="grid size-5 place-items-center">
+              {index < stage ? (
+                <CheckIcon size={14} className="text-green" />
+              ) : (
+                <span className={`size-2 rounded-full ${index === stage ? "bg-cobalt" : "border border-fit-none-border"}`} />
+              )}
+            </span>
+            {label}
+          </li>
+        ))}
+      </ol>
       <div aria-hidden className="space-y-3">
-        <div className="h-5 w-2/3 animate-pulse rounded-full bg-subtle motion-reduce:animate-none" />
-        <div className="h-3 w-full animate-pulse rounded-full bg-subtle motion-reduce:animate-none" />
-        <div className="h-3 w-3/5 animate-pulse rounded-full bg-subtle motion-reduce:animate-none" />
+        <div className={`h-5 w-2/3 ${bar}`} />
+        <div className={`h-3 w-full ${bar}`} />
+        <div className={`h-3 w-3/5 ${bar}`} />
       </div>
       <div aria-hidden className="space-y-3">
-        {[0, 1, 2].map((row) => (
-          <div key={row} className="rounded-panel border border-hairline bg-card p-4">
-            <div className="h-4 w-3/4 animate-pulse rounded-full bg-subtle motion-reduce:animate-none" />
-            <div className="mt-3 h-12 w-full animate-pulse rounded-control bg-subtle motion-reduce:animate-none" />
-            <div className="mt-3 h-4 w-1/2 animate-pulse rounded-full bg-subtle motion-reduce:animate-none" />
+        {[0, 1].map((row) => (
+          <div key={row} className="rounded-panel border border-hairline p-4">
+            <div className={`h-4 w-3/4 ${bar}`} />
+            <div className="mt-3 h-12 w-full animate-pulse rounded-control bg-hairline motion-reduce:animate-none" />
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -249,17 +333,37 @@ export function FitReportSkeleton() {
 export default function FitReport({
   report,
   checkId = null,
+  title = null,
   filesSearched,
   elapsedMs,
+  stale = false,
+  showDetails = true,
   onAnnounce,
 }: {
   report: JdFitResponse;
   checkId?: string | null;
+  /** The JD's first line, for the copied summary. */
+  title?: string | null;
   filesSearched: number | null;
   elapsedMs: number | null;
+  /** The JD in the box differs from this report's: show the banner and desaturate the bar (F7, F21). */
+  stale?: boolean;
+  showDetails?: boolean;
   onAnnounce?: (message: string) => void;
 }) {
+  const notice = useNotice();
   const [filter, setFilter] = useState<JdFitFitLabel | null>(null);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const copySummary = async () => {
+    try {
+      await navigator.clipboard.writeText(reportSummaryText(report, title));
+      setCopyFailed(false);
+      notice.success(FIT_CHECK.copied);
+    } catch {
+      // A failure stays inline beside the button, never as a notice.
+      setCopyFailed(true);
+    }
+  };
   const counts = countByFit(report);
   const shown = filterGroups(groupAssessmentsByFit(report), filter).filter((group) => filter !== null || group.items.length > 0);
 
@@ -284,21 +388,42 @@ export default function FitReport({
       )}
 
       <section aria-labelledby="report-title">
+        {stale && (
+          <p role="status" className="mb-3 flex items-start gap-2 rounded-panel border border-hairline-strong bg-subtle p-3 text-body-md text-ink print:hidden">
+            <WarningIcon size={16} className="mt-0.5 shrink-0 text-ink-secondary" />
+            {FIT_CHECK.staleNote}
+          </p>
+        )}
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="report-title" className="font-heading text-headline-lg text-ink">
+          <h2 id="report-title" tabIndex={-1} className="scroll-mt-20 font-heading text-headline-lg text-ink focus:outline-none">
             Fit report
           </h2>
-          <p className="text-body-sm text-ink-muted">{reportHeaderLine(report.requirements.length, filesSearched, elapsedMs)}</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="text-body-sm text-ink-secondary">{reportHeaderLine(report.requirements.length, filesSearched, elapsedMs)}</p>
+            <span className="flex gap-1 print:hidden">
+              <Button variant="ghost" className="min-h-8 px-2 py-1" onClick={() => void copySummary()}>
+                {FIT_CHECK.copySummary}
+              </Button>
+              <Button variant="ghost" className="min-h-8 px-2 py-1" onClick={() => window.print()}>
+                {FIT_CHECK.print}
+              </Button>
+            </span>
+          </div>
         </div>
-        <p className="mt-2 max-w-3xl text-body-lg text-ink">{verdictSentence(report)}</p>
-        <RequirementBar report={report} filter={filter} onChoose={choose} />
+        {copyFailed && (
+          <p role="alert" className="mt-1 text-right text-body-sm text-red print:hidden">
+            {FIT_CHECK.copyFailed}
+          </p>
+        )}
+        <p className="mt-2 max-w-3xl text-body-lg text-ink text-pretty">{verdictSentence(report)}</p>
+        <RequirementBar report={report} filter={filter} stale={stale} onChoose={choose} />
       </section>
 
       {shown.map((group) =>
         group.items.length === 0 ? (
           <div key={group.fit} className="flex flex-wrap items-center gap-3 rounded-panel border border-hairline bg-card p-4">
             <p className="text-body-md text-ink-secondary">No requirements are {FIT_LABEL_DISPLAY[group.fit].text}.</p>
-            <Button variant="ghost" onClick={() => choose(null)}>
+            <Button variant="ghost" className="print:hidden" onClick={() => choose(null)}>
               Show all
             </Button>
           </div>
@@ -321,7 +446,11 @@ export default function FitReport({
 
       {filter === null && <GapsSection gaps={report.gaps} />}
 
-      <ReportDetails report={report} />
+      {showDetails && (
+        <div className="print:hidden">
+          <ReportDetails report={report} />
+        </div>
+      )}
 
       {report.status === "no_evidence" && (
         <Link href="/experience" className="inline-flex items-center gap-1 text-body-md font-semibold text-cobalt hover:underline">

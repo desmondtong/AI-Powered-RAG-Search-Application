@@ -75,6 +75,13 @@ export function removeRecentCheck(storage: CheckStorage | null | undefined, id: 
   return writeRecentChecks(storage, readRecentChecks(storage).filter((entry) => entry.id !== id));
 }
 
+/** Puts a removed check back at `index` (its old place), for the Undo notice. */
+export function restoreRecentCheck(storage: CheckStorage | null | undefined, check: RecentCheck, index: number): RecentCheck[] {
+  const list = readRecentChecks(storage).filter((entry) => entry.id !== check.id);
+  list.splice(Math.max(0, Math.min(index, list.length)), 0, check);
+  return writeRecentChecks(storage, list);
+}
+
 export function clearRecentChecks(storage: CheckStorage | null | undefined): RecentCheck[] {
   return writeRecentChecks(storage, []);
 }

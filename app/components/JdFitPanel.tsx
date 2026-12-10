@@ -1,10 +1,13 @@
 "use client";
 
+import { Popover } from "@base-ui/react/popover";
 import { useEffect, useRef, useState } from "react";
-import { BoltIcon, CloseIcon, ErrorIcon, RefreshIcon, UploadIcon } from "@/app/components/icons";
+import { BoltIcon, ClockIcon, CloseIcon, EditIcon, ErrorIcon, RefreshIcon, UploadIcon } from "@/app/components/icons";
+import { useNotice } from "@/app/components/NoticeProvider";
 import { useWorkspaceSummary } from "@/app/components/WorkspaceSummaryProvider";
+import ConfirmInline from "@/app/experience/_components/ConfirmInline";
 import { ButtonLink, Button } from "@/app/experience/_components/ui";
-import { FIT_CHECK, HOW_IT_WORKS, formatTimestamp } from "@/app/lib/experience/workspace/copy";
+import { FIT_CHECK, HOW_IT_WORKS, NOTICES, formatRelativeTime, formatTimestamp } from "@/app/lib/experience/workspace/copy";
 import {
   addRecentCheck,
   browserStorage,
@@ -12,6 +15,7 @@ import {
   clearRecentChecks,
   readRecentChecks,
   removeRecentCheck,
+  restoreRecentCheck,
   type RecentCheck,
 } from "@/app/lib/jdFit/recentChecks";
 import {
@@ -53,8 +57,11 @@ function FitEmptyState() {
   );
 }
 
-/** The last few checks in this browser: open one, remove one, or clear them all. Nothing here calls the server. */
-function RecentChecks({
+/**
+ * "Recent (N)" beside New check (F6): the last few checks in this browser. Open one, remove one (with an Undo
+ * notice), or clear them all after an in-place confirmation. Nothing here calls the server.
+ */
+function RecentMenu({
   checks,
   currentId,
   onOpen,
@@ -64,46 +71,95 @@ function RecentChecks({
   checks: readonly RecentCheck[];
   currentId: string | null;
   onOpen: (check: RecentCheck) => void;
-  onRemove: (id: string) => void;
+  onRemove: (check: RecentCheck, index: number) => void;
   onClear: () => void;
 }) {
+  const [open, setOpen] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
   if (checks.length === 0) return null;
   return (
-    <section aria-labelledby="recent-checks-title" className="rounded-panel border border-hairline bg-card p-4">
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="recent-checks-title" className="text-label-caps uppercase text-ink-muted">
-          {FIT_CHECK.recentTitle}
-        </h2>
-        <Button variant="ghost" className="min-h-8 px-2 py-1" onClick={onClear}>
-          {FIT_CHECK.recentClear}
-        </Button>
-      </div>
-      <p className="text-body-sm text-ink-muted">{FIT_CHECK.recentNote}</p>
-      <ul className="mt-2 divide-y divide-hairline">
-        {checks.map((check) => (
-          <li key={check.id} className="flex items-center gap-2 py-1.5">
-            <button
-              type="button"
-              aria-current={check.id === currentId ? "true" : undefined}
-              onClick={() => onOpen(check)}
-              className="min-w-0 flex-1 rounded-control px-2 py-1.5 text-left hover:bg-subtle aria-[current=true]:bg-evidence-wash"
-            >
-              <span className="block truncate text-body-md font-semibold text-ink">{check.title}</span>
-              <span className="block text-body-sm text-ink-muted">{formatTimestamp(check.createdAt)}</span>
-            </button>
-            <button
-              type="button"
-              aria-label={`${FIT_CHECK.recentRemove}: ${check.title}`}
-              onClick={() => onRemove(check.id)}
-              className="relative hit-44 grid size-8 shrink-0 place-items-center rounded-control text-ink-muted hover:bg-subtle hover:text-ink"
-            >
-              <CloseIcon size={14} />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Popover.Root
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setConfirmClear(false);
+      }}
+    >
+      <Popover.Trigger render={<Button variant="secondary" className="min-h-9 px-3 py-1.5" />}>
+        <ClockIcon size={16} />
+        {FIT_CHECK.recent(checks.length)}
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner side="bottom" align="end" sideOffset={6} collisionPadding={16} className="z-40">
+          <Popover.Popup
+            aria-labelledby="recent-checks-title"
+            className="max-h-[min(28rem,var(--available-height))] w-[min(24rem,calc(100vw-2rem))] overflow-y-auto rounded-panel border border-hairline bg-raised p-3 shadow-raised outline-none"
+          >
+            <div className="flex items-baseline justify-between gap-2 px-1">
+              <Popover.Title id="recent-checks-title" className="font-heading text-title-sm text-ink">
+                {FIT_CHECK.recentTitle}
+              </Popover.Title>
+              <span className="text-body-sm text-ink-secondary">{FIT_CHECK.recentNote}</span>
+            </div>
+            <ul className="mt-2 divide-y divide-hairline">
+              {checks.map((check, index) => (
+                <li key={check.id} className="flex items-center gap-1 py-1">
+                  <button
+                    type="button"
+                    aria-current={check.id === currentId ? "true" : undefined}
+                    onClick={() => {
+                      setOpen(false);
+                      onOpen(check);
+                    }}
+                    className="min-w-0 flex-1 rounded-control px-2 py-1.5 text-left hover:bg-subtle aria-[current=true]:bg-evidence-wash"
+                  >
+                    <span className="block truncate text-body-md font-semibold text-ink">{check.title}</span>
+                    {/* ink-secondary keeps 4.5:1 on the selected entry's wash in both themes (F33). */}
+                    <span className="block text-body-sm text-ink-secondary" title={formatTimestamp(check.createdAt)}>
+                      {formatRelativeTime(check.createdAt)}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`${FIT_CHECK.recentRemove}: ${check.title}`}
+                    onClick={() => onRemove(check, index)}
+                    className="relative hit-44 grid size-8 shrink-0 place-items-center rounded-control text-ink-secondary hover:bg-subtle hover:text-ink"
+                  >
+                    <CloseIcon size={14} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-2 border-t border-hairline pt-2">
+              {confirmClear ? (
+                <ConfirmInline
+                  title={FIT_CHECK.recentClearConfirm(checks.length)}
+                  body={FIT_CHECK.recentClearBody}
+                  confirmLabel={FIT_CHECK.recentClear}
+                  cancelLabel={FIT_CHECK.cancel}
+                  onConfirm={() => {
+                    setConfirmClear(false);
+                    setOpen(false);
+                    onClear();
+                  }}
+                  onCancel={() => setConfirmClear(false)}
+                />
+              ) : (
+                <Button variant="ghost" className="min-h-8 w-full justify-start px-2 py-1" onClick={() => setConfirmClear(true)}>
+                  {FIT_CHECK.recentClear}
+                </Button>
+              )}
+            </div>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
+}
+
+/** Runs after the next paint, once the report has rendered. */
+function afterRender(callback: () => void) {
+  requestAnimationFrame(() => requestAnimationFrame(callback));
 }
 
 function newCheckId() {
@@ -117,27 +173,44 @@ function newCheckId() {
 /**
  * The JD card and every report state. It sends exactly one `POST /api/jd-fit` with `{ jdText }` per evaluation and
  * reads the indexed-file count from the shared workspace summary. Finished reports are kept in this browser, so a
- * reload or "Back to report" restores one without calling the server again.
+ * reload or "Back to report" restores one without calling the server again. Once a report is shown the JD card
+ * collapses to its first line with Edit, and the report heading takes focus (F5).
  */
 export default function JdFitPanel() {
   const { indexedCount } = useWorkspaceSummary();
+  const notice = useNotice();
   const [jdText, setJdText] = useState("");
   const [view, setView] = useState<JdFitViewState>({ kind: "idle" });
   const [run, setRun] = useState<{ filesSearched: number | null; elapsedMs: number | null }>({ filesSearched: null, elapsedMs: null });
   const [current, setCurrent] = useState<{ id: string | null; jdText: string | null }>({ id: null, jdText: null });
   const [recent, setRecent] = useState<RecentCheck[]>([]);
+  const [collapsed, setCollapsed] = useState(false);
   // One short status line for assistive technology: evaluation progress, the result, then filter changes.
   const [announcement, setAnnouncement] = useState("");
-  const inFlight = useRef(false);
+  const inFlight = useRef<AbortController | null>(null);
+  const before = useRef<JdFitViewState>({ kind: "idle" });
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const loading = view.kind === "loading";
   const empty = indexedCount === 0;
   const stale = view.kind === "report" && isReportStale(jdText, current.jdText);
+  const showingReport = view.kind === "report";
 
-  const open = (check: RecentCheck) => {
+  const focusReport = () =>
+    afterRender(() => {
+      const heading = document.getElementById("report-title");
+      if (!heading) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      heading.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      heading.focus({ preventScroll: true });
+    });
+
+  const open = (check: RecentCheck, focus = true) => {
     setJdText(check.jdText);
     setView({ kind: "report", report: check.report });
     setRun({ filesSearched: check.filesSearched ?? null, elapsedMs: check.elapsedMs ?? null });
     setCurrent({ id: check.id, jdText: check.jdText });
+    setCollapsed(true);
+    if (focus) focusReport();
   };
 
   // Restore the check named in `?check=`, or the newest one, from this browser's storage. Never fetches. The query is
@@ -148,12 +221,15 @@ export default function JdFitPanel() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- storage is only readable after hydration
     setRecent(stored);
     const restore = stored.find((check) => check.id === initialCheckId) ?? stored[0];
-    if (restore) open(restore);
+    if (restore) open(restore, Boolean(initialCheckId));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, after hydration
   }, []);
 
   const evaluate = async () => {
     if (!jdText.trim() || inFlight.current || empty) return;
-    inFlight.current = true;
+    const controller = new AbortController();
+    inFlight.current = controller;
+    before.current = view;
     const filesSearched = indexedCount;
     const started = performance.now();
     const sentJd = jdText;
@@ -164,6 +240,7 @@ export default function JdFitPanel() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: buildJdFitRequestBody(jdText),
+        signal: controller.signal,
       });
       let body: unknown = null;
       try {
@@ -171,6 +248,7 @@ export default function JdFitPanel() {
       } catch {
         body = null;
       }
+      if (controller.signal.aborted) return;
       const elapsedMs = performance.now() - started;
       setRun({ filesSearched, elapsedMs });
       const next = interpretJdFitResponse(res.status, body);
@@ -187,14 +265,49 @@ export default function JdFitPanel() {
         };
         setRecent(addRecentCheck(browserStorage(), check));
         setCurrent({ id: check.id, jdText: sentJd });
+        setCollapsed(true);
+        focusReport();
       }
       setAnnouncement(next.kind === "report" ? `Fit report ready · ${next.report.requirements.length} requirements.` : "");
     } catch {
+      if (controller.signal.aborted) return;
       setView(networkErrorState());
       setAnnouncement("");
     } finally {
-      inFlight.current = false;
+      if (inFlight.current === controller) inFlight.current = null;
     }
+  };
+
+  /** Cancel (F11): abort the request, keep the JD, and bring back whatever was shown before, without an error. */
+  const cancel = () => {
+    inFlight.current?.abort();
+    inFlight.current = null;
+    setView(before.current.kind === "loading" ? { kind: "idle" } : before.current);
+    setAnnouncement("Evaluation cancelled.");
+    textareaRef.current?.focus();
+  };
+
+  /** New check (F7): clear the box and the shown report, keep recent checks, focus the box. No request. */
+  const newCheck = () => {
+    setJdText("");
+    setView({ kind: "idle" });
+    setCurrent({ id: null, jdText: null });
+    setRun({ filesSearched: null, elapsedMs: null });
+    setCollapsed(false);
+    if (new URLSearchParams(window.location.search).has("check")) window.history.replaceState(null, "", window.location.pathname);
+    afterRender(() => textareaRef.current?.focus());
+  };
+
+  const edit = () => {
+    setCollapsed(false);
+    afterRender(() => textareaRef.current?.focus());
+  };
+
+  const removeCheck = (check: RecentCheck, index: number) => {
+    setRecent(removeRecentCheck(browserStorage(), check.id));
+    notice.success(FIT_CHECK.recentRemoved, {
+      action: { label: NOTICES.undo, onClick: () => setRecent(restoreRecentCheck(browserStorage(), check, index)) },
+    });
   };
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
@@ -204,53 +317,75 @@ export default function JdFitPanel() {
     }
   };
 
+  const cardCollapsed = collapsed && showingReport && !loading;
+
   return (
     <div className="space-y-6">
       {empty && <FitEmptyState />}
 
-      <section aria-labelledby="jd-card-title" className="rounded-panel border border-hairline bg-card p-5">
-        <label id="jd-card-title" htmlFor="jd-text" className="block font-heading text-title-sm text-ink">
-          Job description
-        </label>
-        <textarea
-          id="jd-text"
-          className="mt-2 w-full resize-y rounded-control border border-hairline-strong bg-card p-3 text-body-lg text-ink placeholder:text-ink-muted focus:border-cobalt focus:outline-none disabled:bg-disabled-bg disabled:text-disabled-text"
-          placeholder="Paste the full job description here…"
-          value={jdText}
-          onChange={(event) => setJdText(event.target.value)}
-          onKeyDown={handleKeyDown}
-          rows={8}
-          disabled={empty}
-        />
-        <div className="mt-3 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <span className="text-body-sm text-ink-muted">
-            {jdText.length.toLocaleString("en-US")} characters
-            {/* Keyboard shortcut only where there is a keyboard. */}
-            <span className="pointer-coarse:hidden"> · Cmd/Ctrl + Enter</span>
-          </span>
-          <Button variant="primary" onClick={() => void evaluate()} busy={loading} disabled={empty || !jdText.trim()}>
-            <BoltIcon size={16} />
-            {loading ? "Evaluating…" : "Evaluate fit"}
-          </Button>
+      <section aria-labelledby="jd-card-title" className="rounded-panel border border-hairline bg-card p-5 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label id="jd-card-title" htmlFor="jd-text" className="block font-heading text-title-sm text-ink">
+            Job description
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            {(showingReport || jdText.length > 0) && (
+              <Button variant="secondary" className="min-h-9 px-3 py-1.5" onClick={newCheck} disabled={loading}>
+                {FIT_CHECK.newCheck}
+              </Button>
+            )}
+            <RecentMenu
+              checks={recent}
+              currentId={showingReport ? current.id : null}
+              onOpen={(check) => open(check)}
+              onRemove={removeCheck}
+              onClear={() => setRecent(clearRecentChecks(browserStorage()))}
+            />
+          </div>
         </div>
+        {cardCollapsed ? (
+          <div className="mt-2 flex items-center gap-3">
+            <p className="min-w-0 flex-1 truncate text-body-md text-ink-secondary">{checkTitle(jdText)}</p>
+            <Button variant="ghost" className="min-h-8 shrink-0 px-2 py-1" onClick={edit} aria-label={`${FIT_CHECK.edit} job description`}>
+              <EditIcon size={14} />
+              {FIT_CHECK.edit}
+            </Button>
+          </div>
+        ) : (
+          <>
+            <textarea
+              id="jd-text"
+              ref={textareaRef}
+              className="mt-2 w-full resize-y rounded-control border border-hairline-strong bg-card p-3 text-body-lg text-ink placeholder:text-ink-muted focus:border-cobalt focus:outline-none disabled:bg-disabled-bg disabled:text-disabled-text"
+              placeholder="Paste the full job description here…"
+              value={jdText}
+              onChange={(event) => setJdText(event.target.value)}
+              onKeyDown={handleKeyDown}
+              rows={8}
+              disabled={empty}
+            />
+            <div className="mt-3 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-body-sm text-ink-secondary">
+                {jdText.length.toLocaleString("en-US")} characters
+                {/* Keyboard shortcut only where there is a keyboard. */}
+                <span className="pointer-coarse:hidden"> · Cmd/Ctrl + Enter</span>
+              </span>
+              {/* The only primary on the page while a report is stale (F28). */}
+              <Button variant="primary" onClick={() => void evaluate()} busy={loading} disabled={empty || !jdText.trim()}>
+                {stale ? <RefreshIcon size={16} /> : <BoltIcon size={16} />}
+                {loading ? FIT_CHECK.evaluating : stale ? FIT_CHECK.evaluateAgain : FIT_CHECK.evaluate}
+              </Button>
+            </div>
+          </>
+        )}
       </section>
-
-      <RecentChecks
-        checks={recent}
-        currentId={view.kind === "report" ? current.id : null}
-        onOpen={open}
-        onRemove={(id) => setRecent(removeRecentCheck(browserStorage(), id))}
-        onClear={() => setRecent(clearRecentChecks(browserStorage()))}
-      />
 
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
 
       <div className="space-y-6">
-        {loading && (
-          <FitReportSkeleton />
-        )}
+        {loading && <FitReportSkeleton onCancel={cancel} />}
 
         {view.kind === "error" && (
           <section role="alert" className="rounded-panel border border-red-border bg-red-wash p-5">
@@ -267,27 +402,17 @@ export default function JdFitPanel() {
           </section>
         )}
 
-        {stale && (
-          <section role="status" className="flex flex-wrap items-center gap-3 rounded-panel border border-amber-border bg-amber-wash p-4">
-            <p className="min-w-0 flex-1 text-body-md text-ink">{FIT_CHECK.staleNote}</p>
-            <Button variant="primary" onClick={() => void evaluate()} disabled={empty || !jdText.trim()}>
-              <RefreshIcon size={16} />
-              {FIT_CHECK.evaluateAgain}
-            </Button>
-          </section>
-        )}
-
         {view.kind === "report" && (
-          <div data-stale={stale ? "true" : undefined} className={`transition-opacity motion-reduce:transition-none ${stale ? "opacity-55" : ""}`}>
-            <FitReport
-              key={current.id ?? "report"}
-              report={view.report}
-              checkId={current.id}
-              filesSearched={run.filesSearched}
-              elapsedMs={run.elapsedMs}
-              onAnnounce={setAnnouncement}
-            />
-          </div>
+          <FitReport
+            key={current.id ?? "report"}
+            report={view.report}
+            checkId={current.id}
+            title={current.jdText ? checkTitle(current.jdText) : null}
+            filesSearched={run.filesSearched}
+            elapsedMs={run.elapsedMs}
+            stale={stale}
+            onAnnounce={setAnnouncement}
+          />
         )}
       </div>
     </div>

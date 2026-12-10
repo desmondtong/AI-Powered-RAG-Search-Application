@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   ACTION_LABELS,
+  formatRelativeTime,
   EXPLANATIONS,
   HOW_IT_WORKS,
   NOTICES,
@@ -180,5 +181,16 @@ describe("copy classes", () => {
     assert.equal(indexedPill(2), "2 files indexed");
     assert.equal(indexedPill(1), "1 file indexed");
     assert.equal(indexedPill(0), "No files indexed");
+  });
+
+  it("formats recent-check times relative to now (D5)", () => {
+    const now = Date.parse("2026-12-10T12:00:00.000Z");
+    const ago = (ms: number) => new Date(now - ms).toISOString();
+    assert.equal(formatRelativeTime(ago(20_000), now), "just now");
+    assert.equal(formatRelativeTime(ago(5 * 60_000), now), "5 min ago");
+    assert.equal(formatRelativeTime(ago(3 * 3_600_000), now), "3 h ago");
+    assert.equal(formatRelativeTime(ago(26 * 3_600_000), now), "1 day ago");
+    assert.equal(formatRelativeTime("2026-11-01T12:00:00.000Z", now), "Nov 1, 2026");
+    assert.equal(formatRelativeTime("not a date", now), "not a date");
   });
 });

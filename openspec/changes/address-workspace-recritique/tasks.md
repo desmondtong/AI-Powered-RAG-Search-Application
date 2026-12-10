@@ -29,16 +29,16 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-10T02-51-05Z__app.m
 
 ## 6. P2: Fit Check flow (F5–F8, F21, F28, F33)
 
-- [ ] 6.1 Scroll and focus the report heading on arrival and collapse the JD card to one line with Edit (F5). Verify in `fitCheck.browser.mjs` that `document.activeElement` is the report heading and the heading is in the viewport.
-- [ ] 6.2 Add "New check"; stale only for a non-empty differing box; one primary in the stale state; banner and desaturated bar instead of dimming (F7, F21, F28). Verify with `fitCheck.browser.mjs` steps and a contrast check of stale text.
-- [ ] 6.3 Move recent checks into a "Recent (N)" menu beside New check, with Clear all confirm and per-item Undo, and `ink-secondary` timestamps on the selected entry (F6, F8, F33). Verify with `recentChecks.test.ts` for restore-at-index and `fitCheck.browser.mjs` for the confirm and undo.
+- [x] 6.1 Scroll and focus the report heading on arrival and collapse the JD card to one line with Edit (F5). Verify in `fitCheck.browser.mjs` that `document.activeElement` is the report heading and the heading is in the viewport.
+- [x] 6.2 Add "New check"; stale only for a non-empty differing box; one primary in the stale state; banner and desaturated bar instead of dimming (F7, F21, F28). Verify with `fitCheck.browser.mjs` steps and a contrast check of stale text.
+- [x] 6.3 Move recent checks into a "Recent (N)" menu beside New check, with Clear all confirm and per-item Undo, and `ink-secondary` timestamps on the selected entry (F6, F8, F33). Verify with `recentChecks.test.ts` for restore-at-index and `fitCheck.browser.mjs` for the confirm and undo.
 
 ## 7. P2: fit report (F9–F11, F32, F34)
 
-- [ ] 7.1 Verdict with full and partial counts (F32). Verify with `ui.test.ts`.
-- [ ] 7.2 One gaps section linking to cards, advice said once (F9). Verify with `fitCheck.browser.mjs` that no requirement text appears twice in the gaps section and cards.
-- [ ] 7.3 Monotonic fit ramp tokens, amber no longer used by fit, and the dark `Open in source` link at 4.5:1 on `evidence-wash` (F10, F34). Verify by recording measured ratios in `globals.css` comments.
-- [ ] 7.4 Staged wait with visible skeleton and Cancel (F11). Verify with a delayed mock in `fitCheck.browser.mjs`: stages advance, Cancel aborts and restores the previous report.
+- [x] 7.1 Verdict with full and partial counts (F32). Verify with `ui.test.ts`.
+- [x] 7.2 One gaps section linking to cards, advice said once (F9). Verify with `fitCheck.browser.mjs` that no requirement text appears twice in the gaps section and cards.
+- [x] 7.3 Monotonic fit ramp tokens, amber no longer used by fit, and the dark `Open in source` link at 4.5:1 on `evidence-wash` (F10, F34). Verify by recording measured ratios in `globals.css` comments.
+- [x] 7.4 Staged wait with visible skeleton and Cancel (F11). Verify with a delayed mock in `fitCheck.browser.mjs`: stages advance, Cancel aborts and restores the previous report.
 
 ## 8. P2: review workspace (F12–F16, F31)
 
@@ -60,7 +60,7 @@ F-numbers refer to findings in `.impeccable/critique/2026-12-10T02-51-05Z__app.m
 - [ ] 10.3 Appearance radio group in the account menu (F25). Verify in the browser that choosing Dark in the menu updates Settings.
 - [ ] 10.4 Centre the `PageShell` column (F27). Verify at 1440 that left and right margins match on all pages.
 - [ ] 10.5 Help: "When something goes wrong" and updated Fit Check, Experience, Review and Settings sections (F29). Verify with `help.test.ts`.
-- [ ] 10.6 "Copy summary" and a print stylesheet (F30). Verify with a `fitCheck.browser.mjs` clipboard check and print emulation screenshot.
+- [x] 10.6 "Copy summary" and a print stylesheet (F30). Verify with a `fitCheck.browser.mjs` clipboard check and print emulation screenshot.
 - [ ] 10.7 `text-pretty` app-wide (F35). Verify the detector no longer reports stragglers at 390 on the file and Fit Check pages.
 
 ## 11. Verification and close

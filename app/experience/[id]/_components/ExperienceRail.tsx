@@ -29,6 +29,7 @@ export interface RailHandlers {
   removeEvidenceSpan: (experienceIndex: number, evidenceIndex: number, spanIndex: number) => void;
   showSpan: (experienceIndex: number, evidenceIndex: number, spanIndex: number) => void;
   selectFromSource: (experienceIndex: number, evidenceIndex: number) => void;
+  choosePassage: (experienceIndex: number, evidenceIndex: number, trigger: HTMLElement) => void;
   removeExperience: (experienceIndex: number) => void;
   setExperienceType: (experienceIndex: number, type: ExperienceType) => void;
 }
@@ -262,6 +263,7 @@ function EditableExperienceCard({
                     onRemoveSpan={(spanIndex) => handlers.removeEvidenceSpan(experienceIndex, evidenceIndex, spanIndex)}
                     onShowSpan={(spanIndex) => handlers.showSpan(experienceIndex, evidenceIndex, spanIndex)}
                     onSelectFromSource={() => handlers.selectFromSource(experienceIndex, evidenceIndex)}
+                    onChoosePassage={(trigger) => handlers.choosePassage(experienceIndex, evidenceIndex, trigger)}
                   />
                 ))}
               </ul>

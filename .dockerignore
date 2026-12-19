@@ -32,6 +32,8 @@ openspec
 supabase
 docs
 scripts
+# The demo cleanup job runs this one script from the image.
+!scripts/demo-cleanup.mjs
 *.md
 !README.md
 

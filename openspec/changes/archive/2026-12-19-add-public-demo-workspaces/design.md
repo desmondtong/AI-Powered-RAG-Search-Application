@@ -65,7 +65,7 @@ For demo-mode requests (static assets excluded by the matcher), `proxy.ts`:
 
 Cookies are `httpOnly`, `SameSite=Lax`, and `Secure` in production: the proxy pins these options on every auth cookie it writes, overriding the `@supabase/ssr` defaults, because no browser code talks to Supabase. Any setup failure forwards the request without workspace headers, so route handlers fail closed with `demo-session-missing`.
 
-Every anonymous sign-in comes from the demo service's egress address, not the visitor's, so Supabase's per-IP limit on anonymous sign-ins (30 an hour by default) applies to all visitors together. The hosting setup raises it in Auth → Rate Limits (D8).
+Every anonymous sign-in comes from the demo service's egress address, not the visitor's, so Supabase's per-IP limit on anonymous sign-ins (30 an hour by default) applies to all visitors together. The owner keeps the default for now as a brake on new visitors (about 30 an hour); model spend is bounded separately by the quotas (D6). The hosting doc says how to raise it in Auth → Rate Limits (D8).
 
 *Alternatives:*
 - Create the workspace lazily in route handlers. Rejected: Server Components cannot set cookies, so expiry renewal would break on page loads.
@@ -142,7 +142,7 @@ Every step is idempotent, so a failed run is finished by the next one.
 The CI `deploy` job builds the image once, then:
 - **`jd-fit-check`:** deployed as today (IAP, service role).
 - **`jd-fit-check-demo`:**
-  - Settings: `--no-invoker-iam-check`, `PUBLIC_DEMO=true`, `SUPABASE_PUBLISHABLE_KEY` as a plain environment variable, `GEMINI_API_KEY` from Secret Manager.
+  - Settings: invoker check off (`--no-invoker-iam-check`, set once when the owner creates the service, because the CI deployer's Cloud Run Developer role cannot set it and a deploy keeps it), `PUBLIC_DEMO=true`, `SUPABASE_PUBLISHABLE_KEY` as a plain environment variable, `GEMINI_API_KEY` from Secret Manager.
   - Identity: runtime service account `jd-fit-demo-runtime`, which has no access to the service-role secret.
   - Scale and timeout: `--max-instances 1`, timeout 600.
 - **`jd-fit-demo-cleanup`:** deployed as a job with `gcloud run jobs deploy`, runtime service account `jd-fit-cleanup-runtime` with the service-role secret, and the cleanup command.

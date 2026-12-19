@@ -38,9 +38,9 @@
 
 ## 6. Hosting
 
-- [ ] 6.1 Extend the CI `deploy` job: after the existing owner deploy, deploy `jd-fit-check-demo` (`--no-invoker-iam-check`, `PUBLIC_DEMO=true`, `SUPABASE_PUBLISHABLE_KEY`, Gemini secret only, `jd-fit-demo-runtime`, `--max-instances 1`, timeout 600) and `gcloud run jobs deploy jd-fit-demo-cleanup` (`jd-fit-cleanup-runtime`, service-role secret, cleanup command), all from the one image. Extend the `image` job to check the cleanup entry point exists in the image. Verify CI passes on the pull request
+- [x] 6.1 Extend the CI `deploy` job: after the existing owner deploy, deploy `jd-fit-check-demo` (public through the invoker check the owner turns off once at creation, `PUBLIC_DEMO=true`, `SUPABASE_PUBLISHABLE_KEY`, Gemini secret only, `jd-fit-demo-runtime`, `--max-instances 1`, timeout 600) and `gcloud run jobs deploy jd-fit-demo-cleanup` (`jd-fit-cleanup-runtime`, service-role secret, cleanup command), all from the one image. Extend the `image` job to check the cleanup entry point exists in the image. Verify CI passes on the pull request
 - [x] 6.2 Document the one-time setup in the hosting docs: the two runtime service accounts and their secret access (the demo account without the service-role secret), the hourly Scheduler trigger with only the scheduler account allowed to run the job, enabling anonymous sign-ins in Supabase, the template build, and the kill switch (`DEMO_DAILY_CAP=0`). Verify each `gcloud` command in the doc against the project with `--help` or a dry describe
-- [ ] 6.3 Add a "Try the demo" link and a short description of workspace isolation to `README.md`, and verify the link target is the demo service URL
+- [x] 6.3 Add a "Try the demo" link and a short description of workspace isolation to `README.md`, and verify the link target is the demo service URL
 
 ## 7. Evaluation and records
 
@@ -51,7 +51,7 @@
 ## 8. Integration
 
 - [x] 8.1 Run `npm run test:experience`, `test:jd-fit`, `test:rag-eval`, `test:pipeline-explainer`, `eval:rag`, `lint`, `npx tsc --noEmit`, `npm run build`, `npm run test:browser` and `openspec validate --all --no-interactive`, and verify all pass
-- [ ] 8.2 After the pre-merge setup (migration, SQL checks, anonymous sign-ins, template, GCP accounts and Scheduler), merge and verify on the hosted services: the owner URL still requires IAP and shows the owner's data, the demo URL opens a seeded workspace without sign-in, a demo request for an owner source id returns not-found, and a manual run of the cleanup job succeeds
+- [x] 8.2 After the pre-merge setup (migration, SQL checks, anonymous sign-ins, template, GCP accounts and Scheduler), merge and verify on the hosted services: the owner URL still requires IAP and shows the owner's data, the demo URL opens a seeded workspace without sign-in, a demo request for an owner source id returns not-found, and a manual run of the cleanup job succeeds
 
 ## Workflow follow-up
 

@@ -47,14 +47,18 @@ The system SHALL retrieve evidence only through the ingestion-owned approved-sea
 - **THEN** the report states that no approved evidence is available, marks every requirement as unsupported, and does not draw evidence from any other source
 
 ### Requirement: All indexed experience sources
-The system SHALL evaluate every JD against all eligible active indexed experience sources. The JD-fit request MUST NOT accept a source selection in this version.
+The system SHALL evaluate every JD against all eligible active indexed experience sources in the requester's workspace, and no others. The JD-fit request MUST NOT accept a source selection or a workspace selection in this version.
 
 #### Scenario: Evaluation searches all eligible sources
 - **WHEN** a user submits a JD for evaluation
-- **THEN** retrieval searches all eligible active indexed experience sources without a source filter
+- **THEN** retrieval searches all eligible active indexed experience sources in the requester's workspace without a source filter
+
+#### Scenario: Other workspaces are not searched
+- **WHEN** a demo visitor submits a JD while other workspaces hold matching indexed evidence
+- **THEN** the report cites only passages from the visitor's own workspace
 
 #### Scenario: Request includes a source selection
-- **WHEN** a JD-fit request includes a source selection or another unsupported field
+- **WHEN** a JD-fit request includes a source selection, a workspace id or another unsupported field
 - **THEN** the system rejects the request with a validation error and does not run retrieval
 
 ### Requirement: Requirement-level fit classification

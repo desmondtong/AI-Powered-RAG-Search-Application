@@ -1,17 +1,25 @@
-# Spec Delta
+# public-demo Specification
 
 ## Purpose
 
 Lets anyone try the whole JD Fit Check workflow on a public demo service, in a private, temporary workspace seeded with sample data. Cost stays bounded, and the owner's data is never exposed.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Anonymous visitor workspace
-On a visitor's first request to the demo service, the system SHALL create an anonymous session and a new demo workspace without asking the visitor to sign in. Later requests from the same browser session SHALL use the same workspace until it expires.
+When a person first opens a page of the demo service, the system SHALL create an anonymous session and a new demo workspace without asking them to sign in. Only a page load by a person's browser SHALL start a session: API calls, client navigations, prefetches, probes, link previews and crawlers without a session SHALL get no workspace and SHALL be refused. Later requests from the same browser session SHALL use the same workspace until it expires.
 
 #### Scenario: First visit
 - **WHEN** a visitor with no demo session opens any page of the demo service
 - **THEN** the page loads without a sign-in step, and the visitor has a new, seeded demo workspace
+
+#### Scenario: Requests that are not a page load
+- **WHEN** an API call, a `HEAD` probe or a link-preview bot reaches the demo service with no demo session
+- **THEN** no session or workspace is created, and the API call is refused as having no demo session
+
+#### Scenario: Requests before the cookie is set
+- **WHEN** a first page load and several API calls arrive together, before any response has set the session cookie
+- **THEN** exactly one workspace is created
 
 #### Scenario: Returning visit
 - **WHEN** the same browser returns before its workspace expires
@@ -26,7 +34,7 @@ The demo session SHALL be carried in cookies that page scripts cannot read, that
 
 #### Scenario: Tampered session
 - **WHEN** a request carries a session cookie that fails verification
-- **THEN** the server does not act on any existing workspace and starts a new anonymous session instead
+- **THEN** the server does not act on any existing workspace; a page load starts a new anonymous session, and any other request is refused
 
 ### Requirement: Seeded sample workspace
 Each new demo workspace SHALL contain a copy of the sample experience data, already approved and indexed, so a fit check returns cited evidence on the first try. The sample data SHALL describe a fictional person and contain none of the owner's data.

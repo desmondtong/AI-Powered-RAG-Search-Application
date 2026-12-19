@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
+import { testWorkspace } from "../workspace/testing";
 import { describe, it } from "node:test";
-import type { ExperienceServiceClient } from "../experience/apiService";
 import { RagEvalConfigurationError } from "./adapters";
 import { identityKey } from "./anchors";
 import { loadRagEvalFixtures } from "./fixtures";
@@ -11,7 +11,7 @@ import { TEST_PROJECT_REF, liveCorpusHarness, scriptedLiveDependencies } from ".
 function harness() {
   const fixtures = loadRagEvalFixtures();
   const built = liveCorpusHarness(fixtures);
-  return { fixtures, ...built, port: defaultLiveReadPort(built.client as unknown as ExperienceServiceClient) };
+  return { fixtures, ...built, port: defaultLiveReadPort(testWorkspace(built.client)) };
 }
 
 async function expectStale(promise: Promise<unknown>, pattern: RegExp) {

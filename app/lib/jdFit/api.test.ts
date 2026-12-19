@@ -164,3 +164,79 @@ describe("POST /api/jd-fit", () => {
     assert.equal((await errorOf(withSources)).code, "unsupported-request-field");
   });
 });
+
+describe("POST /api/jd-fit workspace boundary", () => {
+  it("rejects a workspaceId in the body as an unsupported field, before any model call or workspace read", async () => {
+    const client = new ScriptedModelClient({ requirements: [], report: [] });
+    let searched = 0;
+    const search: JdFitSearch = async () => (searched++, []);
+    for (const field of ["workspaceId", "workspace_id"]) {
+      const response = await handleJdFitRequest(request({ jdText: "Backend engineer", [field]: "b0000000-0000-4000-8000-00000000000b" }), {
+        client,
+        search,
+        workspace: () => {
+          throw new Error("the workspace must not be resolved for a rejected request");
+        },
+      });
+      assert.equal(response.status, 400);
+      const error = await errorOf(response);
+      assert.equal(error.code, "unsupported-request-field");
+      assert.deepEqual(error.details, { fields: [field] });
+    }
+    assert.equal(client.calls.length, 0);
+    assert.equal(searched, 0);
+  });
+
+  it("fails closed with 401 on the demo service when the proxy did not set the workspace", async () => {
+    const previous = process.env.PUBLIC_DEMO;
+    process.env.PUBLIC_DEMO = "true";
+    try {
+      const client = new ScriptedModelClient({ requirements: [jsonResponse(requirementsOutput)], report: [] });
+      const response = await handleJdFitRequest(request({ jdText: "Backend engineer" }, { "x-workspace-id": "b0000000-0000-4000-8000-00000000000b" }), { client });
+      assert.equal(response.status, 401);
+      assert.equal((await errorOf(response)).code, "demo-session-missing");
+      assert.equal(client.calls.length, 0, "no model call before the workspace is known");
+    } finally {
+      if (previous === undefined) delete process.env.PUBLIC_DEMO;
+      else process.env.PUBLIC_DEMO = previous;
+    }
+  });
+});
+
+describe("POST /api/jd-fit demo quota", () => {
+  it("meters the fit check in demo mode and refuses before any model call or evidence read", async () => {
+    for (const [limit, code] of [["workspace", "demo-quota-reached"], ["global", "demo-capacity-reached"]] as const) {
+      const rpcCalls: Array<{ fn: string; args: Record<string, unknown> }> = [];
+      const demoClient = {
+        rpc: async (fn: string, args: Record<string, unknown>) => (rpcCalls.push({ fn, args }), { data: { allowed: false, limit }, error: null }),
+      };
+      const client = new ScriptedModelClient({ requirements: [jsonResponse(requirementsOutput)], report: [] });
+      let searched = 0;
+      const response = await handleJdFitRequest(request({ jdText: "Backend engineer" }), {
+        client,
+        search: async () => (searched++, []),
+        workspace: { mode: "demo", workspaceId: "a0000000-0000-4000-8000-00000000000a", client: demoClient as never },
+      });
+      assert.equal(response.status, 429);
+      assert.equal((await errorOf(response)).code, code);
+      assert.deepEqual(rpcCalls.map((call) => [call.fn, call.args.p_kind]), [["consume_demo_quota", "fit_check"]]);
+      assert.equal(client.calls.length, 0);
+      assert.equal(searched, 0);
+    }
+  });
+
+  it("never meters the owner's fit check", async () => {
+    const client = new ScriptedModelClient({ requirements: [jsonResponse(requirementsOutput)], report: [jsonResponse(reportOutput)] });
+    const searched = evidenceSearch();
+    const ownerClient = { rpc: () => assert.fail("the owner service has no quota") };
+    const response = await handleJdFitRequest(request({ jdText: "Backend engineer" }), {
+      client,
+      search: searched.search,
+      readPassages: searched.readPassages,
+      labelLookup: async () => [],
+      readActiveContent: async () => [],
+      workspace: { mode: "owner", workspaceId: "00000000-0000-0000-0000-000000000001", client: ownerClient as never },
+    });
+    assert.equal(response.status, 200);
+  });
+});

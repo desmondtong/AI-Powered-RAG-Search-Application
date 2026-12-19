@@ -1,4 +1,4 @@
-import { getSupabaseAdminClient } from "../supabaseServer";
+import type { WorkspaceScope } from "../workspace";
 import {
   buildCoverageReport,
   type CanonicalExperienceRevision,
@@ -79,7 +79,7 @@ interface InsertBuilder {
 
 export interface ExperienceDraftPersistenceClient {
   from(table: "experience_revisions"): {
-    insert(row: ExperienceRevisionInsertRow): InsertBuilder;
+    insert(row: ExperienceRevisionInsertRow & { workspace_id: string }): InsertBuilder;
   };
   rpc(functionName: "complete_experience_source_execution", args: Record<string, unknown>): Promise<SupabaseResponse>;
 }
@@ -88,9 +88,6 @@ function errorMessage(error: SupabaseErrorLike) {
   return error.message || error.code || error.name || "Unknown Supabase error";
 }
 
-function getPersistenceClient(client?: ExperienceDraftPersistenceClient) {
-  return client ?? (getSupabaseAdminClient() as unknown as ExperienceDraftPersistenceClient);
-}
 
 function defaultParsingCheckpoints(
   generation: StructuredExperienceGenerationResult,
@@ -155,7 +152,7 @@ export function buildExperienceDraftJson(input: PersistExperienceDraftInput): Pe
 
 export async function persistExperienceDraft(
   input: PersistExperienceDraftInput,
-  client?: ExperienceDraftPersistenceClient,
+  scope: WorkspaceScope<ExperienceDraftPersistenceClient>,
 ): Promise<PersistedExperienceDraftJson> {
   if (input.draft.source.source_id !== input.sourceId || input.snapshot.source_id !== input.sourceId) {
     throw new Error("Draft, snapshot, and source IDs must match before persistence.");
@@ -164,7 +161,7 @@ export async function persistExperienceDraft(
     throw new Error("Draft extraction snapshot must match the persisted snapshot.");
   }
 
-  const supabase = getPersistenceClient(client);
+  const supabase = scope.client;
   const draftJson = buildExperienceDraftJson(input);
   const insertRow: ExperienceRevisionInsertRow = {
     id: input.draft.revision.revision_id,
@@ -178,12 +175,17 @@ export async function persistExperienceDraft(
     parse_error: null,
   };
 
-  const { error: insertError } = await supabase.from("experience_revisions").insert(insertRow).select("*").single();
+  const { error: insertError } = await supabase
+    .from("experience_revisions")
+    .insert({ ...insertRow, workspace_id: scope.workspaceId })
+    .select("*")
+    .single();
   if (insertError) {
     throw new Error(`Failed to persist experience draft revision: ${errorMessage(insertError)}`);
   }
 
   const { error: completeError } = await supabase.rpc("complete_experience_source_execution", {
+    p_workspace_id: scope.workspaceId,
     p_source_id: input.sourceId,
     p_execution_token: input.executionToken,
     p_stage: "parsing",
@@ -201,9 +203,9 @@ export async function persistExperienceDraft(
 
 export async function recordExperienceParseFailure(
   input: RecordExperienceParseFailureInput,
-  client?: ExperienceDraftPersistenceClient,
+  scope: WorkspaceScope<ExperienceDraftPersistenceClient>,
 ): Promise<void> {
-  const supabase = getPersistenceClient(client);
+  const supabase = scope.client;
   const failure = {
     stage: "parsing",
     code: input.code,
@@ -213,6 +215,7 @@ export async function recordExperienceParseFailure(
     prompt_version: input.promptVersion ?? null,
   };
   const { error } = await supabase.rpc("complete_experience_source_execution", {
+    p_workspace_id: scope.workspaceId,
     p_source_id: input.sourceId,
     p_execution_token: input.executionToken,
     p_stage: "parsing",

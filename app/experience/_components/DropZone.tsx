@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
-import { ErrorIcon, UploadIcon } from "@/app/components/icons";
+import { ErrorIcon, UploadIcon, WarningIcon } from "@/app/components/icons";
 import { useNotice } from "@/app/components/NoticeProvider";
 import { useWorkspaceSummary } from "@/app/components/WorkspaceSummaryProvider";
-import { BATCH, DROP_ZONE, NOTICES } from "@/app/lib/experience/workspace/copy";
+import { useDemoMode } from "@/app/components/demoMode";
+import { BATCH, DEMO, DROP_ZONE, NOTICES } from "@/app/lib/experience/workspace/copy";
 import {
   autostartKey,
   getDocumentsUploadConfig,
@@ -54,6 +55,8 @@ export default function DropZone({ batch }: { batch: ReturnType<typeof useBatchR
   const titleId = useId();
   const errorId = useId();
   const processing = batch.run?.kind === "process";
+  const demo = useDemoMode();
+  const noticeId = useId();
   const uploadedItems = uploads.filter((item) => item.state === "done" && item.sourceId);
   // Two or more new uploads, nothing uploading, and no processing run yet: offer Process all.
   const canProcessAll = !uploading && !processing && uploadedItems.length >= 2;
@@ -158,10 +161,23 @@ export default function DropZone({ batch }: { batch: ReturnType<typeof useBatchR
     void (files.length === 1 ? uploadSingle(files[0]) : uploadMany(files));
   };
 
+  /** Demo only: the bundled fictional sample goes through the normal upload path, like a chosen file. */
+  const uploadSample = async () => {
+    if (uploading) return;
+    try {
+      const response = await fetch(`/demo/${DEMO.sampleFileName}`);
+      if (!response.ok) throw new Error(String(response.status));
+      const blob = await response.blob();
+      upload([new File([blob], DEMO.sampleFileName, { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" })]);
+    } catch {
+      setError(DEMO.sampleFailed);
+    }
+  };
+
   return (
     <section
       aria-labelledby={titleId}
-      aria-describedby={error ? errorId : undefined}
+      aria-describedby={[demo ? noticeId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined}
       aria-busy={Boolean(uploading)}
       onDragOver={(event) => {
         event.preventDefault();
@@ -187,8 +203,8 @@ export default function DropZone({ batch }: { batch: ReturnType<typeof useBatchR
             <UploadIcon size={18} aria-hidden className="shrink-0 text-cobalt sm:pointer-fine:hidden" />
             {config.title}
           </h2>
-          <p className="hidden text-body-md text-ink-secondary sm:pointer-fine:block">{config.body}</p>
-          <p className="text-body-md text-ink-secondary sm:pointer-fine:hidden">{DROP_ZONE.bodyTouch}</p>
+          <p className="hidden text-body-md text-ink-secondary sm:pointer-fine:block">{demo ? DEMO.body : config.body}</p>
+          <p className="text-body-md text-ink-secondary sm:pointer-fine:hidden">{demo ? DEMO.bodyTouch : DROP_ZONE.bodyTouch}</p>
         </div>
         <input
           ref={inputRef}
@@ -200,6 +216,11 @@ export default function DropZone({ batch }: { batch: ReturnType<typeof useBatchR
           aria-hidden
           onChange={(event) => upload(pickedFiles(event.target.files))}
         />
+        {demo && (
+          <Button variant="secondary" onClick={() => void uploadSample()} disabled={Boolean(uploading)} className="max-sm:w-full">
+            {DEMO.sampleFile}
+          </Button>
+        )}
         {canProcessAll && (
           <Button variant="primary" onClick={processAll} className="max-sm:w-full">
             {BATCH.processAll}
@@ -215,6 +236,12 @@ export default function DropZone({ batch }: { batch: ReturnType<typeof useBatchR
           {uploading ? config.uploadingLabel : config.browseLabel}
         </Button>
       </div>
+      {demo && (
+        <p id={noticeId} className="mt-3 flex items-start gap-2 rounded-control border border-amber-border bg-amber-wash px-3 py-2 text-body-sm text-ink">
+          <WarningIcon size={16} className="mt-0.5 shrink-0 text-amber-text" aria-hidden />
+          {DEMO.uploadNotice}
+        </p>
+      )}
       <div aria-live="polite" className="empty:hidden">
         {uploading && uploads.length === 0 && <p className="mt-3 text-body-md text-ink-secondary">Uploading {uploading}…</p>}
       </div>

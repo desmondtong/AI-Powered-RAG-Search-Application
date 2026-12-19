@@ -30,15 +30,18 @@ interface StagingQueryResult {
   then(resolve: (value: { data: unknown; error: SupabaseErrorLike | null }) => void): unknown;
 }
 
+interface ExperienceIndexStagingFilter {
+  eq(column: string, value: string): StagingQueryResult & ExperienceIndexStagingFilter;
+}
+
 interface ExperienceIndexStagingQuery {
-  select(columns: string): {
-    eq(column: string, value: string): StagingQueryResult;
-  };
+  select(columns: string): ExperienceIndexStagingFilter;
 }
 
 export interface ExperienceEmbeddingPreparationClient {
   from(table: "experience_index_staging"): ExperienceIndexStagingQuery;
   rpc(functionName: "stage_experience_embeddings", args: {
+    p_workspace_id: string;
     p_source_id: string;
     p_revision_id: string;
     p_execution_token: string;
@@ -67,6 +70,8 @@ export interface PrepareExperienceEmbeddingBatchInput {
   snapshot: unknown;
   revision: unknown;
   client: ExperienceEmbeddingPreparationClient;
+  /** The workspace the revision belongs to; every read and write is confined to it. */
+  workspaceId: string;
   executionToken: string;
   batchSize?: number;
   maxDurationMs?: number;
@@ -204,6 +209,7 @@ export async function prepareExperienceEmbeddingBatch(
   const { data, error } = await input.client
     .from("experience_index_staging")
     .select("*")
+    .eq("workspace_id", input.workspaceId)
     .eq("revision_id", frozenPlan.revision_id);
   if (error) {
     throw new Error(`Failed to read embedding staging checkpoints: ${error.message ?? "unknown error"}`);
@@ -253,6 +259,7 @@ export async function prepareExperienceEmbeddingBatch(
   if (preparedRows.length > 0) {
     ensureWithinDeadline(startedAt, maxDurationMs);
     const { error: upsertError } = await input.client.rpc("stage_experience_embeddings", {
+      p_workspace_id: input.workspaceId,
       p_source_id: frozenPlan.source_id,
       p_revision_id: frozenPlan.revision_id,
       p_execution_token: input.executionToken,

@@ -11,6 +11,8 @@ import {
   uploadedSourceId,
 } from "./uploadUi";
 import { EXPERIENCE_EXTRACTION_LIMITS } from "./extractionValidation";
+import { DEMO } from "./workspace/copy";
+import { DEMO_MAX_UPLOAD_BYTES } from "../workspace/demoQuota";
 
 describe("experience upload UI contracts", () => {
   it("scopes the inline upload to the experience API, DOCX and PDF, with the new labels", () => {
@@ -22,6 +24,12 @@ describe("experience upload UI contracts", () => {
     assert.equal(experience.body, "Drop DOCX or selectable-text PDF files here, or browse. Max 10 MB each.");
     assert.equal("hint" in experience, false);
     assert.deepEqual(getDocumentsUploadConfig(), experience);
+  });
+
+  it("states the demo's lower upload limit wherever the drop zone states a size", () => {
+    const megabytes = DEMO_MAX_UPLOAD_BYTES / (1024 * 1024);
+    assert.match(DEMO.body, new RegExp(`Max ${megabytes} MB each\\.$`));
+    assert.match(DEMO.bodyTouch, new RegExp(`max ${megabytes} MB each\\.$`));
   });
 
   it("checks size in the browser against the same limit the server enforces", () => {

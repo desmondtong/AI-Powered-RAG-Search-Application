@@ -4,7 +4,7 @@ import type {
   ParentDocument,
 } from "../evidence";
 import { createEmbedding } from "../gemini";
-import { getSupabaseAdminClient } from "../supabaseServer";
+import type { WorkspaceScope } from "../workspace";
 
 export interface ApprovedExperienceSearchClient {
   rpc(functionName: string, args: Record<string, unknown>): Promise<{ data: unknown; error: { code?: string; message?: string } | null }>;
@@ -14,7 +14,8 @@ export interface ApprovedExperienceSearchOptions {
   matchCount?: number;
   matchThreshold?: number;
   sourceIds?: string[];
-  client?: ApprovedExperienceSearchClient;
+  /** The workspace searched. Search never reaches another workspace's passages. */
+  workspace: WorkspaceScope<ApprovedExperienceSearchClient>;
   embed?: (input: string, taskType: "RETRIEVAL_QUERY") => Promise<number[]>;
 }
 
@@ -107,7 +108,7 @@ function mapApprovedSearchRow(row: ApprovedExperienceSearchRow): ApprovedExperie
 
 export async function searchApprovedExperienceEvidence(
   query: string,
-  options: ApprovedExperienceSearchOptions = {},
+  options: ApprovedExperienceSearchOptions,
 ): Promise<ApprovedExperienceSearchResult[]> {
   requireText(query, "query");
   const matchCount = normalizeMatchCount(options.matchCount);
@@ -123,8 +124,8 @@ export async function searchApprovedExperienceEvidence(
     throw new Error("Query embedding must be a finite 1536-dimensional vector.");
   }
 
-  const client = options.client ?? getSupabaseAdminClient();
-  const { data, error } = await client.rpc("match_approved_experience_chunks", {
+  const { data, error } = await options.workspace.client.rpc("match_approved_experience_chunks", {
+    p_workspace_id: options.workspace.workspaceId,
     query_embedding: JSON.stringify(embedding),
     match_threshold: matchThreshold,
     match_count: matchCount,
@@ -145,7 +146,7 @@ export interface ApprovedExperienceHybridSearchOptions {
   /** Candidates taken from each side before fusion. */
   candidateDepth?: number;
   sourceIds?: string[];
-  client?: ApprovedExperienceSearchClient;
+  workspace: WorkspaceScope<ApprovedExperienceSearchClient>;
   embed?: (input: string, taskType: "RETRIEVAL_QUERY") => Promise<number[]>;
 }
 
@@ -185,7 +186,7 @@ function nullableRank(value: unknown) {
  */
 export async function searchApprovedExperienceEvidenceHybrid(
   query: string,
-  options: ApprovedExperienceHybridSearchOptions = {},
+  options: ApprovedExperienceHybridSearchOptions,
 ): Promise<ApprovedExperienceHybridSearchResult[]> {
   requireText(query, "query");
   const matchCount = normalizeMatchCount(options.matchCount);
@@ -202,8 +203,8 @@ export async function searchApprovedExperienceEvidenceHybrid(
     throw new Error("Query embedding must be a finite 1536-dimensional vector.");
   }
 
-  const client = options.client ?? getSupabaseAdminClient();
-  const { data, error } = await client.rpc("match_approved_experience_chunks_hybrid", {
+  const { data, error } = await options.workspace.client.rpc("match_approved_experience_chunks_hybrid", {
+    p_workspace_id: options.workspace.workspaceId,
     query_embedding: JSON.stringify(embedding),
     key_terms: keyTerms,
     match_count: matchCount,
@@ -229,7 +230,7 @@ export interface ApprovedExperienceRef {
 }
 
 export interface ApprovedExperiencePassageReadOptions {
-  client?: ApprovedExperienceSearchClient;
+  workspace: WorkspaceScope<ApprovedExperienceSearchClient>;
 }
 
 const MAX_EXPERIENCES_PER_READ = 100;
@@ -241,7 +242,7 @@ const MAX_EXPERIENCES_PER_READ = 100;
  */
 export async function readApprovedExperiencePassages(
   experiences: readonly ApprovedExperienceRef[],
-  options: ApprovedExperiencePassageReadOptions = {},
+  options: ApprovedExperiencePassageReadOptions,
 ): Promise<ApprovedExperienceSearchResult[]> {
   if (experiences.length === 0) return [];
   if (experiences.length > MAX_EXPERIENCES_PER_READ) {
@@ -251,8 +252,8 @@ export async function readApprovedExperiencePassages(
     requireText(experience.revision_id, "revision_id");
     requireText(experience.logical_experience_id, "logical_experience_id");
   }
-  const client = options.client ?? getSupabaseAdminClient();
-  const { data, error } = await client.rpc("read_approved_experience_passages", {
+  const { data, error } = await options.workspace.client.rpc("read_approved_experience_passages", {
+    p_workspace_id: options.workspace.workspaceId,
     revision_ids: experiences.map((experience) => experience.revision_id),
     logical_experience_ids: experiences.map((experience) => experience.logical_experience_id),
   });
@@ -270,19 +271,21 @@ export interface ApprovedRevisionContentRow {
 
 type ApprovedRevisionContentResult = PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>;
 
-/** The read-only slice of a Supabase client the citation label lookup needs: `from().select().in().in()`. */
+/** The read-only slice of a Supabase client the citation label lookup needs: `from().select().eq().in().in()`. */
 export interface ApprovedRevisionContentClient {
   from(table: string): {
     select(columns: string): {
-      in(column: string, values: string[]): {
-        in(column: string, values: string[]): ApprovedRevisionContentResult;
+      eq(column: string, value: string): {
+        in(column: string, values: string[]): {
+          in(column: string, values: string[]): ApprovedRevisionContentResult;
+        };
       };
     };
   };
 }
 
 export interface ApprovedRevisionContentOptions {
-  client?: ApprovedRevisionContentClient;
+  workspace: WorkspaceScope<ApprovedRevisionContentClient>;
 }
 
 /**
@@ -292,7 +295,7 @@ export interface ApprovedRevisionContentOptions {
 export async function readApprovedRevisionContent(
   revisionIds: string[],
   sourceIds: string[],
-  options: ApprovedRevisionContentOptions = {},
+  options: ApprovedRevisionContentOptions,
 ): Promise<ApprovedRevisionContentRow[]> {
   const revisions = [...new Set(revisionIds.filter((id) => typeof id === "string" && id.trim()))];
   const sources = [...new Set(sourceIds.filter((id) => typeof id === "string" && id.trim()))];
@@ -300,10 +303,10 @@ export async function readApprovedRevisionContent(
     return [];
   }
 
-  const client = options.client ?? (getSupabaseAdminClient() as unknown as ApprovedRevisionContentClient);
-  const { data, error } = await client
+  const { data, error } = await options.workspace.client
     .from("experience_revisions")
     .select("id, source_id, approved_json")
+    .eq("workspace_id", options.workspace.workspaceId)
     .in("id", revisions)
     .in("source_id", sources);
   if (error) {
@@ -337,7 +340,7 @@ export interface ActiveApprovedContentClient {
 export interface ActiveApprovedContentOptions {
   /** Limits the read to these sources. The evaluation harness passes its seeded sources; JD-fit passes none. */
   sourceIds?: string[];
-  client?: ActiveApprovedContentClient;
+  workspace: WorkspaceScope<ActiveApprovedContentClient>;
 }
 
 /**
@@ -345,10 +348,14 @@ export interface ActiveApprovedContentOptions {
  * approved search: the source's active revision, status indexed, approved content and hash present. Two selects, no
  * writes. Used for computed facts, which need whole records rather than retrieved passages.
  */
-export async function readActiveApprovedContent(options: ActiveApprovedContentOptions = {}): Promise<ActiveApprovedContentRow[]> {
+export async function readActiveApprovedContent(options: ActiveApprovedContentOptions): Promise<ActiveApprovedContentRow[]> {
   if (options.sourceIds && options.sourceIds.length === 0) return [];
-  const client = options.client ?? (getSupabaseAdminClient() as unknown as ActiveApprovedContentClient);
-  let sourceQuery = client.from("experience_sources").select("id, active_revision_id").is("deleted_at", null);
+  const { client, workspaceId } = options.workspace;
+  let sourceQuery = client
+    .from("experience_sources")
+    .select("id, active_revision_id")
+    .eq("workspace_id", workspaceId)
+    .is("deleted_at", null);
   if (options.sourceIds) sourceQuery = sourceQuery.in("id", [...new Set(options.sourceIds)]);
   const sources = await sourceQuery;
   if (sources.error) {
@@ -363,6 +370,7 @@ export async function readActiveApprovedContent(options: ActiveApprovedContentOp
   const revisions = await client
     .from("experience_revisions")
     .select("id, source_id, approved_content_hash, approved_json")
+    .eq("workspace_id", workspaceId)
     .in("id", [...new Set(activeBySource.values())])
     .eq("status", "indexed");
   if (revisions.error) {

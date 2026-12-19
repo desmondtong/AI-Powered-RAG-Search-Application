@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { testScope } from "../workspace/testing";
 import { describe, it } from "node:test";
 import {
   buildExperienceDraftJson,
@@ -168,7 +169,7 @@ describe("experience draft persistence", () => {
         generation: generationResult(),
         repairAttempted: true,
       },
-      client,
+      testScope(client),
     );
 
     const row = client.revisions.get(draft.revision.revision_id);
@@ -204,7 +205,7 @@ describe("experience draft persistence", () => {
         generation: generationResult(),
         repairAttempted: false,
       },
-      client,
+      testScope(client),
     );
     await persistExperienceDraft(
       {
@@ -215,7 +216,7 @@ describe("experience draft persistence", () => {
         generation: generationResult(),
         repairAttempted: false,
       },
-      client,
+      testScope(client),
     );
 
     assert.equal(client.revisions.size, 2);
@@ -238,7 +239,7 @@ describe("experience draft persistence", () => {
         modelVersion: "gemini-structured-test",
         promptVersion: EXPERIENCE_STRUCTURED_PROMPT_VERSION,
       },
-      client,
+      testScope(client),
     );
 
     assert.equal(client.revisions.size, 0);
@@ -289,7 +290,7 @@ describe("experience draft persistence", () => {
         gapCheck: { status: "completed", attempted: 1, resolved: 1, reason: null },
         parseWarnings: ["Removed 1 skill term not found in their evidence."],
       },
-      client,
+      testScope(client),
     );
     assert.equal(payload.canonical_revision.schema_version, "2");
     assert.deepEqual(payload.omitted_block_coverage.unreferencedBlocks, []);

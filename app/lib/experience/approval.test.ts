@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { testWorkspace, TEST_WORKSPACE_ID } from "../workspace/testing";
 import { describe, it } from "node:test";
 import { ExperienceApiError } from "./apiRoutes";
-import { approveExperienceRevision, type ExperienceServiceClient } from "./apiService";
+import { approveExperienceRevision } from "./apiService";
 import {
   hashCanonicalRevisionContent,
   parseCanonicalExperienceRevision,
@@ -35,6 +36,8 @@ class MockSelectBuilder {
   }
 
   eq(key: string, value: unknown) {
+    // Fixture rows belong to the test workspace; another workspace id filters normally and matches nothing.
+    if (key === "workspace_id" && value === TEST_WORKSPACE_ID) return this;
     this.filters.push({ key, value });
     return this;
   }
@@ -222,7 +225,7 @@ describe("experience approval", () => {
         revision_id: REVISION_ID,
         expected_draft_version: 2,
       },
-      client as unknown as ExperienceServiceClient,
+      testWorkspace(client),
     );
 
     assert.equal(result.status, "approved");
@@ -255,7 +258,7 @@ describe("experience approval", () => {
       review_acknowledgements: { warnings: true, unassigned_blocks: true },
     });
     await assert.rejects(
-      () => approveExperienceRevision(SOURCE_ID, { revision_id: REVISION_ID, expected_draft_version: 2 }, client as unknown as ExperienceServiceClient),
+      () => approveExperienceRevision(SOURCE_ID, { revision_id: REVISION_ID, expected_draft_version: 2 }, testWorkspace(client)),
       (error) => {
         assert.ok(error instanceof ExperienceApiError);
         const fieldErrors = error.details.field_errors as Array<{ path: string; code: string; message: string }>;
@@ -272,7 +275,7 @@ describe("experience approval", () => {
   it("approves a fully resolved version 1 draft as schema version 2", async () => {
     const client = new MockApprovalClient();
     client.revision.draft_json.canonical_revision = parseCanonicalExperienceRevision({ ...acknowledgedDraft(2), schema_version: "1" });
-    const result = await approveExperienceRevision(SOURCE_ID, { revision_id: REVISION_ID, expected_draft_version: 2 }, client as unknown as ExperienceServiceClient);
+    const result = await approveExperienceRevision(SOURCE_ID, { revision_id: REVISION_ID, expected_draft_version: 2 }, testWorkspace(client));
     assert.equal(client.revision.approved_json?.schema_version, "2");
     assert.equal(result.approved_content_hash, hashCanonicalRevisionContent(client.revision.approved_json));
   });
@@ -287,7 +290,7 @@ describe("experience approval", () => {
             revision_id: REVISION_ID,
             expected_draft_version: 1,
           },
-          staleVersionClient as unknown as ExperienceServiceClient,
+          testWorkspace(staleVersionClient),
         ),
       (error) => error instanceof ExperienceApiError && error.code === "approval-version-conflict" && error.status === 409,
     );
@@ -302,7 +305,7 @@ describe("experience approval", () => {
             revision_id: REVISION_ID,
             expected_draft_version: 2,
           },
-          staleCandidateClient as unknown as ExperienceServiceClient,
+          testWorkspace(staleCandidateClient),
         ),
       (error) => error instanceof ExperienceApiError && error.code === "approval-candidate-stale" && error.status === 409,
     );

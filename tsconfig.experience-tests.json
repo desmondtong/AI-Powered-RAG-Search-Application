@@ -10,11 +10,15 @@
     "outDir": ".experience-test-build",
     "rootDir": ".",
     "target": "ES2022",
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
   "include": [
     "app/lib/documentExtraction.ts",
     "app/lib/experience/**/*.ts",
-    "app/api/experiences/**/*.ts"
+    "app/api/experiences/**/*.ts",
+    "app/lib/workspace/**/*.ts",
+    "proxy.ts"
   ]
 }

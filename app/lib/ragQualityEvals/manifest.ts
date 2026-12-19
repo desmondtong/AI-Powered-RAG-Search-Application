@@ -30,6 +30,8 @@ export const CorpusManifestSchema = z
     manifest_version: z.literal(RAG_EVAL_MANIFEST_VERSION),
     fixture_schema_version: z.string().min(1),
     project_ref: z.string().min(1),
+    /** The expiring `eval` workspace the corpus lives in; nothing outside it is read or written. */
+    workspace_id: z.string().uuid(),
     seeded_at: z.string().min(1),
     fixtures: z.array(ManifestFixtureSchema),
   })
@@ -39,8 +41,15 @@ export type CorpusManifest = z.infer<typeof CorpusManifestSchema>;
 export type CorpusManifestFixture = z.infer<typeof ManifestFixtureSchema>;
 export type CorpusManifestRevision = z.infer<typeof ManifestRevisionSchema>;
 
-export function newManifest(projectRef: string, seededAt: string): CorpusManifest {
-  return { manifest_version: RAG_EVAL_MANIFEST_VERSION, fixture_schema_version: RAG_EVAL_FIXTURE_SCHEMA_VERSION, project_ref: projectRef, seeded_at: seededAt, fixtures: [] };
+export function newManifest(projectRef: string, workspaceId: string, seededAt: string): CorpusManifest {
+  return {
+    manifest_version: RAG_EVAL_MANIFEST_VERSION,
+    fixture_schema_version: RAG_EVAL_FIXTURE_SCHEMA_VERSION,
+    project_ref: projectRef,
+    workspace_id: workspaceId,
+    seeded_at: seededAt,
+    fixtures: [],
+  };
 }
 
 /** Local file store for the manifest. Tests use an in-memory store with the same shape. */

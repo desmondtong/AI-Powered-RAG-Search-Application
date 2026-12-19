@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { testWorkspace } from "../workspace/testing";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
@@ -7,7 +8,6 @@ import * as draftPersistence from "../experience/draftPersistence";
 import * as embeddingPreparation from "../experience/embeddingPreparation";
 import * as extractionSnapshot from "../experience/extractionSnapshot";
 import * as sourceStorage from "../experience/sourceStorage";
-import * as evidenceServer from "../evidenceServer";
 import * as gemini from "../gemini";
 import * as jdFitGeneration from "../jdFit/generation";
 import * as jdFitHttp from "../jdFit/http";
@@ -38,7 +38,6 @@ const SPIED: Array<[string, Record<string, unknown>, string[]]> = [
   ["draft persistence", draftPersistence as unknown as Record<string, unknown>, ["persistExperienceDraft", "recordExperienceParseFailure"]],
   ["embedding preparation", embeddingPreparation as unknown as Record<string, unknown>, ["prepareExperienceEmbeddingBatch"]],
   ["extraction snapshot", extractionSnapshot as unknown as Record<string, unknown>, ["persistExperienceExtractionSnapshot"]],
-  ["evidence index", evidenceServer as unknown as Record<string, unknown>, ["insertProjectEvidence", "deleteProjectEvidence"]],
   ["embedding", gemini as unknown as Record<string, unknown>, ["createEmbedding"]],
   ["JD-fit route", jdFitHttp as unknown as Record<string, unknown>, ["handleJdFitRequest"]],
   ["JD-fit live client", jdFitGeneration as unknown as Record<string, unknown>, ["getJdFitModelClient"]],
@@ -90,7 +89,7 @@ describe("rag-eval read-only runner", () => {
       fixtures,
       manifest: harness.manifest,
       projectRef: TEST_PROJECT_REF,
-      port: defaultLiveReadPort(harness.client as unknown as apiService.ExperienceServiceClient),
+      port: defaultLiveReadPort(testWorkspace(harness.client)),
       dependenciesFor: scripted.dependenciesFor,
       clock: () => Date.UTC(2026, 0, 1),
     });

@@ -578,3 +578,20 @@ export function fileTypeLabel(fileType: string | undefined, fileName: string): s
   if (fileType?.includes("word")) return "DOCX";
   return extension ?? "File";
 }
+
+/** Public demo service only (add-public-demo-workspaces, design D9). The owner service renders none of this. */
+export const DEMO = {
+  bannerLabel: "Demo",
+  banner: "You're in a private demo workspace that only you can see. It starts with a fictional sample profile.",
+  expires: (when: string) => `It is deleted ${when}.`,
+  expiredNotice: "Your previous demo workspace expired, so you have a new one with the sample profile.",
+  dismiss: "Dismiss",
+  visitor: "Demo visitor",
+  uploadNotice: "Don't upload confidential documents: files are processed by an external AI model (Google Gemini).",
+  /** Replace the drop zone's 10 MB limit, which the demo lowers to 2 MB. */
+  body: "Drop DOCX or selectable-text PDF files here, or browse. Max 2 MB each.",
+  bodyTouch: "DOCX or selectable-text PDF, max 2 MB each.",
+  sampleFile: "Use a sample file",
+  sampleFileName: "upload-sample.docx",
+  sampleFailed: "The sample file could not be loaded. Try again.",
+} as const;

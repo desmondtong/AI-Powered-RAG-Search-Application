@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { publicRequestOrigin } from "../publicOrigin";
 import { JdFitError, type JdFitErrorResponse } from "./contracts";
 import { evaluateJobDescription, type EvaluateJobDescriptionDependencies } from "./evaluate";
+import { WorkspaceRequestError, demoQuotaGuard, isPublicDemo, resolveWorkspaceContext } from "../workspace";
 
 /**
  * Rejects requests another website made the browser send. Mirrors the experience routes' trusted-read check
@@ -21,6 +22,9 @@ export function assertSameOriginJdFitRequest(req: Request): void {
 
 /** Stable error body. Unknown errors are reported generically so internal details never reach the browser. */
 export function jdFitErrorBody(error: unknown): { status: number; body: JdFitErrorResponse } {
+  if (error instanceof WorkspaceRequestError) {
+    return { status: error.status, body: { error: { code: error.code, message: error.message, retryable: false } } };
+  }
   if (error instanceof JdFitError) {
     const details = Object.keys(error.details).length > 0 ? publicDetails(error.details) : undefined;
     return {
@@ -58,7 +62,12 @@ export async function handleJdFitRequest(req: Request, dependencies: EvaluateJob
     } catch {
       throw new JdFitError("invalid-request", "JD-fit request must be a JSON object with a jdText string.", 400);
     }
-    return NextResponse.json(await evaluateJobDescription(body, dependencies));
+    // A demo request without its proxy-set workspace fails here, before any model call. The owner workspace is built
+    // on first read.
+    const workspace = dependencies.workspace ?? (isPublicDemo() ? resolveWorkspaceContext(req) : () => resolveWorkspaceContext(req));
+    const beforeModelCalls =
+      dependencies.beforeModelCalls ?? (typeof workspace === "function" ? undefined : demoQuotaGuard(workspace, "fit_check"));
+    return NextResponse.json(await evaluateJobDescription(body, { ...dependencies, workspace, beforeModelCalls }));
   } catch (error) {
     const { status, body } = jdFitErrorBody(error);
     if (status >= 500) {

@@ -1,9 +1,10 @@
-import { getExperienceRevisionExport, getExperienceSourceDetail, type ExperienceServiceClient } from "../experience/apiService";
+import { getExperienceRevisionExport, getExperienceSourceDetail } from "../experience/apiService";
+import { scopeOf, serviceWorkspace, type WorkspaceContext } from "../workspace";
 import type { StructuredExperienceExport } from "../experience/contracts";
 import { JD_FIT_MODEL } from "../jdFit/config";
 import { getJdFitModelClient, type JdFitModelClient } from "../jdFit/generation";
 import { readActiveApprovedContent, searchApprovedExperienceEvidenceHybrid } from "../experience/approvedSearch";
-import type { JdFitSearch } from "../jdFit/retrieval";
+import { approvedExperiencePassageRead, approvedRevisionLabelLookup, type JdFitSearch } from "../jdFit/retrieval";
 import { CEILING_CONTEXT_CHARACTERS, CEILING_EXPERIENCES_PER_REQUIREMENT, ceilingSearch, liveLibraryLister } from "./ceiling";
 import { RagEvalConfigurationError } from "./adapters";
 import { buildCorpusIndex, type FixtureCorpusInput } from "./corpusIndex";
@@ -28,7 +29,7 @@ export interface LiveReadPort {
   getRevisionExport(sourceId: string, revisionId: string): Promise<StructuredExperienceExport>;
 }
 
-export function defaultLiveReadPort(client?: ExperienceServiceClient): LiveReadPort {
+export function defaultLiveReadPort(client: WorkspaceContext): LiveReadPort {
   return {
     getSourceDetail: async (sourceId) => {
       const detail = await getExperienceSourceDetail(sourceId, client);
@@ -37,6 +38,11 @@ export function defaultLiveReadPort(client?: ExperienceServiceClient): LiveReadP
     getRevisionExport: (sourceId, revisionId) => getExperienceRevisionExport(sourceId, revisionId, client),
   };
 }
+
+const unavailableReadPort: LiveReadPort = {
+  getSourceDetail: () => Promise.reject(new Error("No corpus workspace.")),
+  getRevisionExport: () => Promise.reject(new Error("No corpus workspace.")),
+};
 
 function stale(message: string): never {
   throw new RagEvalConfigurationError(`Live corpus is missing or stale: ${message} Run \`${SEED_COMMAND}\` (add --replace to reseed over an existing manifest).`);
@@ -128,6 +134,8 @@ export interface RunLiveRagEvalInput {
   manifest: CorpusManifest | null;
   projectRef: string;
   port?: LiveReadPort;
+  /** Defaults to the manifest's evaluation workspace. */
+  workspace?: WorkspaceContext;
   /** Defaults to the real JD-fit Gemini client. */
   client?: JdFitModelClient;
   /** Defaults to JD-fit's approved-evidence search. */
@@ -153,13 +161,14 @@ export interface RunLiveRagEvalInput {
  * harness adds it underneath so other approved sources in the project (for example the owner's own documents) never
  * enter a run, its scores or its raw outputs.
  */
-export function seededSourceSearch(sourceIds: readonly string[]): JdFitSearch {
+export function seededSourceSearch(sourceIds: readonly string[], workspace: WorkspaceContext): JdFitSearch {
   return (query, options) =>
     searchApprovedExperienceEvidenceHybrid(query, {
       matchCount: options.matchCount,
       keyTerms: options.keyTerms,
       candidateDepth: options.searchDepth,
       sourceIds: [...sourceIds],
+      workspace: scopeOf(workspace),
     });
 }
 
@@ -177,7 +186,17 @@ export function liveRunModels(index: CorpusIndex, jdFitModel: string) {
 
 /** Live evaluation over the resident corpus. Real JD-fit by default; reads only. */
 export async function runLiveRagEval(input: RunLiveRagEvalInput): Promise<RagEvalReport> {
-  const index = await preflightLiveCorpus({ manifest: input.manifest, fixtures: input.fixtures, projectRef: input.projectRef, port: input.port ?? defaultLiveReadPort() });
+  // The corpus's own evaluation workspace, built on first use so injected dependencies never construct a client. A
+  // missing manifest fails preflight first.
+  let workspace: WorkspaceContext | null = input.workspace ?? null;
+  const scoped = () => {
+    if (workspace) return workspace;
+    if (!input.manifest) throw new Error("A live run needs the corpus workspace.");
+    workspace = serviceWorkspace("eval", input.manifest.workspace_id);
+    return workspace;
+  };
+  const port = input.port ?? (input.manifest ? defaultLiveReadPort(scoped()) : unavailableReadPort);
+  const index = await preflightLiveCorpus({ manifest: input.manifest, fixtures: input.fixtures, projectRef: input.projectRef, port });
   const jdFitModel = input.jdFitModel ?? JD_FIT_MODEL;
   for (const warning of checkPinnedModels(liveRunModels(index, jdFitModel), input.decisionRun ?? false)) {
     input.warn?.(warning);
@@ -186,7 +205,12 @@ export async function runLiveRagEval(input: RunLiveRagEvalInput): Promise<RagEva
   const overrides = input.dependenciesFor;
   const client = overrides ? input.client : (input.client ?? getJdFitModelClient());
   const sourceIds = index.fixtures.map((corpus) => corpus.source_id);
-  const search = input.search ?? (input.ceiling ? ceilingSearch(liveLibraryLister(sourceIds)) : seededSourceSearch(sourceIds));
+  // Bound on first use, so a run whose dependencies are all injected never builds a database client.
+  const search =
+    input.search ??
+    (input.ceiling
+      ? ceilingSearch(() => liveLibraryLister(sourceIds, scoped())())
+      : (query: string, options: Parameters<JdFitSearch>[1]) => seededSourceSearch(sourceIds, scoped())(query, options));
   const startedAt = clock();
   return runRagEval({
     mode: "live",
@@ -203,10 +227,10 @@ export async function runLiveRagEval(input: RunLiveRagEvalInput): Promise<RagEva
       return {
         client: override.client ?? client ?? getJdFitModelClient(),
         search: override.search ?? search,
-        readPassages: override.readPassages,
+        readPassages: override.readPassages ?? ((experiences) => approvedExperiencePassageRead(scoped())(experiences)),
         // Facts read only the seeded sources, like search, so the owner's own documents never enter a run.
-        readActiveContent: override.readActiveContent ?? (() => readActiveApprovedContent({ sourceIds })),
-        labelLookup: override.labelLookup,
+        readActiveContent: override.readActiveContent ?? (() => readActiveApprovedContent({ sourceIds, workspace: scopeOf(scoped()) })),
+        labelLookup: override.labelLookup ?? ((revisionIds, sourceIds) => approvedRevisionLabelLookup(scoped())(revisionIds, sourceIds)),
         now: override.now,
         model: override.model ?? jdFitModel,
         contextCharacters: input.ceiling ? CEILING_CONTEXT_CHARACTERS : undefined,

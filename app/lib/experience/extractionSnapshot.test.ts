@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { TEST_WORKSPACE_ID, testScope } from "../workspace/testing";
 import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
 import { assertSpanInSnapshot, parseExtractionSnapshot } from "./contracts";
@@ -76,10 +77,10 @@ describe("experience extraction snapshots", () => {
       segments: [{ text: "Project Atlas shipped search evidence." }],
     });
     const client = new MockExtractionClient();
-    await persistExperienceExtractionSnapshot(snapshot, client);
+    await persistExperienceExtractionSnapshot(snapshot, testScope(client));
 
     assert.equal(client.rows.length, 1);
-    assert.deepEqual(client.rows[0], toExperienceExtractionInsertRow(snapshot));
+    assert.deepEqual(client.rows[0], { ...toExperienceExtractionInsertRow(snapshot), workspace_id: TEST_WORKSPACE_ID });
 
     const reloaded = snapshotFromExperienceExtractionRow(client.rows[0], sourceMetadata);
     const span = {

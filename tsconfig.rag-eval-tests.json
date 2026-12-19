@@ -10,7 +10,12 @@
     "outDir": ".rag-eval-test-build",
     "rootDir": ".",
     "target": "ES2022",
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["app/lib/ragQualityEvals/**/*.ts"]
+  "include": [
+    "app/lib/ragQualityEvals/**/*.ts",
+    "app/lib/workspace/**/*.ts"
+  ]
 }

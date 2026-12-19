@@ -2,6 +2,8 @@
 -- https://lwljmmfcvmbnrfstltzj.supabase.co before execution. Never run locally.
 -- Failure is reported in outcome.status; the whole fixture always rolls back.
 BEGIN;
+-- An evaluation workspace for this check (rolled back with everything else).
+INSERT INTO public.workspaces (id, kind, expires_at) VALUES ('c0000000-0000-4000-8000-0000000000c0', 'eval', now() + interval '1 hour');
 SET LOCAL statement_timeout = '20s';
 SET LOCAL lock_timeout = '3s';
 SET LOCAL search_path = public, extensions;
@@ -28,17 +30,19 @@ DECLARE
 BEGIN
   BEGIN
     SELECT * INTO s FROM public.reserve_experience_source(
+      'c0000000-0000-4000-8000-0000000000c0'::uuid,
       replace(gen_random_uuid()::text,'-','') || replace(gen_random_uuid()::text,'-',''), 'guards.docx','docx',42);
     SELECT * INTO other_source FROM public.reserve_experience_source(
+      'c0000000-0000-4000-8000-0000000000c0'::uuid,
       replace(gen_random_uuid()::text,'-','') || replace(gen_random_uuid()::text,'-',''), 'other.docx','docx',42);
     INSERT INTO public.experience_extractions(id,source_id,text_sha256,parser_version,normalization_version,blocks)
     VALUES(extraction_id,s.id,'guards-text','v1','v1','[{"block_id":"b1","text":"Synthetic citation"}]');
     INSERT INTO public.experience_revisions(id,source_id,extraction_id,draft_json)
     VALUES(revision_id,s.id,extraction_id,'{"draft":true}');
     UPDATE public.experience_sources SET latest_draft_revision_id=revision_id WHERE id=s.id;
-    PERFORM public.approve_experience_revision(s.id,revision_id,1,'{"approved":true}',repeat('d',64));
-    SELECT execution_token INTO token FROM public.acquire_experience_source_execution(s.id,'indexing',300);
-    PERFORM public.stage_experience_embeddings(s.id,revision_id,token,jsonb_build_array(jsonb_build_object(
+    PERFORM public.approve_experience_revision('c0000000-0000-4000-8000-0000000000c0'::uuid, s.id,revision_id,1,'{"approved":true}',repeat('d',64));
+    SELECT execution_token INTO token FROM public.acquire_experience_source_execution('c0000000-0000-4000-8000-0000000000c0'::uuid, s.id,'indexing',300);
+    PERFORM public.stage_experience_embeddings('c0000000-0000-4000-8000-0000000000c0'::uuid, s.id,revision_id,token,jsonb_build_array(jsonb_build_object(
       'revision_id',revision_id,'logical_chunk_key','chunk-1','plan_hash','guards-plan',
       'approved_content_hash',repeat('d',64),'chunking_version','v1','embedding_model','gemini-embedding-001',
       'embedding_task_type','RETRIEVAL_DOCUMENT','embedding_dimensions',1536,
@@ -47,10 +51,10 @@ BEGIN
         'metadata','{"logical_experience_id":"experience-1","logical_parent_id":"parent-1"}'::jsonb),
       'child_payload','{"child_text":"Synthetic citation","embedding_text":"Synthetic citation","metadata":{"logical_chunk_id":"chunk-1"},"chunk_index":0}'::jsonb,
       'embedding',('[1,'||repeat('0,',1534)||'0]')::jsonb)));
-    PERFORM public.publish_experience_revision(s.id,revision_id,'guards-plan',repeat('d',64),
+    PERFORM public.publish_experience_revision('c0000000-0000-4000-8000-0000000000c0'::uuid, s.id,revision_id,'guards-plan',repeat('d',64),
       1,1,'v1','gemini-embedding-001','RETRIEVAL_DOCUMENT',1536,token);
     SELECT rp.parent_id INTO parent_id FROM public.experience_revision_parents rp WHERE rp.revision_id=fixture.revision_id;
-    SELECT execution_token INTO token FROM public.acquire_experience_source_execution(s.id,'indexing',300);
+    SELECT execution_token INTO token FROM public.acquire_experience_source_execution('c0000000-0000-4000-8000-0000000000c0'::uuid, s.id,'indexing',300);
     parameters := jsonb_build_object('source',s.id,'revision',revision_id,'plan','guards-plan',
       'hash',repeat('d',64),'parents',1,'children',1,'chunking','v1',
       'model','gemini-embedding-001','task','RETRIEVAL_DOCUMENT','dimensions',1536,'token',token);
@@ -112,10 +116,11 @@ BEGIN
         rejected := false;
         BEGIN
           IF current_check='omitted token' THEN
-            PERFORM public.publish_experience_revision(s.id,revision_id,'guards-plan',repeat('d',64),
+            PERFORM public.publish_experience_revision('c0000000-0000-4000-8000-0000000000c0'::uuid, s.id,revision_id,'guards-plan',repeat('d',64),
               1,1,'v1','gemini-embedding-001','RETRIEVAL_DOCUMENT',1536);
           ELSE
             PERFORM public.publish_experience_revision(
+              'c0000000-0000-4000-8000-0000000000c0'::uuid,
               (overrides->>'source')::uuid,(overrides->>'revision')::uuid,
               overrides->>'plan',overrides->>'hash',(overrides->>'parents')::integer,
               (overrides->>'children')::integer,overrides->>'chunking',overrides->>'model',

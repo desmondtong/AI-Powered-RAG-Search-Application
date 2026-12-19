@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { testWorkspace, TEST_WORKSPACE_ID } from "../workspace/testing";
 import { describe, it } from "node:test";
 import { ExperienceApiError } from "./apiRoutes";
-import { deleteExperienceSource, getExperienceSourceDetail, type ExperienceServiceClient } from "./apiService";
+import { deleteExperienceSource, getExperienceSourceDetail } from "./apiService";
 
 interface QueryFilter {
   key: string;
@@ -20,6 +21,8 @@ class MockSelectBuilder {
   }
 
   eq(key: string, value: unknown) {
+    // Fixture rows belong to the test workspace; another workspace id filters normally and matches nothing.
+    if (key === "workspace_id" && value === TEST_WORKSPACE_ID) return this;
     this.filters.push({ key, value, kind: "eq" });
     return this;
   }
@@ -84,10 +87,16 @@ class MockDeleteClient {
     assert.equal(table, "experience_sources");
     return {
       update: (payload: Record<string, unknown>) => ({
-        eq: async (key: string, sourceId: string) => {
-          assert.equal(key, "id");
-          this.statusUpdates.push({ payload, sourceId });
-          return { data: null, error: null };
+        eq: (workspaceKey: string, workspaceId: string) => {
+          assert.equal(workspaceKey, "workspace_id");
+          assert.equal(workspaceId, TEST_WORKSPACE_ID);
+          return {
+            eq: async (key: string, sourceId: string) => {
+              assert.equal(key, "id");
+              this.statusUpdates.push({ payload, sourceId });
+              return { data: null, error: null };
+            },
+          };
         },
       }),
     };
@@ -124,7 +133,7 @@ class MockDeletedDetailClient {
 describe("experience source deletion", () => {
   it("deletes database evidence and private storage with an idempotent response", async () => {
     const client = new MockDeleteClient();
-    const result = await deleteExperienceSource("source-delete", client as unknown as ExperienceServiceClient);
+    const result = await deleteExperienceSource("source-delete", testWorkspace(client));
 
     assert.equal(result.status, "deleted");
     assert.equal(result.deleted, true);
@@ -142,7 +151,7 @@ describe("experience source deletion", () => {
     const client = new MockDeleteClient();
     client.removeError = { code: "StorageError", message: "object is temporarily locked" };
 
-    const result = await deleteExperienceSource("source-delete", client as unknown as ExperienceServiceClient);
+    const result = await deleteExperienceSource("source-delete", testWorkspace(client));
 
     assert.equal(result.status, "cleanup-pending");
     assert.equal(result.deleted, false);
@@ -157,7 +166,17 @@ describe("experience source deletion", () => {
     client.rpcError = { code: "40001", message: "Experience source is unavailable for deletion" };
 
     await assert.rejects(
-      () => deleteExperienceSource("missing-source", client as unknown as ExperienceServiceClient),
+      () => deleteExperienceSource("missing-source", testWorkspace(client)),
+      (error) => error instanceof ExperienceApiError && error.code === "source-not-found" && error.status === 404,
+    );
+  });
+
+  it("reports a source in another workspace as not found", async () => {
+    const client = new MockDeleteClient();
+    client.rpcError = { code: "P0002", message: "Experience source was not found" };
+
+    await assert.rejects(
+      () => deleteExperienceSource("other-workspace-source", testWorkspace(client)),
       (error) => error instanceof ExperienceApiError && error.code === "source-not-found" && error.status === 404,
     );
   });
@@ -166,7 +185,7 @@ describe("experience source deletion", () => {
     const client = new MockDeletedDetailClient();
 
     await assert.rejects(
-      () => getExperienceSourceDetail("source-delete", client as unknown as ExperienceServiceClient),
+      () => getExperienceSourceDetail("source-delete", testWorkspace(client)),
       (error) => error instanceof ExperienceApiError && error.code === "source-not-found" && error.status === 404,
     );
   });

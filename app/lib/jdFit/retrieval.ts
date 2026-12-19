@@ -16,6 +16,7 @@ import {
 } from "./config";
 import { attachCitationLabels, experienceKeyOf, type EvidenceRecord, type SelectedExperience } from "./context";
 import { JdFitError, type JdFitRequirement } from "./contracts";
+import { scopeOf, type WorkspaceContext } from "../workspace";
 import type { JdFitDeadline } from "./generation";
 
 /** Retrieval options JD-fit may pass. There is deliberately no source list: every eligible source is searched. */
@@ -30,9 +31,16 @@ export interface JdFitSearchOptions {
 
 export type JdFitSearch = (query: string, options: JdFitSearchOptions) => Promise<ApprovedExperienceSearchResult[]>;
 
-/** Calls the ingestion-owned hybrid approved-search helper unchanged, without `sourceIds`. */
-export const approvedEvidenceSearch: JdFitSearch = (query, options) =>
-  searchApprovedExperienceEvidenceHybrid(query, { matchCount: options.matchCount, keyTerms: options.keyTerms, candidateDepth: options.searchDepth });
+/** Calls the ingestion-owned hybrid approved-search helper unchanged, without `sourceIds`, in one workspace. */
+export function approvedEvidenceSearch(workspace: WorkspaceContext): JdFitSearch {
+  return (query, options) =>
+    searchApprovedExperienceEvidenceHybrid(query, {
+      matchCount: options.matchCount,
+      keyTerms: options.keyTerms,
+      candidateDepth: options.searchDepth,
+      workspace: scopeOf(workspace),
+    });
+}
 
 export interface RequirementEvidence {
   requirement_id: string;
@@ -42,7 +50,7 @@ export interface RequirementEvidence {
 export interface RetrieveRequirementEvidenceInput {
   requirements: JdFitRequirement[];
   deadline: JdFitDeadline;
-  search?: JdFitSearch;
+  search: JdFitSearch;
   matchCount?: number;
   matchThreshold?: number;
   searchDepth?: number;
@@ -65,7 +73,7 @@ export async function mapWithConcurrency<T, R>(items: T[], limit: number, worker
 
 /** One approved-search lookup per requirement, at most `concurrency` at a time, within the overall deadline. */
 export async function retrieveRequirementEvidence(input: RetrieveRequirementEvidenceInput): Promise<RequirementEvidence[]> {
-  const search = input.search ?? approvedEvidenceSearch;
+  const search = input.search;
   const options = {
     matchCount: input.matchCount ?? JD_FIT_MATCHES_PER_REQUIREMENT,
     matchThreshold: input.matchThreshold ?? JD_FIT_MATCH_THRESHOLD,
@@ -90,8 +98,10 @@ export async function retrieveRequirementEvidence(input: RetrieveRequirementEvid
 /** Reads every active passage of the given experiences; a stale experience returns nothing. */
 export type JdFitPassageRead = (experiences: ApprovedExperienceRef[]) => Promise<ApprovedExperienceSearchResult[]>;
 
-/** Calls the ingestion-owned passage read helper unchanged. */
-export const approvedExperiencePassageRead: JdFitPassageRead = (experiences) => readApprovedExperiencePassages(experiences);
+/** Calls the ingestion-owned passage read helper unchanged, in one workspace. */
+export function approvedExperiencePassageRead(workspace: WorkspaceContext): JdFitPassageRead {
+  return (experiences) => readApprovedExperiencePassages(experiences, { workspace: scopeOf(workspace) });
+}
 
 /**
  * Expands the selected experiences in one read within the deadline. Passages are grouped by experience key in the
@@ -100,7 +110,7 @@ export const approvedExperiencePassageRead: JdFitPassageRead = (experiences) => 
 export async function expandSelectedExperiences(
   selected: ReadonlyMap<string, SelectedExperience[]>,
   deadline: JdFitDeadline,
-  read: JdFitPassageRead = approvedExperiencePassageRead,
+  read: JdFitPassageRead,
 ): Promise<Map<string, ApprovedExperienceSearchResult[]>> {
   const refs = new Map<string, ApprovedExperienceRef>();
   for (const experiences of selected.values()) {
@@ -126,11 +136,13 @@ export async function expandSelectedExperiences(
 /** Reads the approved content of every active indexed source, for computed facts (design D4). */
 export type JdFitActiveContentRead = () => Promise<ActiveApprovedContentRow[]>;
 
-/** Calls the ingestion-owned active content read unchanged. JD-fit passes no source selection. */
-export const approvedActiveContentRead: JdFitActiveContentRead = () => readActiveApprovedContent();
+/** Calls the ingestion-owned active content read unchanged, in one workspace. JD-fit passes no source selection. */
+export function approvedActiveContentRead(workspace: WorkspaceContext): JdFitActiveContentRead {
+  return () => readActiveApprovedContent({ workspace: scopeOf(workspace) });
+}
 
 /** Reads active approved content within the deadline; a failed read fails the evaluation as a retrieval error. */
-export async function readFactRecords(deadline: JdFitDeadline, read: JdFitActiveContentRead = approvedActiveContentRead) {
+export async function readFactRecords(deadline: JdFitDeadline, read: JdFitActiveContentRead) {
   try {
     return await deadline.race(read(), "facts-read");
   } catch (error) {
@@ -142,14 +154,15 @@ export async function readFactRecords(deadline: JdFitDeadline, read: JdFitActive
 /** Read-only lookup of approved content for revisions retrieval already returned. */
 export type JdFitLabelLookup = (revisionIds: string[], sourceIds: string[]) => Promise<ApprovedRevisionContentRow[]>;
 
-/** Calls the ingestion-owned read helper unchanged. */
-export const approvedRevisionLabelLookup: JdFitLabelLookup = (revisionIds, sourceIds) =>
-  readApprovedRevisionContent(revisionIds, sourceIds);
+/** Calls the ingestion-owned read helper unchanged, in one workspace. */
+export function approvedRevisionLabelLookup(workspace: WorkspaceContext): JdFitLabelLookup {
+  return (revisionIds, sourceIds) => readApprovedRevisionContent(revisionIds, sourceIds, { workspace: scopeOf(workspace) });
+}
 
 export interface ResolveCitationLabelsInput {
   evidence: EvidenceRecord[];
   deadline: JdFitDeadline;
-  lookup?: JdFitLabelLookup;
+  lookup: JdFitLabelLookup;
 }
 
 /**
@@ -159,7 +172,7 @@ export interface ResolveCitationLabelsInput {
  */
 export async function resolveCitationLabels(input: ResolveCitationLabelsInput): Promise<{ resolved: boolean }> {
   if (input.evidence.length === 0) return { resolved: true };
-  const lookup = input.lookup ?? approvedRevisionLabelLookup;
+  const lookup = input.lookup;
   const revisionIds = [...new Set(input.evidence.map((record) => record.hit.revision_id))];
   const sourceIds = [...new Set(input.evidence.map((record) => record.hit.source_id))];
   let rows: ApprovedRevisionContentRow[];

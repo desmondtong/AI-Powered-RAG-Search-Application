@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { testWorkspace } from "../workspace/testing";
 import { describe, it } from "node:test";
-import { getExperienceRevisionExport, type ExperienceServiceClient } from "../experience/apiService";
+import { getExperienceRevisionExport } from "../experience/apiService";
 import type { StructuredExperienceExport } from "../experience/contracts";
 import type { JdFitCitation } from "../jdFit/contracts";
 import { makeHit } from "../jdFit/testFixtures";
@@ -151,7 +152,7 @@ describe("rag-eval revision-anchored ground truth", () => {
         warnings: [],
       }],
     });
-    const real = await getExperienceRevisionExport(source.source_id, r1.revision.revision.revision_id, client as unknown as ExperienceServiceClient);
+    const real = await getExperienceRevisionExport(source.source_id, r1.revision.revision.revision_id, testWorkspace(client));
     assert.deepEqual(client.mutations(), []);
     for (const passage of [PASSAGE, "blog post about TypeScript tips"]) {
       assert.deepEqual(resolvePassageAnchor(real, { passage }), resolvePassageAnchor(r1, { passage }));

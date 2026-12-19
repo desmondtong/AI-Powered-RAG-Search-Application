@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { TEST_WORKSPACE_ID, testScope } from "../workspace/testing";
 import { describe, it } from "node:test";
 import {
   EXPERIENCE_SOURCES_BUCKET,
@@ -89,10 +90,11 @@ class MockSourceStorageClient implements ExperienceSourceStorageClient {
 describe("experience source storage", () => {
   it("hashes bytes and builds deterministic private storage paths", () => {
     const hash = hashExperienceSourceBytes(Buffer.from("experience"));
-    const path = buildExperienceSourceStoragePath(hash, "My Experience.DOCX");
+    const path = buildExperienceSourceStoragePath(TEST_WORKSPACE_ID, hash, "My Experience.DOCX");
 
     assert.match(hash, /^[0-9a-f]{64}$/);
-    assert.equal(path, `sources/sha256/${hash.slice(0, 2)}/${hash}/original.docx`);
+    assert.equal(path, `${TEST_WORKSPACE_ID}/sources/sha256/${hash.slice(0, 2)}/${hash}/original.docx`);
+    assert.throws(() => buildExperienceSourceStoragePath("not-a-workspace", hash, "a.docx"), /workspace UUID/);
   });
 
   it("uploads to the private bucket and never returns a public URL", async () => {
@@ -103,7 +105,7 @@ describe("experience source storage", () => {
         fileName: "experience.pdf",
         fileType: "application/pdf",
       },
-      client,
+      testScope(client),
     );
 
     assert.equal(stored.uploadState, "uploaded");
@@ -124,7 +126,7 @@ describe("experience source storage", () => {
         fileName: "first.docx",
         fileType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       },
-      client,
+      testScope(client),
     );
     const retry = await storeExperienceSourceFile(
       {
@@ -132,7 +134,7 @@ describe("experience source storage", () => {
         fileName: "renamed.docx",
         fileType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       },
-      client,
+      testScope(client),
     );
 
     assert.equal(first.id, retry.id);
@@ -150,7 +152,7 @@ describe("experience source storage", () => {
   it("rejects empty files before reserving source identity", async () => {
     const client = new MockSourceStorageClient();
     await assert.rejects(
-      () => storeExperienceSourceFile({ bytes: Buffer.alloc(0), fileName: "empty.pdf", fileType: "application/pdf" }, client),
+      () => storeExperienceSourceFile({ bytes: Buffer.alloc(0), fileName: "empty.pdf", fileType: "application/pdf" }, testScope(client)),
       /must not be empty/,
     );
     assert.equal(client.rpcCalls.length, 0);

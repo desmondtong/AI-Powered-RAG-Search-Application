@@ -1,6 +1,8 @@
 -- Run after the experience registry migration as a database administrator.
 -- All seeded data is rolled back, including on assertion failure.
 BEGIN;
+-- An evaluation workspace for this check (rolled back with everything else).
+INSERT INTO public.workspaces (id, kind, expires_at) VALUES ('c0000000-0000-4000-8000-0000000000c0', 'eval', now() + interval '1 hour');
 SET LOCAL search_path = public, extensions;
 
 DO $$
@@ -71,8 +73,10 @@ BEGIN
     RAISE EXCEPTION 'Experience registry RLS is not enabled';
   END IF;
 
+  -- Visitor sessions (authenticated) may use these, confined to their own workspace by RLS and the workspace checks
+  -- (supabase/checks/workspace_isolation.sql); the anonymous key alone reaches nothing.
   IF has_table_privilege('anon', 'public.experience_sources', 'SELECT')
-     OR has_table_privilege('authenticated', 'public.experience_revisions', 'SELECT')
+     OR has_table_privilege('anon', 'public.experience_revisions', 'SELECT')
      OR has_table_privilege('anon', 'public.experience_index_staging', 'INSERT') THEN
     RAISE EXCEPTION 'Experience registry is not server-only';
   END IF;
@@ -118,29 +122,30 @@ BEGIN
     RAISE EXCEPTION 'Private experience-sources storage bucket is missing';
   END IF;
 
-  IF has_function_privilege('anon', 'public.reserve_experience_source(text,text,text,bigint,text,text)', 'EXECUTE')
-     OR has_function_privilege('authenticated', 'public.reconcile_experience_source_storage(uuid,text,text,text)', 'EXECUTE')
-     OR has_function_privilege('anon', 'public.acquire_experience_source_execution(uuid,text,integer)', 'EXECUTE')
-     OR has_function_privilege('authenticated', 'public.update_experience_revision_draft(uuid,integer,jsonb)', 'EXECUTE')
-     OR has_function_privilege('anon', 'public.publish_experience_revision(uuid,uuid,text,text,integer,integer,text,text,text,integer,uuid)', 'EXECUTE')
-     OR has_function_privilege('authenticated', 'public.delete_experience_source(uuid)', 'EXECUTE')
-     OR has_function_privilege('authenticated', 'public.match_approved_experience_chunks(vector,double precision,integer,uuid[])', 'EXECUTE') THEN
+  IF has_function_privilege('anon', 'public.reserve_experience_source(uuid,text,text,text,bigint,text,text)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.reconcile_experience_source_storage(uuid,uuid,text,text,text)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.acquire_experience_source_execution(uuid,uuid,text,integer)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.update_experience_revision_draft(uuid,uuid,integer,jsonb)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.publish_experience_revision(uuid,uuid,uuid,text,text,integer,integer,text,text,text,integer,uuid)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.delete_experience_source(uuid, uuid)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.match_approved_experience_chunks(uuid,vector,double precision,integer,uuid[])', 'EXECUTE') THEN
     RAISE EXCEPTION 'Experience source registry RPCs are exposed to browser roles';
   END IF;
 
-  IF NOT has_function_privilege('service_role', 'public.reserve_experience_source(text,text,text,bigint,text,text)', 'EXECUTE')
-     OR NOT has_function_privilege('service_role', 'public.reconcile_experience_source_storage(uuid,text,text,text)', 'EXECUTE')
-     OR NOT has_function_privilege('service_role', 'public.acquire_experience_source_execution(uuid,text,integer)', 'EXECUTE')
-     OR NOT has_function_privilege('service_role', 'public.complete_experience_source_execution(uuid,uuid,text,text,uuid,uuid,jsonb)', 'EXECUTE')
-     OR NOT has_function_privilege('service_role', 'public.update_experience_revision_draft(uuid,integer,jsonb)', 'EXECUTE')
-     OR NOT has_function_privilege('service_role', 'public.publish_experience_revision(uuid,uuid,text,text,integer,integer,text,text,text,integer,uuid)', 'EXECUTE')
-     OR NOT has_function_privilege('service_role', 'public.delete_experience_source(uuid)', 'EXECUTE')
-     OR NOT has_function_privilege('service_role', 'public.match_approved_experience_chunks(vector,double precision,integer,uuid[])', 'EXECUTE') THEN
+  IF NOT has_function_privilege('service_role', 'public.reserve_experience_source(uuid,text,text,text,bigint,text,text)', 'EXECUTE')
+     OR NOT has_function_privilege('service_role', 'public.reconcile_experience_source_storage(uuid,uuid,text,text,text)', 'EXECUTE')
+     OR NOT has_function_privilege('service_role', 'public.acquire_experience_source_execution(uuid,uuid,text,integer)', 'EXECUTE')
+     OR NOT has_function_privilege('service_role', 'public.complete_experience_source_execution(uuid,uuid,uuid,text,text,uuid,uuid,jsonb)', 'EXECUTE')
+     OR NOT has_function_privilege('service_role', 'public.update_experience_revision_draft(uuid,uuid,integer,jsonb)', 'EXECUTE')
+     OR NOT has_function_privilege('service_role', 'public.publish_experience_revision(uuid,uuid,uuid,text,text,integer,integer,text,text,text,integer,uuid)', 'EXECUTE')
+     OR NOT has_function_privilege('service_role', 'public.delete_experience_source(uuid, uuid)', 'EXECUTE')
+     OR NOT has_function_privilege('service_role', 'public.match_approved_experience_chunks(uuid,vector,double precision,integer,uuid[])', 'EXECUTE') THEN
     RAISE EXCEPTION 'Service role is missing experience source registry RPC privileges';
   END IF;
 
   SELECT * INTO reserved_source
   FROM public.reserve_experience_source(
+    'c0000000-0000-4000-8000-0000000000c0'::uuid,
     reservation_hash,
     'reserved.docx',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -151,6 +156,7 @@ BEGIN
 
   SELECT * INTO retried_source
   FROM public.reserve_experience_source(
+    'c0000000-0000-4000-8000-0000000000c0'::uuid,
     reservation_hash,
     'renamed.docx',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -167,6 +173,7 @@ BEGIN
 
   SELECT * INTO reconciled_source
   FROM public.reconcile_experience_source_storage(
+    'c0000000-0000-4000-8000-0000000000c0'::uuid,
     reserved_source.id,
     reservation_hash,
     reserved_source.storage_bucket,
@@ -180,6 +187,7 @@ BEGIN
 
   SELECT * INTO retried_source
   FROM public.reserve_experience_source(
+    'c0000000-0000-4000-8000-0000000000c0'::uuid,
     reservation_hash,
     'response-loss-retry.docx',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -194,11 +202,11 @@ BEGIN
   END IF;
 
   SELECT * INTO execution_a
-  FROM public.acquire_experience_source_execution(reserved_source.id, 'extracting', 300);
+  FROM public.acquire_experience_source_execution('c0000000-0000-4000-8000-0000000000c0'::uuid, reserved_source.id, 'extracting', 300);
 
   rejected := false;
   BEGIN
-    PERFORM public.acquire_experience_source_execution(reserved_source.id, 'parsing', 300);
+    PERFORM public.acquire_experience_source_execution('c0000000-0000-4000-8000-0000000000c0'::uuid, reserved_source.id, 'parsing', 300);
   EXCEPTION WHEN lock_not_available THEN
     rejected := true;
   END;
@@ -211,7 +219,7 @@ BEGIN
   WHERE id = reserved_source.id;
 
   SELECT * INTO execution_b
-  FROM public.acquire_experience_source_execution(reserved_source.id, 'extracting', 300);
+  FROM public.acquire_experience_source_execution('c0000000-0000-4000-8000-0000000000c0'::uuid, reserved_source.id, 'extracting', 300);
 
   IF execution_b.execution_token = execution_a.execution_token THEN
     RAISE EXCEPTION 'Expired source execution did not receive a new token';
@@ -226,6 +234,7 @@ BEGIN
 
   SELECT * INTO reconciled_source
   FROM public.complete_experience_source_execution(
+    'c0000000-0000-4000-8000-0000000000c0'::uuid,
     reserved_source.id,
     execution_b.execution_token,
     'extracting',
@@ -244,6 +253,7 @@ BEGIN
   rejected := false;
   BEGIN
     PERFORM public.complete_experience_source_execution(
+      'c0000000-0000-4000-8000-0000000000c0'::uuid,
       reserved_source.id,
       execution_a.execution_token,
       'extracting',
@@ -268,6 +278,7 @@ BEGIN
 
   SELECT * INTO updated_revision
   FROM public.update_experience_revision_draft(
+    'c0000000-0000-4000-8000-0000000000c0'::uuid,
     execution_revision,
     1,
     '{"schema_version":"1","experiences":[{"draft":2}]}'::jsonb
@@ -280,6 +291,7 @@ BEGIN
   rejected := false;
   BEGIN
     PERFORM public.update_experience_revision_draft(
+      'c0000000-0000-4000-8000-0000000000c0'::uuid,
       execution_revision,
       1,
       '{"schema_version":"1","experiences":[{"stale":true}]}'::jsonb
@@ -292,19 +304,19 @@ BEGIN
   END IF;
 
   INSERT INTO public.experience_sources (
-    id, original_byte_sha256, original_file_name, original_file_type,
+    workspace_id, id, original_byte_sha256, original_file_name, original_file_type,
     original_file_size, storage_path
   ) VALUES (
-    source_a, 'registry-byte-hash', 'experience.docx', 'docx', 128,
+    'c0000000-0000-4000-8000-0000000000c0', source_a, 'registry-byte-hash', 'experience.docx', 'docx', 128,
     'sources/registry-byte-hash/experience.docx'
   );
 
   BEGIN
     INSERT INTO public.experience_sources (
-      original_byte_sha256, original_file_name, original_file_type,
+      workspace_id, original_byte_sha256, original_file_name, original_file_type,
       original_file_size, storage_path
     ) VALUES (
-      'registry-byte-hash', 'duplicate.docx', 'docx', 128,
+      'c0000000-0000-4000-8000-0000000000c0', 'registry-byte-hash', 'duplicate.docx', 'docx', 128,
       'sources/registry-byte-hash/duplicate.docx'
     );
     RAISE EXCEPTION 'Duplicate live source hash was accepted';
@@ -400,10 +412,10 @@ BEGIN
   END IF;
 
   INSERT INTO public.experience_sources (
-    id, original_byte_sha256, original_file_name, original_file_type,
+    workspace_id, id, original_byte_sha256, original_file_name, original_file_type,
     original_file_size, storage_path, status
   ) VALUES (
-    publish_source, 'publish-byte-hash', 'publish.docx', 'docx', 128,
+    'c0000000-0000-4000-8000-0000000000c0', publish_source, 'publish-byte-hash', 'publish.docx', 'docx', 128,
     'sources/publish-byte-hash/publish.docx', 'approved'
   );
 
@@ -516,10 +528,11 @@ BEGIN
   );
 
   SELECT execution_token INTO publication_token
-  FROM public.acquire_experience_source_execution(publish_source, 'indexing', 300);
+  FROM public.acquire_experience_source_execution('c0000000-0000-4000-8000-0000000000c0'::uuid, publish_source, 'indexing', 300);
   rejected := false;
   BEGIN
     PERFORM public.publish_experience_revision(
+      'c0000000-0000-4000-8000-0000000000c0'::uuid,
       publish_source,
       publish_revision,
       'publish-plan',
@@ -541,6 +554,7 @@ BEGIN
   rejected := false;
   BEGIN
     PERFORM public.publish_experience_revision(
+      'c0000000-0000-4000-8000-0000000000c0'::uuid,
       publish_source,
       publish_revision,
       'publish-plan',
@@ -567,6 +581,7 @@ BEGIN
   rejected := false;
   BEGIN
     PERFORM public.publish_experience_revision(
+      'c0000000-0000-4000-8000-0000000000c0'::uuid,
       publish_source,
       publish_revision,
       'publish-plan',
@@ -593,6 +608,7 @@ BEGIN
   rejected := false;
   BEGIN
     PERFORM public.publish_experience_revision(
+      'c0000000-0000-4000-8000-0000000000c0'::uuid,
       publish_source,
       publish_revision,
       'publish-plan',
@@ -654,6 +670,7 @@ BEGIN
   WHERE revision_id = publish_revision;
 
   SELECT public.publish_experience_revision(
+    'c0000000-0000-4000-8000-0000000000c0'::uuid,
     publish_source,
     publish_revision,
     'publish-plan',
@@ -707,8 +724,9 @@ BEGIN
   END IF;
 
   SELECT execution_token INTO publication_token
-  FROM public.acquire_experience_source_execution(publish_source, 'indexing', 300);
+  FROM public.acquire_experience_source_execution('c0000000-0000-4000-8000-0000000000c0'::uuid, publish_source, 'indexing', 300);
   SELECT public.publish_experience_revision(
+    'c0000000-0000-4000-8000-0000000000c0'::uuid,
     publish_source,
     publish_revision,
     'publish-plan',
@@ -735,10 +753,11 @@ BEGIN
   END IF;
 
   SELECT execution_token INTO publication_token
-  FROM public.acquire_experience_source_execution(publish_source, 'indexing', 300);
+  FROM public.acquire_experience_source_execution('c0000000-0000-4000-8000-0000000000c0'::uuid, publish_source, 'indexing', 300);
   rejected := false;
   BEGIN
     PERFORM public.publish_experience_revision(
+      'c0000000-0000-4000-8000-0000000000c0'::uuid,
       publish_source,
       publish_revision,
       'stale-plan',
@@ -760,6 +779,7 @@ BEGIN
   rejected := false;
   BEGIN
     PERFORM public.publish_experience_revision(
+      'c0000000-0000-4000-8000-0000000000c0'::uuid,
       publish_source,
       previous_publish_revision,
       'previous-publish-plan',
@@ -802,12 +822,12 @@ BEGIN
   );
 
   INSERT INTO public.experience_sources (
-    id, original_byte_sha256, original_file_name, original_file_type,
+    workspace_id, id, original_byte_sha256, original_file_name, original_file_type,
     original_file_size, storage_path, status
   ) VALUES
-    (draft_search_source, 'draft-search-byte-hash', 'draft-search.docx', 'docx', 128, 'sources/draft-search/doc.docx', 'draft'),
-    (failed_search_source, 'failed-search-byte-hash', 'failed-search.docx', 'docx', 128, 'sources/failed-search/doc.docx', 'failed'),
-    (deleted_search_source, 'deleted-search-byte-hash', 'deleted-search.docx', 'docx', 128, 'sources/deleted-search/doc.docx', 'indexed');
+    ('c0000000-0000-4000-8000-0000000000c0', draft_search_source, 'draft-search-byte-hash', 'draft-search.docx', 'docx', 128, 'sources/draft-search/doc.docx', 'draft'),
+    ('c0000000-0000-4000-8000-0000000000c0', failed_search_source, 'failed-search-byte-hash', 'failed-search.docx', 'docx', 128, 'sources/failed-search/doc.docx', 'failed'),
+    ('c0000000-0000-4000-8000-0000000000c0', deleted_search_source, 'deleted-search-byte-hash', 'deleted-search.docx', 'docx', 128, 'sources/deleted-search/doc.docx', 'indexed');
 
   INSERT INTO public.experience_extractions (
     id, source_id, text_sha256, parser_version, normalization_version, blocks
@@ -854,7 +874,7 @@ BEGIN
   WHERE id = deleted_search_source;
 
   SELECT * INTO approved_search_result
-  FROM public.match_approved_experience_chunks(query_vector, 0.99, 10, NULL)
+  FROM public.match_approved_experience_chunks('c0000000-0000-4000-8000-0000000000c0'::uuid, query_vector, 0.99, 10, NULL)
   WHERE source_id = publish_source;
 
   IF NOT FOUND THEN
@@ -871,14 +891,14 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO approved_search_count
-  FROM public.match_approved_experience_chunks(query_vector, 0.99, 10, NULL)
+  FROM public.match_approved_experience_chunks('c0000000-0000-4000-8000-0000000000c0'::uuid, query_vector, 0.99, 10, NULL)
   WHERE source_id = publish_source;
   IF approved_search_count <> 2 THEN
     RAISE EXCEPTION 'Approved experience search did not return both multi-parent chunks';
   END IF;
 
   SELECT count(*) INTO approved_search_count
-  FROM public.match_approved_experience_chunks(query_vector, 0.99, 10, NULL)
+  FROM public.match_approved_experience_chunks('c0000000-0000-4000-8000-0000000000c0'::uuid, query_vector, 0.99, 10, NULL)
   WHERE child_text IN (
     'Standalone citation',
     'Draft citation',
@@ -891,20 +911,20 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO approved_search_count
-  FROM public.match_approved_experience_chunks(query_vector, 0.99, 10, ARRAY[publish_source]::uuid[]);
+  FROM public.match_approved_experience_chunks('c0000000-0000-4000-8000-0000000000c0'::uuid, query_vector, 0.99, 10, ARRAY[publish_source]::uuid[]);
   IF approved_search_count <> 2 THEN
     RAISE EXCEPTION 'Approved experience search selected-source filter failed';
   END IF;
 
   SELECT count(*) INTO approved_search_count
-  FROM public.match_approved_experience_chunks(query_vector, 0.99, 10, ARRAY[]::uuid[]);
+  FROM public.match_approved_experience_chunks('c0000000-0000-4000-8000-0000000000c0'::uuid, query_vector, 0.99, 10, ARRAY[]::uuid[]);
   IF approved_search_count <> 0 THEN
     RAISE EXCEPTION 'Approved experience search empty selection should return no rows';
   END IF;
 
   rejected := false;
   BEGIN
-    PERFORM public.match_approved_experience_chunks(query_vector, 0.99, 10, ARRAY[gen_random_uuid()]::uuid[]);
+    PERFORM public.match_approved_experience_chunks('c0000000-0000-4000-8000-0000000000c0'::uuid, query_vector, 0.99, 10, ARRAY[gen_random_uuid()]::uuid[]);
   EXCEPTION WHEN serialization_failure THEN
     rejected := true;
   END;
@@ -912,7 +932,7 @@ BEGIN
     RAISE EXCEPTION 'Approved experience search accepted an ineligible selected source';
   END IF;
 
-  SELECT public.delete_experience_source(publish_source) INTO publish_result;
+  SELECT public.delete_experience_source('c0000000-0000-4000-8000-0000000000c0'::uuid, publish_source) INTO publish_result;
   IF publish_result->>'status' <> 'deleted'
      OR (publish_result->>'deleted_parent_count')::integer <> 2
      OR (publish_result->>'deleted_child_count')::integer <> 2
@@ -954,7 +974,7 @@ BEGIN
 
   rejected := false;
   BEGIN
-    PERFORM public.match_approved_experience_chunks(query_vector, 0.99, 10, ARRAY[publish_source]::uuid[]);
+    PERFORM public.match_approved_experience_chunks('c0000000-0000-4000-8000-0000000000c0'::uuid, query_vector, 0.99, 10, ARRAY[publish_source]::uuid[]);
   EXCEPTION WHEN serialization_failure THEN
     rejected := true;
   END;
@@ -965,6 +985,7 @@ BEGIN
   rejected := false;
   BEGIN
     PERFORM public.publish_experience_revision(
+      'c0000000-0000-4000-8000-0000000000c0'::uuid,
       publish_source,
       publish_revision,
       'publish-plan',
@@ -983,17 +1004,17 @@ BEGIN
     RAISE EXCEPTION 'Late publication resurrected a deleted source';
   END IF;
 
-  SELECT public.delete_experience_source(publish_source) INTO publish_result;
+  SELECT public.delete_experience_source('c0000000-0000-4000-8000-0000000000c0'::uuid, publish_source) INTO publish_result;
   IF publish_result->>'already_deleted' <> 'true'
      OR publish_result->>'storage_path' IS DISTINCT FROM 'sources/publish-byte-hash/publish.docx' THEN
     RAISE EXCEPTION 'Experience source deletion retry was not idempotent';
   END IF;
 
   INSERT INTO public.experience_sources (
-    id, original_byte_sha256, original_file_name, original_file_type,
+    workspace_id, id, original_byte_sha256, original_file_name, original_file_type,
     original_file_size, storage_path
   ) VALUES (
-    source_b, 'registry-byte-hash-b', 'experience-b.docx', 'docx', 128,
+    'c0000000-0000-4000-8000-0000000000c0', source_b, 'registry-byte-hash-b', 'experience-b.docx', 'docx', 128,
     'sources/registry-byte-hash-b/experience-b.docx'
   );
 

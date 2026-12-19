@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
+import { testWorkspace } from "../workspace/testing";
 import { describe, it } from "node:test";
-import type { ExperienceServiceClient } from "../experience/apiService";
 import { RAG_EVAL_METRICS } from "./fixtureSchema";
 import { loadRagEvalFixtures } from "./fixtures";
 import { defaultLiveReadPort, runLiveRagEval } from "./live";
@@ -55,7 +55,7 @@ describe("rag-eval quality reports", () => {
       fixtures,
       manifest: harness.manifest,
       projectRef: TEST_PROJECT_REF,
-      port: defaultLiveReadPort(harness.client as unknown as ExperienceServiceClient),
+      port: defaultLiveReadPort(testWorkspace(harness.client)),
       dependenciesFor: scriptedLiveDependencies(fixtures).dependenciesFor,
       clock: () => Date.UTC(2026, 0, 1),
     });

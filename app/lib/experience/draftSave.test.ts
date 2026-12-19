@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { testWorkspace, TEST_WORKSPACE_ID } from "../workspace/testing";
 import { describe, it } from "node:test";
 import { ExperienceApiError } from "./apiRoutes";
-import { saveExperienceDraft, type ExperienceServiceClient } from "./apiService";
+import { saveExperienceDraft } from "./apiService";
 import { parseCanonicalExperienceRevision } from "./contracts";
 import { buildExperienceExtractionSnapshot } from "./extractionSnapshot";
 import {
@@ -30,6 +31,8 @@ class MockSelectBuilder {
   }
 
   eq(key: string, value: unknown) {
+    // Fixture rows belong to the test workspace; another workspace id filters normally and matches nothing.
+    if (key === "workspace_id" && value === TEST_WORKSPACE_ID) return this;
     this.filters.push({ key, value });
     return this;
   }
@@ -218,7 +221,7 @@ describe("experience draft save", () => {
         expected_draft_version: 1,
         draft,
       },
-      client as unknown as ExperienceServiceClient,
+      testWorkspace(client),
     );
 
     assert.equal(result.revision_id, REVISION_ID);
@@ -245,7 +248,7 @@ describe("experience draft save", () => {
             expected_draft_version: 99,
             draft: acknowledgedDraft({ revision: { ...acknowledgedDraft().revision, draft_version: 99 } }),
           },
-          client as unknown as ExperienceServiceClient,
+          testWorkspace(client),
         ),
       (error) => error instanceof ExperienceApiError && error.code === "draft-version-conflict" && error.status === 409,
     );
@@ -264,7 +267,7 @@ describe("experience draft save", () => {
           expected_draft_version: 1,
           draft,
         },
-        client as unknown as ExperienceServiceClient,
+        testWorkspace(client),
       ),
     );
   });
@@ -293,7 +296,7 @@ describe("experience draft save", () => {
           expected_draft_version: 1,
           draft: invalidSpanDraft,
         },
-        client as unknown as ExperienceServiceClient,
+        testWorkspace(client),
       ),
     );
 
@@ -307,7 +310,7 @@ describe("experience draft save", () => {
             review_acknowledgements: { warnings: false, unassigned_blocks: false },
           }),
         },
-        client as unknown as ExperienceServiceClient,
+        testWorkspace(client),
       ),
     );
   });
@@ -315,7 +318,7 @@ describe("experience draft save", () => {
   it("saves a draft that still has unassigned blocks, without the old acknowledgement, as schema version 2", async () => {
     const client = new MockDraftSaveClient();
     const draft = { ...acknowledgedDraft({ review_acknowledgements: { warnings: true, unassigned_blocks: false } }), schema_version: "1" };
-    const result = await saveExperienceDraft(SOURCE_ID, { revision_id: REVISION_ID, expected_draft_version: 1, draft }, client as unknown as ExperienceServiceClient);
+    const result = await saveExperienceDraft(SOURCE_ID, { revision_id: REVISION_ID, expected_draft_version: 1, draft }, testWorkspace(client));
     assert.equal(result.draft_version, 2);
     const savedJson = client.revision.draft_json as { canonical_revision: { schema_version: string }; omitted_block_coverage: { unreferencedBlocks: string[] } };
     assert.equal(savedJson.canonical_revision.schema_version, "2");
@@ -326,7 +329,7 @@ describe("experience draft save", () => {
     const client = new MockDraftSaveClient();
     const draft = acknowledgedDraft({ block_dispositions: [{ block_id: "block-0001", disposition: "excluded", reason: "x" }] });
     await assert.rejects(
-      () => saveExperienceDraft(SOURCE_ID, { revision_id: REVISION_ID, expected_draft_version: 1, draft }, client as unknown as ExperienceServiceClient),
+      () => saveExperienceDraft(SOURCE_ID, { revision_id: REVISION_ID, expected_draft_version: 1, draft }, testWorkspace(client)),
       (error) =>
         error instanceof ExperienceApiError &&
         (error.details.field_errors as Array<{ path: string; code: string }>).some(
@@ -347,7 +350,7 @@ describe("experience draft save", () => {
             experiences: [{ ...acknowledgedDraft().experiences[0], evidence_items: [] }],
           }),
         },
-        client as unknown as ExperienceServiceClient,
+        testWorkspace(client),
       ),
     );
   });

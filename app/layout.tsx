@@ -4,6 +4,7 @@ import { Nunito_Sans, Source_Sans_3 } from "next/font/google";
 import { APPEARANCE_HEAD_SCRIPT } from "./lib/experience/workspace/appearance";
 import { AvatarPlaceholder } from "./components/AccountMenu";
 import AccountSlot from "./components/AccountSlot";
+import DemoBanner from "./components/DemoBanner";
 import { InlineScript } from "./components/InlineScript";
 import { LeaveGuardProvider } from "./components/LeaveGuardProvider";
 import { NoticeProvider } from "./components/NoticeProvider";
@@ -46,6 +47,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   </Suspense>
                 }
               />
+              <Suspense fallback={null}>
+                <DemoBanner />
+              </Suspense>
               <div className="flex-1">{children}</div>
             </WorkspaceSummaryProvider>
           </NoticeProvider>

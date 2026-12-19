@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { DemoQuotaError } from "../workspace/demoQuota";
+import { testWorkspace, TEST_WORKSPACE_ID } from "../workspace/testing";
 import { describe, it } from "node:test";
 import { ExperienceApiError } from "./apiRoutes";
 import {
   indexExperienceRevision,
-  type ExperienceServiceClient,
 } from "./apiService";
 import {
   assignRevisionLogicalIds,
@@ -50,12 +51,22 @@ class MockSelectBuilder {
   }
 
   eq(key: string, value: unknown) {
+    // Fixture rows belong to the test workspace; another workspace id filters normally and matches nothing.
+    if (key === "workspace_id" && value === TEST_WORKSPACE_ID) return this;
     this.filters.push({ key, value });
     return this;
   }
 
   is(key: string, value: unknown) {
     this.filters.push({ key, value });
+    return this;
+  }
+
+  private presentKeys: string[] = [];
+
+  not(key: string, operator: string, value: unknown) {
+    assert.deepEqual([operator, value], ["is", null]);
+    this.presentKeys.push(key);
     return this;
   }
 
@@ -72,6 +83,7 @@ class MockSelectBuilder {
     if (this.changes) this.beforeUpdate?.();
     let rows = this.rows.filter((row) =>
       this.filters.every((filter) => row[filter.key] === filter.value) &&
+      this.presentKeys.every((key) => row[key] !== null && row[key] !== undefined) &&
       this.lowerBounds.every((filter) =>
         String(row[filter.key]) > String(filter.value === "now" ? this.databaseNow() : filter.value)),
     );
@@ -303,7 +315,7 @@ describe("experience indexing", () => {
     const result = await indexExperienceRevision(
       String(client.source.id),
       {},
-      client as unknown as ExperienceServiceClient,
+      testWorkspace(client),
       {
         batchSize: 1,
         embed: async () => vector(0.25),
@@ -325,7 +337,7 @@ describe("experience indexing", () => {
     await indexExperienceRevision(
       String(client.source.id),
       {},
-      client as unknown as ExperienceServiceClient,
+      testWorkspace(client),
       {
         batchSize: 1,
         embed: async () => vector(0.25),
@@ -335,7 +347,7 @@ describe("experience indexing", () => {
     const result = await indexExperienceRevision(
       String(client.source.id),
       {},
-      client as unknown as ExperienceServiceClient,
+      testWorkspace(client),
       {
         batchSize: 3,
         embed: async () => vector(0.5),
@@ -354,13 +366,40 @@ describe("experience indexing", () => {
     assert.deepEqual(client.previousLiveParents, []);
   });
 
+  it("meters a demo index run once per revision, before its first batch, and a refusal starts nothing", async () => {
+    const refused = new MockIndexingClient();
+    let embedded = 0;
+    await assert.rejects(
+      indexExperienceRevision(String(refused.source.id), {}, testWorkspace(refused), {
+        batchSize: 1,
+        embed: async () => (embedded++, vector(0.25)),
+        beforeIndexRun: async () => {
+          throw new DemoQuotaError("workspace", "index");
+        },
+      }),
+      DemoQuotaError,
+    );
+    assert.equal(embedded, 0, "no embedding call");
+    assert.equal(refused.acquireCalls, 0, "no execution lease");
+    assert.equal(refused.source.status, "approved");
+
+    const client = new MockIndexingClient();
+    let metered = 0;
+    const options = { batchSize: 1, embed: async () => vector(0.25), beforeIndexRun: async () => void metered++ };
+    await indexExperienceRevision(String(client.source.id), {}, testWorkspace(client), options);
+    await indexExperienceRevision(String(client.source.id), {}, testWorkspace(client), options);
+    const result = await indexExperienceRevision(String(client.source.id), {}, testWorkspace(client), { ...options, batchSize: 3 });
+    assert.equal(result.status, "indexed");
+    assert.equal(metered, 1, "later batches of the same revision are not metered again");
+  });
+
   it("returns an idempotent indexed response after publication without staging duplicate chunks", async () => {
     const client = new MockIndexingClient();
     client.markAlreadyIndexed();
     const result = await indexExperienceRevision(
       String(client.source.id),
       { revision_id: client.revision.revision.revision_id },
-      client as unknown as ExperienceServiceClient,
+      testWorkspace(client),
       { embed: async () => { throw new Error("Current retry must not embed"); } },
     );
 
@@ -382,7 +421,7 @@ describe("experience indexing", () => {
     client.markAlreadyIndexed();
     client.source.execution_token = "other-owner";
     await assert.rejects(
-      indexExperienceRevision(String(client.source.id), {}, client as unknown as ExperienceServiceClient),
+      indexExperienceRevision(String(client.source.id), {}, testWorkspace(client)),
       (error) => error instanceof ExperienceApiError && error.code === "execution-conflict",
     );
     assert.equal(client.publishCalls.length, 0);
@@ -397,7 +436,7 @@ describe("experience indexing", () => {
       client.source.failure = null;
     };
     await assert.rejects(
-      indexExperienceRevision(String(client.source.id), {}, client as unknown as ExperienceServiceClient,
+      indexExperienceRevision(String(client.source.id), {}, testWorkspace(client),
         { embed: async () => vector(0.5) }),
       (error) => error instanceof ExperienceApiError && error.code === "index-candidate-stale" && error.status === 409,
     );
@@ -409,7 +448,7 @@ describe("experience indexing", () => {
   it("[defect-probing] does not overwrite an approval that wins before embedding failure cleanup", async () => {
     const client = new MockIndexingClient();
     await assert.rejects(
-      indexExperienceRevision(String(client.source.id), {}, client as unknown as ExperienceServiceClient, {
+      indexExperienceRevision(String(client.source.id), {}, testWorkspace(client), {
         embed: async () => {
           client.source.latest_approved_revision_id = "newer-approved";
           client.source.status = "approved";
@@ -433,7 +472,7 @@ describe("experience indexing", () => {
       client.markAlreadyIndexed();
       client.publicationError = { code: "40001", message };
       await assert.rejects(
-        indexExperienceRevision(String(client.source.id), {}, client as unknown as ExperienceServiceClient,
+        indexExperienceRevision(String(client.source.id), {}, testWorkspace(client),
           { embed: async () => { throw new Error("Retry must not embed"); } }),
         (error) => error instanceof ExperienceApiError && error.code === "index-publication-conflict" && error.status === 409,
       );
@@ -452,7 +491,7 @@ describe("experience indexing", () => {
       const before = structuredClone(client.source);
       await assert.rejects(
         indexExperienceRevision(String(client.source.id), { revision_id: client.revisionRow.id },
-          client as unknown as ExperienceServiceClient),
+          testWorkspace(client)),
         (error) => error instanceof ExperienceApiError && error.code === "index-candidate-stale" &&
           error.details.recoverable_action === "refresh-source",
       );
@@ -468,7 +507,7 @@ describe("experience indexing", () => {
     client.publicationResponse = null;
     client.beforeCleanup = () => assert.fail("Acknowledged publication must not trigger cleanup");
     await assert.rejects(
-      indexExperienceRevision(String(client.source.id), {}, client as unknown as ExperienceServiceClient),
+      indexExperienceRevision(String(client.source.id), {}, testWorkspace(client)),
       (error) => error instanceof ExperienceApiError && error.code === "index-publication-response-invalid",
     );
     assert.equal(client.completeCalls.length, 0);
@@ -484,7 +523,7 @@ describe("experience indexing", () => {
       client.source.execution_stage = "parsing";
       client.source.status = "parsing";
     };
-    await assert.rejects(indexExperienceRevision(String(client.source.id), {}, client as unknown as ExperienceServiceClient));
+    await assert.rejects(indexExperienceRevision(String(client.source.id), {}, testWorkspace(client)));
     assert.equal(client.source.execution_token, "newer-token");
     assert.equal(client.source.status, "parsing");
     assert.equal(client.source.failure, null);
@@ -496,7 +535,7 @@ describe("experience indexing", () => {
       client.source.latest_approved_revision_id = "newer-approved";
       client.source.status = "approved";
     };
-    await assert.rejects(indexExperienceRevision(String(client.source.id), {}, client as unknown as ExperienceServiceClient,
+    await assert.rejects(indexExperienceRevision(String(client.source.id), {}, testWorkspace(client),
       { embed: async () => [1] }));
     assert.equal(client.source.status, "approved");
     assert.equal(client.source.failure, null);
@@ -511,7 +550,7 @@ describe("experience indexing", () => {
       client.source.status = "cleanup-pending";
     };
     client.publicationError = { code: "40001", message: "Experience source is unavailable for publication" };
-    await assert.rejects(indexExperienceRevision(String(client.source.id), {}, client as unknown as ExperienceServiceClient,
+    await assert.rejects(indexExperienceRevision(String(client.source.id), {}, testWorkspace(client),
       { embed: async () => vector(0.5) }));
     assert.equal(client.source.status, "cleanup-pending");
     assert.equal(client.source.active_revision_id, null);
@@ -523,7 +562,7 @@ describe("experience indexing", () => {
       const client = new MockIndexingClient();
       let beforeCleanup: Record<string, unknown> | undefined;
       await assert.rejects(
-        indexExperienceRevision(String(client.source.id), {}, client as unknown as ExperienceServiceClient, {
+        indexExperienceRevision(String(client.source.id), {}, testWorkspace(client), {
           embed: async () => {
             client.databaseNow = databaseNow;
             beforeCleanup = structuredClone(client.source);
@@ -544,7 +583,7 @@ describe("experience indexing", () => {
         indexExperienceRevision(
           String(client.source.id),
           {},
-          client as unknown as ExperienceServiceClient,
+          testWorkspace(client),
           {
             batchSize: 1,
             embed: async () => [1, 2, 3],
@@ -569,7 +608,7 @@ describe("experience indexing", () => {
         indexExperienceRevision(
           String(client.source.id),
           { revision_id: client.revision.revision.revision_id },
-          client as unknown as ExperienceServiceClient,
+          testWorkspace(client),
         ),
       (error) => error instanceof ExperienceApiError && error.code === "index-candidate-stale" && error.status === 409,
     );
@@ -582,7 +621,7 @@ describe("experience indexing", () => {
       () => indexExperienceRevision(
         String(client.source.id),
         {},
-        client as unknown as ExperienceServiceClient,
+        testWorkspace(client),
         {
           batchSize: 1,
           embed: async () => {

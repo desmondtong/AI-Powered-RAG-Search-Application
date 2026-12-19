@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
+import { testWorkspace, TEST_WORKSPACE_ID } from "../workspace/testing";
 import { describe, it } from "node:test";
 import {
   createDraftFromApprovedRevision,
   getExperienceRevisionExport,
-  type ExperienceServiceClient,
 } from "./apiService";
 import {
   hashCanonicalRevisionContent,
@@ -52,6 +52,8 @@ class MockSelectBuilder {
   }
 
   eq(key: string, value: unknown) {
+    // Fixture rows belong to the test workspace; another workspace id filters normally and matches nothing.
+    if (key === "workspace_id" && value === TEST_WORKSPACE_ID) return this;
     this.filters.push({ key, value });
     return this;
   }
@@ -250,7 +252,7 @@ describe("retained experience revisions", () => {
     const result = await createDraftFromApprovedRevision(
       SOURCE_ID,
       { approved_revision_id: LATEST_APPROVED_REVISION_ID },
-      client as unknown as ExperienceServiceClient,
+      testWorkspace(client),
     );
 
     assert.equal(result.cloned_from_revision_id, LATEST_APPROVED_REVISION_ID);
@@ -276,7 +278,7 @@ describe("retained experience revisions", () => {
     const exported = await getExperienceRevisionExport(
       SOURCE_ID,
       SUPERSEDED_INDEXED_REVISION_ID,
-      client as unknown as ExperienceServiceClient,
+      testWorkspace(client),
     );
     const logicalEvidenceId = exported.revision.experiences[0].evidence_items[0].logical_id;
     const resolvedEvidence = exported.resolved_source_refs.find((entry) => entry.logical_evidence_id === logicalEvidenceId);

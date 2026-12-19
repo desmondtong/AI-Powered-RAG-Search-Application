@@ -1,7 +1,8 @@
 import mammoth from "mammoth";
 import { z } from "zod";
 import { extractTextWithPdf2Json, extractTextWithPdftotext } from "../documentExtraction";
-import { getSupabaseAdminClient } from "../supabaseServer";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { scopeOf, type WorkspaceContext } from "../workspace";
 import { ExperienceApiError } from "./apiRoutes";
 import {
   buildCoverageReport,
@@ -48,7 +49,7 @@ import { freezeApprovedExperienceIndexPlan } from "./parentPlanning";
 import { numberApprovedVersions, versionNumberMap, type ApprovedRevisionRow } from "./versionNumbers";
 
 export type ExperienceAction = "extract" | "parse" | "review" | "approve" | "index" | "retry";
-export type ExperienceServiceClient = ReturnType<typeof getSupabaseAdminClient>;
+export type ExperienceServiceClient = SupabaseClient;
 
 interface SourceRow {
   id: string;
@@ -144,10 +145,24 @@ export interface IndexExperienceRevisionOptions {
   batchSize?: number;
   maxDurationMs?: number;
   embed?: ExperienceEmbeddingFunction;
+  /**
+   * Runs once per revision, before its first embedding batch (no chunk prepared yet). The demo meters index runs here,
+   * so a revision that needs several batches counts once.
+   */
+  beforeIndexRun?: () => Promise<void>;
 }
 
-function getClient(client?: ExperienceServiceClient) {
-  return client ?? getSupabaseAdminClient();
+/** Whether any chunk of the revision is already embedded, i.e. its index run has started. */
+async function hasPreparedChunks(revisionId: string, workspace: WorkspaceContext) {
+  const { data, error } = await workspace.client
+    .from("experience_index_staging")
+    .select("revision_id")
+    .eq("workspace_id", workspace.workspaceId)
+    .eq("revision_id", revisionId)
+    .not("prepared_at", "is", null)
+    .limit(1);
+  if (error) throw new Error(`Failed to read indexing progress: ${errorMessage(error)}`);
+  return (data ?? []).length > 0;
 }
 
 function errorMessage(error: SupabaseErrorLike) {
@@ -223,10 +238,11 @@ export function availableExperienceActions(status: string): ExperienceAction[] {
   }
 }
 
-async function getSourceRow(sourceId: string, client: ExperienceServiceClient): Promise<SourceRow> {
-  const { data, error } = await client
+async function getSourceRow(sourceId: string, workspace: WorkspaceContext): Promise<SourceRow> {
+  const { data, error } = await workspace.client
     .from("experience_sources")
     .select("*")
+    .eq("workspace_id", workspace.workspaceId)
     .eq("id", sourceId)
     .is("deleted_at", null)
     .limit(1);
@@ -240,10 +256,11 @@ async function getSourceRow(sourceId: string, client: ExperienceServiceClient): 
   return row;
 }
 
-async function listExtractionRows(sourceId: string, client: ExperienceServiceClient, limit = 5): Promise<ExtractionRow[]> {
-  const { data, error } = await client
+async function listExtractionRows(sourceId: string, workspace: WorkspaceContext, limit = 5): Promise<ExtractionRow[]> {
+  const { data, error } = await workspace.client
     .from("experience_extractions")
     .select("*")
+    .eq("workspace_id", workspace.workspaceId)
     .eq("source_id", sourceId)
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -253,10 +270,11 @@ async function listExtractionRows(sourceId: string, client: ExperienceServiceCli
   return normalizeRows<ExtractionRow>(data);
 }
 
-async function listRevisionRows(sourceId: string, client: ExperienceServiceClient, limit = 5): Promise<RevisionRow[]> {
-  const { data, error } = await client
+async function listRevisionRows(sourceId: string, workspace: WorkspaceContext, limit = 5): Promise<RevisionRow[]> {
+  const { data, error } = await workspace.client
     .from("experience_revisions")
     .select("*")
+    .eq("workspace_id", workspace.workspaceId)
     .eq("source_id", sourceId)
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -267,15 +285,16 @@ async function listRevisionRows(sourceId: string, client: ExperienceServiceClien
 }
 
 async function listApprovedRevisionRows(
-  client: ExperienceServiceClient,
+  workspace: WorkspaceContext,
   sourceIds: readonly string[],
 ): Promise<Array<ApprovedRevisionRow & { source_id: string }>> {
   if (sourceIds.length === 0) {
     return [];
   }
-  const { data, error } = await client
+  const { data, error } = await workspace.client
     .from("experience_revisions")
     .select("id, source_id, approved_at")
+    .eq("workspace_id", workspace.workspaceId)
     .in("source_id", [...sourceIds])
     .not("approved_at", "is", null);
   if (error) {
@@ -300,10 +319,11 @@ function approvedVersionsBySource(rows: ReadonlyArray<ApprovedRevisionRow & { so
   return numbers;
 }
 
-async function getExtractionRow(extractionId: string, sourceId: string, client: ExperienceServiceClient): Promise<ExtractionRow> {
-  const { data, error } = await client
+async function getExtractionRow(extractionId: string, sourceId: string, workspace: WorkspaceContext): Promise<ExtractionRow> {
+  const { data, error } = await workspace.client
     .from("experience_extractions")
     .select("*")
+    .eq("workspace_id", workspace.workspaceId)
     .eq("id", extractionId)
     .eq("source_id", sourceId)
     .limit(1);
@@ -317,10 +337,11 @@ async function getExtractionRow(extractionId: string, sourceId: string, client: 
   return row;
 }
 
-async function getRevisionRow(revisionId: string, sourceId: string, client: ExperienceServiceClient): Promise<RevisionRow> {
-  const { data, error } = await client
+async function getRevisionRow(revisionId: string, sourceId: string, workspace: WorkspaceContext): Promise<RevisionRow> {
+  const { data, error } = await workspace.client
     .from("experience_revisions")
     .select("*")
+    .eq("workspace_id", workspace.workspaceId)
     .eq("id", revisionId)
     .eq("source_id", sourceId)
     .limit(1);
@@ -334,8 +355,8 @@ async function getRevisionRow(revisionId: string, sourceId: string, client: Expe
   return row;
 }
 
-async function getSnapshotForRevisionRow(source: SourceRow, revision: RevisionRow, client: ExperienceServiceClient) {
-  const extractionRow = await getExtractionRow(revision.extraction_id, source.id, client);
+async function getSnapshotForRevisionRow(source: SourceRow, revision: RevisionRow, workspace: WorkspaceContext) {
+  const extractionRow = await getExtractionRow(revision.extraction_id, source.id, workspace);
   return snapshotFromExperienceExtractionRow(
     {
       id: extractionRow.id,
@@ -375,8 +396,9 @@ function zodFieldErrors(error: z.ZodError): DraftFieldError[] {
   );
 }
 
-async function acquireExecution(sourceId: string, stage: ExecutionStage, client: ExperienceServiceClient) {
-  const { data, error } = await client.rpc("acquire_experience_source_execution", {
+async function acquireExecution(sourceId: string, stage: ExecutionStage, workspace: WorkspaceContext) {
+  const { data, error } = await workspace.client.rpc("acquire_experience_source_execution", {
+    p_workspace_id: workspace.workspaceId,
     p_source_id: sourceId,
     p_stage: stage,
     p_lease_seconds: stage === "extracting" ? 90 : 180,
@@ -396,9 +418,10 @@ async function completeFailedExecution(
   token: string,
   stage: ExecutionStage,
   error: unknown,
-  client: ExperienceServiceClient,
+  workspace: WorkspaceContext,
 ) {
-  await client.rpc("complete_experience_source_execution", {
+  await workspace.client.rpc("complete_experience_source_execution", {
+    p_workspace_id: workspace.workspaceId,
     p_source_id: sourceId,
     p_execution_token: token,
     p_stage: stage,
@@ -418,12 +441,12 @@ async function completeIndexingExecution(
   source: SourceRow,
   lease: ExecutionLease,
   nextStatus: "indexing" | "indexed" | "approved" | "failed",
-  client: ExperienceServiceClient,
+  workspace: WorkspaceContext,
   failure: Record<string, unknown> | null = null,
 ) {
   // Approval can change lifecycle state without replacing an indexing token.
   // Compare those pointers atomically, not in a read followed by completion.
-  let query = client.from("experience_sources").update({
+  let query = workspace.client.from("experience_sources").update({
     status: nextStatus,
     failure,
     execution_token: null,
@@ -431,6 +454,7 @@ async function completeIndexingExecution(
     execution_token_expires_at: null,
     execution_started_at: null,
   })
+    .eq("workspace_id", workspace.workspaceId)
     .eq("id", source.id)
     .eq("execution_token", lease.execution_token)
     .eq("execution_stage", "indexing")
@@ -452,8 +476,8 @@ async function completeIndexingExecution(
   }
 }
 
-async function downloadPrivateSource(row: SourceRow, client: ExperienceServiceClient): Promise<Buffer> {
-  const { data, error } = await client.storage.from(row.storage_bucket).download(row.storage_path);
+async function downloadPrivateSource(row: SourceRow, workspace: WorkspaceContext): Promise<Buffer> {
+  const { data, error } = await workspace.client.storage.from(row.storage_bucket).download(row.storage_path);
   if (error || !data) {
     throw new ExperienceApiError("source-file-unavailable", error ? errorMessage(error) : "Private source file is unavailable.", 404);
   }
@@ -464,14 +488,15 @@ async function updateSourceCleanupStatus(
   sourceId: string,
   status: "deleted" | "cleanup-pending",
   cleanupError: Record<string, unknown> | null,
-  client: ExperienceServiceClient,
+  workspace: WorkspaceContext,
 ) {
-  const { error } = await client
+  const { error } = await workspace.client
     .from("experience_sources")
     .update({
       status,
       cleanup_error: cleanupError,
     })
+    .eq("workspace_id", workspace.workspaceId)
     .eq("id", sourceId);
   if (error) {
     throw new ExperienceApiError("source-cleanup-status-failed", errorMessage(error), 500);
@@ -495,11 +520,10 @@ export async function extractTextForExperienceSource(buffer: Buffer, descriptor:
   };
 }
 
-export async function uploadExperienceSourceFromFile(file: File, client?: ExperienceServiceClient) {
+export async function uploadExperienceSourceFromFile(file: File, workspace: WorkspaceContext) {
   if (!file) {
     throw new ExperienceApiError("file-required", "Experience source file is required.", 400);
   }
-  const supabase = getClient(client);
   const bytes = Buffer.from(await file.arrayBuffer());
   validateExperienceSourceFile({
     bytes,
@@ -512,7 +536,7 @@ export async function uploadExperienceSourceFromFile(file: File, client?: Experi
       fileName: file.name,
       fileType: file.type || "application/octet-stream",
     },
-    supabase as unknown as ExperienceSourceStorageClient,
+    scopeOf<ExperienceSourceStorageClient>(workspace),
   );
 
   return {
@@ -540,14 +564,14 @@ const VERSION_BUSY_STATUSES = new Set(["extracting", "parsing", "indexing", "del
  * parsed from the new file is published; it returns to `uploaded` with no latest extraction or draft. The swap is one
  * guarded row update (the same pattern as indexing completion), so a concurrent lease or change makes it miss.
  */
-export async function uploadExperienceSourceVersion(sourceId: string, file: File, client?: ExperienceServiceClient) {
+export async function uploadExperienceSourceVersion(sourceId: string, file: File, workspace: WorkspaceContext) {
   if (!file) {
     throw new ExperienceApiError("file-required", "Experience source file is required.", 400);
   }
-  const supabase = getClient(client);
+  const supabase = workspace.client;
   const bytes = Buffer.from(await file.arrayBuffer());
   validateExperienceSourceFile({ bytes, fileName: file.name, fileType: file.type });
-  const source = (await getSourceRow(sourceId, supabase)) as SourceRow & {
+  const source = (await getSourceRow(sourceId, workspace)) as SourceRow & {
     execution_token?: string | null;
     execution_token_expires_at?: string | null;
   };
@@ -566,6 +590,7 @@ export async function uploadExperienceSourceVersion(sourceId: string, file: File
   const { data: duplicates, error: duplicateError } = await supabase
     .from("experience_sources")
     .select("id, original_file_name")
+    .eq("workspace_id", workspace.workspaceId)
     .eq("original_byte_sha256", byteSha256)
     .is("deleted_at", null)
     .limit(1);
@@ -582,7 +607,7 @@ export async function uploadExperienceSourceVersion(sourceId: string, file: File
 
   const fileName = file.name.trim();
   const fileType = file.type || "application/octet-stream";
-  const storagePath = buildExperienceSourceStoragePath(byteSha256, fileName);
+  const storagePath = buildExperienceSourceStoragePath(workspace.workspaceId, byteSha256, fileName);
   const { error: uploadError } = await supabase.storage.from(source.storage_bucket).upload(storagePath, bytes, {
     contentType: fileType,
     upsert: false,
@@ -610,6 +635,7 @@ export async function uploadExperienceSourceVersion(sourceId: string, file: File
       latest_extraction_id: null,
       latest_draft_revision_id: null,
     })
+    .eq("workspace_id", workspace.workspaceId)
     .eq("id", source.id)
     .eq("original_byte_sha256", previous.hash)
     .eq("status", previous.status)
@@ -651,19 +677,20 @@ export async function uploadExperienceSourceVersion(sourceId: string, file: File
   };
 }
 
-export async function listExperienceSources(client?: ExperienceServiceClient) {
-  const supabase = getClient(client);
+export async function listExperienceSources(workspace: WorkspaceContext) {
+  const supabase = workspace.client;
   const { data, error } = await supabase
     .from("experience_sources")
     .select("*")
+    .eq("workspace_id", workspace.workspaceId)
     .is("deleted_at", null)
     .order("created_at", { ascending: false });
   if (error) {
     throw new ExperienceApiError("sources-read-failed", errorMessage(error), 500);
   }
   const rows = normalizeRows<SourceRow>(data);
-  const versionNumbers = approvedVersionsBySource(await listApprovedRevisionRows(supabase, rows.map((row) => row.id)));
-  const counts = await activeRevisionCounts(supabase, rows);
+  const versionNumbers = approvedVersionsBySource(await listApprovedRevisionRows(workspace, rows.map((row) => row.id)));
+  const counts = await activeRevisionCounts(workspace, rows);
   return {
     sources: rows.map((row) => ({
       ...sourceSummary(row, versionNumbers),
@@ -677,14 +704,14 @@ export async function listExperienceSources(client?: ExperienceServiceClient) {
  * a failed read leaves the counts out instead of failing the list.
  */
 async function activeRevisionCounts(
-  client: ExperienceServiceClient,
+  workspace: WorkspaceContext,
   rows: ReadonlyArray<Pick<SourceRow, "active_revision_id">>,
 ): Promise<Map<string, { experience_count: number; evidence_count: number }>> {
   const ids = rows.map((row) => row.active_revision_id).filter((id): id is string => Boolean(id));
   const counts = new Map<string, { experience_count: number; evidence_count: number }>();
   if (ids.length === 0) return counts;
   try {
-    const { data, error } = await client.from("experience_revisions").select("id, approved_json").in("id", ids);
+    const { data, error } = await workspace.client.from("experience_revisions").select("id, approved_json").eq("workspace_id", workspace.workspaceId).in("id", ids);
     if (error) return counts;
     for (const row of normalizeRows<{ id: string; approved_json: unknown }>(data)) {
       const experiences = (row.approved_json as { experiences?: Array<{ evidence_items?: unknown[] }> } | null)?.experiences;
@@ -700,13 +727,12 @@ async function activeRevisionCounts(
   return counts;
 }
 
-export async function getExperienceSourceDetail(sourceId: string, client?: ExperienceServiceClient) {
-  const supabase = getClient(client);
-  const source = await getSourceRow(sourceId, supabase);
+export async function getExperienceSourceDetail(sourceId: string, workspace: WorkspaceContext) {
+  const source = await getSourceRow(sourceId, workspace);
   const [extractions, revisions, approvedRows] = await Promise.all([
-    listExtractionRows(sourceId, supabase),
-    listRevisionRows(sourceId, supabase),
-    listApprovedRevisionRows(supabase, [sourceId]),
+    listExtractionRows(sourceId, workspace),
+    listRevisionRows(sourceId, workspace),
+    listApprovedRevisionRows(workspace, [sourceId]),
   ]);
   const approvedVersions = numberApprovedVersions(approvedRows);
 
@@ -719,12 +745,12 @@ export async function getExperienceSourceDetail(sourceId: string, client?: Exper
   };
 }
 
-export async function extractExperienceSource(sourceId: string, client?: ExperienceServiceClient) {
-  const supabase = getClient(client);
-  const lease = await acquireExecution(sourceId, "extracting", supabase);
+export async function extractExperienceSource(sourceId: string, workspace: WorkspaceContext) {
+  const supabase = workspace.client;
+  const lease = await acquireExecution(sourceId, "extracting", workspace);
   try {
-    const source = await getSourceRow(sourceId, supabase);
-    const buffer = await downloadPrivateSource(source, supabase);
+    const source = await getSourceRow(sourceId, workspace);
+    const buffer = await downloadPrivateSource(source, workspace);
     const descriptor = validateExperienceSourceFile({
       bytes: buffer,
       fileName: source.original_file_name,
@@ -741,8 +767,9 @@ export async function extractExperienceSource(sourceId: string, client?: Experie
       segments: extracted.segments,
       warnings: extracted.warnings,
     });
-    await persistExperienceExtractionSnapshot(snapshot, supabase as unknown as ExperienceExtractionSnapshotClient);
+    await persistExperienceExtractionSnapshot(snapshot, scopeOf<ExperienceExtractionSnapshotClient>(workspace));
     const { error } = await supabase.rpc("complete_experience_source_execution", {
+      p_workspace_id: workspace.workspaceId,
       p_source_id: sourceId,
       p_execution_token: lease.execution_token,
       p_stage: "extracting",
@@ -766,17 +793,25 @@ export async function extractExperienceSource(sourceId: string, client?: Experie
       next_action: "parse",
     };
   } catch (error) {
-    await completeFailedExecution(sourceId, lease.execution_token, "extracting", error, supabase);
+    await completeFailedExecution(sourceId, lease.execution_token, "extracting", error, workspace);
     throw error;
   }
 }
 
-export async function parseExperienceSource(sourceId: string, client?: ExperienceServiceClient) {
-  const supabase = getClient(client);
-  const lease = await acquireExecution(sourceId, "parsing", supabase);
+export interface ParseExperienceSourceOptions {
+  /** Stands in for the model call. Demo seeding passes the template's approved content so seeding costs no model call. */
+  generate?: typeof generateValidatedStructuredExperienceDraft;
+  /** Runs before the parse starts (and so before its model call); the demo meters parse runs here. */
+  beforeModelCall?: () => Promise<void>;
+}
+
+export async function parseExperienceSource(sourceId: string, workspace: WorkspaceContext, options: ParseExperienceSourceOptions = {}) {
+  // Metered before the lease, so a refusal leaves the source as it was instead of recording a parse failure.
+  if (!options.generate) await options.beforeModelCall?.();
+  const lease = await acquireExecution(sourceId, "parsing", workspace);
   try {
-    const source = await getSourceRow(sourceId, supabase);
-    const extractions = await listExtractionRows(sourceId, supabase, 1);
+    const source = await getSourceRow(sourceId, workspace);
+    const extractions = await listExtractionRows(sourceId, workspace, 1);
     const latestExtraction = extractions[0];
     if (!latestExtraction) {
       throw new ExperienceApiError("extraction-required", "Experience source must be extracted before parsing.", 409);
@@ -798,7 +833,7 @@ export async function parseExperienceSource(sourceId: string, client?: Experienc
         byteSha256: source.original_byte_sha256,
       },
     );
-    const generated = await generateValidatedStructuredExperienceDraft({
+    const generated = await (options.generate ?? generateValidatedStructuredExperienceDraft)({
       snapshot,
       revisionId: crypto.randomUUID(),
     });
@@ -813,7 +848,7 @@ export async function parseExperienceSource(sourceId: string, client?: Experienc
         gapCheck: generated.gapCheck,
         parseWarnings: generated.warnings,
       },
-      supabase as unknown as ExperienceDraftPersistenceClient,
+      scopeOf<ExperienceDraftPersistenceClient>(workspace),
     );
     return {
       source_id: sourceId,
@@ -832,7 +867,7 @@ export async function parseExperienceSource(sourceId: string, client?: Experienc
         code: safeCode(error),
         message: safeMessage(error, "Experience parsing failed."),
       },
-      supabase as unknown as ExperienceDraftPersistenceClient,
+      scopeOf<ExperienceDraftPersistenceClient>(workspace),
     );
     throw error;
   }
@@ -843,8 +878,8 @@ function blockDispositionFieldErrors(snapshot: ExtractionSnapshot, draft: Canoni
   return findBlockDispositionIssues(snapshot, draft).map((issue) => fieldError(`blocks.${issue.block_id}`, issue.code, issue.message));
 }
 
-export async function saveExperienceDraft(sourceId: string, body: unknown, client?: ExperienceServiceClient) {
-  const supabase = getClient(client);
+export async function saveExperienceDraft(sourceId: string, body: unknown, workspace: WorkspaceContext) {
+  const supabase = workspace.client;
   let request: z.infer<typeof SaveExperienceDraftRequestSchema>;
   try {
     request = SaveExperienceDraftRequestSchema.parse(body);
@@ -855,9 +890,9 @@ export async function saveExperienceDraft(sourceId: string, body: unknown, clien
     throw error;
   }
 
-  const source = await getSourceRow(sourceId, supabase);
-  const existingRevision = await getRevisionRow(request.revision_id, sourceId, supabase);
-  const extractionRow = await getExtractionRow(existingRevision.extraction_id, sourceId, supabase);
+  const source = await getSourceRow(sourceId, workspace);
+  const existingRevision = await getRevisionRow(request.revision_id, sourceId, workspace);
+  const extractionRow = await getExtractionRow(existingRevision.extraction_id, sourceId, workspace);
   const snapshot = snapshotFromExperienceExtractionRow(
     {
       id: extractionRow.id,
@@ -957,6 +992,7 @@ export async function saveExperienceDraft(sourceId: string, body: unknown, clien
   };
 
   const { data, error } = await supabase.rpc("update_experience_revision_draft", {
+    p_workspace_id: workspace.workspaceId,
     p_revision_id: request.revision_id,
     p_expected_draft_version: request.expected_draft_version,
     p_draft_json: draftJson,
@@ -982,8 +1018,8 @@ export async function saveExperienceDraft(sourceId: string, body: unknown, clien
   };
 }
 
-export async function approveExperienceRevision(sourceId: string, body: unknown, client?: ExperienceServiceClient) {
-  const supabase = getClient(client);
+export async function approveExperienceRevision(sourceId: string, body: unknown, workspace: WorkspaceContext) {
+  const supabase = workspace.client;
   let request: z.infer<typeof ApproveExperienceRevisionRequestSchema>;
   try {
     request = ApproveExperienceRevisionRequestSchema.parse(body);
@@ -994,7 +1030,7 @@ export async function approveExperienceRevision(sourceId: string, body: unknown,
     throw error;
   }
 
-  const source = await getSourceRow(sourceId, supabase);
+  const source = await getSourceRow(sourceId, workspace);
   if (source.latest_draft_revision_id !== request.revision_id) {
     throw new ExperienceApiError(
       "approval-candidate-stale",
@@ -1003,7 +1039,7 @@ export async function approveExperienceRevision(sourceId: string, body: unknown,
     );
   }
 
-  const existingRevision = await getRevisionRow(request.revision_id, sourceId, supabase);
+  const existingRevision = await getRevisionRow(request.revision_id, sourceId, workspace);
   if (existingRevision.status !== "draft" || existingRevision.approved_content_hash) {
     throw new ExperienceApiError("revision-approval-conflict", "Only an unapproved draft revision can be approved.", 409);
   }
@@ -1011,7 +1047,7 @@ export async function approveExperienceRevision(sourceId: string, body: unknown,
     throw new ExperienceApiError("approval-version-conflict", "Draft version changed after review.", 409);
   }
 
-  const extractionRow = await getExtractionRow(existingRevision.extraction_id, sourceId, supabase);
+  const extractionRow = await getExtractionRow(existingRevision.extraction_id, sourceId, workspace);
   const snapshot = snapshotFromExperienceExtractionRow(
     {
       id: extractionRow.id,
@@ -1104,6 +1140,7 @@ export async function approveExperienceRevision(sourceId: string, body: unknown,
   });
 
   const { data, error } = await supabase.rpc("approve_experience_revision", {
+    p_workspace_id: workspace.workspaceId,
     p_source_id: sourceId,
     p_revision_id: request.revision_id,
     p_expected_draft_version: request.expected_draft_version,
@@ -1148,10 +1185,10 @@ function isConflictLike(error: SupabaseErrorLike) {
 export async function indexExperienceRevision(
   sourceId: string,
   body: unknown = {},
-  client?: ExperienceServiceClient,
+  workspace: WorkspaceContext,
   options: IndexExperienceRevisionOptions = {},
 ) {
-  const supabase = getClient(client);
+  const supabase = workspace.client;
   let request: z.infer<typeof IndexExperienceRevisionRequestSchema>;
   try {
     request = IndexExperienceRevisionRequestSchema.parse(body ?? {});
@@ -1162,7 +1199,7 @@ export async function indexExperienceRevision(
     throw error;
   }
 
-  const source = await getSourceRow(sourceId, supabase);
+  const source = await getSourceRow(sourceId, workspace);
   const revisionId = request.revision_id ?? source.latest_approved_revision_id ?? source.active_revision_id;
   if (!revisionId) {
     throw new ExperienceApiError("approved-revision-required", "An approved experience revision is required before indexing.", 409);
@@ -1177,12 +1214,12 @@ export async function indexExperienceRevision(
     throw staleCandidate();
   }
 
-  const revisionRow = await getRevisionRow(revisionId, sourceId, supabase);
+  const revisionRow = await getRevisionRow(revisionId, sourceId, workspace);
   if (!isAcceptedRevisionStatus(revisionRow.status) || !revisionRow.approved_json || !revisionRow.approved_content_hash) {
     throw new ExperienceApiError("revision-not-approved", "Only approved experience revisions can be indexed.", 409);
   }
 
-  const snapshot = await getSnapshotForRevisionRow(source, revisionRow, supabase);
+  const snapshot = await getSnapshotForRevisionRow(source, revisionRow, workspace);
   const approvedRevision = parseCanonicalExperienceRevision(revisionRow.approved_json);
   const approvedHash = hashCanonicalRevisionContent(approvedRevision);
   if (approvedHash !== revisionRow.approved_content_hash || approvedRevision.revision.approved_content_hash !== approvedHash) {
@@ -1201,7 +1238,11 @@ export async function indexExperienceRevision(
   };
 
   const alreadyIndexed = source.active_revision_id === revisionId && revisionRow.status === "indexed";
-  const lease = await acquireExecution(sourceId, "indexing", supabase);
+  // Metered before the lease, so a refusal leaves the source as it was.
+  if (!alreadyIndexed && options.beforeIndexRun && !(await hasPreparedChunks(revisionId, workspace))) {
+    await options.beforeIndexRun();
+  }
+  const lease = await acquireExecution(sourceId, "indexing", workspace);
   let publicationAttempted = false;
   let publicationAcknowledged = false;
   try {
@@ -1219,6 +1260,7 @@ export async function indexExperienceRevision(
         snapshot,
         revision: approvedRevision,
         client: supabase as unknown as ExperienceEmbeddingPreparationClient,
+        workspaceId: workspace.workspaceId,
         executionToken: lease.execution_token,
         batchSize: options.batchSize ?? EXPERIENCE_EMBEDDING_PREPARATION_BATCH_SIZE,
         maxDurationMs: options.maxDurationMs ?? EXPERIENCE_EMBEDDING_PREPARATION_TIMEOUT_MS,
@@ -1236,7 +1278,7 @@ export async function indexExperienceRevision(
     }
 
     if (progress.remaining_chunks > 0) {
-      await completeIndexingExecution(source, lease, "indexing", supabase);
+      await completeIndexingExecution(source, lease, "indexing", workspace);
       return {
         source_id: sourceId,
         revision_id: revisionId,
@@ -1250,6 +1292,7 @@ export async function indexExperienceRevision(
 
     publicationAttempted = true;
     const { data, error } = await supabase.rpc("publish_experience_revision", {
+      p_workspace_id: workspace.workspaceId,
       p_source_id: sourceId,
       p_revision_id: revisionId,
       p_plan_hash: frozenPlan.plan_hash,
@@ -1304,7 +1347,7 @@ export async function indexExperienceRevision(
       try {
         await completeIndexingExecution(source, lease,
           publicationAttempted ? (alreadyIndexed ? "indexed" : "approved") : "failed",
-          supabase, {
+          workspace, {
             stage: "indexing",
             code: safeCode(error),
             message: safeMessage(error, "Indexing failed."),
@@ -1319,8 +1362,8 @@ export async function indexExperienceRevision(
   }
 }
 
-export async function createDraftFromApprovedRevision(sourceId: string, body: unknown = {}, client?: ExperienceServiceClient) {
-  const supabase = getClient(client);
+export async function createDraftFromApprovedRevision(sourceId: string, body: unknown = {}, workspace: WorkspaceContext) {
+  const supabase = workspace.client;
   let request: z.infer<typeof CreateDraftFromApprovedRequestSchema>;
   try {
     request = CreateDraftFromApprovedRequestSchema.parse(body ?? {});
@@ -1331,18 +1374,18 @@ export async function createDraftFromApprovedRevision(sourceId: string, body: un
     throw error;
   }
 
-  const source = await getSourceRow(sourceId, supabase);
+  const source = await getSourceRow(sourceId, workspace);
   const approvedRevisionId = request.approved_revision_id ?? source.latest_approved_revision_id ?? source.active_revision_id;
   if (!approvedRevisionId) {
     throw new ExperienceApiError("approved-revision-required", "An approved experience revision is required before creating an edit draft.", 409);
   }
 
-  const approvedRow = await getRevisionRow(approvedRevisionId, sourceId, supabase);
+  const approvedRow = await getRevisionRow(approvedRevisionId, sourceId, workspace);
   if (!isAcceptedRevisionStatus(approvedRow.status) || !approvedRow.approved_json || !approvedRow.approved_content_hash) {
     throw new ExperienceApiError("revision-not-approved", "Only retained approved revisions can be used to create an edit draft.", 409);
   }
 
-  const snapshot = await getSnapshotForRevisionRow(source, approvedRow, supabase);
+  const snapshot = await getSnapshotForRevisionRow(source, approvedRow, workspace);
   const approvedRevision = parseCanonicalExperienceRevision(approvedRow.approved_json);
   const approvedHash = hashCanonicalRevisionContent(approvedRevision);
   if (approvedHash !== approvedRow.approved_content_hash) {
@@ -1378,6 +1421,7 @@ export async function createDraftFromApprovedRevision(sourceId: string, body: un
   };
 
   const { data, error } = await supabase.rpc("create_experience_draft_from_approved", {
+    p_workspace_id: workspace.workspaceId,
     p_source_id: sourceId,
     p_approved_revision_id: approvedRevisionId,
     p_new_revision_id: draftRevisionId,
@@ -1406,15 +1450,14 @@ export async function createDraftFromApprovedRevision(sourceId: string, body: un
   };
 }
 
-export async function getExperienceRevisionExport(sourceId: string, revisionId: string, client?: ExperienceServiceClient) {
-  const supabase = getClient(client);
-  const source = await getSourceRow(sourceId, supabase);
-  const revisionRow = await getRevisionRow(revisionId, sourceId, supabase);
+export async function getExperienceRevisionExport(sourceId: string, revisionId: string, workspace: WorkspaceContext) {
+  const source = await getSourceRow(sourceId, workspace);
+  const revisionRow = await getRevisionRow(revisionId, sourceId, workspace);
   if (!isAcceptedRevisionStatus(revisionRow.status) || !revisionRow.approved_json || !revisionRow.approved_content_hash) {
     throw new ExperienceApiError("revision-export-unavailable", "Only retained approved revisions can be exported.", 409);
   }
 
-  const snapshot = await getSnapshotForRevisionRow(source, revisionRow, supabase);
+  const snapshot = await getSnapshotForRevisionRow(source, revisionRow, workspace);
   const approvedRevision = parseCanonicalExperienceRevision(revisionRow.approved_json);
   const contentHash = hashCanonicalRevisionContent(approvedRevision);
   if (contentHash !== revisionRow.approved_content_hash) {
@@ -1438,10 +1481,9 @@ export async function getExperienceRevisionExport(sourceId: string, revisionId: 
   });
 }
 
-export async function getExperienceSourceFile(sourceId: string, client?: ExperienceServiceClient) {
-  const supabase = getClient(client);
-  const source = await getSourceRow(sourceId, supabase);
-  const bytes = await downloadPrivateSource(source, supabase);
+export async function getExperienceSourceFile(sourceId: string, workspace: WorkspaceContext) {
+  const source = await getSourceRow(sourceId, workspace);
+  const bytes = await downloadPrivateSource(source, workspace);
   return {
     source_id: sourceId,
     file_name: source.original_file_name,
@@ -1451,15 +1493,17 @@ export async function getExperienceSourceFile(sourceId: string, client?: Experie
   };
 }
 
-export async function deleteExperienceSource(sourceId: string, client?: ExperienceServiceClient) {
-  const supabase = getClient(client);
+export async function deleteExperienceSource(sourceId: string, workspace: WorkspaceContext) {
+  const supabase = workspace.client;
   const { data, error } = await supabase.rpc("delete_experience_source", {
+    p_workspace_id: workspace.workspaceId,
     p_source_id: sourceId,
   });
   if (error) {
     const message = errorMessage(error);
-    if (error.code === "40001" || message.toLowerCase().includes("unavailable")) {
-      throw new ExperienceApiError("source-not-found", message, 404);
+    // P0002: the source is unknown or in another workspace (the workspace check reports both alike).
+    if (error.code === "40001" || error.code === "P0002" || message.toLowerCase().includes("unavailable")) {
+      throw new ExperienceApiError("source-not-found", "Experience source was not found.", 404);
     }
     throw new ExperienceApiError("source-delete-failed", message, 500);
   }
@@ -1479,7 +1523,7 @@ export async function deleteExperienceSource(sourceId: string, client?: Experien
       message: errorMessage(storageError),
       recoverable_action: "retry-delete",
     };
-    await updateSourceCleanupStatus(sourceId, "cleanup-pending", cleanupError, supabase);
+    await updateSourceCleanupStatus(sourceId, "cleanup-pending", cleanupError, workspace);
     return {
       source_id: sourceId,
       status: "cleanup-pending",
@@ -1495,7 +1539,7 @@ export async function deleteExperienceSource(sourceId: string, client?: Experien
     };
   }
 
-  await updateSourceCleanupStatus(sourceId, "deleted", null, supabase);
+  await updateSourceCleanupStatus(sourceId, "deleted", null, workspace);
   return {
     source_id: sourceId,
     status: "deleted",

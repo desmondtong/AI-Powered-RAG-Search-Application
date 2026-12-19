@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { testScope } from "../workspace/testing";
 import { describe, it } from "node:test";
 import { searchApprovedExperienceEvidenceHybrid, type ApprovedExperienceSearchResult } from "../experience/approvedSearch";
 import { buildEvidenceContext, buildExperienceContext, citationFromEvidence, evidenceKey, retainedSourceSpan, selectExperiences } from "./context";
@@ -43,7 +44,7 @@ function activeRevisionDatabase(
     },
   };
   const search: JdFitSearch = (query, options) =>
-    searchApprovedExperienceEvidenceHybrid(query, { matchCount: options.matchCount, keyTerms: options.keyTerms, candidateDepth: options.searchDepth, client, embed: async () => vector() });
+    searchApprovedExperienceEvidenceHybrid(query, { matchCount: options.matchCount, keyTerms: options.keyTerms, candidateDepth: options.searchDepth, workspace: testScope(client), embed: async () => vector() });
   return { search, calls };
 }
 

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 import assert from "node:assert/strict";
+import { testWorkspace, TEST_WORKSPACE_ID } from "../workspace/testing";
 import Module from "node:module";
 import { describe, it } from "node:test";
 import { ExperienceApiError } from "./apiRoutes";
@@ -7,7 +8,6 @@ import {
   getExperienceSourceDetail,
   listExperienceSources,
   uploadExperienceSourceFromFile,
-  type ExperienceServiceClient,
 } from "./apiService";
 import { EXPERIENCE_SOURCES_BUCKET } from "./sourceStorage";
 
@@ -48,10 +48,15 @@ function mockCompiledModule(resolvedPath: string, exports: Record<string, unknow
 
 async function withMockedExperienceService<T>(routePath: string, serviceExports: MockServiceExports, run: (route: Record<string, unknown>) => Promise<T>) {
   const servicePath = require.resolve("./apiService");
+  const workspacePath = require.resolve("../workspace");
   const resolvedRoutePath = require.resolve(routePath);
   const previousService = require.cache[servicePath];
+  const previousWorkspace = require.cache[workspacePath];
   const previousRoute = require.cache[resolvedRoutePath];
   delete require.cache[resolvedRoutePath];
+  // Routes resolve the owner workspace without building a real client.
+  const realWorkspace = require("../workspace") as Record<string, unknown>;
+  mockCompiledModule(workspacePath, { ...realWorkspace, resolveWorkspaceContext: () => ROUTE_WORKSPACE });
   mockCompiledModule(servicePath, {
     listExperienceSources: async () => ({ sources: [] }),
     uploadExperienceSourceFromFile: async () => ({ source: { id: "source-default" } }),
@@ -85,8 +90,14 @@ async function withMockedExperienceService<T>(routePath: string, serviceExports:
     if (previousService) {
       require.cache[servicePath] = previousService;
     }
+    delete require.cache[workspacePath];
+    if (previousWorkspace) {
+      require.cache[workspacePath] = previousWorkspace;
+    }
   }
 }
+
+const ROUTE_WORKSPACE = testWorkspace({ route: true });
 
 function sameOriginRequest(url: string, init: RequestInit = {}) {
   return new Request(url, {
@@ -179,6 +190,8 @@ class MockReadBuilder {
   }
 
   eq(key: string, value: unknown) {
+    // Fixture rows belong to the test workspace; another workspace id filters normally and matches nothing.
+    if (key === "workspace_id" && value === TEST_WORKSPACE_ID) return this;
     this.predicates.push((row) => row[key] === value);
     return this;
   }
@@ -295,7 +308,7 @@ describe("approved version numbers in source responses", () => {
       experience_revisions: revisions,
     });
 
-    const detail = await getExperienceSourceDetail("source-1", client as unknown as ExperienceServiceClient);
+    const detail = await getExperienceSourceDetail("source-1", testWorkspace(client));
 
     assert.equal(detail.revisions.length, 5);
     assert.deepEqual(
@@ -316,7 +329,7 @@ describe("approved version numbers in source responses", () => {
       experience_revisions: [revisionRow("rev-draft", "source-1", 1, false)],
     });
 
-    const detail = await getExperienceSourceDetail("source-1", client as unknown as ExperienceServiceClient);
+    const detail = await getExperienceSourceDetail("source-1", testWorkspace(client));
 
     assert.deepEqual(detail.approved_versions, []);
     assert.equal(detail.source.active_version_number, null);
@@ -338,7 +351,7 @@ describe("approved version numbers in source responses", () => {
       ],
     });
 
-    const { sources } = await listExperienceSources(client as unknown as ExperienceServiceClient);
+    const { sources } = await listExperienceSources(testWorkspace(client));
     const byId = new Map(sources.map((source) => [source.id, source]));
 
     assert.equal(byId.get("source-1")?.active_version_number, 1);
@@ -353,7 +366,7 @@ describe("approved version numbers in source responses", () => {
 
   it("skips the revision read when there are no sources", async () => {
     const client = new MockVersionReadClient({ experience_sources: [] });
-    const { sources } = await listExperienceSources(client as unknown as ExperienceServiceClient);
+    const { sources } = await listExperienceSources(testWorkspace(client));
     assert.deepEqual(sources, []);
     assert.deepEqual(client.queries, ["experience_sources"]);
   });
@@ -754,8 +767,8 @@ describe("experience API endpoints", () => {
 
   it("reconciles duplicate source uploads through the real upload service helper", async () => {
     const client = new MockDuplicateUploadClient();
-    const first = await uploadExperienceSourceFromFile(pdfFile(), client as unknown as ExperienceServiceClient);
-    const retry = await uploadExperienceSourceFromFile(pdfFile(), client as unknown as ExperienceServiceClient);
+    const first = await uploadExperienceSourceFromFile(pdfFile(), testWorkspace(client));
+    const retry = await uploadExperienceSourceFromFile(pdfFile(), testWorkspace(client));
 
     assert.equal(first.source.id, retry.source.id);
     assert.equal(first.upload_state, "uploaded");

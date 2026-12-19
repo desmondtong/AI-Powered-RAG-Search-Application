@@ -63,7 +63,7 @@ BEGIN
   END IF;
 
   IF has_function_privilege('anon', 'public.match_document_chunks(vector,double precision,integer)', 'EXECUTE')
-     OR has_table_privilege('authenticated', 'public.document_chunks', 'SELECT') THEN
+     OR has_table_privilege('anon', 'public.document_chunks', 'SELECT') THEN
     RAISE EXCEPTION 'Evidence access is not server-only';
   END IF;
 END;

@@ -23,10 +23,18 @@ export interface IngestionPort {
   listSources(): Promise<{ sources: Array<{ id: string; file_name: string; status: string }> }>;
 }
 
+/** Creates and removes the expiring evaluation workspace a corpus lives in. */
+export interface EvalWorkspacePort {
+  create(): Promise<string>;
+  remove(workspaceId: string): Promise<void>;
+}
+
 export interface CorpusContext {
   env: RagEvalEnv;
-  /** Created only after the guards pass, so a refused command never constructs a client. */
-  port: () => IngestionPort;
+  /** Created only after the guards pass, so a refused command never constructs a client. Bound to one workspace. */
+  port: (workspaceId: string) => IngestionPort;
+  /** Created only after the guards pass. */
+  workspaces: () => EvalWorkspacePort;
   store: ManifestStore;
   fixtures: RagEvalFixture[];
   clock?: () => number;
@@ -75,7 +83,7 @@ export async function teardownCorpus(context: CorpusContext): Promise<TeardownRe
     context.log?.("No corpus manifest; nothing to tear down.");
     return { results: [], manifest_removed: false };
   }
-  return teardownManifest(context, manifest, context.port());
+  return teardownManifest(context, manifest, context.port(manifest.workspace_id));
 }
 
 async function teardownManifest(context: CorpusContext, manifest: CorpusManifest, port: IngestionPort): Promise<TeardownResult> {
@@ -87,6 +95,7 @@ async function teardownManifest(context: CorpusContext, manifest: CorpusManifest
   }
   const remaining = manifest.fixtures.filter((entry) => !settled(results.find((result) => result.source_id === entry.source_id)!));
   if (remaining.length === 0) {
+    await context.workspaces().remove(manifest.workspace_id);
     context.store.remove();
     return { results, manifest_removed: true };
   }
@@ -100,12 +109,20 @@ export interface ResetResult {
   manifest_removed: boolean;
 }
 
-/** Deletes every experience source in the allowed project. Evidence-index rows are only removed through the accepted deletion function. */
+/**
+ * Deletes every experience source in the manifest's evaluation workspace, including ones a failed seed never recorded,
+ * then the workspace. Other workspaces (the owner's, demo visitors') are out of reach. Evidence-index rows are only
+ * removed through the accepted deletion function.
+ */
 export async function resetCorpus(context: CorpusContext): Promise<ResetResult> {
   assertLiveProject(context.env);
   assertResetAllowed(context.env);
-  const port = context.port();
   const manifest = context.store.read();
+  if (!manifest) {
+    context.log?.("No corpus manifest; no evaluation workspace to reset. Unrecorded evaluation workspaces expire on their own.");
+    return { results: [], manifest_removed: false };
+  }
+  const port = context.port(manifest.workspace_id);
   const fixtureBySource = new Map(manifest?.fixtures.map((entry) => [entry.source_id, entry.fixture_id]) ?? []);
   const { sources } = await port.listSources();
   const results: DeletionResult[] = [];
@@ -115,7 +132,10 @@ export async function resetCorpus(context: CorpusContext): Promise<ResetResult> 
     results.push(result);
   }
   const clean = results.every(settled);
-  if (clean) context.store.remove();
+  if (clean) {
+    await context.workspaces().remove(manifest.workspace_id);
+    context.store.remove();
+  }
   return { results, manifest_removed: clean };
 }
 
@@ -232,17 +252,20 @@ export async function seedCorpus(context: CorpusContext, options: { replace?: bo
       `A corpus manifest already exists at ${context.store.location} (${existing.fixtures.length} fixture(s), seeded ${existing.seeded_at}). Run teardown, or seed with --replace.`,
     );
   }
-  const port = context.port();
   let replaced: TeardownResult | null = null;
   if (existing) {
-    replaced = await teardownManifest(context, existing, port);
+    replaced = await teardownManifest(context, existing, context.port(existing.workspace_id));
     if (!replaced.manifest_removed) {
       throw new RagEvalConfigurationError("Replace stopped: some existing corpus sources could not be deleted. Run teardown again first.");
     }
   }
 
   const clock = context.clock ?? Date.now;
-  const manifest = newManifest(projectRef, new Date(clock()).toISOString());
+  const workspaceId = await context.workspaces().create();
+  const manifest = newManifest(projectRef, workspaceId, new Date(clock()).toISOString());
+  // Recorded before any upload, so teardown can always find the workspace.
+  context.store.write(manifest);
+  const port = context.port(workspaceId);
   const fixtures = [...context.fixtures].sort((left, right) => left.fixture_id.localeCompare(right.fixture_id));
   for (const fixture of fixtures) {
     manifest.fixtures.push(await seedFixture(context, port, fixture));

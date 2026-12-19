@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { TEST_WORKSPACE_ID, testScope } from "../workspace/testing";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -113,7 +114,7 @@ describe("JD-fit isolation", () => {
       },
     };
     const search: JdFitSearch = (query, options) =>
-      searchApprovedExperienceEvidenceHybrid(query, { matchCount: options.matchCount, keyTerms: options.keyTerms, candidateDepth: options.searchDepth, client, embed: async () => Array.from({ length: 1536 }, () => 0.01) });
+      searchApprovedExperienceEvidenceHybrid(query, { matchCount: options.matchCount, keyTerms: options.keyTerms, candidateDepth: options.searchDepth, workspace: testScope(client), embed: async () => Array.from({ length: 1536 }, () => 0.01) });
     const model = new ScriptedModelClient({
       requirements: [jsonResponse({ requirements: [{ text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API", category: "technical-skill", key_terms: [], years: null }] })],
       report: [jsonResponse({ assessments: [{ requirement_id: "R1", fit: "strong", rationale: "E1 shows it.", evidence_handles: ["E1"] }] })],
@@ -127,12 +128,17 @@ describe("JD-fit isolation", () => {
           select(columns) {
             tableCalls.push(`select:${columns}`);
             return {
-              in(column, values) {
-                tableCalls.push(`in:${column}:${values.join(",")}`);
+              eq(column, value) {
+                tableCalls.push(`eq:${column}:${value}`);
                 return {
-                  in(column2, values2) {
-                    tableCalls.push(`in:${column2}:${values2.join(",")}`);
-                    return Promise.resolve({ data: [], error: null });
+                  in(column1, values) {
+                    tableCalls.push(`in:${column1}:${values.join(",")}`);
+                    return {
+                      in(column2, values2) {
+                        tableCalls.push(`in:${column2}:${values2.join(",")}`);
+                        return Promise.resolve({ data: [], error: null });
+                      },
+                    };
                   },
                 };
               },
@@ -142,15 +148,16 @@ describe("JD-fit isolation", () => {
       },
     };
     const labelLookup: JdFitLabelLookup = (revisionIds, sourceIds) =>
-      readApprovedRevisionContent(revisionIds, sourceIds, { client: labelClient });
+      readApprovedRevisionContent(revisionIds, sourceIds, { workspace: testScope(labelClient) });
 
-    const readPassages = (experiences: ApprovedExperienceRef[]) => readApprovedExperiencePassages(experiences, { client });
+    const readPassages = (experiences: ApprovedExperienceRef[]) => readApprovedExperiencePassages(experiences, { workspace: testScope(client) });
     const report = await evaluateJobDescription({ jdText: "Backend engineer" }, { client: model, search, readPassages, labelLookup });
     assert.equal(report.status, "evaluated");
     assert.deepEqual(rpcCalls, ["match_approved_experience_chunks_hybrid", "read_approved_experience_passages"]);
     assert.deepEqual(tableCalls, [
       "from:experience_revisions",
       "select:id, source_id, approved_json",
+      `eq:workspace_id:${TEST_WORKSPACE_ID}`,
       `in:id:${hit.revision_id}`,
       `in:source_id:${hit.source_id}`,
     ]);

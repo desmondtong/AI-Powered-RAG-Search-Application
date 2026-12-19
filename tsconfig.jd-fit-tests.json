@@ -10,7 +10,13 @@
     "outDir": ".jd-fit-test-build",
     "rootDir": ".",
     "target": "ES2022",
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["app/lib/jdFit/**/*.ts", "app/api/jd-fit/**/*.ts"]
+  "include": [
+    "app/lib/jdFit/**/*.ts",
+    "app/api/jd-fit/**/*.ts",
+    "app/lib/workspace/**/*.ts"
+  ]
 }

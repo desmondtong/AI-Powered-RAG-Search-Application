@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:experience": "rm -rf .experience-test-build && tsc -p tsconfig.experience-tests.json && node --test \".experience-test-build/app/lib/experience/**/*.test.js\"",
+    "test:experience": "rm -rf .experience-test-build && tsc -p tsconfig.experience-tests.json && node --test \".experience-test-build/app/lib/experience/**/*.test.js\" \".experience-test-build/app/lib/workspace/**/*.test.js\" scripts/demo-cleanup.test.mjs",
     "test:jd-fit": "rm -rf .jd-fit-test-build && tsc -p tsconfig.jd-fit-tests.json && node --test \".jd-fit-test-build/app/lib/jdFit/**/*.test.js\"",
     "build:rag-eval": "rm -rf .rag-eval-test-build && tsc -p tsconfig.rag-eval-tests.json",
     "test:rag-eval": "npm run build:rag-eval && node --test \".rag-eval-test-build/app/lib/ragQualityEvals/**/*.test.js\"",
@@ -20,11 +20,13 @@
     "eval:rag:live": "npm run build:rag-eval && node --env-file-if-exists=.env.local .rag-eval-test-build/app/lib/ragQualityEvals/cli/live.js",
     "eval:parse-coverage": "npm run build:rag-eval && node --env-file-if-exists=.env.local .rag-eval-test-build/app/lib/ragQualityEvals/cli/parseCoverage.js",
     "eval:compare": "npm run build:rag-eval && node .rag-eval-test-build/app/lib/ragQualityEvals/cli/compare.js",
+    "demo:template": "rm -rf .experience-test-build && tsc -p tsconfig.experience-tests.json && node --env-file-if-exists=.env.local .experience-test-build/app/lib/workspace/cli/buildDemoTemplate.js",
     "rag-eval:corpus": "npm run build:rag-eval && node --env-file-if-exists=.env.local .rag-eval-test-build/app/lib/ragQualityEvals/cli/corpus.js"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
     "@google/genai": "^2.31.0",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.118.0",
     "mammoth": "^1.13.0",
     "next": "16.4.6",

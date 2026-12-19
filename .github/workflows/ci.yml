@@ -65,6 +65,15 @@ jobs:
         # `pdftotext -v` prints its version to stderr; its exit code differs across Poppler releases, so only
         # require the binary to be on PATH and to report a version.
         run: docker run --rm --entrypoint sh web:ci -c 'command -v pdftotext && pdftotext -v 2>&1 | grep -i "pdftotext version"'
+      - name: The demo cleanup entry point is in the image
+        # The Cloud Run Job jd-fit-demo-cleanup runs `node scripts/demo-cleanup.mjs` from this image. It imports
+        # nothing, so a syntax check is enough to prove it can start; without its env it exits non-zero by design.
+        run: |
+          docker run --rm --entrypoint node web:ci --check scripts/demo-cleanup.mjs
+          if docker run --rm --entrypoint node web:ci scripts/demo-cleanup.mjs 2>/tmp/cleanup.err; then
+            echo "::error::The cleanup job ran without its environment"; exit 1
+          fi
+          grep -q "SUPABASE_SERVICE_ROLE_KEY" /tmp/cleanup.err
       - name: No secret or build-time Supabase URL is baked into the image
         run: |
           env_json="$(docker image inspect web:ci --format '{{json .Config.Env}}')"
@@ -156,3 +165,53 @@ jobs:
         run: |
           gcloud run services describe "${SERVICE}" --project "${PROJECT_ID}" --region "${REGION}" \
             --format 'value(status.latestReadyRevisionName,status.url,spec.template.spec.containers[0].image)'
+      # The public demo: the same image as a second, public service, and the cleanup job that deletes expired demo
+      # and evaluation workspaces. Skipped until the one-time demo setup in docs/deploy.md has set the variable.
+      - name: Deploy the public demo
+        if: vars.SUPABASE_PUBLISHABLE_KEY != ''
+        env:
+          SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          # The daily model-request cap for the whole demo; set the variable to 0 to switch the demo's models off.
+          # Every deploy sets the env from here, so a cap changed with `gcloud run services update` would not last.
+          DEMO_DAILY_CAP: ${{ vars.DEMO_DAILY_CAP || '300' }}
+        run: |
+          # Public on purpose (no IAP, no invoker check). The demo identity cannot read the service-role secret, and
+          # the app refuses to build a service-role client when PUBLIC_DEMO=true.
+          gcloud run deploy jd-fit-check-demo \
+            --project "${PROJECT_ID}" \
+            --region "${REGION}" \
+            --image "${IMAGE}" \
+            --service-account "jd-fit-demo-runtime@${PROJECT_ID}.iam.gserviceaccount.com" \
+            --no-invoker-iam-check \
+            --timeout 600 \
+            --memory 1Gi \
+            --cpu 1 \
+            --min-instances 0 \
+            --max-instances 1 \
+            --set-secrets "GEMINI_API_KEY=gemini-api-key:latest" \
+            --set-env-vars "PUBLIC_DEMO=true,NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_URL},SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY},DEMO_DAILY_CAP=${DEMO_DAILY_CAP}" \
+            --labels "commit-sha=${GITHUB_SHA}" \
+            --quiet
+          gcloud run services describe jd-fit-check-demo --project "${PROJECT_ID}" --region "${REGION}" \
+            --format 'value(status.latestReadyRevisionName,status.url)'
+      - name: Deploy the demo cleanup job
+        if: vars.SUPABASE_PUBLISHABLE_KEY != ''
+        env:
+          SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+        run: |
+          # Cloud Scheduler starts it hourly (one-time setup); only the scheduler account may run it.
+          gcloud run jobs deploy jd-fit-demo-cleanup \
+            --project "${PROJECT_ID}" \
+            --region "${REGION}" \
+            --image "${IMAGE}" \
+            --service-account "jd-fit-cleanup-runtime@${PROJECT_ID}.iam.gserviceaccount.com" \
+            --command node \
+            --args scripts/demo-cleanup.mjs \
+            --tasks 1 \
+            --max-retries 1 \
+            --task-timeout 600 \
+            --set-secrets "SUPABASE_SERVICE_ROLE_KEY=supabase-service-role-key:latest" \
+            --set-env-vars "NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_URL}" \
+            --labels "commit-sha=${GITHUB_SHA}" \
+            --quiet

@@ -193,6 +193,89 @@ gcloud run services add-iam-policy-binding "$SERVICE" --region="$REGION" \
 
 Check from a private browser window: the service URL must show a Google sign-in, and an account other than the owner's must be refused. `curl <service-url>/api/experiences` must not return experience data.
 
+## Public demo
+
+A second Cloud Run service, `jd-fit-check-demo`, runs the same image with `PUBLIC_DEMO=true` and no IAP, so anyone with the link can try the whole workflow. Each visitor gets an anonymous Supabase session and a private workspace, seeded with a fictional sample, that expires after 48 hours. Row-level security confines the visitor's session to that workspace, and the demo service holds no service-role key. A Cloud Run Job, `jd-fit-demo-cleanup`, deletes expired demo and evaluation workspaces every hour.
+
+| Setting | Owner service `jd-fit-check` | Demo service `jd-fit-check-demo` | Cleanup job `jd-fit-demo-cleanup` |
+|---|---|---|---|
+| Access | IAP, owner only | Public (`--no-invoker-iam-check`) | Cloud Scheduler only |
+| Runtime identity | `jd-fit-runtime` | `jd-fit-demo-runtime` | `jd-fit-cleanup-runtime` |
+| Secrets | service-role key, Gemini key | Gemini key only | service-role key only |
+| Plain env | `NEXT_PUBLIC_SUPABASE_URL` | plus `PUBLIC_DEMO=true`, `SUPABASE_PUBLISHABLE_KEY`, `DEMO_DAILY_CAP` | `NEXT_PUBLIC_SUPABASE_URL` |
+| Max instances | 2 | 1 | one task |
+
+Demo limits: 5 live files and 6 stored objects per workspace, 2 MB uploads, and per workspace 10 parses, 10 index runs and 15 fit checks. The whole demo stops calling models after `DEMO_DAILY_CAP` model requests a day (UTC), 300 by default. The per-workspace limits can be changed with `DEMO_PARSE_LIMIT`, `DEMO_INDEX_LIMIT` and `DEMO_FIT_CHECK_LIMIT`.
+
+### One-time demo setup
+
+Run after the owner setup above, with the same shell variables.
+
+**Supabase** (dashboard, project `<project-ref>`):
+
+1. **Authentication → Sign In / Providers**: turn on **Allow anonymous sign-ins**.
+2. **Authentication → Rate Limits**: raise **anonymous sign-ins per hour**. Every visitor's sign-in reaches Supabase from the demo service, not from the visitor's own address, so the per-IP limit (30 an hour by default) is shared by all visitors. 300 matches the daily model cap.
+3. Apply `supabase/migrations/20261219090000_workspace_isolation.sql` and run `supabase/checks/workspace_isolation.sql` and `supabase/checks/demo_workspaces.sql`. Each check ends in a rolled-back transaction and reports `... checks passed`.
+4. Build the sample that seeds every visitor's workspace: `npm run demo:template -- build` (with the owner's `.env.local`). Rebuild it with `-- build --replace` whenever `public/demo/seeded-profile.docx`, the parse prompt or the chunking changes; seeding refuses to run against a stale template.
+5. **Project Settings → API Keys**: copy the **publishable** key (`sb_publishable_…`). It is meant for clients and is not a secret.
+
+The security advisor will then report anonymous-access policies on the seven experience tables and `storage.objects`, and signed-in access to the demo's `SECURITY DEFINER` functions. Both are intended: they are how a visitor reaches their own workspace, and each policy and function checks the caller's workspace.
+
+**Google Cloud:**
+
+```bash
+DEMO_SA=jd-fit-demo-runtime@${PROJECT_ID}.iam.gserviceaccount.com
+CLEANUP_SA=jd-fit-cleanup-runtime@${PROJECT_ID}.iam.gserviceaccount.com
+SCHEDULER_SA=jd-fit-scheduler@${PROJECT_ID}.iam.gserviceaccount.com
+
+gcloud services enable cloudscheduler.googleapis.com
+
+gcloud iam service-accounts create jd-fit-demo-runtime --display-name="JD Fit Check public demo runtime"
+gcloud iam service-accounts create jd-fit-cleanup-runtime --display-name="JD Fit Check demo cleanup job"
+gcloud iam service-accounts create jd-fit-scheduler --display-name="JD Fit Check demo cleanup scheduler"
+
+# The demo reads only the Gemini key; only the cleanup job reads the service-role key.
+gcloud secrets add-iam-policy-binding gemini-api-key \
+  --member="serviceAccount:${DEMO_SA}" --role=roles/secretmanager.secretAccessor
+gcloud secrets add-iam-policy-binding supabase-service-role-key \
+  --member="serviceAccount:${CLEANUP_SA}" --role=roles/secretmanager.secretAccessor
+
+# The deployer may deploy as the two new identities.
+for sa in "$DEMO_SA" "$CLEANUP_SA"; do
+  gcloud iam service-accounts add-iam-policy-binding "$sa" \
+    --member="serviceAccount:${DEPLOYER_SA}" --role=roles/iam.serviceAccountUser
+done
+
+gh variable set SUPABASE_PUBLISHABLE_KEY --body "<publishable-key>"
+gh workflow run CI --ref main && gh run watch
+```
+
+Until `SUPABASE_PUBLISHABLE_KEY` is set, the deploy job skips both demo steps. The first deploy after it is set creates the demo service and the cleanup job.
+
+Then start the job every hour, and let only the scheduler's identity run it:
+
+```bash
+gcloud run jobs add-iam-policy-binding jd-fit-demo-cleanup --region="$REGION" \
+  --member="serviceAccount:${SCHEDULER_SA}" --role=roles/run.invoker
+
+gcloud scheduler jobs create http jd-fit-demo-cleanup-hourly --location="$REGION" \
+  --schedule="0 * * * *" --time-zone="Etc/UTC" --http-method=POST \
+  --uri="https://run.googleapis.com/v2/projects/${PROJECT_ID}/locations/${REGION}/jobs/jd-fit-demo-cleanup:run" \
+  --oauth-service-account-email="$SCHEDULER_SA"
+
+gcloud scheduler jobs run jd-fit-demo-cleanup-hourly --location="$REGION"
+gcloud run jobs executions list --job=jd-fit-demo-cleanup --region="$REGION" --limit=1
+```
+
+Each run prints `{"cleaned":n,"failed":[]}` to its logs. A workspace that fails is retried on the next run.
+
+Check from a private browser window: the demo URL shows the "Demo" banner, the seeded sample and the "Use a sample file" button. `curl <demo-url>/api/experiences` with no cookies gets `401 demo-session-missing`: only a person opening a page starts a session, so API calls, link previews and crawlers never create a workspace.
+
+### Switching the demo off
+
+- **Models only:** `gh variable set DEMO_DAILY_CAP --body 0`, then redeploy (`gh workflow run CI --ref main`). Visitors can still browse their workspace; every parse, index run and fit check is refused with "the demo has reached today's capacity". Set the variable back to restore it.
+- **Entirely:** first `gh variable delete SUPABASE_PUBLISHABLE_KEY`, so later deploys skip the demo steps, then `gcloud run services update jd-fit-check-demo --region="$REGION" --invoker-iam-check` to make the service private. Pause the cleanup schedule with `gcloud scheduler jobs pause jd-fit-demo-cleanup-hourly --location="$REGION"` only after the last workspaces have expired.
+
 ## Day-to-day
 
 Commands use the variables set at the start of One-time setup.

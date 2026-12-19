@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { publicRequestOrigin } from "../publicOrigin";
+import { WorkspaceRequestError } from "../workspace";
 
 export { publicRequestOrigin };
 
@@ -77,6 +78,9 @@ export async function getRouteSourceAndRevisionIds(
 }
 
 export function safeErrorResponse(error: unknown) {
+  if (error instanceof WorkspaceRequestError) {
+    return NextResponse.json({ error: { code: error.code, message: error.message, details: error.details } }, { status: error.status });
+  }
   if (error instanceof ExperienceApiError) {
     return NextResponse.json(
       {

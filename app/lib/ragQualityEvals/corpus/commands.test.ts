@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { afterEach, beforeEach, describe, it } from "node:test";
-import * as evidenceServer from "../../evidenceServer";
+import { describe, it } from "node:test";
 import { RagEvalConfigurationError } from "../adapters";
 import { hashFixtureCorpusContent } from "../fixtureSchema";
 import { RAG_EVAL_FIXTURE_INPUTS, loadRagEvalFixtures } from "../fixtures";
@@ -13,42 +12,35 @@ import { resetCorpus, seedCorpus, teardownCorpus, type CorpusContext } from "./c
 import { FakeIngestion } from "./fakeIngestion";
 
 const REF = "abcdefghijklmnopqrst";
+const EVAL_WORKSPACE_ID = "e0000000-0000-4000-8000-000000000001";
 const LIVE_ENV = { RAG_EVAL_LIVE: "1", RAG_EVAL_ALLOWED_PROJECT_REF: REF, NEXT_PUBLIC_SUPABASE_URL: `https://${REF}.supabase.co` };
 
 function setup(env: Record<string, string | undefined> = LIVE_ENV) {
   const fake = new FakeIngestion();
   const store = memoryManifestStore();
   let portsCreated = 0;
+  const workspaceCalls: string[] = [];
   const context: CorpusContext = {
     env,
-    port: () => {
+    port: (workspaceId) => {
       portsCreated += 1;
+      assert.equal(workspaceId, EVAL_WORKSPACE_ID, "every ingestion port is bound to the corpus workspace");
       return fake.port();
+    },
+    workspaces: () => {
+      portsCreated += 1;
+      return {
+        create: async () => (workspaceCalls.push("create"), EVAL_WORKSPACE_ID),
+        remove: async (workspaceId) => void workspaceCalls.push(`remove:${workspaceId}`),
+      };
     },
     store,
     fixtures: loadRagEvalFixtures(),
     clock: () => Date.UTC(2026, 10, 14),
   };
-  return { fake, store, context, portsCreated: () => portsCreated };
+  return { fake, store, context, workspaceCalls, portsCreated: () => portsCreated };
 }
 
-const evidenceIndexCalls: string[] = [];
-const evidenceIndexOriginals: Array<[string, unknown]> = [];
-beforeEach(() => {
-  evidenceIndexCalls.length = 0;
-  const target = evidenceServer as unknown as Record<string, unknown>;
-  for (const name of ["insertProjectEvidence", "deleteProjectEvidence", "searchProjectEvidence"]) {
-    evidenceIndexOriginals.push([name, target[name]]);
-    target[name] = () => {
-      evidenceIndexCalls.push(name);
-      throw new Error("evidence-index rows must not be touched directly");
-    };
-  }
-});
-afterEach(() => {
-  const target = evidenceServer as unknown as Record<string, unknown>;
-  for (const [name, original] of evidenceIndexOriginals.splice(0)) target[name] = original;
-});
 
 describe("rag-eval corpus guards", () => {
   const refusals: Array<[string, Record<string, string | undefined>]> = [
@@ -62,7 +54,7 @@ describe("rag-eval corpus guards", () => {
     it(`refuses every command before any write when the ${label}`, async () => {
       for (const run of [(c: CorpusContext) => seedCorpus(c), teardownCorpus, (c: CorpusContext) => resetCorpus({ ...c, env: { ...c.env, RAG_EVAL_ALLOW_RESET: "1" } })]) {
         const { fake, store, context, portsCreated } = setup(env);
-        store.write(newManifest(REF, "2026-01-01T00:00:00.000Z"));
+        store.write(newManifest(REF, EVAL_WORKSPACE_ID, "2026-01-01T00:00:00.000Z"));
         await assert.rejects(run(context), RagEvalConfigurationError);
         assert.equal(portsCreated(), 0, "no ingestion client was created");
         assert.deepEqual(fake.calls, []);
@@ -116,6 +108,7 @@ describe("rag-eval corpus seed", () => {
     const fixtures = loadRagEvalFixtures();
 
     assert.equal(manifest.project_ref, REF);
+    assert.equal(manifest.workspace_id, EVAL_WORKSPACE_ID, "the corpus lives in its own evaluation workspace");
     assert.equal(manifest.fixture_schema_version, RAG_EVAL_FIXTURE_SCHEMA_VERSION);
     assert.equal(manifest.seeded_at, "2026-11-14T00:00:00.000Z");
     assert.deepEqual(store.read(), manifest);
@@ -199,24 +192,27 @@ describe("rag-eval corpus seed", () => {
     context.maxIndexCalls = 3;
     await assert.rejects(seedCorpus(context), /not indexed after 3 index calls/);
     assert.equal(fake.sources.size, 0, "the partial source was deleted");
-    assert.equal(store.read(), null, "no fixture completed, so no manifest was written");
+    assert.deepEqual(store.read()?.fixtures, [], "no fixture completed; the manifest records only the workspace, so teardown can remove it");
+    assert.equal(store.read()?.workspace_id, EVAL_WORKSPACE_ID);
   });
 });
 
 describe("rag-eval corpus teardown and reset", () => {
   it("deletes manifest sources, keeps the manifest while cleanup is pending, and is idempotent", async () => {
-    const { fake, store, context } = setup();
+    const { fake, store, context, workspaceCalls } = setup();
     const { manifest } = await seedCorpus(context);
     const pending = manifest.fixtures[0].source_id;
     fake.pendingDeletes.set(pending, 1);
 
     const first = await teardownCorpus(context);
     assert.equal(first.manifest_removed, false);
+    assert.deepEqual(workspaceCalls, ["create"], "the workspace stays while a source is cleanup-pending");
     assert.deepEqual(first.results.filter((result) => result.status === "cleanup-pending").map((result) => result.source_id), [pending]);
     assert.deepEqual(store.read()!.fixtures.map((entry) => entry.source_id), [pending]);
 
     const second = await teardownCorpus(context);
     assert.equal(second.manifest_removed, true);
+    assert.deepEqual(workspaceCalls, ["create", `remove:${EVAL_WORKSPACE_ID}`], "teardown removes the evaluation workspace last");
     assert.equal(store.read(), null);
     assert.equal(fake.sources.size, 0);
 
@@ -230,26 +226,36 @@ describe("rag-eval corpus teardown and reset", () => {
     const fourth = await teardownCorpus(context);
     assert.equal(fourth.results[0].status, "already-deleted");
     assert.equal(fourth.manifest_removed, true);
-    assert.deepEqual(evidenceIndexCalls, []);
   });
 
-  it("reset deletes every experience source, not just the corpus, and never touches the evidence index directly", async () => {
-    const { fake, store, context } = setup({ ...LIVE_ENV, RAG_EVAL_ALLOW_RESET: "1" });
+  it("reset deletes every source of the evaluation workspace, including unrecorded ones, then the workspace", async () => {
+    const { fake, store, context, workspaceCalls } = setup({ ...LIVE_ENV, RAG_EVAL_ALLOW_RESET: "1" });
     await seedCorpus(context);
-    fake.addExisting("someone-elses-upload.docx");
+    // The fake lists every source it holds; in the database that listing is confined to the evaluation workspace.
+    fake.addExisting("left-by-a-failed-seed.docx");
     const result = await resetCorpus(context);
     assert.equal(fake.sources.size, 0);
     assert.equal(result.results.length, RAG_EVAL_FIXTURE_INPUTS.length + 1);
-    assert.ok(result.results.some((entry) => entry.fixture_id === null), "non-corpus sources are deleted too");
+    assert.ok(result.results.some((entry) => entry.fixture_id === null), "unrecorded sources in the workspace are deleted too");
     assert.equal(result.manifest_removed, true);
     assert.equal(store.read(), null);
-    assert.deepEqual(evidenceIndexCalls, []);
+    assert.deepEqual(workspaceCalls, ["create", `remove:${EVAL_WORKSPACE_ID}`]);
+  });
+
+  it("reset without a manifest touches nothing: other workspaces are out of reach", async () => {
+    const { fake, context, workspaceCalls, portsCreated } = setup({ ...LIVE_ENV, RAG_EVAL_ALLOW_RESET: "1" });
+    fake.addExisting("owner-document.docx");
+    const result = await resetCorpus(context);
+    assert.deepEqual(result, { results: [], manifest_removed: false });
+    assert.equal(fake.sources.size, 1);
+    assert.deepEqual(workspaceCalls, []);
+    assert.equal(portsCreated(), 0);
   });
 
   it("binds only experience ingestion functions in the default port", () => {
     const text = readFileSync(join(process.cwd(), "app/lib/ragQualityEvals/corpus/ingestionPort.ts"), "utf8");
     assert.doesNotMatch(text, /evidenceServer|ProjectEvidence|\/api\/(upload|documents)|documentExtraction/);
     const imports = [...text.matchAll(/from "([^"]+)"/g)].map((match) => match[1]);
-    assert.deepEqual(imports, ["../../experience/apiService", "./commands"]);
+    assert.deepEqual(imports, ["../../experience/apiService", "../../workspace", "./commands"]);
   });
 });

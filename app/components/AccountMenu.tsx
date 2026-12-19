@@ -4,7 +4,7 @@ import { Menu } from "@base-ui/react/menu";
 import Link from "next/link";
 import type { AccountIdentity } from "@/app/lib/experience/workspace/account";
 import { APPEARANCES, type Appearance } from "@/app/lib/experience/workspace/appearance";
-import { ACCOUNT_MENU, SETTINGS_PAGE } from "@/app/lib/experience/workspace/copy";
+import { ACCOUNT_MENU, DEMO, SETTINGS_PAGE } from "@/app/lib/experience/workspace/copy";
 import { CheckIcon, PersonIcon } from "./icons";
 import { useLeaveGuard } from "./LeaveGuardProvider";
 import { useAppearance } from "./useAppearance";
@@ -23,9 +23,13 @@ export function AvatarPlaceholder() {
  * the menu offers Appearance and Settings. Built like `OverflowMenu`: non-modal Base UI Menu, Escape returns focus.
  * Appearance is a radio group that applies at once and stays in step with the Settings page (F25).
  */
-export default function AccountMenu({ identity }: { identity: AccountIdentity | null }) {
+export default function AccountMenu({ identity, demo = false }: { identity: AccountIdentity | null; demo?: boolean }) {
   const { intercept } = useLeaveGuard();
-  const label = identity ? ACCOUNT_MENU.signedInLabel(identity.email) : ACCOUNT_MENU.anonymousLabel;
+  const label = identity
+    ? ACCOUNT_MENU.signedInLabel(identity.email)
+    : demo
+      ? ACCOUNT_MENU.signedInLabel(DEMO.visitor)
+      : ACCOUNT_MENU.anonymousLabel;
   const [appearance, setAppearance] = useAppearance();
 
   const appearanceGroup = (
@@ -85,9 +89,9 @@ export default function AccountMenu({ identity }: { identity: AccountIdentity | 
       <Menu.Portal>
         <Menu.Positioner side="bottom" align="end" sideOffset={6} className="z-40 outline-none">
           <Menu.Popup aria-label={label} className="min-w-56 max-w-80 rounded-panel border border-hairline bg-raised p-1 shadow-raised outline-none">
-            {identity && (
+            {(identity || demo) && (
               <>
-                <p className="truncate px-3 pb-2 pt-1.5 text-body-sm text-ink-secondary">{identity.email}</p>
+                <p className="truncate px-3 pb-2 pt-1.5 text-body-sm text-ink-secondary">{identity ? identity.email : DEMO.visitor}</p>
                 {separator}
               </>
             )}

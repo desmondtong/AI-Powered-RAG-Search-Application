@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { getSupabaseAdminClient } from "../supabaseServer";
+import type { WorkspaceScope } from "../workspace";
 import { normalizeExtractedText } from "../documentExtraction";
 import { parseExtractionSnapshot, type ExtractionSnapshot, type SourceBlock } from "./contracts";
 
@@ -55,7 +55,7 @@ interface InsertResponse {
 
 export interface ExperienceExtractionSnapshotClient {
   from(table: "experience_extractions"): {
-    insert(row: ExperienceExtractionInsertRow): Promise<InsertResponse>;
+    insert(row: ExperienceExtractionInsertRow & { workspace_id: string }): Promise<InsertResponse>;
   };
 }
 
@@ -224,17 +224,12 @@ function errorMessage(error: SupabaseErrorLike) {
   return error.message || error.code || error.name || "Unknown Supabase error";
 }
 
-function getSnapshotClient(client?: ExperienceExtractionSnapshotClient) {
-  return client ?? (getSupabaseAdminClient() as unknown as ExperienceExtractionSnapshotClient);
-}
-
 export async function persistExperienceExtractionSnapshot(
   snapshot: ExtractionSnapshot,
-  client?: ExperienceExtractionSnapshotClient,
+  scope: WorkspaceScope<ExperienceExtractionSnapshotClient>,
 ): Promise<ExtractionSnapshot> {
-  const supabase = getSnapshotClient(client);
   const row = toExperienceExtractionInsertRow(snapshot);
-  const { error } = await supabase.from("experience_extractions").insert(row);
+  const { error } = await scope.client.from("experience_extractions").insert({ ...row, workspace_id: scope.workspaceId });
 
   if (error) {
     throw new Error(`Failed to persist experience extraction snapshot: ${errorMessage(error)}`);

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { TEST_WORKSPACE_ID } from "../workspace/testing";
 import { describe, it } from "node:test";
 import {
   assignRevisionLogicalIds,
@@ -28,6 +29,8 @@ class MockStagingQuery {
   }
 
   eq(key: string, value: unknown) {
+    // Fixture rows belong to the test workspace; another workspace id filters normally and matches nothing.
+    if (key === "workspace_id" && value === TEST_WORKSPACE_ID) return this;
     this.filters.push({ key, value });
     return this;
   }
@@ -152,6 +155,7 @@ describe("experience embedding preparation", () => {
       snapshot,
       revision,
       client,
+      workspaceId: TEST_WORKSPACE_ID,
       executionToken: client.token,
       batchSize: 2,
       embed: async (input, taskType) => {
@@ -187,6 +191,7 @@ describe("experience embedding preparation", () => {
       snapshot,
       revision,
       client,
+      workspaceId: TEST_WORKSPACE_ID,
       executionToken: client.token,
       batchSize: 3,
       embed: async () => vector(0.75),
@@ -215,6 +220,7 @@ describe("experience embedding preparation", () => {
       snapshot,
       revision,
       client,
+      workspaceId: TEST_WORKSPACE_ID,
       executionToken: client.token,
       batchSize: 3,
       embed: async (input) => {
@@ -243,6 +249,7 @@ describe("experience embedding preparation", () => {
           snapshot,
           revision,
           client,
+          workspaceId: TEST_WORKSPACE_ID,
           executionToken: client.token,
           batchSize: 1,
           embed: async () => [1, 2, 3],
@@ -260,6 +267,7 @@ describe("experience embedding preparation", () => {
         snapshot,
         revision,
         client,
+        workspaceId: TEST_WORKSPACE_ID,
         executionToken: client.token,
         batchSize: 1,
         embed: async () => {

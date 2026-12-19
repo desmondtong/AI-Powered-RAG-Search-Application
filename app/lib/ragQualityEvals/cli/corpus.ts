@@ -4,6 +4,7 @@
  * in NEXT_PUBLIC_SUPABASE_URL; reset also needs RAG_EVAL_ALLOW_RESET=1. Never part of CI.
  */
 import { resetCorpus, seedCorpus, teardownCorpus, type CorpusContext } from "../corpus/commands";
+import { defaultEvalWorkspacePort, evalWorkspace } from "../corpus/evalWorkspace";
 import { defaultIngestionPort } from "../corpus/ingestionPort";
 import { loadRagEvalFixtures } from "../fixtures";
 import { fileManifestStore } from "../manifest";
@@ -12,7 +13,8 @@ async function main() {
   const [command, ...flags] = process.argv.slice(2);
   const context: CorpusContext = {
     env: process.env,
-    port: () => defaultIngestionPort(),
+    port: (workspaceId) => defaultIngestionPort(evalWorkspace(workspaceId)),
+    workspaces: () => defaultEvalWorkspacePort(),
     store: fileManifestStore(),
     fixtures: loadRagEvalFixtures(),
     log: (line) => process.stderr.write(`${line}\n`),

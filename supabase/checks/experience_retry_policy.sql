@@ -5,6 +5,8 @@
 -- All fixture writes roll back, including failed assertions. Read outcome:
 -- a successfully executed SQL request can still report status FAIL.
 BEGIN;
+-- An evaluation workspace for this check (rolled back with everything else).
+INSERT INTO public.workspaces (id, kind, expires_at) VALUES ('c0000000-0000-4000-8000-0000000000c0', 'eval', now() + interval '1 hour');
 SET LOCAL statement_timeout = '20s';
 SET LOCAL lock_timeout = '3s';
 SET LOCAL search_path = public, extensions;
@@ -34,6 +36,7 @@ BEGIN
   -- This exception block is a subtransaction; any failure undoes every fixture.
   BEGIN
     SELECT * INTO s FROM public.reserve_experience_source(
+      'c0000000-0000-4000-8000-0000000000c0'::uuid,
       replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', ''),
       'retry-policy-synthetic.docx', 'docx', 42
     );
@@ -49,10 +52,11 @@ BEGIN
       UPDATE public.experience_sources
       SET latest_draft_revision_id = revisions[target] WHERE id = s.id;
       PERFORM public.approve_experience_revision(
+        'c0000000-0000-4000-8000-0000000000c0'::uuid,
         s.id, revisions[target], 1, jsonb_build_object('approved', target), hashes[target]
       );
       SELECT execution_token INTO token
-      FROM public.acquire_experience_source_execution(s.id, 'indexing', 300);
+      FROM public.acquire_experience_source_execution('c0000000-0000-4000-8000-0000000000c0'::uuid, s.id, 'indexing', 300);
       staged := jsonb_build_array(jsonb_build_object(
         'revision_id', revisions[target], 'logical_chunk_key', 'chunk-1',
         'plan_hash', 'retry-plan-' || target, 'approved_content_hash', hashes[target],
@@ -67,11 +71,11 @@ BEGIN
         'child_payload', '{"child_text":"Synthetic citation","embedding_text":"Synthetic citation","metadata":{"logical_chunk_id":"chunk-1"},"chunk_index":0}'::jsonb,
         'embedding', ('[1,' || repeat('0,', 1534) || '0]')::jsonb
       ));
-      IF public.stage_experience_embeddings(s.id, revisions[target], token, staged) <> 1 THEN
+      IF public.stage_experience_embeddings('c0000000-0000-4000-8000-0000000000c0'::uuid, s.id, revisions[target], token, staged) <> 1 THEN
         RAISE EXCEPTION 'Expected one staged child';
       END IF;
       IF target = 1 THEN
-        PERFORM public.complete_experience_source_execution(s.id, token, 'indexing', 'approved');
+        PERFORM public.complete_experience_source_execution('c0000000-0000-4000-8000-0000000000c0'::uuid, s.id, token, 'indexing', 'approved');
         CONTINUE;
       END IF;
 
@@ -91,7 +95,7 @@ BEGIN
           FOR older IN 1..2 LOOP
             rejected := false;
             BEGIN
-              PERFORM public.publish_experience_revision(s.id, revisions[older],
+              PERFORM public.publish_experience_revision('c0000000-0000-4000-8000-0000000000c0'::uuid, s.id, revisions[older],
                 'retry-plan-' || older, hashes[older], 1, 1, 'v1',
                 'gemini-embedding-001', 'RETRIEVAL_DOCUMENT', 1536, token);
             EXCEPTION WHEN serialization_failure THEN
@@ -115,13 +119,14 @@ BEGIN
             RAISE EXCEPTION 'Rejected request changed evidence/history/staging';
           END IF;
           IF (SELECT count(*) FROM public.match_approved_experience_chunks(
+            'c0000000-0000-4000-8000-0000000000c0'::uuid,
             ('[1,' || repeat('0,', 1534) || '0]')::vector, -1, 10, ARRAY[s.id])
             WHERE revision_id=revisions[retry_window + 1]) <> 1 THEN
             RAISE EXCEPTION 'Wrong active search eligibility in window %', retry_window;
           END IF;
           results := results || jsonb_build_array('PASS: published and unpublished outdated rejection window ' || retry_window);
           IF retry_window = 1 THEN
-            result := public.publish_experience_revision(s.id, revisions[3], 'retry-plan-3', hashes[3],
+            result := public.publish_experience_revision('c0000000-0000-4000-8000-0000000000c0'::uuid, s.id, revisions[3], 'retry-plan-3', hashes[3],
               1, 1, 'v1', 'gemini-embedding-001', 'RETRIEVAL_DOCUMENT', 1536, token);
             IF result->>'already_published' IS DISTINCT FROM 'false'
                OR result->>'previous_active_revision_id' IS DISTINCT FROM revisions[2]::text
@@ -133,14 +138,14 @@ BEGIN
                OR NOT EXISTS (SELECT 1 FROM public.experience_extractions WHERE id=extraction_id) THEN
               RAISE EXCEPTION 'Replacement/history retention failed';
             END IF;
-            SELECT execution_token INTO token FROM public.acquire_experience_source_execution(s.id, 'indexing', 300);
+            SELECT execution_token INTO token FROM public.acquire_experience_source_execution('c0000000-0000-4000-8000-0000000000c0'::uuid, s.id, 'indexing', 300);
           END IF;
         END LOOP;
         EXIT;
       END IF;
 
       current_check := 'first publication';
-      result := public.publish_experience_revision(s.id, revisions[2], 'retry-plan-2', hashes[2],
+      result := public.publish_experience_revision('c0000000-0000-4000-8000-0000000000c0'::uuid, s.id, revisions[2], 'retry-plan-2', hashes[2],
         1, 1, 'v1', 'gemini-embedding-001', 'RETRIEVAL_DOCUMENT', 1536, token);
       IF result->>'status' IS DISTINCT FROM 'indexed'
          OR result->>'already_published' IS DISTINCT FROM 'false'
@@ -159,9 +164,9 @@ BEGIN
       results := results || '["PASS: first publication"]'::jsonb;
 
       current_check := 'current-version retry';
-      SELECT execution_token INTO token FROM public.acquire_experience_source_execution(s.id, 'indexing', 300);
+      SELECT execution_token INTO token FROM public.acquire_experience_source_execution('c0000000-0000-4000-8000-0000000000c0'::uuid, s.id, 'indexing', 300);
       used_token := token;
-      result := public.publish_experience_revision(s.id, revisions[2], 'retry-plan-2', hashes[2],
+      result := public.publish_experience_revision('c0000000-0000-4000-8000-0000000000c0'::uuid, s.id, revisions[2], 'retry-plan-2', hashes[2],
         1, 1, 'v1', 'gemini-embedding-001', 'RETRIEVAL_DOCUMENT', 1536, token);
       IF result IS DISTINCT FROM jsonb_build_object('status','indexed','already_published',true,
         'revision_id',revisions[2],'active_revision_id',revisions[2],'parent_count',1,'child_count',1,'plan_hash','retry-plan-2')
@@ -175,7 +180,7 @@ BEGIN
       SELECT to_jsonb(src) INTO before_source FROM public.experience_sources src WHERE id=s.id;
       rejected := false;
       BEGIN
-        PERFORM public.publish_experience_revision(s.id, revisions[2], 'retry-plan-2', hashes[2],
+        PERFORM public.publish_experience_revision('c0000000-0000-4000-8000-0000000000c0'::uuid, s.id, revisions[2], 'retry-plan-2', hashes[2],
           1, 1, 'v1', 'gemini-embedding-001', 'RETRIEVAL_DOCUMENT', 1536, used_token);
       EXCEPTION WHEN serialization_failure THEN rejected := true;
       END;

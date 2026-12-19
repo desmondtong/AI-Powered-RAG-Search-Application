@@ -9,12 +9,12 @@ import {
   parseExperienceSource,
   saveExperienceDraft,
   uploadExperienceSourceFromFile,
-  type ExperienceServiceClient,
 } from "../../experience/apiService";
+import type { WorkspaceContext } from "../../workspace";
 import type { IngestionPort } from "./commands";
 
 /** Binds the corpus commands to the accepted ingestion service functions. Called only after the guards pass. */
-export function defaultIngestionPort(client?: ExperienceServiceClient): IngestionPort {
+export function defaultIngestionPort(client: WorkspaceContext): IngestionPort {
   return {
     upload: (file) => uploadExperienceSourceFromFile(file, client),
     extract: (sourceId) => extractExperienceSource(sourceId, client),
@@ -34,3 +34,4 @@ export function defaultIngestionPort(client?: ExperienceServiceClient): Ingestio
     listSources: () => listExperienceSources(client),
   };
 }
+

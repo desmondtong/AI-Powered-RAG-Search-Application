@@ -1,3 +1,4 @@
+import { scopeOf, type WorkspaceContext } from "../workspace";
 import { searchApprovedExperienceEvidence, type ApprovedExperienceSearchResult } from "../experience/approvedSearch";
 import type { StructuredExperienceExport } from "../experience/contracts";
 import { retainedSourceSpan } from "../jdFit/context";
@@ -44,11 +45,18 @@ export function ceilingSearch(listLibrary: () => Promise<ApprovedExperienceSearc
  * Lists every approved passage of the given sources through the ingestion-owned approved search, one source at a
  * time so the per-call limit applies per source. The query only orders results; ceiling order is fixed afterwards.
  */
-export function liveLibraryLister(sourceIds: readonly string[], search = searchApprovedExperienceEvidence) {
+export function liveLibraryLister(sourceIds: readonly string[], workspace: WorkspaceContext, search = searchApprovedExperienceEvidence) {
   return async () => {
     const passages: ApprovedExperienceSearchResult[] = [];
     for (const sourceId of sourceIds) {
-      passages.push(...(await search("professional experience evidence", { sourceIds: [sourceId], matchCount: LIBRARY_PASSAGES_PER_SOURCE, matchThreshold: -1 })));
+      passages.push(
+        ...(await search("professional experience evidence", {
+          sourceIds: [sourceId],
+          matchCount: LIBRARY_PASSAGES_PER_SOURCE,
+          matchThreshold: -1,
+          workspace: scopeOf(workspace),
+        })),
+      );
     }
     return passages;
   };

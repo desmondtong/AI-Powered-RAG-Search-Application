@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { TEST_WORKSPACE_ID, testScope } from "../workspace/testing";
 import { describe, it } from "node:test";
 import {
   searchApprovedExperienceEvidence,
@@ -62,7 +63,7 @@ describe("approved experience search", () => {
   it("searches active approved experience evidence and returns parent-expanded lineage", async () => {
     const client = new MockApprovedSearchClient();
     const results = await searchApprovedExperienceEvidence("API integration", {
-      client,
+      workspace: testScope(client),
       embed: async (input, taskType) => {
         assert.equal(input, "API integration");
         assert.equal(taskType, "RETRIEVAL_QUERY");
@@ -86,7 +87,7 @@ describe("approved experience search", () => {
   it("validates selected sources before retrieval and preserves selected-source filtering", async () => {
     const client = new MockApprovedSearchClient();
     await searchApprovedExperienceEvidence("query", {
-      client,
+      workspace: testScope(client),
       sourceIds: ["source-1", "source-1", "source-2"],
       matchCount: 3,
       matchThreshold: 0.2,
@@ -100,7 +101,7 @@ describe("approved experience search", () => {
     await assert.rejects(
       () =>
         searchApprovedExperienceEvidence("query", {
-          client,
+          workspace: testScope(client),
           sourceIds: ["source-1", " "],
           embed: async () => vector(),
         }),
@@ -112,7 +113,7 @@ describe("approved experience search", () => {
     const client = new MockApprovedSearchClient();
     let embedded = false;
     const results = await searchApprovedExperienceEvidence("query", {
-      client,
+      workspace: testScope(client),
       sourceIds: [],
       embed: async () => {
         embedded = true;
@@ -132,7 +133,7 @@ describe("approved experience search", () => {
     await assert.rejects(
       () =>
         searchApprovedExperienceEvidence("query", {
-          client,
+          workspace: testScope(client),
           sourceIds: ["missing-source"],
           embed: async () => vector(),
         }),
@@ -144,19 +145,19 @@ describe("approved experience search", () => {
   it("rejects invalid query options and embeddings before calling the RPC", async () => {
     const client = new MockApprovedSearchClient();
     await assert.rejects(
-      () => searchApprovedExperienceEvidence("", { client, embed: async () => vector() }),
+      () => searchApprovedExperienceEvidence("", { workspace: testScope(client), embed: async () => vector() }),
       /query must be non-empty text/,
     );
     await assert.rejects(
-      () => searchApprovedExperienceEvidence("query", { client, matchCount: 0, embed: async () => vector() }),
+      () => searchApprovedExperienceEvidence("query", { workspace: testScope(client), matchCount: 0, embed: async () => vector() }),
       /matchCount must be between 1 and 100/,
     );
     await assert.rejects(
-      () => searchApprovedExperienceEvidence("query", { client, matchThreshold: 2, embed: async () => vector() }),
+      () => searchApprovedExperienceEvidence("query", { workspace: testScope(client), matchThreshold: 2, embed: async () => vector() }),
       /matchThreshold must be between -1 and 1/,
     );
     await assert.rejects(
-      () => searchApprovedExperienceEvidence("query", { client, embed: async () => [1, 2, 3] }),
+      () => searchApprovedExperienceEvidence("query", { workspace: testScope(client), embed: async () => [1, 2, 3] }),
       /finite 1536-dimensional vector/,
     );
     assert.equal(client.calls.length, 0);
@@ -179,7 +180,7 @@ describe("hybrid approved experience search", () => {
   it("calls the hybrid RPC with phrase terms, depth and count, and returns both ranks with the fused score", async () => {
     const client = new RankedClient();
     const results = await searchApprovedExperienceEvidenceHybrid("operate Terraform", {
-      client,
+      workspace: testScope(client),
       embed: async () => vector(),
       keyTerms: ["  Terraform ", "terraform", "AWS   VPC"],
       matchCount: 8,
@@ -199,7 +200,7 @@ describe("hybrid approved experience search", () => {
   it("sends no terms when there are none, so ranking is vector only, and maps a missing keyword rank to null", async () => {
     const client = new RankedClient();
     client.ranks = { vector_rank: 1, keyword_rank: null, fused_score: 1 / 61 };
-    const results = await searchApprovedExperienceEvidenceHybrid("communication", { client, embed: async () => vector() });
+    const results = await searchApprovedExperienceEvidenceHybrid("communication", { workspace: testScope(client), embed: async () => vector() });
     assert.deepEqual(client.calls[0].args.key_terms, []);
     assert.equal(client.calls[0].args.candidate_depth, 30);
     assert.equal(results[0].keyword_rank, null);
@@ -208,11 +209,11 @@ describe("hybrid approved experience search", () => {
   it("rejects too many terms and returns nothing for an empty source selection without embedding", async () => {
     const client = new RankedClient();
     await assert.rejects(
-      searchApprovedExperienceEvidenceHybrid("x", { client, embed: async () => vector(), keyTerms: Array.from({ length: 11 }, (_, index) => `t${index}`) }),
+      searchApprovedExperienceEvidenceHybrid("x", { workspace: testScope(client), embed: async () => vector(), keyTerms: Array.from({ length: 11 }, (_, index) => `t${index}`) }),
       /at most 10 terms/,
     );
     let embedded = false;
-    const empty = await searchApprovedExperienceEvidenceHybrid("x", { client, sourceIds: [], embed: async () => ((embedded = true), vector()) });
+    const empty = await searchApprovedExperienceEvidenceHybrid("x", { workspace: testScope(client), sourceIds: [], embed: async () => ((embedded = true), vector()) });
     assert.deepEqual(empty, []);
     assert.equal(embedded, false);
     assert.equal(client.calls.length, 0);
@@ -227,11 +228,12 @@ describe("approved experience passage read", () => {
         { revision_id: "revision-1", logical_experience_id: "experience-1" },
         { revision_id: "revision-2", logical_experience_id: "experience-9" },
       ],
-      { client },
+      { workspace: testScope(client) },
     );
     assert.equal(client.calls.length, 1);
     assert.equal(client.calls[0].functionName, "read_approved_experience_passages");
     assert.deepEqual(client.calls[0].args, {
+      p_workspace_id: TEST_WORKSPACE_ID,
       revision_ids: ["revision-1", "revision-2"],
       logical_experience_ids: ["experience-1", "experience-9"],
     });
@@ -243,16 +245,16 @@ describe("approved experience passage read", () => {
 
   it("returns nothing for a stale experience and makes no call for an empty list", async () => {
     const stale: ApprovedExperienceSearchClient = { rpc: async () => ({ data: [], error: null }) };
-    assert.deepEqual(await readApprovedExperiencePassages([{ revision_id: "old-revision", logical_experience_id: "experience-1" }], { client: stale }), []);
+    assert.deepEqual(await readApprovedExperiencePassages([{ revision_id: "old-revision", logical_experience_id: "experience-1" }], { workspace: testScope(stale) }), []);
     const client = new MockApprovedSearchClient();
-    assert.deepEqual(await readApprovedExperiencePassages([], { client }), []);
+    assert.deepEqual(await readApprovedExperiencePassages([], { workspace: testScope(client) }), []);
     assert.equal(client.calls.length, 0);
   });
 
   it("surfaces read errors", async () => {
     const client = new MockApprovedSearchClient();
     client.error = { message: "permission denied" };
-    await assert.rejects(readApprovedExperiencePassages([{ revision_id: "r", logical_experience_id: "e" }], { client }), /permission denied/);
+    await assert.rejects(readApprovedExperiencePassages([{ revision_id: "r", logical_experience_id: "e" }], { workspace: testScope(client) }), /permission denied/);
   });
 });
 
@@ -276,6 +278,7 @@ describe("active approved content read", () => {
                 return query;
               },
               eq(column, value) {
+                if (column === "workspace_id" && value === TEST_WORKSPACE_ID) return query;
                 filters.push((row) => row[column] === value);
                 return query;
               },
@@ -312,7 +315,7 @@ describe("active approved content read", () => {
 
   it("returns only the active indexed revision of each nondeleted source", async () => {
     const { client, calls } = tableClient(tables);
-    const rows = await readActiveApprovedContent({ client });
+    const rows = await readActiveApprovedContent({ workspace: testScope(client) });
     assert.deepEqual(rows.map((row) => [row.source_id, row.revision_id, row.approved_content_hash]), [
       ["s1", "r1", "h1"],
       ["s5", "r5", "h5"],
@@ -322,8 +325,8 @@ describe("active approved content read", () => {
 
   it("limits the read to the given sources and reads nothing for an empty selection", async () => {
     const { client, calls } = tableClient(tables);
-    assert.deepEqual((await readActiveApprovedContent({ client, sourceIds: ["s5"] })).map((row) => row.source_id), ["s5"]);
-    assert.deepEqual(await readActiveApprovedContent({ client, sourceIds: [] }), []);
+    assert.deepEqual((await readActiveApprovedContent({ workspace: testScope(client), sourceIds: ["s5"] })).map((row) => row.source_id), ["s5"]);
+    assert.deepEqual(await readActiveApprovedContent({ workspace: testScope(client), sourceIds: [] }), []);
     assert.equal(calls.length, 2);
   });
 });

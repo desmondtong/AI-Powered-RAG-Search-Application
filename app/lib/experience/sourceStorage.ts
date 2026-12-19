@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { getSupabaseAdminClient } from "../supabaseServer";
+import { DemoQuotaError, isDemoSourceLimitMessage, isUuid, type WorkspaceScope } from "../workspace";
 import type { SourceWorkflowStatus } from "./contracts";
 
 export const EXPERIENCE_SOURCES_BUCKET = "experience-sources";
@@ -101,12 +101,16 @@ function extensionForStoragePath(fileName: string) {
   return match?.[1] ?? "bin";
 }
 
-export function buildExperienceSourceStoragePath(byteSha256: string, fileName: string) {
+/** `<workspace_id>/sources/sha256/…`: the first folder is the workspace, which the Storage policies match on. */
+export function buildExperienceSourceStoragePath(workspaceId: string, byteSha256: string, fileName: string) {
+  if (!isUuid(workspaceId)) {
+    throw new Error("A storage path needs a workspace UUID.");
+  }
   const normalizedHash = requireNonEmptyText(byteSha256, "byteSha256").toLowerCase();
   if (!/^[0-9a-f]{64}$/.test(normalizedHash)) {
     throw new Error("byteSha256 must be a 64-character hex SHA-256 digest.");
   }
-  return `sources/sha256/${normalizedHash.slice(0, 2)}/${normalizedHash}/original.${extensionForStoragePath(fileName)}`;
+  return `${workspaceId.toLowerCase()}/sources/sha256/${normalizedHash.slice(0, 2)}/${normalizedHash}/original.${extensionForStoragePath(fileName)}`;
 }
 
 function normalizeRpcRow(data: unknown): ExperienceSourceRow {
@@ -146,15 +150,11 @@ function isDuplicateStorageObjectError(error: SupabaseErrorLike) {
   return status === "409" || text.includes("already exists") || text.includes("duplicate");
 }
 
-function getStorageClient(client?: ExperienceSourceStorageClient) {
-  return client ?? (getSupabaseAdminClient() as unknown as ExperienceSourceStorageClient);
-}
-
 export async function reserveExperienceSource(
   input: ExperienceSourceStorageInput,
-  client?: ExperienceSourceStorageClient,
+  scope: WorkspaceScope<ExperienceSourceStorageClient>,
 ): Promise<ExperienceSourceReservation> {
-  const supabase = getStorageClient(client);
+  const supabase = scope.client;
   const buffer = toBuffer(input.bytes);
   if (buffer.byteLength === 0) {
     throw new Error("Experience source file must not be empty.");
@@ -163,9 +163,10 @@ export async function reserveExperienceSource(
   const fileName = requireNonEmptyText(input.fileName, "fileName");
   const fileType = input.fileType?.trim() || "application/octet-stream";
   const byteSha256 = hashExperienceSourceBytes(buffer);
-  const storagePath = buildExperienceSourceStoragePath(byteSha256, fileName);
+  const storagePath = buildExperienceSourceStoragePath(scope.workspaceId, byteSha256, fileName);
 
   const { data, error } = await supabase.rpc("reserve_experience_source", {
+    p_workspace_id: scope.workspaceId,
     p_original_byte_sha256: byteSha256,
     p_original_file_name: fileName,
     p_original_file_type: fileType,
@@ -175,6 +176,7 @@ export async function reserveExperienceSource(
   });
 
   if (error) {
+    if (isDemoSourceLimitMessage(errorMessage(error))) throw new DemoQuotaError("workspace", "sources");
     throw new Error(`Failed to reserve experience source: ${errorMessage(error)}`);
   }
 
@@ -183,9 +185,10 @@ export async function reserveExperienceSource(
 
 async function reconcileExperienceSourceStorage(
   source: ExperienceSourceReservation,
-  client: ExperienceSourceStorageClient,
+  scope: WorkspaceScope<ExperienceSourceStorageClient>,
 ): Promise<ExperienceSourceReservation> {
-  const { data, error } = await client.rpc("reconcile_experience_source_storage", {
+  const { data, error } = await scope.client.rpc("reconcile_experience_source_storage", {
+    p_workspace_id: scope.workspaceId,
     p_source_id: source.id,
     p_original_byte_sha256: source.originalByteSha256,
     p_storage_bucket: source.storage.bucket,
@@ -201,11 +204,11 @@ async function reconcileExperienceSourceStorage(
 
 export async function storeExperienceSourceFile(
   input: ExperienceSourceStorageInput,
-  client?: ExperienceSourceStorageClient,
+  scope: WorkspaceScope<ExperienceSourceStorageClient>,
 ): Promise<StoredExperienceSource> {
-  const supabase = getStorageClient(client);
+  const supabase = scope.client;
   const buffer = toBuffer(input.bytes);
-  const reserved = await reserveExperienceSource({ ...input, bytes: buffer }, supabase);
+  const reserved = await reserveExperienceSource({ ...input, bytes: buffer }, scope);
   let uploadState: ExperienceSourceUploadState = "uploaded";
 
   const { error } = await supabase.storage.from(reserved.storage.bucket).upload(reserved.storage.path, buffer, {
@@ -220,6 +223,6 @@ export async function storeExperienceSourceFile(
     uploadState = "already-uploaded";
   }
 
-  const reconciled = await reconcileExperienceSourceStorage(reserved, supabase);
+  const reconciled = await reconcileExperienceSourceStorage(reserved, scope);
   return { ...reconciled, uploadState };
 }

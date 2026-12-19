@@ -1,6 +1,7 @@
+import { TEST_WORKSPACE_ID, testScope } from "../workspace/testing";
 import { hashFixtureCorpusContent, type RagEvalFixture } from "./fixtureSchema";
 import { RAG_EVAL_FIXTURE_SCHEMA_VERSION } from "./versions";
-import type { ApprovedExperienceSearchResult } from "../experience/approvedSearch";
+import type { ApprovedExperienceSearchClient, ApprovedExperienceSearchResult } from "../experience/approvedSearch";
 import {
   readApprovedRevisionContent,
   readApprovedExperiencePassages,
@@ -96,6 +97,8 @@ class MockQuery implements PromiseLike<{ data: Row[]; error: null }> {
     return this;
   }
   eq(key: string, value: unknown) {
+    // Harness rows belong to the test workspace.
+    if (key === "workspace_id" && value === TEST_WORKSPACE_ID) return this;
     this.filters.push((row) => row[key] === value);
     return this;
   }
@@ -213,7 +216,7 @@ export function liveCorpusHarness(fixtures: RagEvalFixture[]) {
   const sources: Row[] = [];
   const revisions: Row[] = [];
   const extractions: Row[] = [];
-  const manifest: CorpusManifest = newManifest(TEST_PROJECT_REF, "2026-01-01T00:00:00.000Z");
+  const manifest: CorpusManifest = newManifest(TEST_PROJECT_REF, TEST_WORKSPACE_ID, "2026-01-01T00:00:00.000Z");
   for (const fixture of fixtures) {
     const entry = synthesizeOfflineCorpusEntry(fixture);
     const active = entry.active;
@@ -273,7 +276,7 @@ export function scriptedLiveDependencies(fixtures: RagEvalFixture[], labelClient
   const index = buildOfflineCorpusIndex(fixtures);
   const rpcCalls: string[] = [];
   const labelLookup: JdFitLabelLookup = labelClient
-    ? (revisionIds, sourceIds) => readApprovedRevisionContent(revisionIds, sourceIds, { client: labelClient })
+    ? (revisionIds, sourceIds) => readApprovedRevisionContent(revisionIds, sourceIds, { workspace: testScope(labelClient) })
     : offlineLabelLookup([...index.revisions.values()].map((revision) => revision.export));
   const dependenciesFor = (corpus: FixtureCorpus) => {
     const offlineCorpus = index.bySource.get(corpus.source_id)!;
@@ -294,14 +297,14 @@ export function scriptedLiveDependencies(fixtures: RagEvalFixture[], labelClient
       }));
     const readPassages: JdFitPassageRead = (experiences) =>
       readApprovedExperiencePassages(experiences, {
-        client: {
+        workspace: testScope({
           rpc: async (name: string, args: { revision_ids: string[]; logical_experience_ids: string[] }) => {
             rpcCalls.push(name);
             const wanted = args.revision_ids.map((revisionId, index) => `${revisionId}|${args.logical_experience_ids[index]}`);
             const rows = wanted.flatMap((key) => library.filter((passage) => `${passage.revision_id}|${passage.logical_experience_id}` === key));
             return { data: rpcRows(rows), error: null };
           },
-        },
+        } as unknown as ApprovedExperienceSearchClient),
       });
     const search: JdFitSearch = (query, options) =>
       searchApprovedExperienceEvidenceHybrid(query, {
@@ -309,7 +312,7 @@ export function scriptedLiveDependencies(fixtures: RagEvalFixture[], labelClient
         keyTerms: options.keyTerms,
         candidateDepth: options.searchDepth,
         embed: async () => Array.from({ length: 1536 }, () => 0.01),
-        client: {
+        workspace: testScope<ApprovedExperienceSearchClient>({
           rpc: async (name: string) => {
             rpcCalls.push(name);
             return {
@@ -326,7 +329,7 @@ export function scriptedLiveDependencies(fixtures: RagEvalFixture[], labelClient
               error: null,
             };
           },
-        },
+        }),
       });
     const readActiveContent = createOfflineDependencies(offlineCorpus, activeExport).readActiveContent;
     return { client: new FixtureScriptedModelClient(corpus.fixture.offline), search, readPassages, readActiveContent, labelLookup };

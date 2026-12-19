@@ -5,6 +5,7 @@ import {
   safeErrorResponse,
 } from "../../../../lib/experience/apiRoutes";
 import { indexExperienceRevision } from "../../../../lib/experience/apiService";
+import { demoQuotaGuard, resolveWorkspaceContext } from "../../../../lib/workspace";
 
 export async function POST(req: Request, context: { params: Promise<{ id?: string }> }) {
   try {
@@ -16,7 +17,8 @@ export async function POST(req: Request, context: { params: Promise<{ id?: strin
     } catch {
       body = {};
     }
-    return experienceJson(await indexExperienceRevision(sourceId, body));
+    const workspace = resolveWorkspaceContext(req);
+    return experienceJson(await indexExperienceRevision(sourceId, body, workspace, { beforeIndexRun: demoQuotaGuard(workspace, "index") }));
   } catch (error) {
     return safeErrorResponse(error);
   }

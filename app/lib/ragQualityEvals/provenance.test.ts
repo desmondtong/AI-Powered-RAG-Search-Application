@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
+import { testWorkspace } from "../workspace/testing";
 import { describe, it } from "node:test";
-import type { ExperienceServiceClient } from "../experience/apiService";
 import type { JdFitModelClient } from "../jdFit/generation";
 import { RagEvalConfigurationError } from "./adapters";
 import { loadRagEvalFixtures } from "./fixtures";
@@ -65,7 +65,7 @@ describe("rag-eval run provenance", () => {
       fixtures,
       manifest: harness.manifest,
       projectRef: TEST_PROJECT_REF,
-      port: defaultLiveReadPort(harness.client as unknown as ExperienceServiceClient),
+      port: defaultLiveReadPort(testWorkspace(harness.client)),
       dependenciesFor: scripted.dependenciesFor,
       clock: () => Date.UTC(2026, 0, 1),
       git: { commit: COMMIT, dirty: false },

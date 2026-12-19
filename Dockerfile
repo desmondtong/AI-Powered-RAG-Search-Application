@@ -41,6 +41,9 @@ ENV NODE_ENV=production \
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
+# The demo cleanup job (Cloud Run Job jd-fit-demo-cleanup) runs from the same image: node scripts/demo-cleanup.mjs.
+# It has no dependencies: it calls the Supabase REST APIs with fetch.
+COPY --from=build --chown=node:node /app/scripts/demo-cleanup.mjs ./scripts/demo-cleanup.mjs
 
 USER node
 EXPOSE 8080

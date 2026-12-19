@@ -22,6 +22,7 @@ BEGIN
   JOIN public.experience_revisions r ON r.id = rp.revision_id
   JOIN public.experience_sources s ON s.active_revision_id = r.id AND s.id = r.source_id
   WHERE s.deleted_at IS NULL AND r.status = 'indexed'
+    AND s.workspace_id = '00000000-0000-0000-0000-000000000001'
   ORDER BY c.id
   LIMIT 1;
   IF probe IS NULL THEN
@@ -36,23 +37,23 @@ BEGIN
     WHERE s.id = h.source_id AND r.id = h.revision_id AND s.deleted_at IS NULL AND r.status = 'indexed'
   ))
     INTO total, ineligible
-  FROM public.match_approved_experience_chunks_hybrid(query_vector, '{}', 100, NULL, 100) h;
+  FROM public.match_approved_experience_chunks_hybrid('00000000-0000-0000-0000-000000000001'::uuid, query_vector, '{}', 100, NULL, 100) h;
   IF total = 0 OR ineligible > 0 THEN
     RAISE EXCEPTION 'Hybrid search eligibility failed: % rows, % ineligible', total, ineligible;
   END IF;
 
   -- No terms: vector ranking only, identical order to the vector-only function.
   SELECT count(*) FILTER (WHERE keyword_rank IS NOT NULL) INTO vector_only_keyword
-  FROM public.match_approved_experience_chunks_hybrid(query_vector, '{}', 30, NULL, 30);
+  FROM public.match_approved_experience_chunks_hybrid('00000000-0000-0000-0000-000000000001'::uuid, query_vector, '{}', 30, NULL, 30);
   IF vector_only_keyword > 0 THEN
     RAISE EXCEPTION 'A search without key terms produced keyword ranks';
   END IF;
   IF (
     SELECT array_agg(id ORDER BY ordinality)
-    FROM public.match_approved_experience_chunks_hybrid(query_vector, '{}', 10, NULL, 30) WITH ORDINALITY
+    FROM public.match_approved_experience_chunks_hybrid('00000000-0000-0000-0000-000000000001'::uuid, query_vector, '{}', 10, NULL, 30) WITH ORDINALITY
   ) IS DISTINCT FROM (
     SELECT array_agg(id ORDER BY ordinality)
-    FROM public.match_approved_experience_chunks(query_vector, -1, 10, NULL) WITH ORDINALITY
+    FROM public.match_approved_experience_chunks('00000000-0000-0000-0000-000000000001'::uuid, query_vector, -1, 10, NULL) WITH ORDINALITY
   ) THEN
     RAISE EXCEPTION 'Vector-only hybrid order differs from match_approved_experience_chunks';
   END IF;
@@ -70,14 +71,14 @@ BEGIN
     LIMIT 1
   );
   SELECT count(*) INTO keyword_hits
-  FROM public.match_approved_experience_chunks_hybrid(query_vector, ARRAY[phrase], 100, NULL, 100)
+  FROM public.match_approved_experience_chunks_hybrid('00000000-0000-0000-0000-000000000001'::uuid, query_vector, ARRAY[phrase], 100, NULL, 100)
   WHERE keyword_rank IS NOT NULL
     AND embedding_text ILIKE '%' || split_part(phrase, ' ', 1) || '%';
   IF keyword_hits = 0 THEN
     RAISE EXCEPTION 'Multi-word key term "%" matched no passage', phrase;
   END IF;
   IF EXISTS (
-    SELECT 1 FROM public.match_approved_experience_chunks_hybrid(query_vector, ARRAY['zzqx-not-a-term'], 100, NULL, 100)
+    SELECT 1 FROM public.match_approved_experience_chunks_hybrid('00000000-0000-0000-0000-000000000001'::uuid, query_vector, ARRAY['zzqx-not-a-term'], 100, NULL, 100)
     WHERE keyword_rank IS NOT NULL
   ) THEN
     RAISE EXCEPTION 'An absent term produced keyword ranks';
@@ -85,12 +86,12 @@ BEGIN
 
   -- Passage read: an active experience returns its passages; a stale (non-active) revision returns nothing.
   SELECT count(*) INTO total
-  FROM public.read_approved_experience_passages(ARRAY[probe.revision_id], ARRAY[probe.logical_experience_id]);
+  FROM public.read_approved_experience_passages('00000000-0000-0000-0000-000000000001'::uuid, ARRAY[probe.revision_id], ARRAY[probe.logical_experience_id]);
   IF total = 0 THEN
     RAISE EXCEPTION 'Active experience returned no passages';
   END IF;
   SELECT count(*) INTO stale
-  FROM public.read_approved_experience_passages(ARRAY[gen_random_uuid()], ARRAY[probe.logical_experience_id]);
+  FROM public.read_approved_experience_passages('00000000-0000-0000-0000-000000000001'::uuid, ARRAY[gen_random_uuid()], ARRAY[probe.logical_experience_id]);
   IF stale > 0 THEN
     RAISE EXCEPTION 'A stale experience returned passages';
   END IF;

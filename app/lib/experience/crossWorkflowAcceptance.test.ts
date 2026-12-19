@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { testScope, TEST_WORKSPACE_ID } from "../workspace/testing";
+import { testWorkspace } from "../workspace/testing";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -12,7 +14,6 @@ import {
   indexExperienceRevision,
   saveExperienceDraft,
   uploadExperienceSourceFromFile,
-  type ExperienceServiceClient,
 } from "./apiService";
 import { searchApprovedExperienceEvidence, type ApprovedExperienceSearchClient } from "./approvedSearch";
 import {
@@ -307,6 +308,8 @@ class SelectBuilder {
   }
 
   eq(key: string, value: unknown) {
+    // Fixture rows belong to the test workspace; another workspace id filters normally and matches nothing.
+    if (key === "workspace_id" && value === TEST_WORKSPACE_ID) return this;
     this.filters.push({ key, value, kind: "eq" });
     return this;
   }
@@ -989,7 +992,7 @@ async function parseWithDeterministicProposal(input: {
       generation: generated.generation,
       repairAttempted: generated.repairAttempted,
     },
-    input.client as unknown as ExperienceDraftPersistenceClient,
+    testScope(input.client as unknown as ExperienceDraftPersistenceClient),
   );
   return { snapshot, draft: generated.draft };
 }
@@ -1001,19 +1004,19 @@ async function runAcceptanceFlow(input: {
   proposal: (snapshot: ExtractionSnapshot) => StructuredExperienceModelProposal;
 }) {
   const originalBytes = Buffer.from(await input.file.arrayBuffer());
-  const upload = await uploadExperienceSourceFromFile(input.file, input.client as unknown as ExperienceServiceClient);
+  const upload = await uploadExperienceSourceFromFile(input.file, testWorkspace(input.client));
   assert.equal(upload.source.byte_sha256, sha256(originalBytes));
   assert.equal("file_url" in upload.source, false);
   assert.equal(upload.next_action, "extract");
 
   const extractionResult = await extractExperienceSource(
     upload.source.id,
-    input.client as unknown as ExperienceServiceClient,
+    testWorkspace(input.client),
   );
   assert.equal(extractionResult.status, "extracted");
   assert.equal(extractionResult.next_action, "parse");
 
-  const privateFile = await getExperienceSourceFile(upload.source.id, input.client as unknown as ExperienceServiceClient);
+  const privateFile = await getExperienceSourceFile(upload.source.id, testWorkspace(input.client));
   assert.equal(privateFile.bytes.equals(originalBytes), true);
   assert.equal(privateFile.file_size, originalBytes.length);
 
@@ -1037,7 +1040,7 @@ async function runAcceptanceFlow(input: {
       expected_draft_version: 1,
       draft: reviewedDraft,
     },
-    input.client as unknown as ExperienceServiceClient,
+    testWorkspace(input.client),
   );
   assert.equal(saved.draft_version, 2);
 
@@ -1047,7 +1050,7 @@ async function runAcceptanceFlow(input: {
       revision_id: input.revisionId,
       expected_draft_version: 2,
     },
-    input.client as unknown as ExperienceServiceClient,
+    testWorkspace(input.client),
   );
   assert.equal(approved.status, "approved");
   assert.equal(approved.next_action, "index");
@@ -1055,14 +1058,14 @@ async function runAcceptanceFlow(input: {
   let indexed = await indexExperienceRevision(
     upload.source.id,
     { revision_id: input.revisionId },
-    input.client as unknown as ExperienceServiceClient,
+    testWorkspace(input.client),
     { embed: async (text) => vectorForText(text), batchSize: 3, maxDurationMs: 10000 },
   );
   while (indexed.status !== "indexed") {
     indexed = await indexExperienceRevision(
       upload.source.id,
       { revision_id: input.revisionId },
-      input.client as unknown as ExperienceServiceClient,
+      testWorkspace(input.client),
       { embed: async (text) => vectorForText(text), batchSize: 3, maxDurationMs: 10000 },
     );
   }
@@ -1077,7 +1080,7 @@ async function runAcceptanceFlow(input: {
   const exported = await getExperienceRevisionExport(
     upload.source.id,
     input.revisionId,
-    input.client as unknown as ExperienceServiceClient,
+    testWorkspace(input.client),
   );
   assert.equal(exported.content_hash, hashCanonicalRevisionContent(approvedRevision));
   assert.ok(exported.resolved_source_refs.length > 0);
@@ -1139,7 +1142,7 @@ describe("cross-workflow acceptance", () => {
     }
 
     const beaconResults = await searchApprovedExperienceEvidence("I built the retry dashboard", {
-      client,
+      workspace: testScope(client),
       sourceIds: [docx.sourceId],
       matchCount: 1,
       embed: async (query) => vectorForText(query),
@@ -1155,7 +1158,7 @@ describe("cross-workflow acceptance", () => {
     );
 
     const pdfResults = await searchApprovedExperienceEvidence("Generic PDF extraction", {
-      client,
+      workspace: testScope(client),
       sourceIds: [pdf.sourceId],
       matchCount: 1,
       embed: async (query) => vectorForText(query),

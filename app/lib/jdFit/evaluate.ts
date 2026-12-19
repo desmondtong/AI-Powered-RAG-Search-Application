@@ -32,6 +32,10 @@ import { JdFitDeadline, getJdFitModelClient, type JdFitModelClient } from "./gen
 import { generateFitReport } from "./report";
 import { extractJdRequirements, normalizeJdText } from "./requirements";
 import {
+  approvedActiveContentRead,
+  approvedEvidenceSearch,
+  approvedExperiencePassageRead,
+  approvedRevisionLabelLookup,
   expandSelectedExperiences,
   readFactRecords,
   resolveCitationLabels,
@@ -42,6 +46,7 @@ import {
   type JdFitSearch,
 } from "./retrieval";
 import { noEvidenceAssessments } from "./validation";
+import type { WorkspaceContext } from "../workspace";
 
 /** Requirements in JD order, split into consecutive batches of at most `size`. */
 export function requirementBatches<T>(requirements: readonly T[], size: number): T[][] {
@@ -75,6 +80,11 @@ async function runInOrder<T>(tasks: Array<() => Promise<T>>, limit: number): Pro
 }
 
 export interface EvaluateJobDescriptionDependencies {
+  /**
+   * The workspace evidence is read from, or a function that resolves it on first read. Required unless every read
+   * below is injected; the route resolves it from the request, never from the body.
+   */
+  workspace?: WorkspaceContext | (() => WorkspaceContext);
   client?: JdFitModelClient;
   search?: JdFitSearch;
   labelLookup?: JdFitLabelLookup;
@@ -92,6 +102,8 @@ export interface EvaluateJobDescriptionDependencies {
   experiencesPerRequirement?: number;
   /** Requirements per classification request (design D5). */
   requirementsPerBatch?: number;
+  /** Runs after the request is validated and before the first model call; the demo meters the fit check here. */
+  beforeModelCalls?: () => Promise<void>;
   /** Receives what the pipeline sends to the fit judge. Used by the evaluation harness; never part of the response. */
   observe?: (observation: JdFitPipelineObservation) => void;
 }
@@ -105,6 +117,25 @@ export interface JdFitPipelineObservation {
   contexts: Array<{ requirement_ids: string[]; evidence: ApprovedExperienceSearchResult[] }>;
 }
 
+/** The evidence reads, each injected or bound on first use to the request's workspace. */
+function workspaceReads(dependencies: EvaluateJobDescriptionDependencies) {
+  let resolved: WorkspaceContext | null = null;
+  const workspace = () => {
+    const given = dependencies.workspace;
+    if (!given) throw new Error("JD-fit evidence reads need a workspace.");
+    resolved ??= typeof given === "function" ? given() : given;
+    return resolved;
+  };
+  const need = <A extends unknown[], R>(injected: ((...args: A) => R) | undefined, bind: (workspace: WorkspaceContext) => (...args: A) => R) =>
+    injected ?? ((...args: A) => bind(workspace())(...args));
+  return {
+    search: need(dependencies.search, approvedEvidenceSearch),
+    readPassages: need(dependencies.readPassages, approvedExperiencePassageRead),
+    readActiveContent: need(dependencies.readActiveContent, approvedActiveContentRead),
+    labelLookup: need(dependencies.labelLookup, approvedRevisionLabelLookup),
+  };
+}
+
 /**
  * Read-only JD-fit pipeline: validate request, extract requirements, retrieve active approved evidence per
  * requirement, budget context, generate a categorical report, and validate its citations.
@@ -115,6 +146,8 @@ export async function evaluateJobDescription(
 ): Promise<JdFitResponse> {
   const { jdText: rawJdText } = parseJdFitRequest(body);
   const jdText = normalizeJdText(rawJdText, dependencies.maxJdCharacters);
+  const reads = workspaceReads(dependencies);
+  await dependencies.beforeModelCalls?.();
 
   const deadlineMs = dependencies.deadlineMs ?? JD_FIT_DEADLINE_MS;
   const deadline = new JdFitDeadline(deadlineMs, dependencies.now);
@@ -132,11 +165,11 @@ export async function evaluateJobDescription(
   });
   const requirements = extracted.requirements;
 
-  const retrieved = await retrieveRequirementEvidence({ requirements, deadline, search: dependencies.search });
+  const retrieved = await retrieveRequirementEvidence({ requirements, deadline, search: reads.search });
   const experienceLimit = dependencies.experiencesPerRequirement ?? JD_FIT_EXPERIENCES_PER_REQUIREMENT;
   const selected = new Map<string, SelectedExperience[]>(retrieved.map((entry) => [entry.requirement_id, selectExperiences(entry.hits, experienceLimit)]));
   const facts: JdFitFact[] = needsFacts(requirements)
-    ? computeFacts(requirements, await readFactRecords(deadline, dependencies.readActiveContent), (dependencies.now ?? Date.now)())
+    ? computeFacts(requirements, await readFactRecords(deadline, reads.readActiveContent), (dependencies.now ?? Date.now)())
     : [];
   // One passage read covers the selected experiences and every experience a fact draws on.
   const toRead = new Map(selected);
@@ -146,7 +179,7 @@ export async function evaluateJobDescription(
       fact.experiences.map((experience) => ({ ...experience, best_rank: 0, hits: [] })),
     );
   }
-  const passagesByExperience = await expandSelectedExperiences(toRead, deadline, dependencies.readPassages);
+  const passagesByExperience = await expandSelectedExperiences(toRead, deadline, reads.readPassages);
 
   // Batches in JD order (design D5). Each gets its own context and budget; the handle registry is shared, so a passage
   // sent to two batches keeps one handle.
@@ -175,7 +208,7 @@ export async function evaluateJobDescription(
   if (noEvidence) {
     assessments = noEvidenceAssessments(requirements);
   } else {
-    await resolveCitationLabels({ evidence: batches.flatMap(({ context }) => context.evidence), deadline, lookup: dependencies.labelLookup });
+    await resolveCitationLabels({ evidence: batches.flatMap(({ context }) => context.evidence), deadline, lookup: reads.labelLookup });
     // A batch with no evidence needs no model call. Any failed batch fails the evaluation with its own error.
     const reports = await runInOrder(
       batches.map(({ requirements: batch, context }) => async () =>

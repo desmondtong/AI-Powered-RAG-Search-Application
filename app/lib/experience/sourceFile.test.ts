@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { testWorkspace, TEST_WORKSPACE_ID } from "../workspace/testing";
 import { describe, it } from "node:test";
 import { ExperienceApiError } from "./apiRoutes";
-import { getExperienceSourceFile, type ExperienceServiceClient } from "./apiService";
+import { getExperienceSourceFile } from "./apiService";
 
 const SOURCE_ID = "40000000-0000-4000-8000-000000000001";
 
@@ -22,6 +23,8 @@ class MockSelectBuilder {
   }
 
   eq(key: string, value: unknown) {
+    // Fixture rows belong to the test workspace; another workspace id filters normally and matches nothing.
+    if (key === "workspace_id" && value === TEST_WORKSPACE_ID) return this;
     this.filters.push({ key, value, kind: "eq" });
     return this;
   }
@@ -91,7 +94,7 @@ class MockSourceFileClient {
 describe("experience source file serving", () => {
   it("downloads the private original file without creating public URLs", async () => {
     const client = new MockSourceFileClient();
-    const file = await getExperienceSourceFile(SOURCE_ID, client as unknown as ExperienceServiceClient);
+    const file = await getExperienceSourceFile(SOURCE_ID, testWorkspace(client));
 
     assert.equal(file.file_name, "experience.docx");
     assert.equal(file.file_type, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
@@ -108,14 +111,14 @@ describe("experience source file serving", () => {
     const deletedClient = new MockSourceFileClient();
     deletedClient.source.deleted_at = "2026-10-29T00:00:00.000Z";
     await assert.rejects(
-      () => getExperienceSourceFile(SOURCE_ID, deletedClient as unknown as ExperienceServiceClient),
+      () => getExperienceSourceFile(SOURCE_ID, testWorkspace(deletedClient)),
       (error) => error instanceof ExperienceApiError && error.code === "source-not-found" && error.status === 404,
     );
 
     const missingClient = new MockSourceFileClient();
     missingClient.missingObject = true;
     await assert.rejects(
-      () => getExperienceSourceFile(SOURCE_ID, missingClient as unknown as ExperienceServiceClient),
+      () => getExperienceSourceFile(SOURCE_ID, testWorkspace(missingClient)),
       (error) =>
         error instanceof ExperienceApiError &&
         error.code === "source-file-unavailable" &&

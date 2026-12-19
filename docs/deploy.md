@@ -199,7 +199,7 @@ A second Cloud Run service, `jd-fit-check-demo`, runs the same image with `PUBLI
 
 | Setting | Owner service `jd-fit-check` | Demo service `jd-fit-check-demo` | Cleanup job `jd-fit-demo-cleanup` |
 |---|---|---|---|
-| Access | IAP, owner only | Public (`--no-invoker-iam-check`) | Cloud Scheduler only |
+| Access | IAP, owner only | Public (invoker check off, set once by the owner) | Cloud Scheduler only |
 | Runtime identity | `jd-fit-runtime` | `jd-fit-demo-runtime` | `jd-fit-cleanup-runtime` |
 | Secrets | service-role key, Gemini key | Gemini key only | service-role key only |
 | Plain env | `NEXT_PUBLIC_SUPABASE_URL` | plus `PUBLIC_DEMO=true`, `SUPABASE_PUBLISHABLE_KEY`, `DEMO_DAILY_CAP` | `NEXT_PUBLIC_SUPABASE_URL` |
@@ -214,7 +214,7 @@ Run after the owner setup above, with the same shell variables.
 **Supabase** (dashboard, project `<project-ref>`):
 
 1. **Authentication → Sign In / Providers**: turn on **Allow anonymous sign-ins**.
-2. **Authentication → Rate Limits**: raise **anonymous sign-ins per hour**. Every visitor's sign-in reaches Supabase from the demo service, not from the visitor's own address, so the per-IP limit (30 an hour by default) is shared by all visitors. 300 matches the daily model cap.
+2. **Authentication → Rate Limits**: decide on **anonymous sign-ins per hour**. Every visitor's sign-in reaches Supabase from the demo service, not from the visitor's own address, so the per-IP limit (30 an hour by default) is shared by all visitors: roughly 30 new visitors an hour. It is kept at the default as a brake on new visitors; once it is reached, a new visitor's actions fail with "Reload the page to start a new one" until the hour passes. Raise it (300 matches the daily model cap) if real visitors are turned away. Model spend is bounded separately by the per-workspace quotas and `DEMO_DAILY_CAP`.
 3. Apply `supabase/migrations/20261219090000_workspace_isolation.sql` and run `supabase/checks/workspace_isolation.sql` and `supabase/checks/demo_workspaces.sql`. Each check ends in a rolled-back transaction and reports `... checks passed`.
 4. Build the sample that seeds every visitor's workspace: `npm run demo:template -- build` (with the owner's `.env.local`). Rebuild it with `-- build --replace` whenever `public/demo/seeded-profile.docx`, the parse prompt or the chunking changes; seeding refuses to run against a stale template.
 5. **Project Settings → API Keys**: copy the **publishable** key (`sb_publishable_…`). It is meant for clients and is not a secret.
@@ -246,11 +246,30 @@ for sa in "$DEMO_SA" "$CLEANUP_SA"; do
     --member="serviceAccount:${DEPLOYER_SA}" --role=roles/iam.serviceAccountUser
 done
 
-gh variable set SUPABASE_PUBLISHABLE_KEY --body "<publishable-key>"
-gh workflow run CI --ref main && gh run watch
 ```
 
-Until `SUPABASE_PUBLISHABLE_KEY` is set, the deploy job skips both demo steps. The first deploy after it is set creates the demo service and the cleanup job.
+Create the demo service and the cleanup job once, as the owner, from the image now on `main`. Making a service public needs `run.services.setIamPolicy`, which the deployer's Cloud Run Developer role does not have and should not get (it would let CI open the owner service too). Later deploys keep the setting; if CI ever recreated the service, it would start private.
+
+```bash
+IMAGE=$(gcloud run services describe "$SERVICE" --region="$REGION" --format='value(spec.template.spec.containers[0].image)')
+SUPABASE_URL=https://<project-ref>.supabase.co
+
+gcloud run deploy jd-fit-check-demo --region="$REGION" --image="$IMAGE" \
+  --service-account="$DEMO_SA" --no-invoker-iam-check \
+  --timeout=600 --memory=1Gi --cpu=1 --min-instances=0 --max-instances=1 \
+  --set-secrets="GEMINI_API_KEY=gemini-api-key:latest" \
+  --set-env-vars="PUBLIC_DEMO=true,NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_URL},SUPABASE_PUBLISHABLE_KEY=<publishable-key>,DEMO_DAILY_CAP=300"
+
+gcloud run jobs deploy jd-fit-demo-cleanup --region="$REGION" --image="$IMAGE" \
+  --service-account="$CLEANUP_SA" --command=node --args=scripts/demo-cleanup.mjs \
+  --tasks=1 --max-retries=1 --task-timeout=600 \
+  --set-secrets="SUPABASE_SERVICE_ROLE_KEY=supabase-service-role-key:latest" \
+  --set-env-vars="NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_URL}"
+
+gh variable set SUPABASE_PUBLISHABLE_KEY --body "<publishable-key>"
+```
+
+Until `SUPABASE_PUBLISHABLE_KEY` is set, the deploy job skips both demo steps. From then on, every deploy of `main` updates the demo service and the cleanup job to the new image.
 
 Then start the job every hour, and let only the scheduler's identity run it:
 

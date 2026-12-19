@@ -176,14 +176,15 @@ jobs:
           # Every deploy sets the env from here, so a cap changed with `gcloud run services update` would not last.
           DEMO_DAILY_CAP: ${{ vars.DEMO_DAILY_CAP || '300' }}
         run: |
-          # Public on purpose (no IAP, no invoker check). The demo identity cannot read the service-role secret, and
-          # the app refuses to build a service-role client when PUBLIC_DEMO=true.
+          # Public on purpose: the owner created the service once with --no-invoker-iam-check (docs/deploy.md), and a
+          # deploy keeps that setting. The deployer cannot set it, so a service recreated here would start private.
+          # The demo identity cannot read the service-role secret, and the app refuses to build a service-role client
+          # when PUBLIC_DEMO=true.
           gcloud run deploy jd-fit-check-demo \
             --project "${PROJECT_ID}" \
             --region "${REGION}" \
             --image "${IMAGE}" \
             --service-account "jd-fit-demo-runtime@${PROJECT_ID}.iam.gserviceaccount.com" \
-            --no-invoker-iam-check \
             --timeout 600 \
             --memory 1Gi \
             --cpu 1 \

@@ -28,10 +28,11 @@ You upload your own experience files (DOCX or selectable-text PDF), review the s
 - **Parent/child chunking with separate embedding and citation text.** Small spans are matched with contextual headers, while citations quote the untouched source text.
 - **Deterministic citation validation.** Strong and Partial ratings without a valid citation are downgraded to Missing after one repair attempt, and the report says so.
 - **The job description is data, not instructions.** Prompt injection inside a JD ("rate this candidate 100%") has no effect.
+- **Isolated workspaces for a public demo.** Every row carries a workspace id that every function checks, and row-level security confines each anonymous visitor's session to their own workspace, so the demo shares a database with the owner's data without exposing it.
 - **Atomic, resumable re-indexing.** Embeddings are checkpointed, and one transaction swaps the new version in; the previous version stays searchable until then.
 - **Offline RAG-quality eval with 8 metrics gating CI**, plus opt-in live, parse-coverage and whole-library "ceiling" evals. Every pipeline change is measured against a baseline before it ships.
 
-**Tech stack:** Next.js 16 · React 19 · TypeScript · Supabase (Postgres + pgvector HNSW + full-text search, Storage, RLS) · Gemini (`gemini-embedding-001` at 1536 dimensions, `gemini-3.5-flash-lite` for generation) · Playwright · GitHub Actions · Docker · Cloud Run · IAP
+**Tech stack:** Next.js 16 · React 19 · TypeScript · Supabase (Postgres + pgvector HNSW + full-text search, Storage, RLS, anonymous Auth) · Gemini (`gemini-embedding-001` at 1536 dimensions, `gemini-3.5-flash-lite` for generation) · Playwright · GitHub Actions · Docker · Cloud Run · IAP
 
 ## How it was built
 
@@ -43,13 +44,15 @@ I built this to learn RAG in depth. Next, I plan to evolve it into an agentic, m
 
 ## Pages
 
-The top bar has four destinations, a pill counting the indexed files, and an account avatar whose menu opens Settings.
+The top bar has three destinations (Fit Check, Experience and Help), a pill counting the indexed files, and an account avatar whose menu sets the appearance and opens Settings.
 
-- **Fit Check** (`/`). Paste a job description and choose "Evaluate fit". The report opens with a computed verdict and a Required/Preferred bar whose legend filters the cards, groups requirements as Strong, Partial, Weak or Not in your files yet, and cites the exact sentence in your file for every claim. "Open in source" opens that sentence on the file's page, and "Back to report" returns to it. Recent checks are kept in your browser.
-- **Experience** (`/experience`). Upload a DOCX or selectable-text PDF in the "Upload experience file" drop zone. Each file then has its own page, `/experience/[id]`, that walks it through six stages: Upload, Extract, Parse, Review, Approve and Index. Indexing starts only when you choose "Index now". The list's "How it works" link opens the stage explanation on the Help page.
-- **How it works** (`/how-it-works`). An interactive explainer of the whole RAG pipeline. It follows one synthetic sentence from upload to a cited claim across three acts (Ingest, Index, Retrieve and judge), with step-through figures for extraction, quote resolution, chunking, embedding, hybrid search with Reciprocal Rank Fusion, context packing, computed facts and validation. It reads no user data, and a test keeps its numbers equal to the pipeline's configuration.
-- **Help** (`/help`). How to use each feature: Fit Check, the six Experience stages and Settings, with an "On this page" list. New features add their how-to here.
-- **Settings** (`/settings`, from the account menu). Appearance: Auto (follows your device, the default), Light or Dark, saved in the browser.
+- **Fit Check** (`/`). Paste a job description and choose "Evaluate fit". The report opens with a computed verdict and a Required/Preferred bar whose legend filters the cards, groups requirements as Strong, Partial, Weak or Not in your files yet, and cites the exact sentence in your file for every claim. "Open in source" opens that sentence on the file's page, and "Back to report" returns to it. "New check" clears the page for another job description, the "Recent (N)" menu reopens the last few checks kept in your browser, and a report can be copied as a plain-text summary or printed.
+- **Experience** (`/experience`). Upload a DOCX or selectable-text PDF in the "Upload experience file" drop zone. Each file then has its own page, `/experience/[id]`, that walks it through six stages: Upload, Extract, Parse, Review, Approve and Index. Indexing starts only when you choose "Index now". After uploading several files at once, "Process all" extracts and parses them in turn, and "Index all approved" indexes every approved file. To update a file you already indexed, such as a newer CV, choose "Upload new version": the file keeps its place, and the indexed version stays searchable until the new one is indexed. The list's "How it works" link opens the stage explanation on the Help page.
+- **How it works** (`/how-it-works`, from Help's "How the matching works" section). An interactive explainer of the whole RAG pipeline. It follows one synthetic sentence from upload to a cited claim across three acts (Ingest, Index, Retrieve and judge), with step-through figures for extraction, quote resolution, chunking, embedding, hybrid search with Reciprocal Rank Fusion, context packing, computed facts and validation. It reads no user data, and a test keeps its numbers equal to the pipeline's configuration.
+- **Help** (`/help`). How to use each feature: Fit Check, the six Experience stages, reviewing a draft (including keyboard shortcuts), Settings and how the matching works, plus a "When something goes wrong" troubleshooting section, with an "On this page" list. New features add their how-to here.
+- **Settings** (`/settings`, from the account menu). Appearance: Auto (follows your device, the default), Light or Dark, also available straight from the account menu. "Show technical report details" (off by default) adds the model, prompt versions and retrieval counts under each Fit Check report. Both are saved in the browser.
+
+On the public demo, a banner says the workspace is private and when it will be deleted, and the account menu shows "Demo visitor". The Experience drop zone adds "Use a sample file", caps uploads at 2 MB, and warns against uploading confidential documents, because files are processed by Gemini.
 
 ![Experience list: two indexed files, each with its six-stage progress dots](docs/images/experience-list.png)
 
@@ -72,20 +75,20 @@ flowchart LR
     E -->|Embed children| F[(document_chunks<br/>1536-d vectors)]
 ```
 
-1. **Upload.** The file goes into the private `experience-sources` storage bucket, and a row in `experience_sources` records its name, type, byte hash and storage path. This row is the file's identity for the rest of its life; its `status` column moves through the stages below, and its pointer columns (`latest_extraction_id`, `latest_draft_revision_id`, `latest_approved_revision_id`, `active_revision_id`) always say which version is which.
+1. **Upload.** The file goes into the private `experience-sources` storage bucket, and a row in `experience_sources` records its name, type, byte hash and storage path. This row is the file's identity for the rest of its life, and "Upload new version" swaps in a new file under the same row rather than creating another; its `status` column moves through the stages below, and its pointer columns (`latest_extraction_id`, `latest_draft_revision_id`, `latest_approved_revision_id`, `active_revision_id`) always say which version is which.
 
 2. **Extract.** The file's text is split into ordered source blocks and saved as one `experience_extractions` row, with a text hash and parser version. These blocks are never modified; everything downstream refers to them by `{ block_id, start, end }`.
 
 3. **Parse.** Gemini reads the blocks and proposes a structured draft: one or more *experiences* (a `project`, `general-experience` or `education` entry), each with source-backed fields (title, organization, role, period, technologies) and *evidence items* of kind `background`, `goal`, `scope`, `responsibility`, `contribution`, `challenge`, `decision`, `outcome` or `reflection`. Each evidence item also lists the skills its text names. The model must account for every block, either by citing it or by marking it `structural` (a title or heading) or `excluded`. It cites by quoting the source or by referencing a whole block. The app resolves every reference to exact retained text and offsets. Quotes that don't match exactly are resolved to the original text or to the whole block and flagged for review. The model's text is never substituted. If any blocks are still unaccounted for, one bounded **gap check** call tries to place them. The result is saved as a `draft` row in `experience_revisions` (schema version 2), with the model and prompt version that produced it.
 
-4. **Review.** Your edits update the same revision row's `draft_json`, bumping `draft_version` so two stale tabs can't overwrite each other. Every block that is unassigned, structural or excluded can be rescued with "Add to …" (a new evidence item spanning the block) or excluded on purpose. Approval requires every block to be cited or to carry a disposition, so nothing is dropped silently.
+4. **Review.** Your edits update the same revision row's `draft_json`, bumping `draft_version` so two stale tabs can't overwrite each other. Every block that is unassigned, structural or excluded can be rescued with "Add to …" (a new evidence item spanning the block) or excluded on purpose. Any selected passage can also be attached to an existing evidence item or start a new one in any experience. Approval requires every block to be cited or to carry a disposition, so nothing is dropped silently.
 
    ![Review stage: the source document on the left with every evidence span underlined, the approval checklist and source-backed fields on the right](docs/images/experience-review.png)
 
 5. **Approve.** The revision row gets its `approved_json`, a content hash and `approved_at`, and its status becomes `approved`. From here it is frozen: a later edit creates a *new* draft revision copied from this one, rather than changing it.
 
 6. **Index.** The approved revision is planned into *parents* and *children*:
-   - A **parent** is the full context of one experience: its referenced source spans, joined in document order and capped at 12,000 characters. Different experiences never share a parent.
+   - A **parent** is the full context of one experience: its referenced source spans, joined in document order and capped at 12,000 characters. Different experiences never share a parent. Only experiences with at least one evidence item get a parent; one without evidence (an education entry with only a context paragraph, say) stays in the approved content for computed facts but adds nothing to search.
    - A **child** is one evidence item's exact span, kept whole up to 1,600 characters; a longer span is cut near 1,200 characters at the latest natural break before that point (usually a space, so a cut can fall mid-sentence). Its `child_text` is byte-for-byte the source text; this is what a citation will quote.
    - Each child also gets an `embedding_text`: short headers from source-backed fields (type and title, organization, role, period, technologies, evidence kinds and skills), then the child text. Only the embedding text is vectorised, so retrieval benefits from context the raw quote lacks, while the quote itself stays pristine.
 
@@ -104,7 +107,7 @@ flowchart LR
    billing, cutting p95 latency 40%.
    ```
 
-   Each `embedding_text` is embedded with `gemini-embedding-001` (task type `RETRIEVAL_DOCUMENT`, 1536 dimensions). Embeddings are prepared three at a time and checkpointed in `experience_index_staging`, so an interrupted index resumes rather than restarts. When every chunk is staged, one transaction publishes the result: it inserts the `parent_documents` and `document_chunks` rows, records which parents belong to this revision in `experience_revision_parents`, deletes the previous version's parents (their chunks cascade), points `experience_sources.active_revision_id` at the new revision, and clears the staging rows. If anything fails, the previous version stays live and searchable.
+   Each `embedding_text` is embedded with `gemini-embedding-001` (task type `RETRIEVAL_DOCUMENT`, 1536 dimensions). Embeddings are prepared three at a time and checkpointed in `experience_index_staging`, so an interrupted index resumes rather than restarts. Checkpoints left under an older plan are discarded and re-embedded rather than reused. When every chunk is staged, one transaction publishes the result: it inserts the `parent_documents` and `document_chunks` rows, records which parents belong to this revision in `experience_revision_parents`, deletes the previous version's parents (their chunks cascade), points `experience_sources.active_revision_id` at the new revision, and clears the staging rows. If anything fails, the previous version stays live and searchable.
 
 ### What search can see
 
@@ -117,7 +120,7 @@ flowchart LR
     P -->|parent_id| C["document_chunks<br/>embedding ⟷ query"]
 ```
 
-A draft, a superseded version, or a deleted file is simply not on the chain, so nothing from it can be cited.
+A draft, a superseded version, or a deleted file is simply not on the chain, so nothing from it can be cited. Every search also names a workspace, and the chain starts only from that workspace's files (see [Workspaces](#workspaces)).
 
 ### Evaluation: from job description to cited report
 
@@ -162,6 +165,7 @@ A citation resolves a handle to the file, revision, experience, evidence item an
 
 | Table | Group | One row per | Holds |
 | --- | --- | --- | --- |
+| `workspaces` | Isolation | workspace | Its kind (`owner`, `template`, `demo` or `eval`), the demo visitor's anonymous user, and when it expires. Every row in the tables below carries a `workspace_id`. |
 | `experience_sources` | Registry | uploaded file | File identity, storage path, current `status`, and pointers to the latest extraction, draft, approved and active revisions. Soft-deleted via `deleted_at`. |
 | `experience_extractions` | Registry | extraction of a file | The retained source blocks (`blocks`), text hash, parser version and warnings. Immutable. |
 | `experience_revisions` | Registry | version of a file's structured content | `draft_json` while editing (schema version 2, with block dispositions); `approved_json`, content hash and `approved_at` once approved; model and prompt provenance; status `draft` → `approved` → `indexing` → `indexed` (or `failed`). |
@@ -170,7 +174,16 @@ A citation resolves a handle to the file, revision, experience, evidence item an
 | `parent_documents` | Evidence index | experience context | `parent_text` (the joined source spans), file name and type, and metadata with the spans' offsets. |
 | `document_chunks` | Evidence index | citable passage | `child_text` (exact quote), `embedding_text`, the 1536-d `embedding` under a cosine HNSW index, an `fts` full-text column (unstemmed, from `embedding_text`) under a GIN index, `chunk_index`, and metadata with the source span and evidence IDs. Deleting the parent cascades. |
 
-The original file bytes live in the private `experience-sources` storage bucket, not in a table. All seven tables have row-level security enabled with no browser policies; only the server, using the service-role key, can read or write them.
+The original file bytes live in the private `experience-sources` storage bucket, not in a table, under a folder per workspace.
+
+### Workspaces
+
+Every experience and evidence row belongs to exactly one workspace: the owner's, the template that seeds demo workspaces, one per demo visitor, or one per evaluation run. Two locks keep them apart:
+
+1. **An explicit workspace id.** Every public function takes the workspace id and checks that the source, revision or search it names belongs to it, and composite foreign keys keep each child row in its parent's workspace. The owner's service, evaluations and the cleanup job use the service-role key, which bypasses row-level security, so for them this id is the lock.
+2. **Row-level security for visitors.** The public demo holds no service-role key. Each visitor gets an anonymous Supabase session, and policies admit only rows of that visitor's own unexpired workspace, so even a query that forgot the filter can't read or change another workspace.
+
+A new visitor's sample profile goes through the normal pipeline (upload, extract, parse, approve, index), with the template's approved content and embeddings standing in for the models, so it costs no model call. Workspaces expire after 48 hours, and an hourly job deletes expired demo and evaluation workspaces with their files. Per-workspace and daily quotas cap the demo's model spend. The `workspaces` table itself is readable only by the service role.
 
 ### Why it is built this way
 
@@ -180,6 +193,7 @@ The original file bytes live in the private `experience-sources` storage bucket,
 - **Registry and index are separate tables** so a file can have a draft in progress while its previous approved version stays searchable, and so publishing a new version is one atomic swap.
 - **The approval gate** means nothing unreviewed can be retrieved, and nothing retrieved can drift from what you approved.
 - **Logical IDs** (experience, parent, chunk) stay stable across re-indexing, so citations keep resolving after a file is updated.
+- **Two locks on workspaces**, an explicit id and row-level security, so a public demo can share the owner's database and a mistake in one lock is still caught by the other.
 
 ## Evaluation and quality
 
@@ -235,7 +249,9 @@ GEMINI_API_KEY=your-google-ai-studio-key
 
 `GOOGLE_API_KEY` also works if you prefer that variable name. The app uses `gemini-embedding-001` with `outputDimensionality: 1536`, so it can use the existing Supabase `embedding vector(1536)` schema.
 
-`SUPABASE_SERVICE_ROLE_KEY` is required by the server API routes for experience ingestion, deletes, private storage access, and vector search. Keep it server-only; never prefix it with `NEXT_PUBLIC_`.
+`SUPABASE_SERVICE_ROLE_KEY` is required by the server API routes for experience ingestion, deletes, private storage access, and vector search. Keep it server-only; never prefix it with `NEXT_PUBLIC_`. Locally, the app runs as the owner's service, in the owner workspace.
+
+The public demo runs the same image with `PUBLIC_DEMO=true` and `SUPABASE_PUBLISHABLE_KEY`, and without the service-role key. Its setup, limits and `DEMO_*` variables are in [docs/deploy.md](docs/deploy.md).
 
 For more reliable PDF parsing, install Poppler and expose its `pdftotext` binary. If it is not on `PATH`, set:
 
@@ -260,17 +276,24 @@ Fit Check limits (requirements, batch size, context budget, deadline) can be ove
 
 ### Database setup
 
-Apply the SQL files in `supabase/migrations/` in filename order, using the Supabase SQL editor, or the Supabase MCP `apply_migration` tool with write access enabled on a development project ([docs/development.md](docs/development.md)). Do not reapply migrations already recorded there. Together they create the seven tables described above, the hybrid search, passage-read and publication functions, the private `experience-sources` bucket, and a cosine HNSW index and a full-text GIN index on `document_chunks`. pgvector may live in either `public` or `extensions`.
+Apply the SQL files in `supabase/migrations/` in filename order, using the Supabase SQL editor, or the Supabase MCP `apply_migration` tool with write access enabled on a development project ([docs/development.md](docs/development.md)). Do not reapply migrations already recorded there. Together they create the eight tables described above, the workspace and demo functions, the hybrid search, passage-read and publication functions, the private `experience-sources` bucket, and a cosine HNSW index and a full-text GIN index on `document_chunks`. pgvector may live in either `public` or `extensions`.
 
-Every table has RLS enabled with no browser policies, and every function is
-granted only to `service_role`. Never call them from client components or
-expose the service-role key.
+Every table has RLS enabled. The experience tables and the bucket have
+policies only for the `authenticated` role, limited to the caller's own
+workspace; these are what demo visitors' anonymous sessions use. `workspaces`
+and the cleanup functions are service-role only, and every function a visitor
+may call checks the caller's workspace. Never call them from client components
+or expose the service-role key. The public demo also needs anonymous sign-ins
+turned on; see [docs/deploy.md](docs/deploy.md).
 
 `supabase/checks/` holds smoke checks you can run in the SQL editor or via MCP
 `execute_sql`; each rolls back its own data. `supabase/rollback/evidence_index.sql`
 drops the evidence model entirely; use it only after confirming no evidence
 data needs preserving. `supabase/rollback/approved_experience_hybrid_search.sql`
-reverts the hybrid search migration only.
+reverts the hybrid search migration only. `supabase/rollback/public_demo_workspaces.sql`
+reverts workspace isolation and deletes every row outside the owner workspace.
+`supabase/checks/workspace_isolation.sql` and `supabase/checks/demo_workspaces.sql`
+prove that workspaces stay apart and that the demo functions behave.
 
 ### Run
 
@@ -285,4 +308,4 @@ Open [http://localhost:3000](http://localhost:3000), upload an experience file o
 
 ## Branches and CI
 
-Each change gets its own branch and pull request, and merges only once the three required CI jobs pass: unit suites with the offline RAG eval, a Playwright browser test, and a production Docker image check. Merges to `main` deploy automatically to Cloud Run behind IAP. Details are in [docs/development.md](docs/development.md#branches-and-ci) and [docs/deploy.md](docs/deploy.md).
+Each change gets its own branch and pull request, and merges only once the three required CI jobs pass: unit suites with the offline RAG eval, a Playwright browser test, and a production Docker image check. Merges to `main` deploy automatically to Cloud Run: the owner's service behind IAP, then the public demo service and its hourly cleanup job. Details are in [docs/development.md](docs/development.md#branches-and-ci) and [docs/deploy.md](docs/deploy.md).

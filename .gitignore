@@ -49,3 +49,6 @@ next-env.d.ts
 
 # DB-IP Lite geo databases (downloaded by scripts/fetch-geo-databases.mjs; the image build fetches its own)
 /data/geo/
+
+# Claude desktop app dev-server presets (local only; holds the demo publishable key)
+/.claude/launch.json

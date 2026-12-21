@@ -4,7 +4,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextRequest } from "next/server";
 import { proxy } from "../../../proxy";
 import { DEMO_RENEWED_COOKIE, WORKSPACE_EXPIRES_AT_HEADER, WORKSPACE_ID_HEADER } from "./constants";
-import { handleDemoProxy, type DemoProxyDependencies, type DemoWorkspaceStatus } from "./demoProxy";
+import { buildDemoVisit, handleDemoProxy, type DemoProxyDependencies, type DemoWorkspaceStatus } from "./demoProxy";
+import type { DemoVisit } from "./demoVisit";
 
 const FIRST = "a0000000-0000-4000-8000-00000000000a";
 const SECOND = "c0000000-0000-4000-8000-00000000000c";
@@ -13,7 +14,9 @@ const FORGED = "b0000000-0000-4000-8000-00000000000b";
 interface FakeAuthState {
   user: { id: string; is_anonymous: boolean } | null;
   getUserError?: boolean;
+  signInRefused?: boolean;
   workspaces: DemoWorkspaceStatus[];
+  rpcArgs?: Array<unknown>;
 }
 
 function fakeClient(state: FakeAuthState, onSetCookies: (cookies: Array<{ name: string; value: string }>) => void) {
@@ -27,6 +30,7 @@ function fakeClient(state: FakeAuthState, onSetCookies: (cookies: Array<{ name: 
       },
       signInAnonymously: async () => {
         calls.push("signInAnonymously");
+        if (state.signInRefused) return { data: { user: null }, error: { message: "Request rate limit reached" } };
         state.user = { id: `anon-${calls.length}`, is_anonymous: true };
         onSetCookies([{ name: "sb-test-auth-token", value: `session-${calls.length}` }]);
         return { data: { user: state.user }, error: null };
@@ -38,8 +42,9 @@ function fakeClient(state: FakeAuthState, onSetCookies: (cookies: Array<{ name: 
         return { error: null };
       },
     },
-    rpc: async (fn: string) => {
+    rpc: async (fn: string, args?: unknown) => {
       calls.push(fn);
+      (state.rpcArgs ??= []).push(args);
       return { data: state.workspaces.shift() ?? null, error: null };
     },
   } as unknown as SupabaseClient;
@@ -56,9 +61,19 @@ function forwarded(response: Response, name: string) {
   return response.headers.get(`x-middleware-request-${name}`);
 }
 
+const VISIT: DemoVisit = {
+  source: "grab-swe",
+  device: "phone",
+  os: "iOS",
+  browser: "Safari",
+  country: "SG",
+  network: "Singtel",
+};
+
 function harness(state: FakeAuthState) {
   const seeded: string[] = [];
   const logs: string[] = [];
+  const refusals: number[] = [];
   let calls: string[] = [];
   const deps: DemoProxyDependencies = {
     createClient: (_request, onSetCookies) => {
@@ -67,9 +82,11 @@ function harness(state: FakeAuthState) {
       return built.client;
     },
     seed: async (workspace) => void seeded.push(workspace.workspaceId),
+    visit: () => VISIT,
+    recordSignInRefused: async () => void refusals.push(1),
     log: (message) => void logs.push(message),
   };
-  return { deps, seeded, logs, calls: () => calls };
+  return { deps, seeded, logs, refusals, calls: () => calls };
 }
 
 const active = (id: string, status: DemoWorkspaceStatus["status"] = "active"): DemoWorkspaceStatus => ({
@@ -186,6 +203,84 @@ describe("demo proxy", () => {
     const response = await handleDemoProxy(page(), { ...deps, seed: async () => Promise.reject(new Error("template missing")) });
     assert.equal(forwarded(response, WORKSPACE_ID_HEADER), FIRST);
     assert.match(logs[0], /template missing/);
+  });
+
+  it("passes the visit details when it creates a new visitor's workspace", async () => {
+    const state: FakeAuthState = { user: null, workspaces: [active(FIRST, "created")] };
+    const { deps } = harness(state);
+    await handleDemoProxy(page(), deps);
+    assert.deepEqual(state.rpcArgs, [{ p_visit: VISIT }]);
+  });
+
+  it("calls an existing session's workspace without visit details", async () => {
+    for (const request of [page(), new NextRequest("https://demo.example/api/experiences", { headers: { accept: "*/*" } })]) {
+      const state: FakeAuthState = { user: { id: "anon", is_anonymous: true }, workspaces: [active(FIRST)] };
+      const { deps } = harness(state);
+      await handleDemoProxy(request, deps);
+      assert.deepEqual(state.rpcArgs, [undefined]);
+    }
+  });
+
+  it("passes the visit details for the workspace that replaces an expired one", async () => {
+    const state: FakeAuthState = { user: { id: "anon", is_anonymous: true }, workspaces: [active(FIRST, "expired"), active(SECOND, "created")] };
+    const { deps } = harness(state);
+    await handleDemoProxy(page(), deps);
+    assert.deepEqual(state.rpcArgs, [undefined, { p_visit: VISIT }]);
+  });
+
+  it("records a refused sign-in once and still forwards the page without workspace headers", async () => {
+    const state: FakeAuthState = { user: null, signInRefused: true, workspaces: [active(FIRST, "created")] };
+    const { deps, refusals, calls, seeded } = harness(state);
+    const response = await handleDemoProxy(page(), deps);
+    assert.deepEqual(calls(), ["getUser", "signInAnonymously"]);
+    assert.deepEqual(refusals, [1]);
+    assert.deepEqual(seeded, []);
+    assert.equal(forwarded(response, WORKSPACE_ID_HEADER), null, "fails closed, and the forged header is gone");
+    assert.equal(response.headers.get("x-middleware-next"), "1");
+  });
+
+  it("keeps the page working when recording a refused sign-in fails", async () => {
+    const state: FakeAuthState = { user: null, signInRefused: true, workspaces: [] };
+    const { deps, logs } = harness(state);
+    const response = await handleDemoProxy(page(), { ...deps, recordSignInRefused: async () => Promise.reject(new Error("offline")) });
+    assert.equal(forwarded(response, WORKSPACE_ID_HEADER), null);
+    assert.match(logs.join("\n"), /Recording a refused demo sign-in failed: offline/);
+  });
+
+  it("records nothing for a bot, an API call or a failure other than a refused sign-in", async () => {
+    const requests = [
+      page({ "user-agent": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)" }),
+      new NextRequest("https://demo.example/api/experiences", { headers: { accept: "*/*" } }),
+    ];
+    for (const request of requests) {
+      const state: FakeAuthState = { user: null, signInRefused: true, workspaces: [active(FIRST, "created")] };
+      const { deps, refusals } = harness(state);
+      await handleDemoProxy(request, deps);
+      assert.deepEqual(refusals, []);
+    }
+    const state: FakeAuthState = { user: { id: "anon", is_anonymous: true }, workspaces: [] };
+    const { deps, refusals } = harness(state);
+    await handleDemoProxy(page(), deps);
+    assert.deepEqual(refusals, [], "a failed workspace call is not a refused sign-in");
+  });
+
+  it("builds the visit from the page load's headers without keeping the address", () => {
+    const request = new NextRequest("https://demo.example/?ref=Grab-SWE", {
+      headers: {
+        "user-agent":
+          "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+        referer: "https://www.linkedin.com/",
+        "x-forwarded-for": "10.0.0.1, 203.0.113.42",
+      },
+    });
+    const seen: Array<string | null> = [];
+    const visit = buildDemoVisit(request, (address) => {
+      seen.push(address);
+      return { country: "SG", network: "Singtel" };
+    });
+    assert.deepEqual(visit, { source: "grab-swe", device: "phone", os: "iOS", browser: "Safari", country: "SG", network: "Singtel" });
+    assert.deepEqual(seen, ["203.0.113.42"], "the right-hand X-Forwarded-For entry is looked up");
+    assert.doesNotMatch(JSON.stringify(visit), /203\.0\.113|10\.0\.0/);
   });
 
   it("does nothing on the owner service", async () => {

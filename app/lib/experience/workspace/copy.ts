@@ -29,6 +29,70 @@ export const ACCOUNT_MENU = {
   anonymousLabel: "Account",
   signedInLabel: (email: string) => `Account: ${email}`,
   settings: "Settings",
+  /** Owner service only: the Demo activity page (add-demo-analytics). */
+  activity: "Demo activity",
+} as const;
+
+/** The owner's Demo activity page (add-demo-analytics, design D9). */
+export const ACTIVITY_PAGE = {
+  title: "Demo activity",
+  rangeLabel: "Range",
+  range: (days: number) => `${days} days`,
+  rangeCaption: (days: number) => `Last ${days} days. Reload to refresh.`,
+  totalsTitle: "Totals",
+  totals: {
+    visitors: "Visitors",
+    fitCheckVisitors: "Tried a fit check",
+    ownFileVisitors: "Used their own file",
+    signinRefusals: "Turned away",
+  },
+  sourcesTitle: "Visits by source",
+  sourceColumns: { source: "Source", visitors: "Visitors", fitCheck: "Fit check", ownFile: "Own file", latest: "Latest visit" },
+  funnelTitle: "Progress",
+  funnel: {
+    opened: "Opened the demo",
+    fit_check: "Ran a fit check",
+    uploaded: "Uploaded a file",
+    indexed: "Indexed a file",
+    fit_check_after_index: "Fit check after an index",
+  },
+  healthTitle: "Health",
+  health: {
+    signinRefusals: "Refused sign-ins",
+    quotaRefusals: "Quota refusals",
+    capRefusals: "Daily-cap refusals",
+    errors: "Server errors",
+    modelCalls: "Model calls today",
+    storage: "Demo storage",
+  },
+  ofLimit: (used: string, limit: string) => `${used} of ${limit}`,
+  latestTitle: "Latest visits",
+  latestColumns: {
+    time: "Time",
+    source: "Source",
+    device: "Device",
+    os: "System",
+    browser: "Browser",
+    country: "Country",
+    network: "Network",
+    step: "Furthest step",
+  },
+  steps: {
+    opened: "Opened",
+    fit_check: "Fit check",
+    uploaded: "Uploaded",
+    parsed: "Parsed",
+    indexed: "Indexed",
+    fit_check_after_index: "Fit check after index",
+  },
+  testBadge: "Test",
+  empty: (days: number) => `No demo visits in the last ${days} days.`,
+  testReminder: "Open the demo with ?ref=test (or any ref starting with test) to keep your own checks out of these figures.",
+  attributionPrefix: "IP geolocation by ",
+  attributionName: "DB-IP",
+  attributionHref: "https://db-ip.com",
+  attributionSuffix: ", licensed under CC BY 4.0.",
+  loadFailed: "Demo activity could not be loaded. Reload to try again.",
 } as const;
 
 export const SETTINGS_PAGE = {
@@ -582,7 +646,8 @@ export function fileTypeLabel(fileType: string | undefined, fileName: string): s
 /** Public demo service only (add-public-demo-workspaces, design D9). The owner service renders none of this. */
 export const DEMO = {
   bannerLabel: "Demo",
-  banner: "You're in a private demo workspace that only you can see. It starts with a fictional sample profile.",
+  banner:
+    "You're in a private demo workspace that only you can see. It starts with a fictional sample profile. We keep anonymous usage stats (device, country, network), never your IP address.",
   expires: (when: string) => `It is deleted ${when}.`,
   expiredNotice: "Your previous demo workspace expired, so you have a new one with the sample profile.",
   dismiss: "Dismiss",

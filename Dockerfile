@@ -18,6 +18,11 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci --no-audit --no-fund
 
+# DB-IP Lite country and ASN databases for demo visits (CC BY 4.0): the current month's release, else the previous
+# month's. A failed download only warns; the demo then stores `unknown` until the next deploy.
+COPY scripts/fetch-geo-databases.mjs ./scripts/fetch-geo-databases.mjs
+RUN node scripts/fetch-geo-databases.mjs data/geo
+
 COPY . .
 # Read by `next build` natively: version-skew protection for clients that loaded an older deploy.
 ARG NEXT_DEPLOYMENT_ID
@@ -44,6 +49,8 @@ COPY --from=build --chown=node:node /app/public ./public
 # The demo cleanup job (Cloud Run Job jd-fit-demo-cleanup) runs from the same image: node scripts/demo-cleanup.mjs.
 # It has no dependencies: it calls the Supabase REST APIs with fetch.
 COPY --from=build --chown=node:node /app/scripts/demo-cleanup.mjs ./scripts/demo-cleanup.mjs
+# Read by the demo proxy (app/lib/workspace/demoGeo.ts) from data/geo/ in the working directory.
+COPY --from=build --chown=node:node /app/data/geo ./data/geo
 
 USER node
 EXPOSE 8080

@@ -25,6 +25,7 @@ function fakeProject() {
       if (fn === "list_workspace_storage_objects") {
         return { data: state.files.filter((name) => name.startsWith(`${args.p_workspace_id}/`)).map((name) => ({ name })), error: null };
       }
+      if (fn === "prune_demo_analytics") return { data: { visits: 2, days: 1 }, error: null };
       if (fn === "delete_workspace") {
         const target = state.workspaces.find((w) => w.id === args.p_workspace_id);
         state.workspaces = state.workspaces.filter((w) => w !== target);
@@ -64,6 +65,25 @@ describe("demo cleanup job", () => {
     assert.deepEqual(state.workspaces.map((w) => w.id), ["w-live-demo", "w-owner"]);
     assert.deepEqual(state.files, ["w-live-demo/sources/c.docx", "sources/owner.docx"]);
     assert.deepEqual([...state.users], ["u2"]);
+    assert.deepEqual(result.prune, { visits: 2, days: 1 }, "analytics past retention are pruned after the workspaces");
+    assert.equal(state.calls.at(-1), "prune_demo_analytics");
+  });
+
+  it("reports a prune failure without failing the workspace results", async () => {
+    const { state, client } = fakeProject();
+    const failing = { ...client, rpc: async (fn, args) => (fn === "prune_demo_analytics" ? { data: null, error: { message: "permission denied" } } : client.rpc(fn, args)) };
+    const result = await runCleanup(failing);
+    assert.deepEqual(result.failed, []);
+    assert.deepEqual(result.cleaned.map((entry) => entry.workspace_id), ["w-expired-demo", "w-expired-eval"]);
+    assert.deepEqual(result.prune, { error: "prune analytics: permission denied" });
+    assert.deepEqual(state.workspaces.map((w) => w.id), ["w-live-demo", "w-owner"]);
+  });
+
+  it("reports a prune call that throws instead of failing the run", async () => {
+    const { client } = fakeProject();
+    const throwing = { ...client, rpc: async (fn, args) => (fn === "prune_demo_analytics" ? Promise.reject(new Error("network down")) : client.rpc(fn, args)) };
+    const result = await runCleanup(throwing);
+    assert.deepEqual(result.prune, { error: "network down" });
   });
 
   it("is a no-op on a second run", async () => {
@@ -71,8 +91,8 @@ describe("demo cleanup job", () => {
     await runCleanup(client);
     state.calls.length = 0;
     const second = await runCleanup(client);
-    assert.deepEqual(second, { cleaned: [], failed: [] });
-    assert.deepEqual(state.calls, ["list_expired_workspaces"]);
+    assert.deepEqual(second, { cleaned: [], failed: [], prune: { visits: 2, days: 1 } });
+    assert.deepEqual(state.calls, ["list_expired_workspaces", "prune_demo_analytics"]);
   });
 
   it("finishes a workspace whose visitor was already deleted, and reports a failure without stopping the others", async () => {

@@ -11,6 +11,7 @@ import { useAppearance } from "./useAppearance";
 
 const AVATAR = "grid size-8 shrink-0 place-items-center rounded-full";
 const SETTINGS_HREF = "/settings";
+const ACTIVITY_HREF = "/activity";
 
 /** Holds the avatar's place while the identity streams in, so the top bar does not shift. */
 export function AvatarPlaceholder() {
@@ -56,21 +57,21 @@ export default function AccountMenu({ identity, demo = false }: { identity: Acco
   );
   const separator = <div role="separator" className="mx-1 my-1 h-px bg-hairline" />;
 
-  const settings = (
+  const linkItem = (href: string, label: string) => (
     <Menu.LinkItem
       closeOnClick
       render={
         <Link
-          href={SETTINGS_HREF}
+          href={href}
           // Held while the open page has unsaved edits, like every other top-bar link.
           onNavigate={(event) => {
-            if (intercept(SETTINGS_HREF)) event.preventDefault();
+            if (intercept(href)) event.preventDefault();
           }}
         />
       }
       className="flex w-full cursor-default select-none items-center rounded-control px-3 py-2 text-left text-body-md text-ink outline-none data-highlighted:bg-subtle"
     >
-      {ACCOUNT_MENU.settings}
+      {label}
     </Menu.LinkItem>
   );
 
@@ -97,7 +98,9 @@ export default function AccountMenu({ identity, demo = false }: { identity: Acco
             )}
             {appearanceGroup}
             {separator}
-            {settings}
+            {linkItem(SETTINGS_HREF, ACCOUNT_MENU.settings)}
+            {/* The Demo activity page lives on the owner service only (add-demo-analytics). */}
+            {!demo && linkItem(ACTIVITY_HREF, ACCOUNT_MENU.activity)}
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>

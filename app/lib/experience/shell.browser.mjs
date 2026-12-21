@@ -226,7 +226,8 @@ try {
     const menu = page.getByRole("menu");
     await menu.waitFor();
     assert.match(await menu.innerText(), /desmond@example\.com/);
-    assert.deepEqual(await menu.getByRole("menuitem").allInnerTexts(), ["Settings"]);
+    // The owner service also links the Demo activity page (add-demo-analytics); the demo menu never does.
+    assert.deepEqual(await menu.getByRole("menuitem").allInnerTexts(), ["Settings", "Demo activity"]);
     assert.deepEqual(await menu.getByRole("menuitemradio").allInnerTexts(), ["Auto", "Light", "Dark"]);
     assert.equal(await page.getByText(/sign out|log out|logout/i).count(), 0, "no sign-out anywhere");
     await menu.getByRole("menuitem", { name: "Settings" }).click();
@@ -244,7 +245,8 @@ try {
     await avatar.click();
     const menu = page.getByRole("menu");
     await menu.waitFor();
-    assert.deepEqual(await menu.getByRole("menuitem").allInnerTexts(), ["Settings"]);
+    // The owner service also links the Demo activity page (add-demo-analytics); the demo menu never does.
+    assert.deepEqual(await menu.getByRole("menuitem").allInnerTexts(), ["Settings", "Demo activity"]);
     assert.doesNotMatch(await menu.innerText(), /@/);
   });
 
@@ -268,6 +270,9 @@ try {
     await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "menuitemradio");
     await page.keyboard.press("End");
     await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "menuitem");
+    assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), "Demo activity", "End reaches the last item");
+    await page.keyboard.press("ArrowUp");
+    await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "Settings");
     await page.keyboard.press("Enter");
     await page.waitForURL(url("/settings"));
   });

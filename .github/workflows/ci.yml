@@ -74,6 +74,17 @@ jobs:
             echo "::error::The cleanup job ran without its environment"; exit 1
           fi
           grep -q "SUPABASE_SERVICE_ROLE_KEY" /tmp/cleanup.err
+      - name: Report whether the geo databases are in the image
+        # The demo stores a visitor's country and network from these (DB-IP Lite). The build continues without them,
+        # so this step reports rather than fails: without them new demo visits store `unknown` until the next deploy.
+        run: |
+          for file in dbip-country-lite.mmdb dbip-asn-lite.mmdb; do
+            if docker run --rm --entrypoint sh web:ci -c "test -s data/geo/${file}"; then
+              echo "geo: ${file} is in the image ($(docker run --rm --entrypoint sh web:ci -c "wc -c < data/geo/${file}") bytes)"
+            else
+              echo "::warning::data/geo/${file} is missing from the image; demo visits will store unknown country and network"
+            fi
+          done
       - name: No secret or build-time Supabase URL is baked into the image
         run: |
           env_json="$(docker image inspect web:ci --format '{{json .Config.Env}}')"

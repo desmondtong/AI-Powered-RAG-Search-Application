@@ -75,7 +75,15 @@ try {
       const banner = page.getByRole("region", { name: "Demo" });
       await banner.waitFor();
       assert.match(await banner.innerText(), /private demo workspace that only you can see/);
+      assert.match(await banner.innerText(), /anonymous usage stats \(device, country, network\), never your IP address/);
       assert.equal(await page.getByRole("button", { name: "Account: Demo visitor" }).count(), 1);
+      // The Demo activity page is owner-only: no link in the demo's account menu, and the demo answers 404 for it.
+      await page.getByRole("button", { name: "Account: Demo visitor" }).click();
+      await page.getByRole("menuitem", { name: "Settings" }).waitFor();
+      assert.equal(await page.getByRole("menuitem", { name: "Demo activity" }).count(), 0);
+      await page.keyboard.press("Escape");
+      const activity = await page.request.get(new URL("/activity", demoBase).href);
+      assert.equal(activity.status(), 404, "the demo does not serve the activity page");
       await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Experience", exact: true }).click();
       await page.waitForURL("**/experience");
       assert.equal(await page.getByRole("region", { name: "Demo" }).count(), 1, "the banner stays on every page");
@@ -113,6 +121,8 @@ try {
     assert.equal(await page.getByRole("button", { name: "Use a sample file" }).count(), 0);
     assert.equal(await page.getByText(/Don't upload confidential documents/).count(), 0);
     assert.equal(await page.getByRole("button", { name: "Account: Demo visitor" }).count(), 0);
+    await page.getByRole("button", { name: /^Account/ }).click();
+    await page.getByRole("menuitem", { name: "Demo activity" }).waitFor();
   });
 
   console.log(JSON.stringify(reports, null, 2));

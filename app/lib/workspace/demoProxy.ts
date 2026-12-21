@@ -1,8 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { createClient as createSupabaseClient, type SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { DEMO_RENEWED_COOKIE, WORKSPACE_EXPIRES_AT_HEADER, WORKSPACE_HEADERS, WORKSPACE_ID_HEADER, isUuid } from "./constants";
 import { demoClientConfig, type WorkspaceContext } from "./context";
+import { lookupGeo } from "./demoGeo";
+import { clientAddress, parseUserAgent, resolveSource, type DemoVisit } from "./demoVisit";
 
 /** What `ensure_demo_workspace` returns for the visitor's session. */
 export interface DemoWorkspaceStatus {
@@ -23,7 +25,33 @@ export interface DemoProxyDependencies {
   createClient?: (request: NextRequest, onSetCookies: (cookies: CookieToSet[]) => void) => SupabaseClient;
   /** Seeds a new workspace; defaults to the pipeline replay in demoSeed.ts, loaded only when needed. */
   seed?: (workspace: WorkspaceContext) => Promise<unknown>;
+  /** Works out a new visitor's details (demo analytics); defaults to `buildDemoVisit` with the offline geo lookup. */
+  visit?: (request: NextRequest) => DemoVisit;
+  /** Counts a page load whose anonymous sign-in was refused, through a session-less client. */
+  recordSignInRefused?: () => Promise<void>;
   log?: (message: string) => void;
+}
+
+/**
+ * A new visitor's details (design D2): source, device and rough location. The IP address is used only for the offline
+ * lookup inside `lookupGeo` and is never returned or stored.
+ */
+export function buildDemoVisit(request: NextRequest, geo: typeof lookupGeo = lookupGeo): DemoVisit {
+  const headers = request.headers;
+  return {
+    source: resolveSource(request.nextUrl, headers.get("referer")),
+    ...parseUserAgent(headers.get("user-agent")),
+    ...geo(clientAddress(headers.get("x-forwarded-for"))),
+  };
+}
+
+async function defaultRecordSignInRefused(env?: Record<string, string | undefined>) {
+  const config = demoClientConfig(env);
+  const client = createSupabaseClient(config.url, config.publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const { error } = await client.rpc("record_demo_signin_refused");
+  if (error) throw new Error(error.message);
 }
 
 function defaultClient(request: NextRequest, onSetCookies: (cookies: CookieToSet[]) => void, env?: Record<string, string | undefined>) {
@@ -61,26 +89,32 @@ export function maySignIn(request: NextRequest) {
   return isDocumentNavigation(request) && !AUTOMATED_AGENT.test(request.headers.get("user-agent") ?? "");
 }
 
+/** The auth service refused to start an anonymous session (for example its sign-in rate limit). */
+class SignInRefusedError extends Error {}
+
 async function signInAnonymously(client: SupabaseClient) {
   const { data, error } = await client.auth.signInAnonymously();
-  if (error || !data.user) throw new Error(`Anonymous sign-in failed: ${error?.message ?? "no user returned"}`);
+  if (error || !data.user) throw new SignInRefusedError(`Anonymous sign-in failed: ${error?.message ?? "no user returned"}`);
 }
 
 /**
  * Verifies the session with the auth server (a forged or expired cookie fails here) and starts one when allowed.
- * Returns false when there is no session and none may be started.
+ * Returns "none" when there is no session and none may be started, "new" when this request started it.
  */
-async function ensureAnonymousSession(client: SupabaseClient, allowSignIn: boolean) {
+async function ensureAnonymousSession(client: SupabaseClient, allowSignIn: boolean): Promise<"none" | "existing" | "new"> {
   const { data, error } = await client.auth.getUser();
-  if (!error && data.user?.is_anonymous) return true;
-  if (!allowSignIn) return false;
+  if (!error && data.user?.is_anonymous) return "existing";
+  if (!allowSignIn) return "none";
   if (data.user && !data.user.is_anonymous) await client.auth.signOut({ scope: "local" });
   await signInAnonymously(client);
-  return true;
+  return "new";
 }
 
-async function ensureWorkspace(client: SupabaseClient): Promise<DemoWorkspaceStatus> {
-  const { data, error } = await client.rpc("ensure_demo_workspace");
+/** A new session has a new workspace, so only then is the visit passed; for an existing one it would be ignored. */
+async function ensureWorkspace(client: SupabaseClient, visit?: DemoVisit): Promise<DemoWorkspaceStatus> {
+  const { data, error } = visit
+    ? await client.rpc("ensure_demo_workspace", { p_visit: visit })
+    : await client.rpc("ensure_demo_workspace");
   const status = data as DemoWorkspaceStatus | null;
   if (error || !status || !isUuid(status.workspace_id)) {
     throw new Error(`ensure_demo_workspace failed: ${error?.message ?? "no workspace returned"}`);
@@ -111,14 +145,16 @@ export async function handleDemoProxy(request: NextRequest, dependencies: DemoPr
       ? dependencies.createClient(request, onSetCookies)
       : defaultClient(request, onSetCookies, dependencies.env);
     const allowSignIn = maySignIn(request);
-    if (await ensureAnonymousSession(client, allowSignIn)) workspace = await ensureWorkspace(client);
+    const visit = () => (dependencies.visit ?? buildDemoVisit)(request);
+    const session = await ensureAnonymousSession(client, allowSignIn);
+    if (session !== "none") workspace = await ensureWorkspace(client, session === "new" ? visit() : undefined);
     if (workspace?.status === "expired" && !allowSignIn) {
       // Renewal signs in a new user, so it waits for a page load; until then requests fail closed.
       workspace = null;
     } else if (workspace?.status === "expired") {
       await client.auth.signOut({ scope: "local" });
       await signInAnonymously(client);
-      workspace = await ensureWorkspace(client);
+      workspace = await ensureWorkspace(client, visit());
       renewed = true;
     }
     if (workspace?.status === "created" && isDocumentNavigation(request)) {
@@ -132,6 +168,14 @@ export async function handleDemoProxy(request: NextRequest, dependencies: DemoPr
   } catch (error) {
     log(`Demo session setup failed: ${error instanceof Error ? error.message : String(error)}`);
     workspace = null;
+    if (error instanceof SignInRefusedError) {
+      // Only a page load allowed to sign in gets here. Counting is best effort and never changes the response.
+      try {
+        await (dependencies.recordSignInRefused ?? (() => defaultRecordSignInRefused(dependencies.env)))();
+      } catch (recordError) {
+        log(`Recording a refused demo sign-in failed: ${recordError instanceof Error ? recordError.message : String(recordError)}`);
+      }
+    }
   }
 
   // Built after the auth calls, so the forwarded cookie header carries any refreshed or new session.

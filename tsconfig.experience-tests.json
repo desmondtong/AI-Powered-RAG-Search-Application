@@ -18,6 +18,7 @@
     "app/lib/documentExtraction.ts",
     "app/lib/experience/**/*.ts",
     "app/api/experiences/**/*.ts",
+    "app/api/jd-fit/**/*.ts",
     "app/lib/workspace/**/*.ts",
     "proxy.ts"
   ]

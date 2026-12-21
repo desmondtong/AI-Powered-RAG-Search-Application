@@ -9,7 +9,13 @@ import { isPublicDemo } from "./app/lib/workspace/constants";
  */
 export async function proxy(request: NextRequest) {
   if (!isPublicDemo()) return NextResponse.next();
+  // The owner's Demo activity page is never served by the demo service (add-demo-analytics).
+  if (isOwnerOnlyPath(request.nextUrl.pathname)) return new NextResponse("Not found", { status: 404 });
   return handleDemoProxy(request);
+}
+
+function isOwnerOnlyPath(pathname: string) {
+  return pathname === "/activity" || pathname.startsWith("/activity/");
 }
 
 export const config = {

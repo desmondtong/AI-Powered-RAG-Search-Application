@@ -32,8 +32,11 @@ openspec
 supabase
 docs
 scripts
-# The demo cleanup job runs this one script from the image.
+# The demo cleanup job runs this one script from the image, and the build runs the geo download.
 !scripts/demo-cleanup.mjs
+!scripts/fetch-geo-databases.mjs
+# Geo databases downloaded locally; the image build downloads its own.
+data
 *.md
 !README.md
 

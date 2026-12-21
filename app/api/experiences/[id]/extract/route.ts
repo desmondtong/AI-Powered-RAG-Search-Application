@@ -5,9 +5,9 @@ import {
   safeErrorResponse,
 } from "../../../../lib/experience/apiRoutes";
 import { extractExperienceSource } from "../../../../lib/experience/apiService";
-import { resolveWorkspaceContext } from "../../../../lib/workspace";
+import { resolveWorkspaceContext, withDemoErrorRecording } from "../../../../lib/workspace";
 
-export async function POST(req: Request, context: { params: Promise<{ id?: string }> }) {
+export const POST = withDemoErrorRecording("extract", async (req: Request, context: { params: Promise<{ id?: string }> }) => {
   try {
     assertSameOriginMutation(req);
     const sourceId = await getRouteSourceId(context);
@@ -15,4 +15,4 @@ export async function POST(req: Request, context: { params: Promise<{ id?: strin
   } catch (error) {
     return safeErrorResponse(error);
   }
-}
+});

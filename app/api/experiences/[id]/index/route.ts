@@ -5,9 +5,9 @@ import {
   safeErrorResponse,
 } from "../../../../lib/experience/apiRoutes";
 import { indexExperienceRevision } from "../../../../lib/experience/apiService";
-import { demoQuotaGuard, resolveWorkspaceContext } from "../../../../lib/workspace";
+import { demoQuotaGuard, resolveWorkspaceContext, withDemoErrorRecording } from "../../../../lib/workspace";
 
-export async function POST(req: Request, context: { params: Promise<{ id?: string }> }) {
+export const POST = withDemoErrorRecording("index", async (req: Request, context: { params: Promise<{ id?: string }> }) => {
   try {
     assertSameOriginMutation(req);
     const sourceId = await getRouteSourceId(context);
@@ -22,4 +22,4 @@ export async function POST(req: Request, context: { params: Promise<{ id?: strin
   } catch (error) {
     return safeErrorResponse(error);
   }
-}
+});

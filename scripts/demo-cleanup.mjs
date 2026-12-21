@@ -1,5 +1,5 @@
 // Removes expired demo and evaluation workspaces: their stored files, their rows, and the anonymous visitor's auth
-// user. Runs as the Cloud Run Job `jd-fit-demo-cleanup` (hourly, from Cloud Scheduler) with the service-role key, so the
+// user. A workspace's demo visit record is kept; visit records and daily refusal counts are pruned after 365 days. Runs as the Cloud Run Job `jd-fit-demo-cleanup` (hourly, from Cloud Scheduler) with the service-role key, so the
 // public demo service never holds that key. Idempotent: a rerun, or a run after a partial failure, finishes the work and
 // otherwise does nothing.
 //
@@ -37,7 +37,11 @@ async function cleanWorkspace(client, workspace) {
   return { workspace_id: workspace.id, kind: workspace.kind, files: names.length, sources: deleted.data?.sources ?? 0 };
 }
 
-/** One cleanup pass. Returns what was removed and what failed; a failed workspace is retried by the next run. */
+/**
+ * One cleanup pass. Returns what was removed and what failed; a failed workspace is retried by the next run. Demo
+ * analytics past retention are pruned last; a prune failure is reported in `prune` and leaves the workspace results as
+ * they are.
+ */
 export async function runCleanup(client) {
   const expired = await client.rpc("list_expired_workspaces");
   if (expired.error) throw failure("list expired workspaces", expired.error);
@@ -50,7 +54,18 @@ export async function runCleanup(client) {
       failed.push({ workspace_id: workspace.id, error: error.message });
     }
   }
-  return { cleaned, failed };
+  return { cleaned, failed, prune: await pruneAnalytics(client) };
+}
+
+/** Deletes demo visit records and daily refusal counts older than the retention period (prune_demo_analytics). */
+async function pruneAnalytics(client) {
+  try {
+    const pruned = await client.rpc("prune_demo_analytics");
+    if (pruned.error) throw failure("prune analytics", pruned.error);
+    return { visits: pruned.data?.visits ?? 0, days: pruned.data?.days ?? 0 };
+  } catch (error) {
+    return { error: error.message };
+  }
 }
 
 /**
@@ -86,8 +101,8 @@ async function main() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
   const result = await runCleanup(restClient(url, key));
-  console.log(JSON.stringify({ cleaned: result.cleaned.length, failed: result.failed, workspaces: result.cleaned }));
-  if (result.failed.length > 0) process.exitCode = 1;
+  console.log(JSON.stringify({ cleaned: result.cleaned.length, failed: result.failed, workspaces: result.cleaned, prune: result.prune }));
+  if (result.failed.length > 0 || result.prune.error) process.exitCode = 1;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

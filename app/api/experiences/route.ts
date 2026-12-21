@@ -4,7 +4,7 @@ import {
   safeErrorResponse,
 } from "../../lib/experience/apiRoutes";
 import { listExperienceSources, uploadExperienceSourceFromFile } from "../../lib/experience/apiService";
-import { assertDemoFileSize, assertDemoUploadLength, resolveWorkspaceContext } from "../../lib/workspace";
+import { assertDemoFileSize, assertDemoUploadLength, resolveWorkspaceContext, withDemoErrorRecording } from "../../lib/workspace";
 
 export async function GET(req: Request) {
   try {
@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   }
 }
 
-export async function POST(req: Request) {
+export const POST = withDemoErrorRecording("upload", async (req: Request) => {
   try {
     assertSameOriginMutation(req);
     const workspace = resolveWorkspaceContext(req);
@@ -38,4 +38,4 @@ export async function POST(req: Request) {
   } catch (error) {
     return safeErrorResponse(error);
   }
-}
+});

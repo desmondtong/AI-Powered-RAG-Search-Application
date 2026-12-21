@@ -18,7 +18,7 @@ You upload your own experience files (DOCX or selectable-text PDF), review the s
 
 ![Fit report: a computed verdict, a Required/Preferred bar whose legend filters the cards, and requirements grouped Strong, Partial, Weak and Not in your files yet, each quoting its source sentence](docs/images/fit-report.png)
 
-> **Try the demo:** [jd-fit-check-demo-229321594006.australia-southeast1.run.app](https://jd-fit-check-demo-229321594006.australia-southeast1.run.app). No sign-in: each visitor gets a private workspace with a fictional sample profile, deleted after 48 hours. Every row carries a workspace id, and row-level security confines a visitor's session to their own workspace, so visitors never see each other's files or the owner's. The owner's app runs as a separate service behind Google Identity-Aware Proxy.
+> **Try the demo:** [jd-fit-check-demo-229321594006.australia-southeast1.run.app](https://jd-fit-check-demo-229321594006.australia-southeast1.run.app/?ref=gh). No sign-in: each visitor gets a private workspace with a fictional sample profile, deleted after 48 hours. Every row carries a workspace id, and row-level security confines a visitor's session to their own workspace, so visitors never see each other's files or the owner's. The owner's app runs as a separate service behind Google Identity-Aware Proxy.
 
 ## Highlights
 

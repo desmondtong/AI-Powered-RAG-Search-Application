@@ -34,14 +34,14 @@
 ## 6. Cleanup job and image
 
 - [x] 6.1 Call `prune_demo_analytics()` at the end of `runCleanup` and include its counts in the result. A prune failure is reported without failing the workspace results. Verify with unit tests of `runCleanup` using the REST client stub
-- [ ] 6.2 In the Dockerfile build stage, download the DB-IP Lite country and ASN MMDB files for the current month, falling back to the previous month, into `data/geo/`, copy them to the runtime stage, and continue with a warning if both downloads fail. Update `.dockerignore` if needed. In `.github/workflows/ci.yml`, add an image-job step that reports whether both files are in the image. Verify by reading the CI image job log on the pull request
+- [x] 6.2 In the Dockerfile build stage, download the DB-IP Lite country and ASN MMDB files for the current month, falling back to the previous month, into `data/geo/`, copy them to the runtime stage, and continue with a warning if both downloads fail. Update `.dockerignore` if needed. In `.github/workflows/ci.yml`, add an image-job step that reports whether both files are in the image. Verify by reading the CI image job log on the pull request
 
 ## 7. Verification
 
 - [x] 7.1 Run `npm run test:experience`, `npm run test:jd-fit`, `npm run test:rag-eval`, `npm run test:pipeline-explainer`, `npm run lint`, `npx tsc --noEmit`, `npm run build` and `npm run test:browser`, and verify all pass
 - [x] 7.2 Browser walkthrough on local demo mode (`jd-fit-demo` launch config) and local owner mode: open the demo with `?ref=test-local` and run a fit check, then upload the sample and the seeded file as an own file, parse, approve, index and run a fit check. Confirm the visit row's counters in Supabase. Open `/activity` on the owner build and confirm the visit is listed as a test and left out of the totals. Confirm `/activity` returns 404 on the demo build and that the banner shows the stats sentence. Record the steps, results and screenshots
 - [x] 7.3 Remove the local test workspaces with the cleanup script, delete the local test visit rows, and verify only hosted visits remain
-- [ ] 7.4 After merge, verify on the hosted services: the main deploy succeeds; opening the demo with `?ref=test-hosted` from a browser creates a visit with the right source, device, country and network (comparing the IP-derived fields with the request log's `remoteIp`); the hosted activity page shows it as a test; and the demo returns 404 for `/activity`
+- [x] 7.4 After merge, verify on the hosted services: the main deploy succeeds; opening the demo with `?ref=test-hosted` from a browser creates a visit with the right source, device, country and network (comparing the IP-derived fields with the request log's `remoteIp`); the hosted activity page shows it as a test; and the demo returns 404 for `/activity`
 
 ## Workflow follow-up
 

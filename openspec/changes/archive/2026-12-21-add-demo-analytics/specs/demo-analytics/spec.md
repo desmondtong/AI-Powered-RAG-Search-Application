@@ -1,3 +1,7 @@
+## Purpose
+
+Shows the owner who opens the public demo, where they came from and how far they get through the workflow, without storing IP addresses or anything else that identifies a visitor.
+
 ## ADDED Requirements
 
 ### Requirement: Visit record per demo visitor

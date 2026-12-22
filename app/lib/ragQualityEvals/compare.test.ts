@@ -54,6 +54,29 @@ describe("rag-eval run comparison", () => {
     assert.equal(comparison.fixtures["strong-match"].find((entry) => entry.metric === "label_agreement")!.change, "improved");
   });
 
+  it("shows a gain on investigation fixtures and flags the drop on existing ones", async () => {
+    const table = await baseTable();
+    assert.deepEqual(Object.keys(table.groups!), ["existing", "investigation", "held-out"]);
+    const agreement = (existing: number, investigation: number): MetricTable => ({
+      ...table,
+      groups: {
+        ...table.groups,
+        existing: { ...table.groups!.existing, label_agreement: existing },
+        investigation: { ...table.groups!.investigation, label_agreement: investigation, model_calls: investigation * 10 },
+      },
+    });
+    const baseline = summarizeRunSet([agreement(1, 0.5), agreement(0.97, 0.6), agreement(1, 0.5)], "baseline");
+    const candidate = summarizeRunSet([agreement(0.9, 0.8), agreement(0.9, 0.9), agreement(0.93, 0.8)], "candidate");
+    const comparison = compareRunSets(baseline, candidate);
+    const changeOf = (group: string, metric: string) => comparison.fixtures[`group: ${group}`].find((entry) => entry.metric === metric)!.change;
+    assert.equal(changeOf("investigation", "label_agreement"), "improved");
+    assert.equal(changeOf("existing", "label_agreement"), "regressed");
+    assert.equal(changeOf("held-out", "label_agreement"), "unchanged");
+    assert.equal(changeOf("investigation", "model_calls"), "informational", "a costlier candidate is shown, not flagged");
+    assert.deepEqual(comparison.regressions.map((entry) => `${entry.fixture}/${entry.metric}`), ["group: existing/label_agreement"]);
+    assert.match(renderComparisonMarkdown(comparison), /\| group: investigation \| label_agreement \| 0\.50 \/ 0\.50 \/ 0\.60 \| 0\.80 \/ 0\.80 \/ 0\.90 \| ▲ \|/);
+  });
+
   it("reports runs with different fixture versions as not comparable, with no deltas", async () => {
     const table = await baseTable();
     const other = { ...table, comparability: { ...table.comparability, fixture_schema: "rag-eval-fixture-v0" } };

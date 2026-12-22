@@ -4,7 +4,7 @@ import { readRunDirectory, runDirectoryName, writeRunDirectory, RAG_EVAL_RUNS_DI
 import { RAG_EVAL_COUNT_METRICS, RAG_EVAL_METRICS } from "./fixtureSchema";
 import { RAG_EVAL_MEASURES } from "./metrics";
 import type { RunProvenance } from "./provenance";
-import type { RagEvalReport } from "./report";
+import { USAGE_FIELDS, type RagEvalReport } from "./report";
 
 /** Whether a larger value of a metric is better. */
 export type MetricDirection = "higher-is-better" | "lower-is-better" | "informational";
@@ -21,6 +21,8 @@ export interface MetricTable {
   directions: Record<string, MetricDirection>;
   fixtures: Record<string, Record<string, number | null>>;
   aggregate: Record<string, number | null>;
+  /** Pooled values per fixture group, for evaluations that have groups. */
+  groups?: Record<string, Record<string, number | null>>;
   status: "pass" | "fail";
   provenance: RunProvenance;
   /** Configuration the run exercised (models, prompt versions, switches), for the comparison header. */
@@ -46,6 +48,7 @@ export interface RunSetSummary {
   provenance: RunProvenance[];
   fixtures: Record<string, Record<string, MetricRange>>;
   aggregate: Record<string, MetricRange>;
+  groups?: Record<string, Record<string, MetricRange>>;
 }
 
 export function ragEvalMetricTable(report: RagEvalReport): MetricTable {
@@ -56,6 +59,8 @@ export function ragEvalMetricTable(report: RagEvalReport): MetricTable {
     directions: {
       ...Object.fromEntries(RAG_EVAL_METRICS.map((name) => [name, RAG_EVAL_COUNT_METRICS.has(name) ? "lower-is-better" : "higher-is-better"])),
       ...Object.fromEntries(RAG_EVAL_MEASURES.map((name) => [name, "higher-is-better"])),
+      // Cost is weighed against the gain by a person, so a costlier candidate is shown but never flagged.
+      ...Object.fromEntries(USAGE_FIELDS.map((name) => [name, "informational"])),
     },
     fixtures: Object.fromEntries(
       report.fixtures.map((fixture) => [
@@ -63,13 +68,25 @@ export function ragEvalMetricTable(report: RagEvalReport): MetricTable {
         {
           ...Object.fromEntries(RAG_EVAL_METRICS.map((name) => [name, fixture.metrics[name].value])),
           ...Object.fromEntries(RAG_EVAL_MEASURES.map((name) => [name, fixture.measures?.[name]?.value ?? null])),
+          ...Object.fromEntries(USAGE_FIELDS.map((name) => [name, fixture.usage?.[name] ?? null])),
         },
       ]),
     ),
     aggregate: {
       ...Object.fromEntries(RAG_EVAL_METRICS.map((name) => [name, report.aggregates[name].value])),
       ...Object.fromEntries(RAG_EVAL_MEASURES.map((name) => [name, report.measure_aggregates?.[name]?.value ?? null])),
+      ...Object.fromEntries(USAGE_FIELDS.map((name) => [name, report.usage?.per_report[name] ?? null])),
     },
+    groups: Object.fromEntries(
+      Object.entries(report.groups ?? {}).map(([group, values]) => [
+        group,
+        {
+          ...Object.fromEntries(RAG_EVAL_METRICS.map((name) => [name, values.metrics[name].value])),
+          ...Object.fromEntries(RAG_EVAL_MEASURES.map((name) => [name, values.measures[name].value])),
+          ...Object.fromEntries(USAGE_FIELDS.map((name) => [name, values.usage.per_report[name]])),
+        },
+      ]),
+    ),
     status: report.status,
     provenance: report.provenance,
     configuration: { jd_fit: report.versions.jd_fit, ceiling: report.ceiling ?? false },
@@ -103,6 +120,7 @@ export function summarizeRunSet(tables: MetricTable[], runId = tables[0]?.run_id
   }
   const metrics = Object.keys(first.directions);
   const fixtureIds = [...new Set(tables.flatMap((table) => Object.keys(table.fixtures)))].sort();
+  const groupNames = [...new Set(tables.flatMap((table) => Object.keys(table.groups ?? {})))];
   return {
     evaluation: first.evaluation,
     run_id: runId,
@@ -119,6 +137,12 @@ export function summarizeRunSet(tables: MetricTable[], runId = tables[0]?.run_id
       ]),
     ),
     aggregate: Object.fromEntries(metrics.map((name) => [name, metricRange(tables.map((table) => table.aggregate[name] ?? null))])),
+    groups: Object.fromEntries(
+      groupNames.map((group) => [
+        group,
+        Object.fromEntries(metrics.map((name) => [name, metricRange(tables.map((table) => table.groups?.[group]?.[name] ?? null))])),
+      ]),
+    ),
   };
 }
 
@@ -146,6 +170,9 @@ export function renderRunSetMarkdown(summary: RunSetSummary) {
   ];
   for (const [fixtureId, values] of Object.entries(summary.fixtures)) {
     lines.push(`| ${fixtureId} | ${metrics.map((name) => formatRange(values[name])).join(" | ")} |`);
+  }
+  for (const [group, values] of Object.entries(summary.groups ?? {})) {
+    lines.push(`| group: ${group} | ${metrics.map((name) => formatRange(values[name])).join(" | ")} |`);
   }
   lines.push(`| all | ${metrics.map((name) => formatRange(summary.aggregate[name])).join(" | ")} |`);
   return `${lines.join("\n")}\n`;

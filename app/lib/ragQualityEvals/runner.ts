@@ -13,7 +13,7 @@ import type { RagEvalFixture } from "./fixtureSchema";
 import { scoreFixture } from "./metrics";
 import { ModelCallRecorder, readGitProvenance, recordingModelClient, type GitProvenance } from "./provenance";
 import { buildRagEvalReport, type FixtureRunResult, type RagEvalReport } from "./report";
-import type { CorpusIndex, FixtureCorpus, FixtureObservation, RagEvalMode, RecordedSearchCall, SourceSelectionProbe } from "./types";
+import type { CorpusIndex, FixtureCorpus, FixtureObservation, RagEvalMode, RecordedSearchCall, ReportUsage, SourceSelectionProbe } from "./types";
 import { DEFAULT_RETRY_POLICY, withTransientRetry, type RetryPolicy } from "./transient";
 import { RAG_EVAL_RUNNER_VERSION } from "./versions";
 
@@ -103,16 +103,42 @@ async function deepSearches(search: JdFitSearch, calls: RecordedSearchCall[]): P
   return deep;
 }
 
+/** Counts the calls and tokens behind one report, and times it. */
+function usageMeter(client: JdFitModelClient, now: () => number) {
+  const startedAt = now();
+  const tokens: Array<number | null> = [];
+  const metered: JdFitModelClient = {
+    ...client,
+    models: {
+      ...client.models,
+      generateContent: async (request) => {
+        const index = tokens.push(null) - 1;
+        const response = await client.models.generateContent(request);
+        const total = (response as { usageMetadata?: { totalTokenCount?: unknown } }).usageMetadata?.totalTokenCount;
+        if (typeof total === "number") tokens[index] = total;
+        return response;
+      },
+    },
+  };
+  const usage = (): ReportUsage => ({
+    model_calls: tokens.length,
+    tokens: tokens.length > 0 && tokens.every((value) => value !== null) ? tokens.reduce<number>((sum, value) => sum + value!, 0) : null,
+    duration_ms: Math.round(now() - startedAt),
+  });
+  return { client: metered, usage };
+}
+
 /** Runs one fixture through `evaluateJobDescription` with injected, recorded dependencies. Never writes anything. */
 export async function observeFixture(corpus: FixtureCorpus, dependencies: FixtureRunDependencies): Promise<FixtureObservation> {
   const probe = await probeSourceSelection(corpus, dependencies);
   const recorder = recordingSearch(dependencies.search);
   const observed: { pipeline: JdFitPipelineObservation | null } = { pipeline: null };
+  const meter = usageMeter(dependencies.client, dependencies.now ?? Date.now);
   try {
     const response = await evaluateJobDescription(
       { jdText: corpus.fixture.jd_text },
       {
-        client: dependencies.client,
+        client: meter.client,
         search: recorder.search,
         readPassages: dependencies.readPassages,
         readActiveContent: dependencies.readActiveContent,
@@ -126,6 +152,7 @@ export async function observeFixture(corpus: FixtureCorpus, dependencies: Fixtur
         },
       },
     );
+    const usage = meter.usage();
     return {
       fixture_id: corpus.fixture.fixture_id,
       probe,
@@ -135,6 +162,7 @@ export async function observeFixture(corpus: FixtureCorpus, dependencies: Fixtur
       search_calls: recorder.calls,
       deep_search_calls: await deepSearches(dependencies.search, recorder.calls),
       pipeline: observed.pipeline,
+      usage,
     };
   } catch (error) {
     return {
@@ -146,6 +174,7 @@ export async function observeFixture(corpus: FixtureCorpus, dependencies: Fixtur
       search_calls: recorder.calls,
       deep_search_calls: [],
       pipeline: observed.pipeline,
+      usage: meter.usage(),
     };
   }
 }

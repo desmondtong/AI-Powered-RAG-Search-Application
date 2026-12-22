@@ -11,6 +11,7 @@ import {
   type FixtureMetrics,
   type FixtureObservation,
   type RagEvalMode,
+  type ReportUsage,
 } from "./types";
 import { RAG_EVAL_FIXTURE_SCHEMA_VERSION, RAG_EVAL_REPORT_SCHEMA_VERSION, RAG_EVAL_RUNNER_VERSION } from "./versions";
 
@@ -25,6 +26,27 @@ export const METRIC_FINDING_CATEGORY: Record<RagEvalMetric, FindingCategory> = {
   unsupported_positive_claims: "unsupported-positive-claim",
   gap_visibility: "gap-hidden",
 };
+
+/** Fixture groups scored apart from the aggregate. Held-out fixtures count in `investigation` too. */
+export const FIXTURE_GROUPS = ["existing", "investigation", "held-out"] as const;
+export type FixtureGroup = (typeof FIXTURE_GROUPS)[number];
+
+export interface GroupReport {
+  fixture_ids: string[];
+  metrics: Record<RagEvalMetric, AggregateMetric>;
+  measures: Record<RagEvalMeasure, MeasureValue>;
+  usage: UsageAggregate;
+}
+
+/** Totals over the reports of a run or group, and the mean per report. Null when any report lacks the figure. */
+export interface UsageAggregate {
+  reports: number;
+  total: Record<UsageField, number | null>;
+  per_report: Record<UsageField, number | null>;
+}
+
+export const USAGE_FIELDS = ["model_calls", "tokens", "duration_ms"] as const;
+export type UsageField = (typeof USAGE_FIELDS)[number];
 
 export interface FixtureRunResult {
   corpus: FixtureCorpus;
@@ -68,6 +90,8 @@ export interface FixtureReport {
   /** Unthresholded measures (design D7): label agreement and where expected evidence was lost. */
   measures: Record<RagEvalMeasure, MeasureValue>;
   anchors: AnchorStage[];
+  /** Null for runs recorded before usage was measured. */
+  usage: ReportUsage | null;
   findings: Finding[];
 }
 
@@ -108,6 +132,9 @@ export interface RagEvalReport {
   fixtures: FixtureReport[];
   aggregates: Record<RagEvalMetric, AggregateMetric>;
   measure_aggregates: Record<RagEvalMeasure, MeasureValue>;
+  usage: UsageAggregate;
+  /** Only the groups that have fixtures in this run. */
+  groups: Partial<Record<FixtureGroup, GroupReport>>;
   finding_counts: Record<FindingCategory, number>;
   failures: ReportFailure[];
 }
@@ -181,6 +208,7 @@ function fixtureReport(result: FixtureRunResult, index: CorpusIndex): FixtureRep
     metrics: score.metrics,
     measures: measureValues(score.measures),
     anchors: score.anchors,
+    usage: observation.usage ?? null,
     findings,
   };
 }
@@ -224,30 +252,69 @@ export interface BuildReportInput {
   ceiling?: boolean;
 }
 
-export function buildRagEvalReport(input: BuildReportInput): RagEvalReport {
-  const fixtures = input.results.map((result) => fixtureReport(result, input.index));
-  const aggregates = Object.fromEntries(
+function aggregateMetrics(results: FixtureRunResult[], mode: RagEvalMode) {
+  return Object.fromEntries(
     RAG_EVAL_METRICS.map((name) => {
-      const numerator = input.results.reduce((sum, result) => sum + result.score.tallies[name].numerator, 0);
-      const denominator = input.results.reduce((sum, result) => sum + result.score.tallies[name].denominator, 0);
+      const numerator = results.reduce((sum, result) => sum + result.score.tallies[name].numerator, 0);
+      const denominator = results.reduce((sum, result) => sum + result.score.tallies[name].denominator, 0);
       const isCount = RAG_EVAL_COUNT_METRICS.has(name);
-      const value = isCount ? numerator : denominator > 0 ? Math.round((numerator / denominator) * 10_000) / 10_000 : null;
-      return [name, { value, numerator, denominator: isCount ? null : denominator, harness_check: input.mode === "offline" && OFFLINE_HARNESS_METRICS.has(name) }];
+      const value = isCount ? numerator : ratio(numerator, denominator).value;
+      return [name, { value, numerator, denominator: isCount ? null : denominator, harness_check: mode === "offline" && OFFLINE_HARNESS_METRICS.has(name) }];
     }),
   ) as Record<RagEvalMetric, AggregateMetric>;
+}
+
+function aggregateMeasures(results: FixtureRunResult[]) {
+  return Object.fromEntries(
+    RAG_EVAL_MEASURES.map((name) => [
+      name,
+      ratio(
+        results.reduce((sum, result) => sum + result.score.measures[name].numerator, 0),
+        results.reduce((sum, result) => sum + result.score.measures[name].denominator, 0),
+      ),
+    ]),
+  ) as Record<RagEvalMeasure, MeasureValue>;
+}
+
+function aggregateUsage(results: FixtureRunResult[]): UsageAggregate {
+  const totalOf = (field: UsageField) => {
+    const values = results.map((result) => result.observation.usage?.[field] ?? null);
+    return values.length > 0 && values.every((value) => value !== null) ? values.reduce<number>((sum, value) => sum + value!, 0) : null;
+  };
+  const total = Object.fromEntries(USAGE_FIELDS.map((field) => [field, totalOf(field)])) as UsageAggregate["total"];
+  const perReport = Object.fromEntries(
+    USAGE_FIELDS.map((field) => [field, total[field] === null ? null : Math.round((total[field] / results.length) * 100) / 100]),
+  ) as UsageAggregate["per_report"];
+  return { reports: results.length, total, per_report: perReport };
+}
+
+function groupReports(results: FixtureRunResult[], mode: RagEvalMode) {
+  const inGroup: Record<FixtureGroup, (result: FixtureRunResult) => boolean> = {
+    existing: ({ corpus }) => !corpus.fixture.investigation,
+    investigation: ({ corpus }) => Boolean(corpus.fixture.investigation),
+    "held-out": ({ corpus }) => corpus.fixture.investigation?.held_out === true,
+  };
+  const groups: Partial<Record<FixtureGroup, GroupReport>> = {};
+  for (const name of FIXTURE_GROUPS) {
+    const members = results.filter(inGroup[name]);
+    if (members.length === 0) continue;
+    groups[name] = {
+      fixture_ids: members.map((result) => result.corpus.fixture.fixture_id),
+      metrics: aggregateMetrics(members, mode),
+      measures: aggregateMeasures(members),
+      usage: aggregateUsage(members),
+    };
+  }
+  return groups;
+}
+
+export function buildRagEvalReport(input: BuildReportInput): RagEvalReport {
+  const fixtures = input.results.map((result) => fixtureReport(result, input.index));
+  const aggregates = aggregateMetrics(input.results, input.mode);
   const findingCounts = Object.fromEntries(FINDING_CATEGORIES.map((category) => [category, 0])) as Record<FindingCategory, number>;
   for (const fixture of fixtures) {
     for (const finding of fixture.findings) findingCounts[finding.category] += 1;
   }
-  const measureAggregates = Object.fromEntries(
-    RAG_EVAL_MEASURES.map((name) => [
-      name,
-      ratio(
-        input.results.reduce((sum, result) => sum + result.score.measures[name].numerator, 0),
-        input.results.reduce((sum, result) => sum + result.score.measures[name].denominator, 0),
-      ),
-    ]),
-  ) as Record<RagEvalMeasure, MeasureValue>;
   const diagnostics = input.results.find((result) => result.observation.response)?.observation.response?.diagnostics;
   const failures = fixtures.flatMap(failuresFor);
   return {
@@ -280,7 +347,9 @@ export function buildRagEvalReport(input: BuildReportInput): RagEvalReport {
     status: fixtures.every((fixture) => fixture.status === "pass") ? "pass" : "fail",
     fixtures,
     aggregates,
-    measure_aggregates: measureAggregates,
+    measure_aggregates: aggregateMeasures(input.results),
+    usage: aggregateUsage(input.results),
+    groups: groupReports(input.results, input.mode),
     finding_counts: findingCounts,
     failures,
   };
@@ -338,6 +407,20 @@ export function renderRagEvalMarkdown(report: RagEvalReport) {
     lines.push(`| ${fixture.fixture_id} | ${RAG_EVAL_MEASURES.map((name) => formatMeasure(fixture.measures[name])).join(" | ")} |`);
   }
   lines.push(`| all | ${RAG_EVAL_MEASURES.map((name) => formatMeasure(report.measure_aggregates[name])).join(" | ")} |`);
+  lines.push("");
+  lines.push("## Fixture groups");
+  lines.push("");
+  lines.push("Calls, tokens and duration are the mean per report. Held-out fixtures count in investigation too.");
+  lines.push("");
+  lines.push("| Group | Fixtures | label_agreement | citation_validity | unsupported_positive_claims | model_calls | tokens | duration_ms |");
+  lines.push("| --- | --- | --- | --- | --- | --- | --- | --- |");
+  const groupRow = (name: string, count: number, metrics: GroupReport["metrics"], measures: GroupReport["measures"], usage: UsageAggregate) =>
+    `| ${[name, count, formatMeasure(measures.label_agreement), formatMetric("citation_validity", metrics.citation_validity), formatMetric("unsupported_positive_claims", metrics.unsupported_positive_claims), ...USAGE_FIELDS.map((field) => usage.per_report[field] ?? "n/a")].join(" | ")} |`;
+  for (const name of FIXTURE_GROUPS) {
+    const group = report.groups[name];
+    if (group) lines.push(groupRow(name, group.fixture_ids.length, group.metrics, group.measures, group.usage));
+  }
+  lines.push(groupRow("all", report.fixtures.length, report.aggregates, report.measure_aggregates, report.usage));
   lines.push("");
   if (report.failures.length > 0) {
     lines.push("## Failures");

@@ -27,7 +27,7 @@ export interface RunComparison {
   evaluation: string;
   baseline: { run_id: string; repeats: number; commits: string[]; configuration: Record<string, unknown>; status: string };
   candidate: { run_id: string; repeats: number; commits: string[]; configuration: Record<string, unknown>; status: string };
-  /** Per fixture, then the pooled aggregate under the key `all`. */
+  /** Per fixture, then each fixture group as `group: <name>`, then the pooled aggregate under the key `all`. */
   fixtures: Record<string, MetricComparison[]>;
   regressions: Array<{ fixture: string; metric: string; message: string }>;
 }
@@ -101,6 +101,12 @@ export function compareRunSets(baseline: RunSetSummary, candidate: RunSetSummary
   for (const fixtureId of fixtureIds) {
     fixtures[fixtureId] = metrics.map((name) =>
       compareMetric(name, baseline.directions[name], baseline.fixtures[fixtureId]?.[name] ?? empty, candidate.fixtures[fixtureId]?.[name] ?? empty),
+    );
+  }
+  const groupNames = [...new Set([...Object.keys(baseline.groups ?? {}), ...Object.keys(candidate.groups ?? {})])];
+  for (const group of groupNames) {
+    fixtures[`group: ${group}`] = metrics.map((name) =>
+      compareMetric(name, baseline.directions[name], baseline.groups?.[group]?.[name] ?? empty, candidate.groups?.[group]?.[name] ?? empty),
     );
   }
   fixtures.all = metrics.map((name) => compareMetric(name, baseline.directions[name], baseline.aggregate[name] ?? empty, candidate.aggregate[name] ?? empty));

@@ -88,6 +88,13 @@ export interface SourceSelectionProbe {
   model_calls: number;
 }
 
+/** Cost of producing one report. Tokens are null when any call did not report them, as in scripted runs. */
+export interface ReportUsage {
+  model_calls: number;
+  tokens: number | null;
+  duration_ms: number;
+}
+
 export interface FixtureObservation {
   fixture_id: string;
   probe: SourceSelectionProbe;
@@ -100,4 +107,6 @@ export interface FixtureObservation {
   deep_search_calls: RecordedSearchCall[];
   /** What retrieval selected and what the judge was given; null when JD-fit stopped before retrieval. */
   pipeline: JdFitPipelineObservation | null;
+  /** Absent in raw outputs recorded before usage was measured. */
+  usage?: ReportUsage;
 }

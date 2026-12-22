@@ -234,3 +234,49 @@ describe("rag-eval label agreement", () => {
     assert.match(finding.message, /expected strong, assessed partial/);
   });
 });
+
+describe("rag-eval fixture groups and usage", () => {
+  it("scores each group apart, so a gain in one cannot hide a drop in another", async () => {
+    const { loadRagEvalFixtures } = await import("./fixtures");
+    const { runOfflineRagEval } = await import("./runner");
+    const fixtures = loadRagEvalFixtures();
+    const clean = await runOfflineRagEval(fixtures);
+    assert.equal(clean.groups.existing!.fixture_ids.length, fixtures.filter((fixture) => !fixture.investigation).length);
+    assert.equal(clean.groups.investigation!.fixture_ids.length, 4);
+    assert.equal(clean.groups["held-out"]!.fixture_ids.length, 2);
+
+    fixtures.find((fixture) => fixture.fixture_id === "strong-match")!.offline.report[0].fit = "partial";
+    const dropped = await runOfflineRagEval(fixtures);
+    assert.equal(dropped.groups.investigation!.measures.label_agreement.value, 1);
+    assert.ok(dropped.groups.existing!.measures.label_agreement.value! < 1);
+    const { existing, investigation } = dropped.groups;
+    assert.equal(dropped.measure_aggregates.label_agreement.denominator, existing!.measures.label_agreement.denominator + investigation!.measures.label_agreement.denominator);
+  });
+
+  it("records calls, tokens and duration per report, and no token total when a call reports none", async () => {
+    const { buildOfflineCorpusIndex } = await import("./corpusIndex");
+    const { createOfflineDependencies } = await import("./adapters");
+    const { identityKey } = await import("./anchors");
+    const { loadRagEvalFixtures } = await import("./fixtures");
+    const { observeFixture } = await import("./runner");
+    const index = buildOfflineCorpusIndex(loadRagEvalFixtures().filter((fixture) => fixture.fixture_id === "strong-match"));
+    const corpus = index.fixtures[0];
+    const dependencies = createOfflineDependencies(corpus, index.revisions.get(identityKey(corpus.active))!.export);
+    const observe = (tokensFor: (call: number) => number | undefined) => {
+      let calls = 0;
+      let clock = 1_000;
+      const client = {
+        models: {
+          generateContent: async (request: Parameters<typeof dependencies.client.models.generateContent>[0]) => {
+            calls += 1;
+            clock += 250;
+            return { ...(await dependencies.client.models.generateContent(request)), usageMetadata: { totalTokenCount: tokensFor(calls) } };
+          },
+        },
+      };
+      return observeFixture(corpus, { ...dependencies, client, now: () => clock });
+    };
+    assert.deepEqual((await observe((call) => call * 100)).usage, { model_calls: 2, tokens: 300, duration_ms: 500 });
+    assert.equal((await observe((call) => (call === 1 ? 100 : undefined))).usage!.tokens, null);
+  });
+});

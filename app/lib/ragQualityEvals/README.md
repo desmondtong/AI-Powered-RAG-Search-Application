@@ -63,7 +63,7 @@ Four fixtures (`fixtures/investigation.ts`) test requirements that link several 
 - `condition`: `same-work` (both parts must hold for the same system or product), `count` (a number of employers, jobs or industries) or `most-recent` (the latest role of a named kind).
 - `control: true`: a simple requirement with no linked condition.
 
-`trap: true` marks a condition the evidence breaks, such as a migration on one system and on-call work on another. A trap's `expected_fit` never includes `strong`. The seeded library reads as one person's career and several fixtures have a current role, so a `most-recent` requirement must name the kind of employer, for example "your most recent museum role".
+`trap: true` marks a condition the evidence breaks, such as a migration on one system and on-call work on another. A trap's `expected_fit` never includes `strong`. A `most-recent` trap also accepts `missing`, because the named role has none of the skill. The seeded library reads as one person's career and several fixtures have a current role, so a `most-recent` requirement must name the kind of employer, for example "your most recent museum role".
 
 Two of the four are held out (`investigation.held_out: true`). They run only in recorded decision runs, never while the investigator is being tuned.
 
@@ -94,7 +94,7 @@ Fixtures are committed, so every word must be invented.
 - Never commit real resumes, personal documents, internal documents, or text copied from them, even with names removed.
 - Use fictional organizations and mark them: the title ends with `(synthetic)` and the first paragraph says `synthetic project` and names a `fictional` organization.
 - No email addresses, phone numbers, URLs, or internal-only markers. The fixture test scans for these.
-- Keep fixture topics disjoint. Live search spans the whole seeded corpus, so one fixture's `match_any` phrases must not appear in another fixture's experience text. The fixture test enforces this.
+- Keep fixture topics disjoint. Live search spans the whole seeded corpus, so one fixture's `match_any` phrases must not appear in another fixture's experience text. The fixture test enforces this. It checks phrases only, so also read a new passage against the other fixtures' requirements: one that supports another fixture's expected gap makes that gap wrong.
 - Redacted real-world fixtures are out of scope for this change.
 
 ### Threshold conventions

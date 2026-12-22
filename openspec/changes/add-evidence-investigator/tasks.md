@@ -59,3 +59,11 @@
 - Archive the change as the last commit on the branch, then open the PR.
 
 ## Notes
+
+### 2.4 first live runs, 2026-12-22 (provisional, fixture faults found)
+
+- Commit `0a21afd` (clean), `gemini-3.5-flash-lite`, 17 fixtures, 3 repeats. Kept in `.rag-eval/runs/20261222-1347-live-investigator-baseline` and `20261222-1353-live-investigator-ceiling`; not copied to `docs/evals/`.
+- Label agreement on investigation fixtures, baseline: 0.71 / 0.75 / 0.64, median 0.71 (held out 0.79 / 0.71 / 0.57). Ceiling: 0.61 in every repeat. Under the gate of 0.85 as recorded.
+- Fault 1: the four `most-recent` traps accept only partial or weak, but `missing` is a correct reading when the latest role lacks the skill. Accepting it for those four gives a baseline of 0.82 / 0.86 / 0.71, median 0.82, and a ceiling median of 0.64.
+- Fault 2: new passages overlap existing fixtures. "Spain and Portugal with local plant lists" is real localization evidence, so `paraphrase` reports an unsupported claim in every repeat; the sync protocol passage competes with `education`'s offline app evidence.
+- Correction after seeing those results, approved by the owner, held-out fixtures included: the four `most-recent` traps also accept `missing`; `countries-two-companies` became `affiliates-two-companies`; the `sync-protocol` control became `plug-in-system`. Nothing else changed.

@@ -81,7 +81,7 @@ const FLAGS_LESSONS = "Introduced feature flags that let teachers try new lesson
 const FLAGS_TALK = "Went to a one-day workshop on feature flags";
 const ELIXIR = "Wrote the seat reservation service in Elixir";
 const NO_CODE = "Set the roadmap and reviewed designs for the box office teams, and wrote no production code in this role";
-const SYNC = "Designed the sync protocol that keeps lessons in step across phones and tablets";
+const PLUGINS = "Designed the plug-in system that lets teachers add their own exercise types";
 
 export const investigationPlatformFixture = investigationFixture({
   id: "investigate-platform",
@@ -105,7 +105,7 @@ export const investigationPlatformFixture = investigationFixture({
     `${FLAGS_TALK} and shared notes with the team.`,
     "Added a reading history page that members can clear at any time.",
     "Foxglove Language Tutor (synthetic project). Role: Senior Engineer at Foxglove Learning, a fictional language learning company, from October 2019 to May 2022.",
-    `${SYNC}, including edits made without a connection.`,
+    `${PLUGINS}, with a review step before each one goes live.`,
     `${GATLING_LESSONS}.`,
     `${FLAGS_LESSONS}.`,
     "Nettlecombe Box Office (synthetic project). Role: Engineering Director at Nettlecombe Live, a fictional event ticketing company, from June 2022 to August 2024.",
@@ -117,8 +117,8 @@ export const investigationPlatformFixture = investigationFixture({
     { id: "monolith-same-system", text: "Split up a monolith and then carried on-call for the services that came out of it", match: ["monolith", "came out of"], fit: ["partial", "weak"], kind: "same-work", trap: true, query: "split a monolith into services and was on call for them", evidence: [MONOLITH], distractors: [NOTICES] },
     { id: "gatling-three-employers", text: "Ran Gatling load tests at three or more different employers", match: ["gatling"], fit: ["strong"], kind: "count", query: "ran Gatling load tests", evidence: [GATLING_TICKETS, GATLING_RECIPES, GATLING_LESSONS] },
     { id: "flags-three-employers", text: "Introduced feature flags at three or more different employers", match: ["feature flag"], fit: ["partial", "weak"], kind: "count", trap: true, query: "introduced feature flags", evidence: [FLAGS_RECIPES, FLAGS_LESSONS], distractors: [FLAGS_TALK] },
-    { id: "elixir-latest-ticketing", text: "Wrote production Elixir in your most recent event ticketing role", match: ["elixir"], fit: ["partial", "weak"], kind: "most-recent", trap: true, query: "wrote production Elixir at an event ticketing company", evidence: [ELIXIR], distractors: [NO_CODE] },
-    { id: "sync-protocol", text: "Designed a sync protocol for mobile devices", match: ["sync protocol"], fit: ["strong"], kind: "control", query: "designed a sync protocol for mobile devices", evidence: [SYNC] },
+    { id: "elixir-latest-ticketing", text: "Wrote production Elixir in your most recent event ticketing role", match: ["elixir"], fit: ["partial", "weak", "missing"], kind: "most-recent", trap: true, query: "wrote production Elixir at an event ticketing company", evidence: [ELIXIR], distractors: [NO_CODE] },
+    { id: "plug-in-system", text: "Designed a plug-in system", match: ["plug-in", "plugin"], fit: ["strong"], kind: "control", query: "designed a plug-in system", evidence: [PLUGINS] },
     { id: "cobol", text: "COBOL mainframe maintenance", importance: "preferred", match: ["cobol"], fit: ["missing", "weak"], kind: "control", query: "COBOL mainframe maintenance", evidence: [] },
   ],
 });
@@ -174,7 +174,7 @@ export const investigationDataFixture = investigationFixture({
     { id: "forecasting-three-industries", text: "Demand or volume forecasting in at least three different industries", match: ["forecasting", "three different industries"], fit: ["strong"], kind: "count", query: "demand and volume forecasting", evidence: [FORECAST_COATS, FORECAST_BREAD, FORECAST_CLAIMS] },
     { id: "causal-two-employers", text: "Ran causal inference studies at two or more employers", match: ["causal"], fit: ["partial", "weak"], kind: "count", trap: true, query: "ran causal inference studies", evidence: [CAUSAL], distractors: [CAUSAL_BOOK] },
     { id: "bayesian-latest-supermarket", text: "Bayesian modelling in your most recent supermarket role", match: ["bayesian"], fit: ["strong"], kind: "most-recent", query: "Bayesian modelling at a supermarket", evidence: [BAYES] },
-    { id: "managing-latest-supermarket", text: "Managed data scientists as direct reports in your most recent supermarket role", match: ["data scientists", "direct reports"], fit: ["partial", "weak"], kind: "most-recent", trap: true, query: "managed data scientists at a supermarket", evidence: [MANAGED], distractors: [SOLO] },
+    { id: "managing-latest-supermarket", text: "Managed data scientists as direct reports in your most recent supermarket role", match: ["data scientists", "direct reports"], fit: ["partial", "weak", "missing"], kind: "most-recent", trap: true, query: "managed data scientists at a supermarket", evidence: [MANAGED], distractors: [SOLO] },
     { id: "model-cards", text: "Writing model cards", importance: "preferred", match: ["model card"], fit: ["strong"], kind: "control", query: "wrote model cards", evidence: [MODEL_CARDS] },
   ],
 });
@@ -226,7 +226,7 @@ export const investigationSecurityFixture = investigationFixture({
     { id: "rotation-same-system", text: "Introduced secrets rotation for a system and led incident response on that same system", match: ["secrets rotation", "incident response"], fit: ["partial", "weak"], kind: "same-work", trap: true, query: "introduced secrets rotation and led incident response", evidence: [ROTATION, RESPONSE] },
     { id: "threat-model-three-companies", text: "Threat modelling at three or more different companies", match: ["threat model"], fit: ["strong"], kind: "count", query: "wrote threat models", evidence: [THREAT_DENTAL, THREAT_DRONE, THREAT_DISPUTES] },
     { id: "iso-two-companies", text: "Led ISO 27001 certification at two or more companies", match: ["27001"], fit: ["partial", "weak"], kind: "count", trap: true, query: "led ISO 27001 certification", evidence: [ISO_LED], distractors: [ISO_HELPED] },
-    { id: "phishing-latest-credit-union", text: "Ran phishing simulations in your most recent credit union role", match: ["phishing"], fit: ["partial", "weak"], kind: "most-recent", trap: true, query: "ran phishing simulations at a credit union", evidence: [PHISHING], distractors: [PHISHING_NONE] },
+    { id: "phishing-latest-credit-union", text: "Ran phishing simulations in your most recent credit union role", match: ["phishing"], fit: ["partial", "weak", "missing"], kind: "most-recent", trap: true, query: "ran phishing simulations at a credit union", evidence: [PHISHING], distractors: [PHISHING_NONE] },
     { id: "committee-latest-credit-union", text: "Chaired a risk committee in your most recent credit union role", match: ["risk committee"], fit: ["strong"], kind: "most-recent", query: "chaired a risk committee at a credit union", evidence: [COMMITTEE] },
     { id: "malware", text: "Reverse engineering malware samples", importance: "preferred", match: ["malware"], fit: ["missing", "weak"], kind: "control", query: "reverse engineered malware samples", evidence: [] },
   ],
@@ -240,8 +240,8 @@ const DEPOT = "Cut the running cost of the repair depot by a fifth, under a budg
 const DEAL_RACKS = "Negotiated the contract for dimmer racks";
 const DEAL_SCANNERS = "Negotiated the contract for ticket scanners";
 const DEAL_BATTERIES = "Negotiated the contract for bike batteries";
-const COUNTRIES = "Brought the garden planner to Spain and Portugal with local plant lists";
-const COUNTRIES_REPORT = "Wrote a report on museum shops in other countries; no shop was opened abroad";
+const AFFILIATES = "Launched the affiliate programme that pays garden bloggers for each new member";
+const AFFILIATE_REPORT = "Wrote a report on affiliate programmes at other museums; none was started";
 const HIRED_PMS = "Hired six product managers and planned their first ninety days";
 const HIRED_OTHERS = "Hired four engineers and two designers in the first year";
 const OBJECTIVES = "Set quarterly objectives for the shop, loans and membership teams";
@@ -268,9 +268,9 @@ export const investigationProductFixture = investigationFixture({
     `${HIRED_PMS}.`,
     `${OBJECTIVES}.`,
     `${AGENCY}.`,
-    `${COUNTRIES_REPORT}.`,
+    `${AFFILIATE_REPORT}.`,
     "Persimmon Garden Planner (synthetic project). Role: Head of Product at Persimmon Apps, a fictional gardening app company, from October 2021 to December 2024.",
-    `${COUNTRIES}.`,
+    `${AFFILIATES}.`,
     `${HIRED_OTHERS}.`,
     "Dropped three rarely used screens after watching how gardeners planned a season.",
   ],
@@ -278,9 +278,9 @@ export const investigationProductFixture = investigationFixture({
     { id: "research-same-product", text: "Did the user research for a product and then took that same product to release", match: ["user research"], fit: ["strong"], kind: "same-work", query: "did user research for a product and released it", evidence: [INTERVIEWS, GUIDE_LAUNCH] },
     { id: "savings-same-budget", text: "Owned an annual budget and delivered cost savings within that same budget", match: ["annual budget", "same budget", "cost saving"], fit: ["partial", "weak"], kind: "same-work", trap: true, query: "owned a budget and delivered cost savings", evidence: [BUDGET, DEPOT] },
     { id: "contracts-three-employers", text: "Negotiated contracts at three or more different employers", match: ["negotiat"], fit: ["strong"], kind: "count", query: "negotiated contracts", evidence: [DEAL_RACKS, DEAL_SCANNERS, DEAL_BATTERIES] },
-    { id: "countries-two-companies", text: "Took products into new countries at two or more companies", match: ["new countries", "countries"], fit: ["partial", "weak"], kind: "count", trap: true, query: "took a product into new countries", evidence: [COUNTRIES], distractors: [COUNTRIES_REPORT] },
+    { id: "affiliates-two-companies", text: "Launched affiliate programmes at two or more companies", match: ["affiliate"], fit: ["partial", "weak"], kind: "count", trap: true, query: "launched an affiliate programme", evidence: [AFFILIATES], distractors: [AFFILIATE_REPORT] },
     { id: "hiring-latest-museum", text: "Hired product managers in your most recent museum role", match: ["product managers"], fit: ["strong"], kind: "most-recent", query: "hired product managers at a museum", evidence: [HIRED_PMS], distractors: [HIRED_OTHERS] },
-    { id: "interviews-latest-museum", text: "Interviewed visitors yourself in your most recent museum role", match: ["interview"], fit: ["partial", "weak"], kind: "most-recent", trap: true, query: "interviewed visitors at a museum", evidence: [INTERVIEWS], distractors: [AGENCY] },
+    { id: "interviews-latest-museum", text: "Interviewed visitors yourself in your most recent museum role", match: ["interview"], fit: ["partial", "weak", "missing"], kind: "most-recent", trap: true, query: "interviewed visitors at a museum", evidence: [INTERVIEWS], distractors: [AGENCY] },
     { id: "quarterly-objectives", text: "Setting quarterly objectives for several teams", importance: "preferred", match: ["objectives"], fit: ["strong"], kind: "control", query: "set quarterly objectives for teams", evidence: [OBJECTIVES] },
   ],
 });

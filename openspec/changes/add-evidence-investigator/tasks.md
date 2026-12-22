@@ -11,17 +11,17 @@
 - [x] 2.1 Extend the fixture schema with the condition kinds (same-work, count, most-recent), a control and trap marker, and a held-out marker; bump its version. Update the harness README. Verify: `fixtureSchema.test.ts` covers valid and malformed markers and `readme.test.ts` passes
 - [x] 2.2 Write at least four investigation fixtures (24 or more requirements, a third or more traps, two fixtures held out). Verify: `fixtures.test.ts` checks the counts, kinds and markers, and `npm run eval:rag` passes
 - [x] 2.3 Report label agreement per fixture group, and model calls, tokens and duration per report, in reports and `eval:compare`. Verify: `metrics.test.ts` and `compare.test.ts` cover a gain in one group with a regression in another
-- [ ] 2.4 Seed the corpus, then run `eval:rag:live -- --repeat 3 --decision` normally and with `--ceiling`; copy both runs to `docs/evals/` with README rows. **Stop and report to the owner if median label agreement on the investigation fixtures is above 0.85.** Verify: both run directories exist, the rows name the commit, and the gate result is written in Notes below
-- [ ] 2.5 Freeze the fixtures: record their content hashes in Notes. Verify: the hashes match at task 6.3
+- [x] 2.4 Seed the corpus, then run `eval:rag:live -- --repeat 3 --decision` normally and with `--ceiling`; copy both runs to `docs/evals/` with README rows. **Stop and report to the owner if median label agreement on the investigation fixtures is above 0.85.** Verify: both run directories exist, the rows name the commit, and the gate result is written in Notes below
+- [x] 2.5 Freeze the fixtures: record their content hashes in Notes. Verify: the hashes match at task 6.3
 
 ## 3. Dependencies and model check (D4, D8)
 
-- [ ] 3.1 Add `@langchain/langgraph`, `@langchain/core` and `@langchain/google` at exact versions. With a throwaway script outside the repo, check `ChatGoogle` with `gemini-3.5-flash-lite`: a multi-turn tool call, forced tool choice, abort, reported model version and token usage. Verify: results are in Notes; if any fails, switch to the D4 fallback before section 5
+- [x] 3.1 Add `@langchain/langgraph`, `@langchain/core` and `@langchain/google` at exact versions. With a throwaway script outside the repo, check `ChatGoogle` with `gemini-3.5-flash-lite`: a multi-turn tool call, forced tool choice, abort, reported model version and token usage. Verify: results are in Notes; if any fails, switch to the D4 fallback before section 5
 - [ ] 3.2 Build the production image and load the packages in it. Verify: `docker build` succeeds, the standalone server starts and answers a request, and the image size change is in Notes
 
 ## 4. Candidate L: linked conditions (D2)
 
-- [ ] 4.1 Requirement prompt `jd-fit-requirements-v3` with `linked_conditions`, defaulting to false when a stored report lacks it. Update the JD-fit README contract. Verify: `requirements.test.ts` covers linked, count, most-recent and plain-list requirements; `recentChecks.test.ts` opens a report stored without the field; `docs.test.ts` passes
+- [x] 4.1 Requirement prompt `jd-fit-requirements-v3` with `linked_conditions`, defaulting to false when a stored report lacks it. Update the JD-fit README contract. Verify: `requirements.test.ts` covers linked, count, most-recent and plain-list requirements; `recentChecks.test.ts` opens a report stored without the field; `docs.test.ts` passes
 - [ ] 4.2 Run L like the baseline, compare with `eval:compare`, copy to `docs/evals/` with a README row. Verify: the comparison is recorded, and any regression on existing fixtures is fixed before continuing
 
 ## 5. Investigator (D1, D3, D5 to D8)
@@ -67,3 +67,28 @@
 - Fault 1: the four `most-recent` traps accept only partial or weak, but `missing` is a correct reading when the latest role lacks the skill. Accepting it for those four gives a baseline of 0.82 / 0.86 / 0.71, median 0.82, and a ceiling median of 0.64.
 - Fault 2: new passages overlap existing fixtures. "Spain and Portugal with local plant lists" is real localization evidence, so `paraphrase` reports an unsupported claim in every repeat; the sync protocol passage competes with `education`'s offline app evidence.
 - Correction after seeing those results, approved by the owner, held-out fixtures included: the four `most-recent` traps also accept `missing`; `countries-two-companies` became `affiliates-two-companies`; the `sync-protocol` control became `plug-in-system`. Nothing else changed.
+
+### 2.4 baseline of record, 2026-12-22
+
+- Commit `6faaf8e` (clean), corpus reseeded. `docs/evals/20261222-1424-live-investigator-baseline-2` and `20261222-1431-live-investigator-ceiling-2`.
+- **Gate passed:** median label agreement on investigation fixtures 0.714 (0.714 / 0.75 / 0.714), under 0.85. Held out 0.786, existing 1. Unsupported claims 0 in every repeat.
+- Ceiling reading: 0.536 on investigation fixtures with everything in view, so the judge fails even with the evidence; reached-judge is already 1.
+- Bar for turning the investigator on (rule 1): at least 0.864 on investigation fixtures, and 0.15 above L.
+
+### 2.5 frozen fixtures
+
+First 16 hex digits of SHA-256. Ground truth covers the whole fixture except its offline script, which task 6.1 extends.
+
+  - `investigate-data`: corpus `5d8325671cc10931`, ground truth `db69799b09fe9f8d`
+  - `investigate-platform`: corpus `b95a136c1fc39133`, ground truth `e26f9df324a3ac04`
+  - `investigate-product`: corpus `9f5374a45e857d0c`, ground truth `80f791d6890a49d1`
+  - `investigate-security`: corpus `313400cc84118a46`, ground truth `856b76d2a23f5318`
+
+### 3.1 packages and model check, 2026-12-22
+
+- `@langchain/langgraph` 1.8.1, `@langchain/core` 1.5.6, `@langchain/google` 0.2.22. `npm audit` reports the same 10 advisories with and without them.
+- `ChatGoogle` with `gemini-3.5-flash-lite`: a three-step dependent tool chain, `tool_choice` `any` and a named tool, abort after 150 ms, model version (`response_metadata.model`) and token usage (`usage_metadata`) all work. No fallback needed.
+
+### 3.2 blocked
+
+- Docker is not installed on this machine, so the image has not been built.

@@ -5,7 +5,7 @@ JD-fit turns a pasted job description into a categorical, cited fit report again
 ## Pipeline
 
 1. **Request.** `POST /api/jd-fit` accepts `{ "jdText": string }` only. Any other field, including `sourceIds`, is rejected with `unsupported-request-field`. Requests from another origin are rejected before any work.
-2. **Requirements.** A dedicated Gemini call extracts distinct requirements (`requirements.ts`). The JD is passed as one JSON string between delimiter lines and treated as data, never as instructions. Each requirement carries a `category` (technical skill, responsibility, years of experience, education or soft skill), up to five `key_terms` (exact tool, platform, method or credential names as the JD writes them) and, for years-of-experience requirements, `years` (`term` and `minimum`). Validation trims and dedupes key terms, drops any the JD does not contain, and drops `years` on other categories instead of failing.
+2. **Requirements.** A dedicated Gemini call extracts distinct requirements (`requirements.ts`). The JD is passed as one JSON string between delimiter lines and treated as data, never as instructions. Each requirement carries a `category` (technical skill, responsibility, years of experience, education or soft skill), up to five `key_terms` (exact tool, platform, method or credential names as the JD writes them) and, for years-of-experience requirements, `years` (`term` and `minimum`). `linked_conditions` is true when a requirement can only be judged by relating pieces of work: conditions that must hold for the same work, a count across jobs, or the most recent role. It never changes a label, and reports stored before it existed read as false. Validation trims and dedupes key terms, drops any the JD does not contain, and drops `years` on other categories instead of failing.
 3. **Retrieval.** Each requirement goes to `searchApprovedExperienceEvidenceHybrid()` without a source list, so every eligible active indexed experience source is searched (`retrieval.ts`). The vector side ranks the retrieval query's embedding; the keyword side matches each key term as a phrase over the embedded text (unstemmed `simple` configuration, so tool names stay intact); the top 30 of each side are fused with reciprocal rank fusion, `1 / (60 + rank)` summed over the sides, and the best 30 are kept. A requirement with no key terms is ranked by vectors only. Lookups run at most four at a time.
 4. **Facts.** Years-of-experience requirements with a term, and education requirements, get a computed fact (`facts.ts`). `readActiveApprovedContent()` reads the approved records of every active indexed source, only when such a requirement exists. A years fact merges the periods of every experience whose technologies or evidence skills name the term exactly (case-folded, whitespace collapsed): year, month and quarter precision parse, an end of "Present", "current", "now" or "ongoing" counts to today, overlapping months count once, and a `label` or `unknown` period, or one that does not parse, is left out and counted as unknown. An education fact lists every approved education experience. Each fact is backed by passages: for years, the passages of the evidence items naming the term (or, when only the technologies name it, passages whose text does); for education, the whole experience. Those passages are read with the expansion below and packed ahead of it.
 5. **Context.** Each requirement's hits are grouped by experience (source, revision, logical experience) and the best three experiences are kept, ranked by their best hit, then hit count, then first appearance. One read, `readApprovedExperiencePassages()`, returns every active passage of those experiences; an experience whose revision is no longer active returns nothing and is dropped as stale. Experiences are packed into the character budget round-robin by experience rank across requirements, so each requirement gets its best experience before any gets a second; an experience that does not fit whole falls back to the requirement's own hit passages and is marked partial (`context.ts`). Each passage gets one handle, such as `E1`, however many requirements share it.
@@ -71,7 +71,7 @@ While the request runs, "Evaluate fit" is busy and a skeleton in the report's la
 | Retrieval concurrency | fixed | 4 |
 | Batch concurrency | fixed | 3 |
 | Search depth per side | fixed | 30 (hybrid search, retrieval version `hybrid-rrf-v1`) |
-| Prompt versions | fixed | `jd-fit-requirements-v2`, `jd-fit-report-v3` |
+| Prompt versions | fixed | `jd-fit-requirements-v3`, `jd-fit-report-v3` |
 | Facts version | fixed | `jd-fit-facts-v1` |
 | Validation version | fixed | `jd-fit-validation-v1` |
 
@@ -91,8 +91,8 @@ Successful response (HTTP 200):
 {
   "status": "evaluated",
   "requirements": [
-    { "requirement_id": "R1", "text": "TypeScript REST APIs", "importance": "required", "retrieval_query": "built TypeScript REST APIs", "category": "technical-skill", "key_terms": ["TypeScript"], "years": null },
-    { "requirement_id": "R2", "text": "Kubernetes", "importance": "preferred", "retrieval_query": "Kubernetes operations", "category": "technical-skill", "key_terms": ["Kubernetes"], "years": null }
+    { "requirement_id": "R1", "text": "TypeScript REST APIs", "importance": "required", "retrieval_query": "built TypeScript REST APIs", "category": "technical-skill", "key_terms": ["TypeScript"], "years": null, "linked_conditions": false },
+    { "requirement_id": "R2", "text": "Kubernetes", "importance": "preferred", "retrieval_query": "Kubernetes operations", "category": "technical-skill", "key_terms": ["Kubernetes"], "years": null, "linked_conditions": false }
   ],
   "assessments": [
     {
@@ -124,7 +124,7 @@ Successful response (HTTP 200):
   "gaps": [{ "requirement_id": "R2", "text": "Kubernetes", "importance": "preferred", "fit": "missing" }],
   "diagnostics": {
     "model": "gemini-flash-lite-latest",
-    "requirement_prompt_version": "jd-fit-requirements-v2",
+    "requirement_prompt_version": "jd-fit-requirements-v3",
     "report_prompt_version": "jd-fit-report-v3",
     "validation_version": "jd-fit-validation-v1",
     "deadline_ms": 120000,

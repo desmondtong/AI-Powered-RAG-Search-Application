@@ -192,7 +192,7 @@ const JD_FIT_REPORT = {
   }),
   diagnostics: {
     model: "gemini-flash-lite-latest",
-    requirement_prompt_version: "jd-fit-requirements-v2",
+    requirement_prompt_version: "jd-fit-requirements-v3",
     report_prompt_version: "jd-fit-report-v3",
     validation_version: "jd-fit-validation-v1",
     deadline_ms: 120_000,

@@ -83,6 +83,16 @@ describe("recent fit checks", () => {
     assert.deepEqual(readRecentChecks(storage).map((entry) => entry.id), ["ok"]);
   });
 
+  it("opens a report stored before linked conditions existed", () => {
+    const storage = memory();
+    const stored = JSON.parse(JSON.stringify(check("old"))) as RecentCheck;
+    for (const requirement of stored.report.requirements) delete (requirement as Partial<typeof requirement>).linked_conditions;
+    storage.data.set(RECENT_CHECKS_KEY, JSON.stringify([stored]));
+    const [read] = readRecentChecks(storage);
+    assert.equal(read.id, "old");
+    assert.ok(read.report.requirements.every((requirement) => requirement.linked_conditions === false));
+  });
+
   it("titles a check from the JD's first line", () => {
     assert.equal(checkTitle("\n  Senior Platform Engineer \nWe build…"), "Senior Platform Engineer");
     assert.equal(checkTitle("x".repeat(100)).length, 80);

@@ -27,23 +27,20 @@ export function checkTitle(jdText: string): string {
   return line.length <= 80 ? line : `${line.slice(0, 79).trimEnd()}…`;
 }
 
-function isCheck(value: unknown): value is RecentCheck {
-  if (!value || typeof value !== "object") return false;
+/** The stored entry with its report parsed, so fields added since it was stored get their defaults; null if invalid. */
+function parseCheck(value: unknown): RecentCheck | null {
+  if (!value || typeof value !== "object") return null;
   const entry = value as Record<string, unknown>;
-  return (
-    typeof entry.id === "string" &&
-    typeof entry.createdAt === "string" &&
-    typeof entry.title === "string" &&
-    typeof entry.jdText === "string" &&
-    JdFitResponseSchema.safeParse(entry.report).success
-  );
+  if (typeof entry.id !== "string" || typeof entry.createdAt !== "string" || typeof entry.title !== "string" || typeof entry.jdText !== "string") return null;
+  const report = JdFitResponseSchema.safeParse(entry.report);
+  return report.success ? { ...(value as RecentCheck), report: report.data } : null;
 }
 
 export function readRecentChecks(storage: CheckStorage | null | undefined): RecentCheck[] {
   if (!storage) return [];
   try {
     const parsed: unknown = JSON.parse(storage.getItem(RECENT_CHECKS_KEY) ?? "[]");
-    return Array.isArray(parsed) ? parsed.filter(isCheck).slice(0, RECENT_CHECKS_MAX) : [];
+    return Array.isArray(parsed) ? parsed.map(parseCheck).filter((check) => check !== null).slice(0, RECENT_CHECKS_MAX) : [];
   } catch {
     return [];
   }

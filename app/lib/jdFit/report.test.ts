@@ -12,10 +12,10 @@ import { ScriptedModelClient, jsonResponse, makeHit, passageReadFrom } from "./t
 import { NOT_ASSESSED_RATIONALE, REMOVED_CLAIM_RATIONALE, applySafeDowngrades, findReportIssues } from "./validation";
 
 const requirements: JdFitRequirement[] = [
-  { requirement_id: "R1", text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API", category: "technical-skill", key_terms: [], years: null },
-  { requirement_id: "R2", text: "Team leadership", importance: "required", retrieval_query: "led a team", category: "technical-skill", key_terms: [], years: null },
-  { requirement_id: "R3", text: "Data pipelines", importance: "preferred", retrieval_query: "data pipeline", category: "technical-skill", key_terms: [], years: null },
-  { requirement_id: "R4", text: "Kubernetes", importance: "preferred", retrieval_query: "Kubernetes", category: "technical-skill", key_terms: [], years: null },
+  { requirement_id: "R1", text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API", category: "technical-skill", key_terms: [], years: null, linked_conditions: false },
+  { requirement_id: "R2", text: "Team leadership", importance: "required", retrieval_query: "led a team", category: "technical-skill", key_terms: [], years: null, linked_conditions: false },
+  { requirement_id: "R3", text: "Data pipelines", importance: "preferred", retrieval_query: "data pipeline", category: "technical-skill", key_terms: [], years: null, linked_conditions: false },
+  { requirement_id: "R4", text: "Kubernetes", importance: "preferred", retrieval_query: "Kubernetes", category: "technical-skill", key_terms: [], years: null, linked_conditions: false },
 ];
 
 const context = buildEvidenceContext(requirements, [
@@ -190,7 +190,7 @@ function experience(logicalId: string, type: string, title: string | null, items
 }
 
 const labelRequirements: JdFitRequirement[] = [
-  { requirement_id: "R1", text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API", category: "technical-skill", key_terms: [], years: null },
+  { requirement_id: "R1", text: "TypeScript APIs", importance: "required", retrieval_query: "TypeScript API", category: "technical-skill", key_terms: [], years: null, linked_conditions: false },
 ];
 
 function labelContext(hit: ReturnType<typeof makeHit>) {

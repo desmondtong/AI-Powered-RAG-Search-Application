@@ -37,12 +37,13 @@ A fixture lives in `fixtures/` as a TypeScript object validated by `fixtureSchem
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | Must equal the current fixture schema version (`rag-eval-fixture-v2`). Checked first. |
+| `schema_version` | Must equal the current fixture schema version (`rag-eval-fixture-v3`). Checked first. |
 | `fixture_id` | Unique lowercase kebab-case ID. Duplicates across the set are rejected. |
+| `investigation` | Optional. Marks an investigation fixture; `held_out` keeps it out of runs used for tuning. |
 | `experience.paragraphs` | Synthetic experience text, one paragraph per source block. Each paragraph is one trimmed line under 2,000 characters. |
 | `experience.file_stem` | Stem of the DOCX file `seed` uploads. |
 | `jd_text` | The job description passed to JD-fit. |
-| `expected_requirements` | Requirements a human would extract: `id`, `text`, `importance` (`required` or `preferred`), `match_any` phrases, `expected_fit` (the non-empty set of fit labels a careful reviewer would accept), and an optional `stress` kind (`exact-term`, `paraphrase`, `years` or `education`) naming what the requirement probes. |
+| `expected_requirements` | Requirements a human would extract: `id`, `text`, `importance` (`required` or `preferred`), `match_any` phrases, `expected_fit` (the non-empty set of fit labels a careful reviewer would accept), and an optional `stress` kind (`exact-term`, `paraphrase`, `years` or `education`) naming what the requirement probes. Investigation fixtures also set `condition` or `control`, and `trap` (see [Investigation fixtures](#investigation-fixtures)). |
 | `expected_evidence` | Requirement ID to passages that support it. |
 | `expected_gaps` | Requirement IDs the report must show as `weak` or `missing`. A gap cannot list expected evidence. |
 | `distractors` | Requirement ID to passages that look relevant but do not support it. |
@@ -53,7 +54,18 @@ A fixture lives in `fixtures/` as a TypeScript object validated by `fixtureSchem
 
 ### Stress fixtures and the scale library
 
-Besides the six scenario fixtures, four stress fixtures each exercise one retrieval weakness, named by the requirement's `stress` field: `exact-term` (the named platform among near-identical passages that name another), `paraphrase` (evidence that proves a requirement in different words), `years` (a skill across overlapping, ongoing and imprecise periods, one total below its minimum) and `education` (a degree backed by an education experience). The scale library (`fixtures/scaleLibrary.ts`) adds three long documents built from the same four achievement shapes, so every passage has near-duplicates; each asks for two exact terms only it contains. Seeded together, the corpus holds about two hundred evidence items, which is the scale live search runs at.
+Besides the six scenario fixtures, four stress fixtures each exercise one retrieval weakness, named by the requirement's `stress` field: `exact-term` (the named platform among near-identical passages that name another), `paraphrase` (evidence that proves a requirement in different words), `years` (a skill across overlapping, ongoing and imprecise periods, one total below its minimum) and `education` (a degree backed by an education experience). The scale library (`fixtures/scaleLibrary.ts`) adds three long documents built from the same four achievement shapes, so every passage has near-duplicates; each asks for two exact terms only it contains. Seeded together with the investigation fixtures, the corpus holds nearly three hundred evidence items, which is the scale live search runs at.
+
+### Investigation fixtures
+
+Four fixtures (`fixtures/investigation.ts`) test requirements that link several passages. Every requirement carries exactly one of:
+
+- `condition`: `same-work` (both parts must hold for the same system or product), `count` (a number of employers, jobs or industries) or `most-recent` (the latest role of a named kind).
+- `control: true`: a simple requirement with no linked condition.
+
+`trap: true` marks a condition the evidence breaks, such as a migration on one system and on-call work on another. A trap's `expected_fit` never includes `strong`. The seeded library reads as one person's career and several fixtures have a current role, so a `most-recent` requirement must name the kind of employer, for example "your most recent museum role".
+
+Two of the four are held out (`investigation.held_out: true`). They run only in recorded decision runs, never while the investigator is being tuned.
 
 ### Matching extracted requirements
 
@@ -100,7 +112,7 @@ The block below is validated by `readme.test.ts`.
 <!-- example-fixture:start -->
 ```json
 {
-  "schema_version": "rag-eval-fixture-v2",
+  "schema_version": "rag-eval-fixture-v3",
   "fixture_id": "readme-example",
   "title": "README example (synthetic)",
   "experience": {
@@ -184,6 +196,12 @@ Measures sit beside the metrics. They have no thresholds; they show where eviden
 | `reached_judge` | Covered expected passages that were in the context sent to the judge for their requirement. | `anchor-not-reached` |
 
 Each fixture's `anchors` list gives every expected passage's stage: its rank (fused, plus vector and keyword ranks when search reports them), whether its experience was selected, and whether it reached the judge. A passage at rank 12 that was not selected, one reached through experience expansion, one trimmed by the context budget, and one reached directly all read differently here.
+
+### Fixture groups and cost
+
+Reports, run sets and comparisons repeat every metric and measure for three groups: `existing` (fixtures without an `investigation` marker), `investigation` (all investigation fixtures) and `held-out` (the held-out ones, which also count in `investigation`). A gain in one group therefore cannot hide a drop in another. Comparisons list them as `group: <name>`.
+
+Each report also records `model_calls`, `tokens` (total reported by the provider; `n/a` if any call reported none, as in offline runs) and `duration_ms` for the JD-fit run itself, without the harness's own repeated searches. Group and `all` rows show the mean per report. Comparisons show cost as informational and never flag it.
 
 ### Ceiling runs
 

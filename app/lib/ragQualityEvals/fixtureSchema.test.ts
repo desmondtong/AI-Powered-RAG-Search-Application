@@ -53,6 +53,26 @@ describe("rag-eval fixture schema", () => {
     expectCode(unknown, "fixture-shape-invalid");
   });
 
+  it("accepts investigation markers and rejects malformed ones", () => {
+    const investigation = (markers: Record<string, unknown>, fixture: Record<string, unknown> = { investigation: { held_out: true } }) => {
+      const input = { ...sampleFixtureInput(), ...fixture };
+      input.expected_requirements = input.expected_requirements.map((requirement, index) => ({ ...requirement, ...(index === 0 ? markers : fixture.investigation ? { control: true as const } : {}) }));
+      return input;
+    };
+    const parsed = parseRagEvalFixture(investigation({ condition: "same-work", trap: true, expected_fit: ["partial"] }));
+    assert.equal(parsed.investigation?.held_out, true);
+    assert.equal(parsed.expected_requirements[0].condition, "same-work");
+    assert.doesNotThrow(() => parseRagEvalFixture(investigation({ control: true })));
+
+    expectCode(investigation({ condition: "same-week" }), "fixture-shape-invalid");
+    expectCode(investigation({ control: true }, { investigation: {} }), "fixture-shape-invalid");
+    expectCode(investigation({}), "investigation-marker-invalid");
+    expectCode(investigation({ condition: "count", control: true }), "investigation-marker-invalid");
+    expectCode(investigation({ control: true, trap: true, expected_fit: ["partial"] }), "investigation-marker-invalid");
+    expectCode(investigation({ condition: "count", trap: true, expected_fit: ["strong", "partial"] }), "investigation-marker-invalid");
+    expectCode(investigation({ condition: "count" }, {}), "investigation-marker-invalid");
+  });
+
   it("rejects unknown revision plans", () => {
     expectCode({ ...sampleFixtureInput(), revision_plan: { kind: "r3-unindexed" } }, "unknown-revision-plan");
   });

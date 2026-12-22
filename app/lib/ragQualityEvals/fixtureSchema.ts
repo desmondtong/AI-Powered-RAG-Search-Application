@@ -20,6 +20,7 @@ export type FixtureValidationCode =
   | "passage-ambiguous"
   | "passage-labeled-twice"
   | "gap-has-expected-evidence"
+  | "investigation-marker-invalid"
   | "offline-script-invalid";
 
 /** A fixture failed validation. Raised before any retrieval or report evaluation runs. */
@@ -76,6 +77,10 @@ export type ModeThresholds = z.infer<typeof ModeThresholdsSchema>;
 export const STRESS_KINDS = ["exact-term", "paraphrase", "years", "education"] as const;
 export type StressKind = (typeof STRESS_KINDS)[number];
 
+/** Conditions that link passages: they must hold for the same work, count across jobs, or concern the most recent role. */
+export const CONDITION_KINDS = ["same-work", "count", "most-recent"] as const;
+export type ConditionKind = (typeof CONDITION_KINDS)[number];
+
 const ExpectedRequirementSchema = z
   .object({
     id: idSchema,
@@ -87,6 +92,12 @@ const ExpectedRequirementSchema = z
     expected_fit: z.array(z.enum(JD_FIT_FIT_LABELS)).min(1, "expected_fit needs at least one label"),
     /** The retrieval stress this requirement exercises, if any. */
     stress: z.enum(STRESS_KINDS).optional(),
+    /** Investigation fixtures only: the linked condition the requirement states. */
+    condition: z.enum(CONDITION_KINDS).optional(),
+    /** Investigation fixtures only: a simple requirement with no linked condition. */
+    control: z.literal(true).optional(),
+    /** Investigation fixtures only: the evidence looks sufficient but breaks the condition, so strong is wrong. */
+    trap: z.literal(true).optional(),
   })
   .strict();
 
@@ -138,6 +149,8 @@ export const RagEvalFixtureSchema = z
     schema_version: z.literal(RAG_EVAL_FIXTURE_SCHEMA_VERSION),
     fixture_id: idSchema,
     title: z.string().min(1),
+    /** Marks an investigation fixture. Held-out ones never run while the investigator is being tuned. */
+    investigation: z.object({ held_out: z.boolean() }).strict().optional(),
     experience: z
       .object({
         file_stem: idSchema,
@@ -216,6 +229,17 @@ function assertSemantics(fixture: RagEvalFixture) {
       fail("duplicate-requirement-id", id, `expected requirement ID "${requirement.id}" is repeated.`);
     }
     requirementIds.add(requirement.id);
+  }
+
+  for (const requirement of fixture.expected_requirements) {
+    const invalid = (message: string) => fail("investigation-marker-invalid", id, `requirement "${requirement.id}" ${message}`);
+    if (!fixture.investigation) {
+      if (requirement.condition || requirement.control || requirement.trap) invalid("uses condition, control or trap outside an investigation fixture.");
+      continue;
+    }
+    if (Boolean(requirement.condition) === Boolean(requirement.control)) invalid("must be marked with either a condition or control.");
+    if (requirement.trap && !requirement.condition) invalid("is a trap without a condition to break.");
+    if (requirement.trap && requirement.expected_fit.includes("strong")) invalid("is a trap, so expected_fit cannot include strong.");
   }
 
   const requireKnown = (requirementId: string, where: string) => {

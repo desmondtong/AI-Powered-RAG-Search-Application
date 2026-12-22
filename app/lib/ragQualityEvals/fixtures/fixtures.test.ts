@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { resolvePassageAnchor } from "../anchors";
-import { STRESS_KINDS, parseRagEvalFixture } from "../fixtureSchema";
+import { CONDITION_KINDS, STRESS_KINDS, parseRagEvalFixture } from "../fixtureSchema";
 import { synthesizeOfflineCorpusEntry } from "../offlineExport";
 import { RAG_EVAL_FIXTURE_INPUTS, loadRagEvalFixtures } from "./index";
 
@@ -19,6 +19,10 @@ const REQUIRED_SCENARIOS = [
   "scale-a",
   "scale-b",
   "scale-c",
+  "investigate-platform",
+  "investigate-data",
+  "investigate-security",
+  "investigate-product",
 ];
 
 /** Patterns that would indicate real personal or internal data slipped into a fixture. */
@@ -51,16 +55,34 @@ describe("rag-eval synthetic fixtures", () => {
     }
   });
 
-  it("seeds a scale library of about two hundred evidence items with near-duplicate distractors", () => {
+  it("seeds a scale library of nearly three hundred evidence items with near-duplicate distractors", () => {
     const fixtures = loadRagEvalFixtures();
     const paragraphs = fixtures.reduce((sum, fixture) => sum + fixture.experience.paragraphs.length, 0);
-    assert.ok(paragraphs >= 180 && paragraphs <= 260, `corpus has ${paragraphs} paragraphs`);
+    assert.ok(paragraphs >= 180 && paragraphs <= 320, `corpus has ${paragraphs} paragraphs`);
     const scale = fixtures.filter((fixture) => fixture.fixture_id.startsWith("scale-"));
     assert.equal(scale.length, 3);
     for (const fixture of scale) {
       assert.ok(fixture.experience.paragraphs.length >= 35, `${fixture.fixture_id} is a long document`);
       for (const requirement of fixture.expected_requirements) {
         assert.ok(fixture.distractors[requirement.id].length >= 3, `${fixture.fixture_id}/${requirement.id} has near-duplicate distractors`);
+      }
+    }
+  });
+
+  it("has investigation fixtures covering every condition kind, controls, traps and held-out fixtures", () => {
+    const fixtures = loadRagEvalFixtures().filter((fixture) => fixture.investigation);
+    assert.ok(fixtures.length >= 4);
+    assert.equal(fixtures.filter((fixture) => fixture.investigation!.held_out).length, 2);
+    const requirements = fixtures.flatMap((fixture) => fixture.expected_requirements);
+    assert.ok(requirements.length >= 24, `${requirements.length} requirements`);
+    assert.ok(requirements.filter((requirement) => requirement.trap).length * 3 >= requirements.length, "at least a third are traps");
+    for (const heldOut of [true, false]) {
+      const group = fixtures.filter((fixture) => fixture.investigation!.held_out === heldOut).flatMap((fixture) => fixture.expected_requirements);
+      assert.ok(group.some((requirement) => requirement.control), "simple controls");
+      for (const kind of CONDITION_KINDS) {
+        const ofKind = group.filter((requirement) => requirement.condition === kind);
+        assert.ok(ofKind.some((requirement) => requirement.trap), `${kind} trap, held out ${heldOut}`);
+        assert.ok(ofKind.some((requirement) => !requirement.trap), `${kind} that holds, held out ${heldOut}`);
       }
     }
   });

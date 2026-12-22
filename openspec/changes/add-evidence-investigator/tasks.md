@@ -1,0 +1,61 @@
+# Tasks
+
+> Order matters: fixtures and the baseline come before any agent code, and task 2.4 is a stop point. Live runs call Gemini and seed the remote Supabase project's `eval` workspace, so confirm with the owner before the first one.
+
+## 1. Branch
+
+- [x] 1.1 Create branch `add-evidence-investigator` from `main`. Verify: `git branch --show-current` prints it
+
+## 2. Fixtures, measures and baseline (design: Evaluation plan)
+
+- [x] 2.1 Extend the fixture schema with the condition kinds (same-work, count, most-recent), a control and trap marker, and a held-out marker; bump its version. Update the harness README. Verify: `fixtureSchema.test.ts` covers valid and malformed markers and `readme.test.ts` passes
+- [x] 2.2 Write at least four investigation fixtures (24 or more requirements, a third or more traps, two fixtures held out). Verify: `fixtures.test.ts` checks the counts, kinds and markers, and `npm run eval:rag` passes
+- [x] 2.3 Report label agreement per fixture group, and model calls, tokens and duration per report, in reports and `eval:compare`. Verify: `metrics.test.ts` and `compare.test.ts` cover a gain in one group with a regression in another
+- [ ] 2.4 Seed the corpus, then run `eval:rag:live -- --repeat 3 --decision` normally and with `--ceiling`; copy both runs to `docs/evals/` with README rows. **Stop and report to the owner if median label agreement on the investigation fixtures is above 0.85.** Verify: both run directories exist, the rows name the commit, and the gate result is written in Notes below
+- [ ] 2.5 Freeze the fixtures: record their content hashes in Notes. Verify: the hashes match at task 6.3
+
+## 3. Dependencies and model check (D4, D8)
+
+- [ ] 3.1 Add `@langchain/langgraph`, `@langchain/core` and `@langchain/google` at exact versions. With a throwaway script outside the repo, check `ChatGoogle` with `gemini-3.5-flash-lite`: a multi-turn tool call, forced tool choice, abort, reported model version and token usage. Verify: results are in Notes; if any fails, switch to the D4 fallback before section 5
+- [ ] 3.2 Build the production image and load the packages in it. Verify: `docker build` succeeds, the standalone server starts and answers a request, and the image size change is in Notes
+
+## 4. Candidate L: linked conditions (D2)
+
+- [ ] 4.1 Requirement prompt `jd-fit-requirements-v3` with `linked_conditions`, defaulting to false when a stored report lacks it. Update the JD-fit README contract. Verify: `requirements.test.ts` covers linked, count, most-recent and plain-list requirements; `recentChecks.test.ts` opens a report stored without the field; `docs.test.ts` passes
+- [ ] 4.2 Run L like the baseline, compare with `eval:compare`, copy to `docs/evals/` with a README row. Verify: the comparison is recorded, and any regression on existing fixtures is fixed before continuing
+
+## 5. Investigator (D1, D3, D5 to D8)
+
+- [ ] 5.1 Settings, `investigations` and the diagnostics group in `config.ts` and `contracts.ts`, with defaults for stored reports, and the README settings table. Verify: `contracts.test.ts` covers old and new reports and rejects passage text in the trail
+- [ ] 5.2 Selection: doubtful and linked rules, required first, cap and skipped count. Verify: tests cover every scenario under "Doubtful requirements are investigated" and "Investigation order and cap"
+- [ ] 5.3 The four read-only tools over the injected workspace reads, with strict arguments, shown-label checks, result caps and errors returned as results. Verify: tool tests cover a supplied workspace id, an unseen label, truncation and a failed read; `readOnly.test.ts` covers the module
+- [ ] 5.4 The graph and prompt `jd-fit-investigation-v1`: agent, tools and validate nodes, last-turn submit, rejection limit and trail. Verify: scripted-model tests cover a dependent second lookup, early stop, an unseen citation, exhausted rejections, exhausted turns, a reply without a tool call and an injected instruction
+- [ ] 5.5 Wire it into `evaluateJobDescription()`: concurrency, time limits, abort, merge, shared handles, citation labels, gaps recomputed. Verify: `endToEnd.test.ts` covers raised, lowered and confirmed labels, one provider failure among three, too little time left, a no-evidence report, and `off` making no investigator call
+- [ ] 5.6 Build the model client with tracing off. Verify: a test sets the LangSmith variables and observes no request to it
+- [ ] 5.7 Document the investigation step, tools, limits and trail in the JD-fit README. Verify: `docs.test.ts` passes
+
+## 6. Evaluate the investigator
+
+- [ ] 6.1 Offline scripted investigations, the investigation measures, and saved histories in run directories. Verify: `runner.test.ts` shows two identical offline runs, and `metrics.test.ts` covers changes toward and away from the expected label
+- [ ] 6.2 Tune the prompt and limits on the development fixtures only, without running the held-out ones. Verify: each kept change is listed in Notes with its reason
+- [ ] 6.3 Run candidate I like the baseline over all fixtures, compare with the baseline and L, copy to `docs/evals/` with a README row. Verify: the comparisons are recorded and the fixture hashes match 2.5
+- [ ] 6.4 Apply the decision rule and set the `JD_FIT_INVESTIGATOR` default. Add a decision record to the JD-fit README: each rule's result, labels raised and lowered, cost and duration, ceiling reading, and known misses. **If the rule fails, default to `off` and ask the owner before section 7.** Verify: the record cites the run directories and `docs.test.ts` passes
+- [ ] 6.5 Tear down the seeded corpus. Verify: the teardown command reports every manifest source deleted
+
+## 7. Report and explanation (D9)
+
+- [ ] 7.1 "Double-checked" disclosure on requirement cards. Verify: `ui.test.ts` covers changed, confirmed, failed and not investigated; `npm run test:browser` covers opening it by keyboard and wrapping at 390 px
+- [ ] 7.2 Explain investigation in the "Retrieve and judge" act and the Fit Check Help section, with limits taken from the configured defaults; skip the page text if the default is `off`. Verify: `numbers.test.ts`, `content.test.ts` and `help.test.ts` pass
+- [ ] 7.3 Update the root README: pipeline description, highlights, tech stack and roadmap, claiming only what the decision record shows. Verify: every number matches the record
+
+## 8. Integration
+
+- [ ] 8.1 Run `npm run lint`, `npx tsc --noEmit`, `npm run test:jd-fit`, `npm run test:experience`, `npm run test:rag-eval`, `npm run eval:rag`, `npm run test:browser` and `npm run build`. Verify: all pass
+- [ ] 8.2 Browser walkthrough with `npm run dev`: a JD that raises one label and lowers or confirms another, the trail opened, "Open in source" on a citation the agent found, a reload from Recent, and dark mode. Verify: command, URL, steps, observed result and screenshots are in Notes
+- [ ] 8.3 Check one fit check against the production image in demo mode. Verify: every citation is from the visitor's workspace, one unit of quota is used, and the duration is in Notes
+
+## Workflow follow-up
+
+- Archive the change as the last commit on the branch, then open the PR.
+
+## Notes

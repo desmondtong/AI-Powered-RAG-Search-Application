@@ -225,6 +225,20 @@ export const FAILING_EXAMPLES: FailingExample[] = [
         },
       }),
   },
+  {
+    id: "investigation-raises-a-trap",
+    category: "investigation-worsened",
+    fixture_id: "investigate-platform",
+    requirement_id: "monolith-same-system",
+    run: () =>
+      runScenario("investigate-platform", {
+        mutateFixture: (fixture) => {
+          const first = fixture.offline.report[1];
+          first.fit = "partial";
+          fixture.offline.investigations = [{ requirement: 2, turns: [{ submit: { fit: "strong", rationale: "The cited passage shows the split.", cite: first.cite } }] }];
+        },
+      }),
+  },
   ...Object.entries(CONTRACT_TAMPERS).map(([id, tamper]) => ({
     id,
     category: "contract" as const,

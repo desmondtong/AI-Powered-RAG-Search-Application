@@ -1,7 +1,8 @@
 import { getExperienceRevisionExport, getExperienceSourceDetail } from "../experience/apiService";
 import { scopeOf, serviceWorkspace, type WorkspaceContext } from "../workspace";
 import type { StructuredExperienceExport } from "../experience/contracts";
-import { JD_FIT_MODEL } from "../jdFit/config";
+import { JD_FIT_INVESTIGATOR_ENABLED, JD_FIT_MODEL } from "../jdFit/config";
+import { createInvestigatorModel, type InvestigatorModel } from "../jdFit/investigation/model";
 import { getJdFitModelClient, type JdFitModelClient } from "../jdFit/generation";
 import { readActiveApprovedContent, searchApprovedExperienceEvidenceHybrid } from "../experience/approvedSearch";
 import { approvedExperiencePassageRead, approvedRevisionLabelLookup, type JdFitSearch } from "../jdFit/retrieval";
@@ -154,6 +155,8 @@ export interface RunLiveRagEvalInput {
   jdFitModel?: string;
   /** Whole-library ceiling run (design D7): no search, no context budget. */
   ceiling?: boolean;
+  /** Score only these fixtures. The whole seeded corpus is still checked and searched. Refused for a decision run. */
+  only?: string[];
 }
 
 /**
@@ -201,6 +204,15 @@ export async function runLiveRagEval(input: RunLiveRagEvalInput): Promise<RagEva
   for (const warning of checkPinnedModels(liveRunModels(index, jdFitModel), input.decisionRun ?? false)) {
     input.warn?.(warning);
   }
+  const only = input.only;
+  if (only) {
+    if (input.decisionRun) throw new RagEvalConfigurationError("A decision run scores every fixture; it cannot be limited to some.");
+    const unknown = only.filter((id) => !index.fixtures.some((corpus) => corpus.fixture.fixture_id === id));
+    if (unknown.length > 0) throw new RagEvalConfigurationError(`Unknown fixtures: ${unknown.join(", ")}.`);
+  }
+  const scored = only ? { ...index, fixtures: index.fixtures.filter((corpus) => only.includes(corpus.fixture.fixture_id)) } : index;
+  // Live runs follow the app's own setting. Injected dependencies bring their own investigator or none.
+  const investigatorModel: InvestigatorModel | null = JD_FIT_INVESTIGATOR_ENABLED && !input.dependenciesFor && !input.client ? createInvestigatorModel(jdFitModel) : null;
   const clock = input.clock ?? Date.now;
   const overrides = input.dependenciesFor;
   const client = overrides ? input.client : (input.client ?? getJdFitModelClient());
@@ -214,7 +226,7 @@ export async function runLiveRagEval(input: RunLiveRagEvalInput): Promise<RagEva
   const startedAt = clock();
   return runRagEval({
     mode: "live",
-    index,
+    index: scored,
     clock,
     runId: `live-${input.ceiling ? "ceiling-" : ""}${new Date(startedAt).toISOString().replace(/[-:.]/g, "")}`,
     ceiling: input.ceiling,
@@ -231,6 +243,7 @@ export async function runLiveRagEval(input: RunLiveRagEvalInput): Promise<RagEva
         // Facts read only the seeded sources, like search, so the owner's own documents never enter a run.
         readActiveContent: override.readActiveContent ?? (() => readActiveApprovedContent({ sourceIds, workspace: scopeOf(scoped()) })),
         labelLookup: override.labelLookup ?? ((revisionIds, sourceIds) => approvedRevisionLabelLookup(scoped())(revisionIds, sourceIds)),
+        investigatorModel: override.investigatorModel ?? investigatorModel,
         now: override.now,
         model: override.model ?? jdFitModel,
         contextCharacters: input.ceiling ? CEILING_CONTEXT_CHARACTERS : undefined,

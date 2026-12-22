@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import type { InvestigatorModel } from "../jdFit/investigation/model";
 import { RagEvalConfigurationError } from "./adapters";
 
 /** Exact code a run used: the checked-out commit and whether the working tree had uncommitted changes. */
@@ -76,6 +77,17 @@ export function recordingModelClient<Request extends { model: string }, Response
       },
     },
   } as Client;
+}
+
+/** Wraps the investigator's model so its calls and reported version join the run's provenance. */
+export function recordingInvestigator(investigator: InvestigatorModel, configured: string, recorder: ModelCallRecorder): InvestigatorModel {
+  return {
+    invoke: async (request) => {
+      const reply = await investigator.invoke(request);
+      recorder.record(configured, reply.response_metadata?.model);
+      return reply;
+    },
+  };
 }
 
 /** True for names a provider may repoint to a different model, such as `gemini-flash-lite-latest`. */

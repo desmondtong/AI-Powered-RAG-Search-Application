@@ -5,6 +5,7 @@ import { RAG_EVAL_COUNT_METRICS, RAG_EVAL_METRICS } from "./fixtureSchema";
 import { RAG_EVAL_MEASURES } from "./metrics";
 import type { RunProvenance } from "./provenance";
 import { USAGE_FIELDS, type RagEvalReport } from "./report";
+import { INVESTIGATION_COUNTS } from "./types";
 
 /** Whether a larger value of a metric is better. */
 export type MetricDirection = "higher-is-better" | "lower-is-better" | "informational";
@@ -61,6 +62,7 @@ export function ragEvalMetricTable(report: RagEvalReport): MetricTable {
       ...Object.fromEntries(RAG_EVAL_MEASURES.map((name) => [name, "higher-is-better"])),
       // Cost is weighed against the gain by a person, so a costlier candidate is shown but never flagged.
       ...Object.fromEntries(USAGE_FIELDS.map((name) => [name, "informational"])),
+      ...Object.fromEntries(INVESTIGATION_COUNTS.map((name) => [name, "informational"])),
     },
     fixtures: Object.fromEntries(
       report.fixtures.map((fixture) => [
@@ -69,6 +71,7 @@ export function ragEvalMetricTable(report: RagEvalReport): MetricTable {
           ...Object.fromEntries(RAG_EVAL_METRICS.map((name) => [name, fixture.metrics[name].value])),
           ...Object.fromEntries(RAG_EVAL_MEASURES.map((name) => [name, fixture.measures?.[name]?.value ?? null])),
           ...Object.fromEntries(USAGE_FIELDS.map((name) => [name, fixture.usage?.[name] ?? null])),
+          ...Object.fromEntries(INVESTIGATION_COUNTS.map((name) => [name, fixture.investigation?.[name] ?? null])),
         },
       ]),
     ),
@@ -76,6 +79,7 @@ export function ragEvalMetricTable(report: RagEvalReport): MetricTable {
       ...Object.fromEntries(RAG_EVAL_METRICS.map((name) => [name, report.aggregates[name].value])),
       ...Object.fromEntries(RAG_EVAL_MEASURES.map((name) => [name, report.measure_aggregates?.[name]?.value ?? null])),
       ...Object.fromEntries(USAGE_FIELDS.map((name) => [name, report.usage?.per_report[name] ?? null])),
+      ...Object.fromEntries(INVESTIGATION_COUNTS.map((name) => [name, report.investigation?.[name] ?? null])),
     },
     groups: Object.fromEntries(
       Object.entries(report.groups ?? {}).map(([group, values]) => [
@@ -84,6 +88,7 @@ export function ragEvalMetricTable(report: RagEvalReport): MetricTable {
           ...Object.fromEntries(RAG_EVAL_METRICS.map((name) => [name, values.metrics[name].value])),
           ...Object.fromEntries(RAG_EVAL_MEASURES.map((name) => [name, values.measures[name].value])),
           ...Object.fromEntries(USAGE_FIELDS.map((name) => [name, values.usage.per_report[name]])),
+          ...Object.fromEntries(INVESTIGATION_COUNTS.map((name) => [name, values.investigation?.[name] ?? null])),
         },
       ]),
     ),

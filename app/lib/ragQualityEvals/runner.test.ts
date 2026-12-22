@@ -97,3 +97,43 @@ describe("rag-eval ceiling runs", () => {
     );
   });
 });
+
+describe("rag-eval offline investigations", () => {
+  const platform = () => loadRagEvalFixtures().filter((fixture) => fixture.fixture_id === "investigate-platform");
+
+  it("runs the scripted investigation to its outcome, identically each time", async () => {
+    let histories: unknown;
+    const run = () =>
+      runOfflineRagEval(platform(), {
+        onRaw: (raw) => {
+          histories = raw.fixtures[0].observation.investigation_histories;
+        },
+      });
+    const first = await run();
+    const firstHistories = JSON.stringify(histories);
+    const second = await run();
+    assert.equal(JSON.stringify(first), JSON.stringify(second));
+    assert.equal(firstHistories, JSON.stringify(histories));
+
+    assert.equal(first.status, "pass");
+    assert.deepEqual(first.investigation, first.groups.investigation?.investigation);
+    assert.equal(first.investigation.lowered, 1);
+    assert.equal(first.investigation.toward_expected, 1);
+    assert.equal(first.investigation.away_from_expected, 0);
+    assert.equal(first.investigation.kept_first_pass, 0);
+    assert.equal(first.investigation.tool_calls, 2);
+    assert.match(renderRagEvalMarkdown(first), /Harness checks: the turns are scripted/);
+
+    // The saved history explains the change: every lookup, its result and the submission.
+    assert.match(firstHistories, /read_experience/);
+    assert.match(firstHistories, /never part of the monolith/);
+    assert.match(firstHistories, /submit_assessment/);
+  });
+
+  it("keeps the investigator off for fixtures without a script, with zero counts and cost still reported", async () => {
+    const report = await runOfflineRagEval(loadRagEvalFixtures().filter((fixture) => fixture.fixture_id === "partial-match"));
+    assert.ok(Object.values(report.investigation).every((value) => value === 0));
+    assert.equal(report.versions.jd_fit?.investigation, null);
+    assert.equal(report.usage.total.model_calls, 2);
+  });
+});

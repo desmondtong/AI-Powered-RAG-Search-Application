@@ -4,6 +4,7 @@
  *
  * Flags: `--repeat N` runs every fixture N times under one run identity; `--decision` refuses moving model aliases;
  * `--label NAME` names the run directory; `--ceiling` runs the whole-library ceiling (no search, no context budget);
+ * `--fixtures a,b` scores only those fixtures, for tuning; a decision run refuses it;
  * `--json` and `--no-write` as before.
  */
 import type { RawRun } from "../artifacts";
@@ -34,6 +35,7 @@ async function main() {
       projectRef,
       decisionRun: flags.decision,
       ceiling: flags.ceiling,
+      only: flags.only,
       warn: index === 0 ? (message) => process.stderr.write(`Warning: ${message}\n`) : undefined,
       onRaw: (value) => (raw = value),
     });

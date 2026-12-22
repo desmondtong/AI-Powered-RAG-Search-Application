@@ -4,12 +4,14 @@ import { OFFLINE_HARNESS_METRICS, RAG_EVAL_MEASURES, type AnchorStage, type Fixt
 import type { RunProvenance } from "./provenance";
 import {
   FINDING_CATEGORIES,
+  INVESTIGATION_COUNTS,
   type CorpusIndex,
   type Finding,
   type FindingCategory,
   type FixtureCorpus,
   type FixtureMetrics,
   type FixtureObservation,
+  type InvestigationCounts,
   type RagEvalMode,
   type ReportUsage,
 } from "./types";
@@ -36,6 +38,7 @@ export interface GroupReport {
   metrics: Record<RagEvalMetric, AggregateMetric>;
   measures: Record<RagEvalMeasure, MeasureValue>;
   usage: UsageAggregate;
+  investigation: InvestigationCounts;
 }
 
 /** Totals over the reports of a run or group, and the mean per report. Null when any report lacks the figure. */
@@ -92,6 +95,8 @@ export interface FixtureReport {
   anchors: AnchorStage[];
   /** Null for runs recorded before usage was measured. */
   usage: ReportUsage | null;
+  /** All zero when the investigator was off. Offline values are harness checks over scripted turns. */
+  investigation: InvestigationCounts;
   findings: Finding[];
 }
 
@@ -121,7 +126,8 @@ export interface RagEvalReport {
     fixture_schema: string;
     runner: string;
     report_schema: string;
-    jd_fit: { model: string; requirement_prompt: string; report_prompt: string; validation: string } | null;
+    /** `investigation` is the prompt version when the investigator ran, null when it was off, absent before it existed. */
+    jd_fit: { model: string; requirement_prompt: string; report_prompt: string; validation: string; investigation?: string | null } | null;
   };
   /** Exact code and models behind the run, so later runs can be compared and reproduced. */
   provenance: RunProvenance;
@@ -133,6 +139,7 @@ export interface RagEvalReport {
   aggregates: Record<RagEvalMetric, AggregateMetric>;
   measure_aggregates: Record<RagEvalMeasure, MeasureValue>;
   usage: UsageAggregate;
+  investigation: InvestigationCounts;
   /** Only the groups that have fixtures in this run. */
   groups: Partial<Record<FixtureGroup, GroupReport>>;
   finding_counts: Record<FindingCategory, number>;
@@ -209,6 +216,7 @@ function fixtureReport(result: FixtureRunResult, index: CorpusIndex): FixtureRep
     measures: measureValues(score.measures),
     anchors: score.anchors,
     usage: observation.usage ?? null,
+    investigation: score.investigation,
     findings,
   };
 }
@@ -288,6 +296,12 @@ function aggregateUsage(results: FixtureRunResult[]): UsageAggregate {
   return { reports: results.length, total, per_report: perReport };
 }
 
+function aggregateInvestigation(results: FixtureRunResult[]) {
+  return Object.fromEntries(
+    INVESTIGATION_COUNTS.map((name) => [name, results.reduce((sum, result) => sum + result.score.investigation[name], 0)]),
+  ) as InvestigationCounts;
+}
+
 function groupReports(results: FixtureRunResult[], mode: RagEvalMode) {
   const inGroup: Record<FixtureGroup, (result: FixtureRunResult) => boolean> = {
     existing: ({ corpus }) => !corpus.fixture.investigation,
@@ -303,6 +317,7 @@ function groupReports(results: FixtureRunResult[], mode: RagEvalMode) {
       metrics: aggregateMetrics(members, mode),
       measures: aggregateMeasures(members),
       usage: aggregateUsage(members),
+      investigation: aggregateInvestigation(members),
     };
   }
   return groups;
@@ -335,6 +350,9 @@ export function buildRagEvalReport(input: BuildReportInput): RagEvalReport {
             requirement_prompt: diagnostics.requirement_prompt_version,
             report_prompt: diagnostics.report_prompt_version,
             validation: diagnostics.validation_version,
+            investigation: input.results.some((result) => result.observation.response?.diagnostics.investigation?.enabled)
+              ? (input.results.map((result) => result.observation.response?.diagnostics.investigation).find((entry) => entry?.enabled)?.prompt_version ?? null)
+              : null,
           }
         : null,
     },
@@ -349,6 +367,7 @@ export function buildRagEvalReport(input: BuildReportInput): RagEvalReport {
     aggregates,
     measure_aggregates: aggregateMeasures(input.results),
     usage: aggregateUsage(input.results),
+    investigation: aggregateInvestigation(input.results),
     groups: groupReports(input.results, input.mode),
     finding_counts: findingCounts,
     failures,
@@ -422,6 +441,24 @@ export function renderRagEvalMarkdown(report: RagEvalReport) {
   }
   lines.push(groupRow("all", report.fixtures.length, report.aggregates, report.measure_aggregates, report.usage));
   lines.push("");
+  if (report.investigation?.investigated > 0) {
+    lines.push("## Investigations");
+    lines.push("");
+    lines.push(
+      report.mode === "offline"
+        ? "Harness checks: the turns are scripted, so these prove the control flow and the counting, not the agent."
+        : "toward and away compare a changed label with the fixture's expected labels. kept_first_pass counts rejected, exhausted, timed-out and failed investigations.",
+    );
+    lines.push("");
+    lines.push(`| Group | ${INVESTIGATION_COUNTS.join(" | ")} |`);
+    lines.push(`| ${["---", ...INVESTIGATION_COUNTS.map(() => "---")].join(" | ")} |`);
+    for (const name of FIXTURE_GROUPS) {
+      const group = report.groups[name];
+      if (group) lines.push(`| ${name} | ${INVESTIGATION_COUNTS.map((count) => group.investigation[count]).join(" | ")} |`);
+    }
+    lines.push(`| all | ${INVESTIGATION_COUNTS.map((count) => report.investigation[count]).join(" | ")} |`);
+    lines.push("");
+  }
   if (report.failures.length > 0) {
     lines.push("## Failures");
     lines.push("");

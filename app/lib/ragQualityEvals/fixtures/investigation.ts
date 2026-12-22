@@ -17,6 +17,8 @@ interface InvestigationRequirement {
   query: string;
   evidence: string[];
   distractors?: string[];
+  /** Offline only: a wrong first pass and the scripted investigator turns that correct it. */
+  offline?: { firstPass: { fit: Fit; cite: string[] }; search?: Record<string, string[]>; turns: NonNullable<RagEvalFixtureInput["offline"]["investigations"]>[number]["turns"] };
 }
 
 interface InvestigationSpec {
@@ -57,13 +59,16 @@ function investigationFixture(spec: InvestigationSpec): RagEvalFixtureInput {
     thresholds: { offline: OFFLINE_EXACT, live: LIVE_INITIAL },
     offline: {
       requirements: requirements.map((entry) => ({ text: entry.text, importance: entry.importance ?? "required", retrieval_query: entry.query })),
-      search: Object.fromEntries(requirements.map((entry) => [entry.query, entry.evidence])),
+      search: Object.assign(Object.fromEntries(requirements.map((entry) => [entry.query, entry.evidence])), ...requirements.map((entry) => entry.offline?.search ?? {})),
       report: requirements.map((entry, index) => ({
         requirement: index + 1,
-        fit: entry.fit[0],
+        fit: entry.offline?.firstPass.fit ?? entry.fit[0],
         rationale: entry.evidence.length > 0 ? "Scripted assessment of the cited passages." : "No provided evidence supports this requirement.",
-        cite: entry.evidence,
+        cite: entry.offline?.firstPass.cite ?? entry.evidence,
       })),
+      ...(requirements.some((entry) => entry.offline)
+        ? { investigations: requirements.flatMap((entry, index) => (entry.offline ? [{ requirement: index + 1, turns: entry.offline.turns }] : [])) }
+        : {}),
     },
   };
 }
@@ -114,7 +119,17 @@ export const investigationPlatformFixture = investigationFixture({
   ],
   requirements: [
     { id: "search-same-system", text: "Moved a product's search onto Elasticsearch and then carried on-call for that same search system", match: ["elasticsearch"], fit: ["strong"], kind: "same-work", query: "moved search to Elasticsearch and was on call for it", evidence: [SEARCH_MOVE, SEARCH_PAGER], distractors: [SYNONYMS] },
-    { id: "monolith-same-system", text: "Split up a monolith and then carried on-call for the services that came out of it", match: ["monolith", "came out of"], fit: ["partial", "weak"], kind: "same-work", trap: true, query: "split a monolith into services and was on call for them", evidence: [MONOLITH], distractors: [NOTICES] },
+    { id: "monolith-same-system", text: "Split up a monolith and then carried on-call for the services that came out of it", match: ["monolith", "came out of"], fit: ["partial", "weak"], kind: "same-work", trap: true, query: "split a monolith into services and was on call for them", evidence: [MONOLITH], distractors: [NOTICES],
+      offline: {
+        firstPass: { fit: "strong", cite: [MONOLITH] },
+        search: { "on call for services split from the loans monolith": [NOTICES] },
+        turns: [
+          { lookups: [{ tool: "read_experience", args: { experience: "X1" } }] },
+          { lookups: [{ tool: "search_evidence", args: { query: "on call for services split from the loans monolith", key_terms: ["on call"] } }] },
+          { submit: { fit: "partial", rationale: "The monolith was split, but its services were run by another group.", cite: [MONOLITH] } },
+        ],
+      },
+    },
     { id: "gatling-three-employers", text: "Ran Gatling load tests at three or more different employers", match: ["gatling"], fit: ["strong"], kind: "count", query: "ran Gatling load tests", evidence: [GATLING_TICKETS, GATLING_RECIPES, GATLING_LESSONS] },
     { id: "flags-three-employers", text: "Introduced feature flags at three or more different employers", match: ["feature flag"], fit: ["partial", "weak"], kind: "count", trap: true, query: "introduced feature flags", evidence: [FLAGS_RECIPES, FLAGS_LESSONS], distractors: [FLAGS_TALK] },
     { id: "elixir-latest-ticketing", text: "Wrote production Elixir in your most recent event ticketing role", match: ["elixir"], fit: ["partial", "weak", "missing"], kind: "most-recent", trap: true, query: "wrote production Elixir at an event ticketing company", evidence: [ELIXIR], distractors: [NO_CODE] },

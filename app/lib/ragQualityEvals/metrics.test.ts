@@ -280,3 +280,36 @@ describe("rag-eval fixture groups and usage", () => {
     assert.equal((await observe((call) => (call === 1 ? 100 : undefined))).usage!.tokens, null);
   });
 });
+
+describe("rag-eval investigation measures", () => {
+  /** Rewrites the scripted investigation's trail and final label, as if the agent had answered differently. */
+  async function withFinal(first: "strong" | "partial", final: "strong" | "partial", outcome: "accepted" | "failed" = "accepted") {
+    return runScenario("investigate-platform", {
+      tamper: (observation) => {
+        const entry = observation.response!.investigations.find((item) => item.trigger === "linked-conditions" || item.requirement_id === "R2")!;
+        Object.assign(entry, { requirement_id: "R2", first_fit: first, final_fit: final, outcome });
+        observation.response!.investigations = [entry];
+      },
+    });
+  }
+
+  it("counts a change toward the expected label", async () => {
+    const report = await withFinal("strong", "partial");
+    assert.deepEqual([report.investigation.lowered, report.investigation.toward_expected, report.investigation.away_from_expected], [1, 1, 0]);
+    assert.deepEqual(findingsOf(report, "investigation-worsened"), []);
+  });
+
+  it("counts a change away from it and names the requirement", async () => {
+    const report = await withFinal("partial", "strong");
+    assert.deepEqual([report.investigation.raised, report.investigation.toward_expected, report.investigation.away_from_expected], [1, 0, 1]);
+    const [finding] = findingsOf(report, "investigation-worsened");
+    assert.equal(finding.requirement_id, "monolith-same-system");
+    assert.match(finding.message, /from partial to strong/);
+  });
+
+  it("counts confirmed labels and kept first passes as neither", async () => {
+    assert.equal((await withFinal("partial", "partial")).investigation.confirmed, 1);
+    const failed = await withFinal("partial", "partial", "failed");
+    assert.deepEqual([failed.investigation.kept_first_pass, failed.investigation.confirmed], [1, 0]);
+  });
+});

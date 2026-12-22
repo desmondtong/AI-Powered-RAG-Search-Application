@@ -1,14 +1,16 @@
-import { JD_FIT_POSITIVE_LABELS, JdFitResponseSchema, type JdFitCitation, type JdFitRequirement } from "../jdFit/contracts";
+import { JD_FIT_FIT_LABELS, JD_FIT_POSITIVE_LABELS, JdFitResponseSchema, type JdFitCitation, type JdFitFitLabel, type JdFitRequirement } from "../jdFit/contracts";
 import { citationMatchesAnchor, hitMatchesAnchor, identityKey, sameRevision, type PassageAnchor } from "./anchors";
 import { RAG_EVAL_COUNT_METRICS, RAG_EVAL_METRICS, type ExpectedRequirement, type ModeThresholds, type RagEvalMetric } from "./fixtureSchema";
 import {
   FATAL_CATEGORIES,
+  INVESTIGATION_COUNTS,
   type CorpusIndex,
   type Finding,
   type FindingCategory,
   type FixtureCorpus,
   type FixtureMetrics,
   type FixtureObservation,
+  type InvestigationCounts,
   type MetricResult,
   type RagEvalMode,
 } from "./types";
@@ -33,7 +35,7 @@ export type RagEvalMeasure = (typeof RAG_EVAL_MEASURES)[number];
 export const PRODUCTION_DEPTH = 8;
 
 /** Finding categories behind measures. Measures have no thresholds, so these findings explain a run without failing it. */
-export const MEASURE_FINDING_CATEGORIES: readonly FindingCategory[] = ["label-disagreement", "anchor-not-reached"];
+export const MEASURE_FINDING_CATEGORIES: readonly FindingCategory[] = ["label-disagreement", "anchor-not-reached", "investigation-worsened"];
 
 /** Where one expected anchor stood at each pipeline stage. */
 export interface AnchorStage {
@@ -187,6 +189,45 @@ export interface FixtureScore {
   tallies: Record<RagEvalMetric, Tally>;
   measures: Record<RagEvalMeasure, Tally>;
   anchors: AnchorStage[];
+  investigation: InvestigationCounts;
+}
+
+export function noInvestigationCounts(): InvestigationCounts {
+  return Object.fromEntries(INVESTIGATION_COUNTS.map((name) => [name, 0])) as InvestigationCounts;
+}
+
+/** Steps between a label and the nearest acceptable one; 0 when it is acceptable. */
+export function labelDistance(label: JdFitFitLabel, expected: readonly JdFitFitLabel[]) {
+  const position = (value: JdFitFitLabel) => JD_FIT_FIT_LABELS.indexOf(value);
+  return Math.min(...expected.map((value) => Math.abs(position(value) - position(label))));
+}
+
+/** Counts what the investigator did, and whether each changed label moved toward or away from the expected ones. */
+function scoreInvestigations(corpus: FixtureCorpus, observation: FixtureObservation, findings: FindingList): InvestigationCounts {
+  const counts = noInvestigationCounts();
+  const response = observation.response;
+  counts.rejected_submissions = response?.diagnostics.investigation?.rejected_submission_count ?? 0;
+  for (const entry of response?.investigations ?? []) {
+    counts.investigated += 1;
+    counts.tool_calls += entry.steps.length;
+    if (entry.outcome !== "accepted") {
+      counts.kept_first_pass += 1;
+      continue;
+    }
+    const change = JD_FIT_FIT_LABELS.indexOf(entry.first_fit) - JD_FIT_FIT_LABELS.indexOf(entry.final_fit);
+    counts[change > 0 ? "raised" : change < 0 ? "lowered" : "confirmed"] += 1;
+    if (change === 0) continue;
+    const requirement = response!.requirements.find((item) => item.requirement_id === entry.requirement_id)!;
+    for (const expected of matchExpectedRequirements(requirement, corpus.fixture.expected_requirements)) {
+      const moved = labelDistance(entry.first_fit, expected.expected_fit) - labelDistance(entry.final_fit, expected.expected_fit);
+      if (moved > 0) counts.toward_expected += 1;
+      if (moved < 0) {
+        counts.away_from_expected += 1;
+        findings.add("investigation-worsened", expected.id, `Investigation changed "${expected.text}" from ${entry.first_fit} to ${entry.final_fit}, away from ${expected.expected_fit.join(" or ")}.`);
+      }
+    }
+  }
+  return counts;
 }
 
 function numericRank(hit: unknown, field: "vector_rank" | "keyword_rank") {
@@ -405,6 +446,7 @@ export function scoreFixture(corpus: FixtureCorpus, index: CorpusIndex, observat
     }
   }
 
+  const investigation = scoreInvestigations(corpus, observation, findings);
   const thresholds = fixture.thresholds[mode];
   const metrics = Object.fromEntries(
     RAG_EVAL_METRICS.map((name) => {
@@ -420,5 +462,5 @@ export function scoreFixture(corpus: FixtureCorpus, index: CorpusIndex, observat
     }
   }
 
-  return { findings: findings.items, metrics, tallies: t, measures: measured.measures, anchors: measured.anchors };
+  return { findings: findings.items, metrics, tallies: t, measures: measured.measures, anchors: measured.anchors, investigation };
 }

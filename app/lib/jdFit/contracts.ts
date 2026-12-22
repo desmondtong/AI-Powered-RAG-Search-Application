@@ -158,6 +158,51 @@ export type JdFitGap = z.infer<typeof JdFitGapSchema>;
 
 const countSchema = z.number().int().nonnegative();
 
+export const JD_FIT_INVESTIGATION_TRIGGERS = ["not-strong", "linked-conditions"] as const;
+export type JdFitInvestigationTrigger = (typeof JD_FIT_INVESTIGATION_TRIGGERS)[number];
+/** Only `accepted` replaces the first-pass assessment; every other outcome keeps it. */
+export const JD_FIT_INVESTIGATION_OUTCOMES = ["accepted", "rejected", "out-of-turns", "timed-out", "failed"] as const;
+export type JdFitInvestigationOutcome = (typeof JD_FIT_INVESTIGATION_OUTCOMES)[number];
+
+/** One lookup the investigator made. Strict, so passage text and model reasoning have no field to arrive in. */
+export const JdFitInvestigationStepSchema = z
+  .object({
+    tool: z.enum(["search_evidence", "list_experiences", "read_experience", "compute_years"]),
+    /** The query, the experience title or the term; null when the lookup has none. */
+    detail: z.string().nullable(),
+    result_count: countSchema,
+  })
+  .strict();
+export type JdFitInvestigationStep = z.infer<typeof JdFitInvestigationStepSchema>;
+
+export const JdFitInvestigationSchema = z
+  .object({
+    requirement_id: requirementIdSchema,
+    trigger: z.enum(JD_FIT_INVESTIGATION_TRIGGERS),
+    first_fit: z.enum(JD_FIT_FIT_LABELS),
+    final_fit: z.enum(JD_FIT_FIT_LABELS),
+    outcome: z.enum(JD_FIT_INVESTIGATION_OUTCOMES),
+    steps: z.array(JdFitInvestigationStepSchema),
+  })
+  .strict();
+export type JdFitInvestigation = z.infer<typeof JdFitInvestigationSchema>;
+
+/** Versions and counts only: queries can contain JD wording, so they stay in `investigations`. */
+export const JdFitInvestigationDiagnosticsSchema = z
+  .object({
+    enabled: z.boolean(),
+    prompt_version: z.string().min(1),
+    investigated_count: countSchema,
+    over_cap_count: countSchema,
+    out_of_time_count: countSchema,
+    accepted_count: countSchema,
+    changed_count: countSchema,
+    turn_count: countSchema,
+    rejected_submission_count: countSchema,
+  })
+  .strict();
+export type JdFitInvestigationDiagnostics = z.infer<typeof JdFitInvestigationDiagnosticsSchema>;
+
 export const JdFitDiagnosticsSchema = z
   .object({
     model: z.string().min(1),
@@ -206,6 +251,8 @@ export const JdFitDiagnosticsSchema = z
         removed_citation_count: countSchema,
       })
       .strict(),
+    /** Null for reports stored before investigation existed. */
+    investigation: JdFitInvestigationDiagnosticsSchema.nullable().default(null),
   })
   .strict();
 export type JdFitDiagnostics = z.infer<typeof JdFitDiagnosticsSchema>;
@@ -216,6 +263,8 @@ export const JdFitResponseSchema = z
     requirements: z.array(JdFitRequirementSchema).min(1),
     assessments: z.array(JdFitAssessmentSchema),
     gaps: z.array(JdFitGapSchema),
+    /** Requirements given a second look, in investigation order. Reports stored before investigation existed lack it. */
+    investigations: z.array(JdFitInvestigationSchema).default([]),
     diagnostics: JdFitDiagnosticsSchema,
   })
   .strict()
@@ -234,6 +283,19 @@ export const JdFitResponseSchema = z
     const actualGaps = response.gaps.map((gap) => `${gap.requirement_id}:${gap.fit}`);
     if (expectedGaps.join("|") !== actualGaps.join("|")) {
       ctx.addIssue({ code: "custom", message: "Gaps must list every weak or missing assessment, in order." });
+    }
+    const fitById = new Map(response.assessments.map((assessment) => [assessment.requirement_id, assessment.fit]));
+    const investigatedIds = response.investigations.map((investigation) => investigation.requirement_id);
+    if (new Set(investigatedIds).size !== investigatedIds.length) {
+      ctx.addIssue({ code: "custom", message: "A requirement can be investigated only once." });
+    }
+    for (const investigation of response.investigations) {
+      if (fitById.get(investigation.requirement_id) !== investigation.final_fit) {
+        ctx.addIssue({ code: "custom", message: "An investigation's final label must be the reported label." });
+      }
+      if (investigation.outcome !== "accepted" && investigation.first_fit !== investigation.final_fit) {
+        ctx.addIssue({ code: "custom", message: "Only an accepted investigation can change a label." });
+      }
     }
     if (response.status === "no_evidence" && response.assessments.some((assessment) => assessment.fit !== "missing")) {
       ctx.addIssue({ code: "custom", message: "A no-evidence report must mark every requirement as missing." });

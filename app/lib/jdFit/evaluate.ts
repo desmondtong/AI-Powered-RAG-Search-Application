@@ -5,10 +5,13 @@ import {
   JD_FIT_REQUIREMENTS_PER_BATCH,
   JD_FIT_DEADLINE_MS,
   JD_FIT_EXPERIENCES_PER_REQUIREMENT,
+  JD_FIT_INVESTIGATION_TURNS,
+  JD_FIT_INVESTIGATOR_ENABLED,
   JD_FIT_MATCHES_PER_REQUIREMENT,
   JD_FIT_RETRIEVAL_VERSION,
   JD_FIT_SEARCH_DEPTH,
   JD_FIT_MATCH_THRESHOLD,
+  JD_FIT_MAX_INVESTIGATIONS,
   JD_FIT_MAX_OUTPUT_TOKENS,
   JD_FIT_MAX_REQUIREMENTS,
   JD_FIT_MODEL,
@@ -29,6 +32,8 @@ import {
   type JdFitResponse,
 } from "./contracts";
 import { JdFitDeadline, getJdFitModelClient, type JdFitModelClient } from "./generation";
+import { investigateAssessments, noInvestigation, type InvestigateResult, type InvestigationHistory } from "./investigation";
+import { createInvestigatorModel, type InvestigatorModel } from "./investigation/model";
 import { generateFitReport } from "./report";
 import { extractJdRequirements, normalizeJdText } from "./requirements";
 import {
@@ -102,10 +107,28 @@ export interface EvaluateJobDescriptionDependencies {
   experiencesPerRequirement?: number;
   /** Requirements per classification request (design D5). */
   requirementsPerBatch?: number;
+  /** Whether doubtful requirements get a second look; defaults to `JD_FIT_INVESTIGATOR`. */
+  investigate?: boolean;
+  /**
+   * The investigator's model. When only `client` is injected there is no matching investigator, so nothing is
+   * investigated: a caller that replaced the model never reaches the real provider.
+   */
+  investigatorModel?: InvestigatorModel;
+  maxInvestigations?: number;
+  investigationTurns?: number;
   /** Runs after the request is validated and before the first model call; the demo meters the fit check here. */
   beforeModelCalls?: () => Promise<void>;
   /** Receives what the pipeline sends to the fit judge. Used by the evaluation harness; never part of the response. */
   observe?: (observation: JdFitPipelineObservation) => void;
+  /** Receives each investigation's full message history. Used by the evaluation harness; never part of the response. */
+  observeInvestigation?: (history: InvestigationHistory) => void;
+}
+
+/** The investigator's model, or null when investigation is off or no model matches the injected client. */
+function investigatorFor(dependencies: EvaluateJobDescriptionDependencies, model: string) {
+  if (!(dependencies.investigate ?? JD_FIT_INVESTIGATOR_ENABLED)) return null;
+  if (dependencies.investigatorModel) return dependencies.investigatorModel;
+  return dependencies.client ? null : createInvestigatorModel(model);
 }
 
 /** What retrieval selected and what each classification request contained, for evaluation only. */
@@ -138,7 +161,8 @@ function workspaceReads(dependencies: EvaluateJobDescriptionDependencies) {
 
 /**
  * Read-only JD-fit pipeline: validate request, extract requirements, retrieve active approved evidence per
- * requirement, budget context, generate a categorical report, and validate its citations.
+ * requirement, budget context, generate a categorical report, validate its citations, and, when enabled, have an agent
+ * double-check the doubtful requirements.
  */
 export async function evaluateJobDescription(
   body: unknown,
@@ -224,8 +248,25 @@ export async function evaluateJobDescription(
     downgradedClaimCount = reports.reduce((sum, report) => sum + report.downgradedClaimCount, 0);
     removedCitationCount = reports.reduce((sum, report) => sum + report.removedCitationCount, 0);
   }
-  deadline.requireRemaining("response");
   const contexts = batches.map(({ context }) => context);
+  const investigator = noEvidence ? null : investigatorFor(dependencies, model);
+  const investigated: InvestigateResult = investigator
+    ? await investigateAssessments({
+        requirements,
+        assessments,
+        contexts,
+        handleRegistry,
+        reads,
+        model: investigator,
+        deadline,
+        now: dependencies.now,
+        maxInvestigations: dependencies.maxInvestigations ?? JD_FIT_MAX_INVESTIGATIONS,
+        maxTurns: dependencies.investigationTurns ?? JD_FIT_INVESTIGATION_TURNS,
+        observe: dependencies.observeInvestigation,
+      })
+    : noInvestigation(assessments, false);
+  assessments = investigated.assessments;
+  deadline.requireRemaining("response");
 
   const requirementById = new Map(requirements.map((requirement) => [requirement.requirement_id, requirement]));
   const gaps = assessments
@@ -245,6 +286,7 @@ export async function evaluateJobDescription(
     requirements,
     assessments,
     gaps,
+    investigations: investigated.investigations,
     diagnostics: {
       model,
       requirement_prompt_version: JD_FIT_REQUIREMENT_PROMPT_VERSION,
@@ -280,6 +322,7 @@ export async function evaluateJobDescription(
         downgraded_claim_count: downgradedClaimCount,
         removed_citation_count: removedCitationCount,
       },
+      investigation: investigated.diagnostics,
     },
   });
 }

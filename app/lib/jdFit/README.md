@@ -11,8 +11,35 @@ JD-fit turns a pasted job description into a categorical, cited fit report again
 5. **Context.** Each requirement's hits are grouped by experience (source, revision, logical experience) and the best three experiences are kept, ranked by their best hit, then hit count, then first appearance. One read, `readApprovedExperiencePassages()`, returns every active passage of those experiences; an experience whose revision is no longer active returns nothing and is dropped as stale. Experiences are packed into the character budget round-robin by experience rank across requirements, so each requirement gets its best experience before any gets a second; an experience that does not fit whole falls back to the requirement's own hit passages and is marked partial (`context.ts`). Each passage gets one handle, such as `E1`, however many requirements share it.
 6. **Labels and report.** Requirements are judged in batches of 10 in JD order, at most three at a time; each batch gets its own context and budget, packed as in step 5, and a passage sent to two batches keeps one handle. Kept passages are labelled with their experience title, type and evidence kinds from approved content (see Citation Semantics). A Gemini call per batch labels each requirement and cites handles (`report.ts`); a batch with no evidence needs no call. If any batch fails, the evaluation fails with that batch's error and no report is returned. The v3 report prompt sends evidence grouped by experience: each experience (`X1`, `X2`, ...) gives its approved context once (title, type, organization, role, period, technologies), then each passage with its handle, evidence kinds, attribution, activity status and skills, read from the cited revision and sent as null or empty when unknown. Each requirement lists `retrieved_evidence_handles`: its facts' backing passages, then the passages search matched to it, best experience first; expanded passages are in the evidence but not listed, so the judge isn't told that every passage of a chosen experience is about the requirement. The prompt tells the model that the evidence is one shared pool where most passages are unrelated to any one requirement, that matched handles are a starting point and any supporting handle may be cited, that context describes a passage but is not evidence, that only passage handles are citable, that team-only or planned/ongoing-only passages cannot alone justify `strong`, that goal and scope passages are weaker than contributions and outcomes, that a partial experience shows only some of its passages, and that passages showing other work or tools never lower a label, so the label comes from the best supporting evidence. Each requirement also carries its facts, with computed values and the handles of their backing passages: a fact is not evidence and cannot be cited, a years total below the JD's minimum cannot be `strong`, and experiences with unknown periods are not evidence of duration. If no approved evidence exists at all, no report call is made and every requirement is `missing`.
 7. **Validation.** Citations are checked deterministically per batch (`validation.ts`). A completed but invalid batch gets one repair attempt; anything still unsupported is downgraded, and a years requirement whose computed total is below its minimum is capped at `partial`.
+8. **Investigation (optional).** With `JD_FIT_INVESTIGATOR=on`, an agent gives doubtful requirements a second look (see [Evidence Investigator](#evidence-investigator)).
 
-The overall deadline covers steps 2 to 6. Exceeding it returns `deadline-exceeded` and no partial report.
+The overall deadline covers steps 2 to 8. Exceeding it returns `deadline-exceeded` and no partial report.
+
+## Evidence Investigator
+
+The first pass judges each requirement once, from passages one search chose. The investigator (`investigation/`) re-examines the requirements that single pass is most likely to get wrong, and lets a model choose its own lookups. A `no_evidence` report is never investigated.
+
+**Which requirements.** Every one not labelled `strong`, and `strong` ones with `linked_conditions`. Required items come first, then preferred, in JD order, up to the cap. The rest keep their first-pass result. A wrong `strong` on a simple requirement is therefore not re-examined.
+
+**Control flow.** Each requirement runs its own LangGraph `StateGraph` (`graph.ts`): `agent` picks tools, `tools` runs them, `validate` checks a submission and either ends or hands the problems back. The last turn offers only `submit_assessment`. A turn without a tool call counts and gets a reminder.
+
+| Tool | Arguments | Returns |
+| --- | --- | --- |
+| `search_evidence` | `query`, `key_terms` | The 8 best passages from the same hybrid search, with handles |
+| `list_experiences` | none | Every active experience: title, type, organization, role, period, technologies |
+| `read_experience` | `experience`, a label already shown, such as `X3` | Every active passage of that experience, with handles |
+| `compute_years` | `term` | Merged years for a term, as in step 4 |
+| `submit_assessment` | `fit`, `rationale`, `evidence_handles` | Accepted, or the problems to fix |
+
+The tools only read, through the same workspace-bound helpers as the pipeline. No argument names a workspace, source or revision, and strict schemas reject extra fields. A result holds at most 8,000 characters, cut at a whole passage, and says when it was cut. Bad arguments and failed reads come back to the agent as errors. Requirement text, passages and results are sent as data.
+
+**Accepting an answer.** A submission passes the same checks as the report, against only the passages that investigation was shown, and cannot be `strong` when computed years are below the minimum. It may be corrected twice; a third rejection keeps the first pass. An accepted answer replaces the label, rationale and citations whether it is higher, equal or lower.
+
+**Limits and failure.** Investigations share the overall deadline and stop when 5 seconds remain. One that fails, times out, or runs out of turns or corrections keeps the validated first pass and never fails the report. None starts with less than 20 seconds left.
+
+**Trail.** `investigations` lists each one: `trigger` (`not-strong` or `linked-conditions`), `first_fit`, `final_fit`, `outcome` (`accepted`, `rejected`, `out-of-turns`, `timed-out` or `failed`; only `accepted` can change a label) and `steps`, the lookups in order with their query, term or experience title and result count. It holds no model reasoning and no passage text. `diagnostics.investigation` holds versions and counts only, and is `null` in reports stored before investigation existed.
+
+**Privacy.** LangChain can send every prompt to LangSmith when certain environment variables are set. `disableTracing()` removes them from the process before any graph or model runs, so evidence goes only to the model provider and this app's database.
 
 ## Fit Labels
 
@@ -68,10 +95,14 @@ While the request runs, "Evaluate fit" is busy and a skeleton in the report's la
 | Context budget | `JD_FIT_CONTEXT_CHARACTERS` | 48,000 characters per batch |
 | Overall deadline | `JD_FIT_DEADLINE_MS` | 120,000 ms |
 | Output tokens per generation | `JD_FIT_MAX_OUTPUT_TOKENS` | 16,384 |
+| Investigator | `JD_FIT_INVESTIGATOR` (`on` or `off`) | `off` |
+| Investigations per report | `JD_FIT_MAX_INVESTIGATIONS` | 8 |
+| Model turns per investigation | `JD_FIT_INVESTIGATION_TURNS` | 6 |
+| Investigation concurrency | fixed | 4 |
 | Retrieval concurrency | fixed | 4 |
 | Batch concurrency | fixed | 3 |
 | Search depth per side | fixed | 30 (hybrid search, retrieval version `hybrid-rrf-v1`) |
-| Prompt versions | fixed | `jd-fit-requirements-v3`, `jd-fit-report-v3` |
+| Prompt versions | fixed | `jd-fit-requirements-v3`, `jd-fit-report-v3`, `jd-fit-investigation-v1` |
 | Facts version | fixed | `jd-fit-facts-v1` |
 | Validation version | fixed | `jd-fit-validation-v1` |
 
@@ -122,6 +153,16 @@ Successful response (HTTP 200):
     { "requirement_id": "R2", "fit": "missing", "rationale": "No retrieved evidence mentions Kubernetes.", "downgraded": false, "citations": [] }
   ],
   "gaps": [{ "requirement_id": "R2", "text": "Kubernetes", "importance": "preferred", "fit": "missing" }],
+  "investigations": [
+    {
+      "requirement_id": "R2",
+      "trigger": "not-strong",
+      "first_fit": "missing",
+      "final_fit": "missing",
+      "outcome": "accepted",
+      "steps": [{ "tool": "search_evidence", "detail": "container orchestration on GKE", "result_count": 3 }]
+    }
+  ],
   "diagnostics": {
     "model": "gemini-flash-lite-latest",
     "requirement_prompt_version": "jd-fit-requirements-v3",
@@ -155,7 +196,18 @@ Successful response (HTTP 200):
       "batch_context_characters": [39]
     },
     "generation": { "requirement_repair_attempted": false, "report_generated": true, "report_repair_attempted": false },
-    "validation": { "downgraded_claim_count": 0, "removed_citation_count": 0 }
+    "validation": { "downgraded_claim_count": 0, "removed_citation_count": 0 },
+    "investigation": {
+      "enabled": true,
+      "prompt_version": "jd-fit-investigation-v1",
+      "investigated_count": 1,
+      "over_cap_count": 0,
+      "out_of_time_count": 0,
+      "accepted_count": 1,
+      "changed_count": 0,
+      "turn_count": 2,
+      "rejected_submission_count": 0
+    }
   }
 }
 ```

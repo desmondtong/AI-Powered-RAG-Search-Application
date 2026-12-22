@@ -18,10 +18,11 @@ import { ScriptedModelClient, jsonResponse, makeHit } from "./testFixtures";
 const root = process.cwd();
 
 function jdFitSources() {
-  const libDir = join(root, "app/lib/jdFit");
-  const files = readdirSync(libDir)
-    .filter((name) => name.endsWith(".ts") && !name.endsWith(".test.ts") && name !== "testFixtures.ts")
-    .map((name) => join("app/lib/jdFit", name));
+  const files = ["app/lib/jdFit", "app/lib/jdFit/investigation"].flatMap((dir) =>
+    readdirSync(join(root, dir))
+      .filter((name) => name.endsWith(".ts") && !name.endsWith(".test.ts") && name !== "testFixtures.ts")
+      .map((name) => join(dir, name)),
+  );
   files.push("app/api/jd-fit/route.ts");
   return files.map((file) => ({ file, text: readFileSync(join(root, file), "utf8") }));
 }
@@ -72,9 +73,9 @@ describe("JD-fit isolation", () => {
       const imports = [...text.matchAll(/from "([^"]+)"/g)].map((match) => match[1]);
       for (const specifier of imports) {
         if (specifier.includes("/experience/")) {
-          assert.ok(["../experience/approvedSearch", "../experience/valueLists"].includes(specifier), `${file} imports ${specifier}`);
+          assert.ok(["../experience/approvedSearch", "../experience/valueLists"].includes(specifier.replace("../../", "../")), `${file} imports ${specifier}`);
         }
-        assert.notEqual(specifier, "../gemini", `${file} must not import the shared Gemini embedding helper`);
+        assert.notEqual(specifier.replace("../../", "../"), "../gemini", `${file} must not import the shared Gemini embedding helper`);
         assert.equal(specifier.includes("supabase"), false, `${file} must not import a Supabase client directly`);
       }
     }

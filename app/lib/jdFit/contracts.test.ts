@@ -48,6 +48,7 @@ export function validResponseFixture(): JdFitResponse {
       { requirement_id: "R2", fit: "missing", rationale: "No retrieved evidence mentions Kubernetes.", downgraded: false, citations: [] },
     ],
     gaps: [{ requirement_id: "R2", text: "Kubernetes operations", importance: "preferred", fit: "missing" }],
+    investigations: [],
     diagnostics: {
       model: "gemini-flash-lite-latest",
       requirement_prompt_version: "jd-fit-requirements-v1",
@@ -82,6 +83,7 @@ export function validResponseFixture(): JdFitResponse {
       },
       generation: { requirement_repair_attempted: false, report_generated: true, report_repair_attempted: false },
       validation: { downgraded_claim_count: 0, removed_citation_count: 0 },
+      investigation: null,
     },
   };
 }
@@ -147,6 +149,29 @@ describe("JD-fit contracts", () => {
       assert.equal(JdFitCitationSchema.safeParse({ ...citation, experience_type: experienceType }).success, true, experienceType);
     }
     assert.equal(JdFitCitationSchema.safeParse({ ...citation, evidence_kinds: [...EvidenceKindSchema.options] }).success, true);
+  });
+
+  it("opens a report stored before investigation existed", () => {
+    const stored = JSON.parse(JSON.stringify(validResponseFixture()));
+    delete stored.investigations;
+    delete stored.diagnostics.investigation;
+    const parsed = JdFitResponseSchema.parse(stored);
+    assert.deepEqual(parsed.investigations, []);
+    assert.equal(parsed.diagnostics.investigation, null);
+  });
+
+  it("accepts an investigation trail and rejects passage text, a repeated requirement, or a label it does not explain", () => {
+    const step = { tool: "search_evidence" as const, detail: "container orchestration", result_count: 3 };
+    const investigation = { requirement_id: "R2", trigger: "not-strong" as const, first_fit: "missing" as const, final_fit: "missing" as const, outcome: "accepted" as const, steps: [step] };
+    const withTrail = (investigations: unknown[]) => JdFitResponseSchema.safeParse({ ...validResponseFixture(), investigations }).success;
+    assert.equal(withTrail([investigation]), true);
+    assert.equal(withTrail([{ ...investigation, steps: [{ ...step, passage: "Built it." }] }]), false);
+    assert.equal(withTrail([{ ...investigation, reasoning: "I think so." }]), false);
+    assert.equal(withTrail([investigation, investigation]), false);
+    assert.equal(withTrail([{ ...investigation, requirement_id: "R9" }]), false);
+    assert.equal(withTrail([{ ...investigation, final_fit: "partial" }]), false);
+    assert.equal(withTrail([{ ...investigation, first_fit: "partial", outcome: "failed" }]), false);
+    assert.equal(withTrail([{ ...investigation, first_fit: "partial" }]), true);
   });
 
   it("requires gaps to mirror weak and missing assessments", () => {

@@ -5,7 +5,12 @@ import { describe, it } from "node:test";
 import {
   JD_FIT_CONTEXT_CHARACTERS,
   JD_FIT_DEADLINE_MS,
+  JD_FIT_INVESTIGATION_PROMPT_VERSION,
+  JD_FIT_INVESTIGATION_RESULT_CHARACTERS,
+  JD_FIT_INVESTIGATION_TURNS,
+  JD_FIT_INVESTIGATOR_ENABLED,
   JD_FIT_MATCHES_PER_REQUIREMENT,
+  JD_FIT_MAX_INVESTIGATIONS,
   JD_FIT_MAX_JD_CHARACTERS,
   JD_FIT_MAX_OUTPUT_TOKENS,
   JD_FIT_MAX_REQUIREMENTS,
@@ -14,7 +19,8 @@ import {
   JD_FIT_RETRIEVAL_CONCURRENCY,
   JD_FIT_VALIDATION_VERSION,
 } from "./config";
-import { JD_FIT_FIT_LABELS, JdFitErrorResponseSchema, JdFitRequestSchema, JdFitResponseSchema } from "./contracts";
+import { JD_FIT_FIT_LABELS, JD_FIT_INVESTIGATION_OUTCOMES, JdFitErrorResponseSchema, JdFitRequestSchema, JdFitResponseSchema } from "./contracts";
+import { TOOL_DECLARATIONS } from "./investigation/tools";
 
 const readme = readFileSync(join(process.cwd(), "app/lib/jdFit/README.md"), "utf8");
 
@@ -62,8 +68,17 @@ describe("JD-fit documentation", () => {
     for (const value of [JD_FIT_MAX_REQUIREMENTS, JD_FIT_MATCHES_PER_REQUIREMENT, JD_FIT_RETRIEVAL_CONCURRENCY]) {
       assert.match(readme, new RegExp(`\\| ${value} \\|`));
     }
-    for (const version of [JD_FIT_REQUIREMENT_PROMPT_VERSION, JD_FIT_REPORT_PROMPT_VERSION, JD_FIT_VALIDATION_VERSION]) {
+    for (const version of [JD_FIT_REQUIREMENT_PROMPT_VERSION, JD_FIT_REPORT_PROMPT_VERSION, JD_FIT_VALIDATION_VERSION, JD_FIT_INVESTIGATION_PROMPT_VERSION]) {
       assert.ok(readme.includes(version), `README is missing ${version}`);
     }
+  });
+
+  it("documents the investigator's settings, tools and outcomes", () => {
+    assert.ok(readme.includes(`| \`JD_FIT_INVESTIGATOR\` (\`on\` or \`off\`) | \`${JD_FIT_INVESTIGATOR_ENABLED ? "on" : "off"}\` |`));
+    assert.ok(readme.includes(`| \`JD_FIT_MAX_INVESTIGATIONS\` | ${JD_FIT_MAX_INVESTIGATIONS} |`));
+    assert.ok(readme.includes(`| \`JD_FIT_INVESTIGATION_TURNS\` | ${JD_FIT_INVESTIGATION_TURNS} |`));
+    assert.ok(readme.includes(`${JD_FIT_INVESTIGATION_RESULT_CHARACTERS.toLocaleString("en-US")} characters`));
+    for (const { name } of TOOL_DECLARATIONS) assert.ok(readme.includes(`| \`${name}\` |`), name);
+    for (const outcome of JD_FIT_INVESTIGATION_OUTCOMES) assert.ok(readme.includes(`\`${outcome}\``), outcome);
   });
 });

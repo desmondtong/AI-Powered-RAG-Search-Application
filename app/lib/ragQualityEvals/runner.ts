@@ -3,6 +3,8 @@ import { canonicalStringify } from "../experience/contracts";
 import { JdFitError } from "../jdFit/contracts";
 import { evaluateJobDescription, type JdFitPipelineObservation } from "../jdFit/evaluate";
 import type { JdFitModelClient } from "../jdFit/generation";
+import type { InvestigationHistory } from "../jdFit/investigation";
+import type { InvestigatorModel } from "../jdFit/investigation/model";
 import type { JdFitActiveContentRead, JdFitLabelLookup, JdFitPassageRead, JdFitSearch } from "../jdFit/retrieval";
 import { OFFLINE_CLOCK_MS, RagEvalConfigurationError, countingModelClient, createOfflineDependencies, recordingSearch } from "./adapters";
 import { identityKey } from "./anchors";
@@ -11,7 +13,7 @@ import { CEILING_CONTEXT_CHARACTERS, CEILING_EXPERIENCES_PER_REQUIREMENT, ceilin
 import { buildOfflineCorpusIndex } from "./corpusIndex";
 import type { RagEvalFixture } from "./fixtureSchema";
 import { scoreFixture } from "./metrics";
-import { ModelCallRecorder, readGitProvenance, recordingModelClient, type GitProvenance } from "./provenance";
+import { ModelCallRecorder, readGitProvenance, recordingInvestigator, recordingModelClient, type GitProvenance } from "./provenance";
 import { buildRagEvalReport, type FixtureRunResult, type RagEvalReport } from "./report";
 import type { CorpusIndex, FixtureCorpus, FixtureObservation, RagEvalMode, RecordedSearchCall, ReportUsage, SourceSelectionProbe } from "./types";
 import { DEFAULT_RETRY_POLICY, withTransientRetry, type RetryPolicy } from "./transient";
@@ -32,6 +34,8 @@ export interface FixtureRunDependencies {
   experiencesPerRequirement?: number;
   /** Approved records for computed facts. Offline runs must inject one; live runs scope it to the seeded sources. */
   readActiveContent?: JdFitActiveContentRead;
+  /** The investigator's model; without one the run has investigation off. */
+  investigatorModel?: InvestigatorModel | null;
 }
 
 /** Depth at which each production search is repeated to rank expected anchors (design D7). */
@@ -76,6 +80,7 @@ async function probeSourceSelection(corpus: FixtureCorpus, dependencies: Fixture
         labelLookup: dependencies.labelLookup,
         now: dependencies.now,
         model: dependencies.model,
+        investigate: false,
       },
     );
     return { rejected: false, error_code: null, search_calls: recorder.calls.length, model_calls: counter.count };
@@ -103,8 +108,8 @@ async function deepSearches(search: JdFitSearch, calls: RecordedSearchCall[]): P
   return deep;
 }
 
-/** Counts the calls and tokens behind one report, and times it. */
-function usageMeter(client: JdFitModelClient, now: () => number) {
+/** Counts the calls and tokens behind one report, the investigator's included, and times it. */
+function usageMeter(client: JdFitModelClient, investigator: InvestigatorModel | null, now: () => number) {
   const startedAt = now();
   const tokens: Array<number | null> = [];
   const metered: JdFitModelClient = {
@@ -120,12 +125,20 @@ function usageMeter(client: JdFitModelClient, now: () => number) {
       },
     },
   };
+  const meteredInvestigator: InvestigatorModel | null = investigator && {
+    invoke: async (request) => {
+      const index = tokens.push(null) - 1;
+      const reply = await investigator.invoke(request);
+      if (typeof reply.usage_metadata?.total_tokens === "number") tokens[index] = reply.usage_metadata.total_tokens;
+      return reply;
+    },
+  };
   const usage = (): ReportUsage => ({
     model_calls: tokens.length,
     tokens: tokens.length > 0 && tokens.every((value) => value !== null) ? tokens.reduce<number>((sum, value) => sum + value!, 0) : null,
     duration_ms: Math.round(now() - startedAt),
   });
-  return { client: metered, usage };
+  return { client: metered, investigator: meteredInvestigator, usage };
 }
 
 /** Runs one fixture through `evaluateJobDescription` with injected, recorded dependencies. Never writes anything. */
@@ -133,7 +146,8 @@ export async function observeFixture(corpus: FixtureCorpus, dependencies: Fixtur
   const probe = await probeSourceSelection(corpus, dependencies);
   const recorder = recordingSearch(dependencies.search);
   const observed: { pipeline: JdFitPipelineObservation | null } = { pipeline: null };
-  const meter = usageMeter(dependencies.client, dependencies.now ?? Date.now);
+  const meter = usageMeter(dependencies.client, dependencies.investigatorModel ?? null, dependencies.now ?? Date.now);
+  const histories: InvestigationHistory[] = [];
   try {
     const response = await evaluateJobDescription(
       { jdText: corpus.fixture.jd_text },
@@ -147,6 +161,9 @@ export async function observeFixture(corpus: FixtureCorpus, dependencies: Fixtur
         model: dependencies.model,
         contextCharacters: dependencies.contextCharacters,
         experiencesPerRequirement: dependencies.experiencesPerRequirement,
+        investigate: Boolean(meter.investigator),
+        investigatorModel: meter.investigator ?? undefined,
+        observeInvestigation: (history) => histories.push(history),
         observe: (observation) => {
           observed.pipeline = observation;
         },
@@ -163,6 +180,7 @@ export async function observeFixture(corpus: FixtureCorpus, dependencies: Fixtur
       deep_search_calls: await deepSearches(dependencies.search, recorder.calls),
       pipeline: observed.pipeline,
       usage,
+      investigation_histories: histories.sort((left, right) => left.requirement_id.localeCompare(right.requirement_id, "en", { numeric: true })),
     };
   } catch (error) {
     return {
@@ -190,7 +208,11 @@ export async function runRagEval(input: RunRagEvalInput): Promise<RagEvalReport>
     const supplied = input.dependenciesFor(corpus);
     const modelCalls: RawModelCall[] = [];
     const dependencies = supplied.client
-      ? { ...supplied, client: transcribingModelClient(recordingModelClient(supplied.client, recorder), modelCalls) }
+      ? {
+          ...supplied,
+          client: transcribingModelClient(recordingModelClient(supplied.client, recorder), modelCalls),
+          investigatorModel: supplied.investigatorModel && recordingInvestigator(supplied.investigatorModel, supplied.model ?? "unknown", recorder),
+        }
       : supplied;
     if (input.mode === "offline" && (!dependencies.client || !dependencies.search || !dependencies.labelLookup || !dependencies.readPassages || !dependencies.readActiveContent)) {
       throw new RagEvalConfigurationError(

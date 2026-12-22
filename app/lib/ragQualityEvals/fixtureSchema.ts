@@ -114,6 +114,20 @@ const RevisionPlanSchema = z.discriminatedUnion("kind", [
     .strict(),
 ]);
 
+const fitSchema = z.enum(["strong", "partial", "weak", "missing"]);
+
+/** One scripted investigator turn: lookups, or a submission citing passages of the fixture text. */
+const ScriptedInvestigationTurnSchema = z.union([
+  z
+    .object({
+      lookups: z
+        .array(z.object({ tool: z.enum(["search_evidence", "list_experiences", "read_experience", "compute_years"]), args: z.record(z.string(), z.unknown()) }).strict())
+        .min(1),
+    })
+    .strict(),
+  z.object({ submit: z.object({ fit: fitSchema, rationale: z.string().min(1), cite: passageList }).strict() }).strict(),
+]);
+
 const OfflineScriptSchema = z
   .object({
     /** Scripted requirement-extraction output, in order. Requirement N gets JD-fit ID `RN`. */
@@ -141,6 +155,11 @@ const OfflineScriptSchema = z
         })
         .strict(),
     ),
+    /**
+     * Scripted investigator turns per requirement. Present only where the fixture exercises investigation; offline
+     * runs of other fixtures keep the investigator off. Other doubtful requirements in the fixture confirm their label.
+     */
+    investigations: z.array(z.object({ requirement: z.number().int().positive(), turns: z.array(ScriptedInvestigationTurnSchema).min(1) }).strict()).optional(),
   })
   .strict();
 
@@ -282,6 +301,14 @@ function assertSemantics(fixture: RagEvalFixture) {
       fail("offline-script-invalid", id, `offline.report references requirement ${entry.requirement}, but only ${script.requirements.length} are scripted.`);
     }
     entry.cite.forEach((passage) => assertPassageInExperience(fixture, passage, `offline.report[${entry.requirement}]`));
+  }
+  for (const entry of script.investigations ?? []) {
+    if (entry.requirement > script.requirements.length) {
+      fail("offline-script-invalid", id, `offline.investigations references requirement ${entry.requirement}, but only ${script.requirements.length} are scripted.`);
+    }
+    for (const turn of entry.turns) {
+      if ("submit" in turn) turn.submit.cite.forEach((passage) => assertPassageInExperience(fixture, passage, `offline.investigations[${entry.requirement}]`));
+    }
   }
 }
 

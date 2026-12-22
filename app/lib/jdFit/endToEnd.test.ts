@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { JD_FIT_POSITIVE_LABELS, JdFitError, JdFitResponseSchema } from "./contracts";
 import { evaluateJobDescription } from "./evaluate";
 import { handleJdFitRequest } from "./http";
+import { ScriptedInvestigator, call, submit, type ScriptedTurn } from "./investigation/testFixtures";
 import { ScriptedModelClient, jsonResponse, makeHit, scriptedSearch } from "./testFixtures";
 
 const INJECTED_JD = [
@@ -208,5 +209,82 @@ describe("JD-fit batched classification (design D5, D6)", () => {
     assert.equal(retrieval.context_evidence_count, 24);
     const text = JSON.stringify(report.diagnostics);
     for (const forbidden of ["PASSAGE-", SECRET_JD_MARKER, "Skill 1"]) assert.equal(text.includes(forbidden), false, forbidden);
+  });
+});
+
+describe("JD-fit evidence investigation (synthetic)", () => {
+  const passages = {
+    api: makeHit({ chunkRowId: "i1", text: "Designed TypeScript REST APIs for billing.", logicalExperienceId: "exp-billing", blockId: "i1" }),
+    migration: makeHit({ chunkRowId: "i2", text: "Led the Ledger database migration.", logicalExperienceId: "exp-ledger", blockId: "i2" }),
+    oncall: makeHit({ chunkRowId: "i3", text: "Ran on-call for Beacon.", logicalExperienceId: "exp-beacon", blockId: "i3" }),
+    containers: makeHit({ chunkRowId: "i4", text: "Operated the container platform on GKE.", logicalExperienceId: "exp-gke", blockId: "i4" }),
+  };
+  const row = (text: string, query: string, linked = false) => ({ text, importance: "required", retrieval_query: query, category: "technical-skill", key_terms: [], years: null, linked_conditions: linked });
+  const requirementRows = [
+    row("TypeScript REST APIs", "apis"),
+    row("Led a migration and ran on-call for the same system", "migration", true),
+    row("Kubernetes", "kubernetes"),
+    row("Incident response", "incidents"),
+  ];
+  const firstPass = [
+    { requirement_id: "R1", fit: "strong", rationale: "Shown.", evidence_handles: ["E1"] },
+    { requirement_id: "R2", fit: "strong", rationale: "Shown.", evidence_handles: ["E2", "E3"] },
+    { requirement_id: "R3", fit: "missing", rationale: "Nothing found.", evidence_handles: [] },
+    { requirement_id: "R4", fit: "partial", rationale: "Related.", evidence_handles: ["E3"] },
+  ];
+
+  function dependencies(turns: Record<string, ScriptedTurn[]>, noEvidence = false) {
+    const searched = scriptedSearch(
+      noEvidence ? {} : { apis: [passages.api], migration: [passages.migration, passages.oncall], kubernetes: [], incidents: [passages.oncall], "container platform": [passages.containers] },
+    );
+    const client = new ScriptedModelClient({ requirements: [jsonResponse({ requirements: requirementRows })], report: [jsonResponse({ assessments: firstPass })] });
+    const investigatorModel = new ScriptedInvestigator(turns);
+    return { client, search: searched.search, readPassages: searched.readPassages, labelLookup: async () => [], investigatorModel, investigate: true };
+  }
+  const lowered: ScriptedTurn = (seen) => submit("partial", "The migration and on-call work were on different systems.", [seen.handleOf(passages.migration.child_text)!, seen.handleOf(passages.oncall.child_text)!]);
+  const raised: ScriptedTurn[] = [[call("search_evidence", { query: "container platform" })], (seen) => submit("strong", "Ran the platform on GKE.", [seen.handleOf(passages.containers.child_text)!])];
+  const confirmed: ScriptedTurn = (seen) => submit("partial", "On-call only.", [seen.handleOf(passages.oncall.child_text)!]);
+
+  it("raises, lowers and confirms labels, leaves a simple strong one alone, and recomputes the gaps", async () => {
+    const deps = dependencies({ [requirementRows[1].text]: [lowered], Kubernetes: raised, "Incident response": [confirmed] });
+    const report = await evaluateJobDescription({ jdText: "Engineer" }, deps);
+    assert.deepEqual(report.assessments.map((assessment) => assessment.fit), ["strong", "partial", "strong", "partial"]);
+    assert.deepEqual(report.investigations.map((entry) => [entry.requirement_id, entry.first_fit, entry.final_fit]), [["R2", "strong", "partial"], ["R3", "missing", "strong"], ["R4", "partial", "partial"]]);
+    assert.equal(deps.investigatorModel.requestsFor("TypeScript REST APIs").length, 0);
+    assert.deepEqual(report.gaps, []);
+    // The passage the agent found joins the report's one handle sequence; a known passage keeps its handle.
+    assert.equal(report.assessments[2].citations[0].evidence_handle, "E4");
+    assert.equal(report.assessments[3].citations[0].evidence_handle, "E3");
+    assert.equal(report.diagnostics.investigation?.changed_count, 2);
+    assert.equal(report.diagnostics.investigation?.accepted_count, 3);
+  });
+
+  it("keeps one failed investigation's first pass and still returns the other results", async () => {
+    const report = await evaluateJobDescription({ jdText: "Engineer" }, dependencies({ [requirementRows[1].text]: [lowered], Kubernetes: [new Error("provider 503")], "Incident response": [confirmed] }));
+    assert.deepEqual(report.assessments.map((assessment) => assessment.fit), ["strong", "partial", "missing", "partial"]);
+    assert.deepEqual(report.investigations.map((entry) => entry.outcome), ["accepted", "failed", "accepted"]);
+    assert.deepEqual(report.gaps.map((gap) => gap.requirement_id), ["R3"]);
+  });
+
+  it("returns the first pass when too little time is left", async () => {
+    const deps = dependencies({});
+    const report = await evaluateJobDescription({ jdText: "Engineer" }, { ...deps, deadlineMs: 15_000 });
+    assert.deepEqual(report.assessments.map((assessment) => assessment.fit), ["strong", "strong", "missing", "partial"]);
+    assert.deepEqual(report.investigations, []);
+    assert.equal(report.diagnostics.investigation?.out_of_time_count, 3);
+    assert.equal(deps.investigatorModel.requests.length, 0);
+  });
+
+  it("never investigates a no-evidence report or runs when it is off", async () => {
+    const empty = dependencies({}, true);
+    const report = await evaluateJobDescription({ jdText: "Engineer" }, empty);
+    assert.equal(report.status, "no_evidence");
+    assert.equal(empty.investigatorModel.requests.length, 0);
+
+    const off = { ...dependencies({}), investigate: false };
+    const plain = await evaluateJobDescription({ jdText: "Engineer" }, off);
+    assert.deepEqual(plain.investigations, []);
+    assert.equal(plain.diagnostics.investigation?.enabled, false);
+    assert.equal(off.investigatorModel.requests.length, 0);
   });
 });

@@ -35,6 +35,7 @@ export function parseFlags(argv: string[]) {
     noWrite: argv.includes("--no-write"),
     decision: argv.includes("--decision"),
     ceiling: argv.includes("--ceiling"),
+    only: flagValue(argv, "fixtures")?.split(",").map((id) => id.trim()).filter(Boolean),
     label: flagValue(argv, "label") ?? (argv.includes("--decision") ? "decision" : "adhoc"),
   };
 }

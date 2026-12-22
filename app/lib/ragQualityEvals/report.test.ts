@@ -20,7 +20,7 @@ describe("rag-eval quality reports", () => {
     assert.equal(report.live, false);
     assert.equal(report.versions.fixture_schema, RAG_EVAL_FIXTURE_SCHEMA_VERSION);
     assert.equal(report.versions.runner, RAG_EVAL_RUNNER_VERSION);
-    assert.deepEqual(Object.keys(report.versions.jd_fit ?? {}), ["model", "requirement_prompt", "report_prompt", "validation"]);
+    assert.deepEqual(Object.keys(report.versions.jd_fit ?? {}), ["model", "requirement_prompt", "report_prompt", "validation", "investigation"]);
     assert.equal(report.status, "pass");
     assert.deepEqual(Object.keys(report.aggregates), [...RAG_EVAL_METRICS]);
 

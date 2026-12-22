@@ -65,7 +65,9 @@ Four fixtures (`fixtures/investigation.ts`) test requirements that link several 
 
 `trap: true` marks a condition the evidence breaks, such as a migration on one system and on-call work on another. A trap's `expected_fit` never includes `strong`. A `most-recent` trap also accepts `missing`, because the named role has none of the skill. The seeded library reads as one person's career and several fixtures have a current role, so a `most-recent` requirement must name the kind of employer, for example "your most recent museum role".
 
-Two of the four are held out (`investigation.held_out: true`). They run only in recorded decision runs, never while the investigator is being tuned.
+Two of the four are held out (`investigation.held_out: true`). They run only in recorded decision runs, never while the investigator is being tuned: tune with `--fixtures investigate-platform,investigate-data`.
+
+A fixture's offline script may hold `investigations`: per requirement, the investigator's turns as `lookups` (tool and arguments) or a `submit` that cites passages. They play against the real graph and tools. `investigate-platform` scripts a wrong first pass that two lookups correct. Offline runs of fixtures without a script keep the investigator off.
 
 ### Matching extracted requirements
 
@@ -203,6 +205,12 @@ Reports, run sets and comparisons repeat every metric and measure for three grou
 
 Each report also records `model_calls`, `tokens` (total reported by the provider; `n/a` if any call reported none, as in offline runs) and `duration_ms` for the JD-fit run itself, without the harness's own repeated searches. Group and `all` rows show the mean per report. Comparisons show cost as informational and never flag it.
 
+### Investigations
+
+Each fixture, each group and the aggregate count what the investigator did: `investigated`, `raised`, `lowered`, `confirmed`, `toward_expected` and `away_from_expected` (whether a changed label moved nearer to or further from `expected_fit`), `kept_first_pass` (rejected, exhausted, timed out or failed), `tool_calls` and `rejected_submissions`. All are zero when it is off, and informational in comparisons. A change away from the expected label is also an `investigation-worsened` finding that names the requirement. The investigator's calls, tokens and time count in the cost figures. Offline, these counts are harness checks over scripted turns.
+
+Live runs use the investigator when `JD_FIT_INVESTIGATOR=on`. Every investigation's messages, tool results and submissions are kept in `raw/fixture-<id>.json` under `observation.investigation_histories`.
+
 ### Ceiling runs
 
 `--ceiling` (offline and live) replaces search with the whole library of the evaluated sources in a fixed order and lifts the context budget and the experiences-per-requirement limit, then runs the same grouped judge prompt (`jd-fit-report-v3`). Its label agreement bounds what any retrieval can reach. The report's mode line and `ceiling: true` mark it, and live ceiling run IDs start with `ceiling-`. Production code never imports `ceiling.ts`.
@@ -221,6 +229,7 @@ Each report also records `model_calls`, `tokens` (total reported by the provider
 | `gap-hidden` | Report: an expected gap is not listed in `gaps`. | No |
 | `label-disagreement` | Report: an assessed fit is outside the requirement's `expected_fit`. | No |
 | `anchor-not-reached` | Context: a covered expected passage never reached the judge; the message says whether search found it and whether its experience was selected. | No |
+| `investigation-worsened` | Investigator: an accepted second look moved the label further from the requirement's `expected_fit`. | No |
 | `wrong-revision` | Active-vs-latest: a hit or citation carries a revision other than the source's active one. | Yes |
 | `contract` | Upstream contract: `sourceIds` was accepted, retrieval received a source selection, a numeric score field appeared, or the response broke its schema. | Yes |
 | `run-error` | JD-fit threw instead of returning a report. | Yes |
@@ -248,6 +257,7 @@ Each example below is run by `readme.test.ts` and must produce the listed catego
   { "example": "passage-never-indexed", "category": "coverage-miss", "what": "No approved evidence covers the mentoring passage." },
   { "example": "label-too-low", "category": "label-disagreement", "what": "Strong TypeScript API evidence is labelled partial." },
   { "example": "passage-trimmed-before-judge", "category": "anchor-not-reached", "what": "The PostgreSQL passage is retrieved but dropped from the judge's context." },
+  { "example": "investigation-raises-a-trap", "category": "investigation-worsened", "what": "The investigator raises a correct partial to strong, though the on-call work was on another system." },
   { "example": "latest-revision-cited", "category": "wrong-revision", "what": "Search returns the approved but unindexed R2." },
   { "example": "positive-claim-cites-wrong-passage", "category": "citation-invalid", "what": "A strong claim cites the on-call runbook instead of the API work." },
   { "example": "gap-reported-as-match", "category": "unsupported-positive-claim", "what": "Missing dbt experience is reported as partial." },
@@ -332,7 +342,7 @@ RAG_EVAL_LIVE=1 RAG_EVAL_ALLOWED_PROJECT_REF=<project-ref> npm run eval:rag:live
 3. **Evaluation.** Each fixture runs through `evaluateJobDescription` with the real JD-fit Gemini client and approved search, wrapped by the recording adapter. The `sourceIds` probe is rejected before any model or search call, so it costs nothing.
 4. **Report.** The report is marked `live: true` and written to `.rag-eval/live-report.json` and `.md`, which each run overwrites, and to its own run directory, which is kept.
 
-Flags: `-- --repeat N` runs every fixture N times under one run identity (see [Repeated runs](#repeated-runs)), `-- --decision` refuses moving model aliases (see [Decision runs](#decision-runs)), `-- --label NAME` names the run directory, and `-- --ceiling` runs the whole-library ceiling (see [Ceiling runs](#ceiling-runs)). Live search and the approved-record read for computed facts are scoped to the manifest's seeded sources, so other documents in the project never enter a run. Offline runs serve experience expansion from each fixture's named passages and facts from its active revision export, so they never reach Supabase.
+Flags: `-- --repeat N` runs every fixture N times under one run identity (see [Repeated runs](#repeated-runs)), `-- --decision` refuses moving model aliases (see [Decision runs](#decision-runs)), `-- --label NAME` names the run directory, `-- --fixtures a,b` scores only those fixtures against the full seeded corpus (for tuning; a decision run refuses it), and `-- --ceiling` runs the whole-library ceiling (see [Ceiling runs](#ceiling-runs)). Live search and the approved-record read for computed facts are scoped to the manifest's seeded sources, so other documents in the project never enter a run. Offline runs serve experience expansion from each fixture's named passages and facts from its active revision export, so they never reach Supabase.
 
 A live run never seeds, deletes, or otherwise writes experience data. Running it twice against the same corpus is the normal pattern.
 

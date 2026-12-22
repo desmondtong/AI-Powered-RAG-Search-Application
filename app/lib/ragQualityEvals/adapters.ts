@@ -2,6 +2,9 @@ import type { ApprovedExperienceSearchResult } from "../experience/approvedSearc
 import type { StructuredExperienceExport } from "../experience/contracts";
 import type { JdFitModelClient, JdFitModelResponse } from "../jdFit/generation";
 import type { JdFitActiveContentRead, JdFitLabelLookup, JdFitPassageRead, JdFitSearch } from "../jdFit/retrieval";
+import { AIMessage } from "@langchain/core/messages";
+import type { InvestigatorModel } from "../jdFit/investigation/model";
+import { SeenMessages } from "../jdFit/investigation/testFixtures";
 import { jsonResponse, makeHit, passageReadFrom, scriptedSearch } from "../jdFit/testFixtures";
 import { resolvePassageAnchor } from "./anchors";
 import type { FixtureCorpus, RecordedSearchCall } from "./types";
@@ -93,7 +96,14 @@ export class FixtureScriptedModelClient implements JdFitModelClient {
       if (phase === "requirements") {
         // Fixture scripts predate typed requirements; untyped entries extract as technical skills with no key terms.
         return jsonResponse({
-          requirements: this.script.requirements.map((requirement) => ({ category: "technical-skill", key_terms: [], years: null, ...requirement })),
+          requirements: this.script.requirements.map((requirement, index) => ({
+            category: "technical-skill",
+            key_terms: [],
+            years: null,
+            // A requirement with a scripted investigation is marked linked, so it is selected even when first labelled strong.
+            linked_conditions: (this.script.investigations ?? []).some((entry) => entry.requirement === index + 1),
+            ...requirement,
+          })),
         });
       }
       const handles = evidenceHandlesByText(request.contents);
@@ -105,6 +115,41 @@ export class FixtureScriptedModelClient implements JdFitModelClient {
           evidence_handles: entry.cite.map((passage) => handles.get(passage)).filter((handle): handle is string => Boolean(handle)),
         })),
       });
+    },
+  };
+}
+
+/**
+ * Scripted investigator for one fixture, or null when the fixture scripts none. A scripted requirement plays its turns
+ * against the real graph and tools; any other doubtful requirement resubmits its first-pass label and passages.
+ */
+export function fixtureScriptedInvestigator(script: FixtureCorpus["fixture"]["offline"]): InvestigatorModel | null {
+  if (!script.investigations) return null;
+  const played = new Map<string, number>();
+  return {
+    invoke: async ({ messages }) => {
+      const opening = String(messages[1].content);
+      const { requirement } = JSON.parse(opening.split("BEGIN_INVESTIGATION_JSON\n")[1].split("\nEND_INVESTIGATION_JSON")[0]) as { requirement: { text: string } };
+      const position = script.requirements.findIndex((entry) => entry.text === requirement.text) + 1;
+      const turnIndex = played.get(requirement.text) ?? 0;
+      played.set(requirement.text, turnIndex + 1);
+      const first = script.report.find((entry) => entry.requirement === position)!;
+      const turn = script.investigations!.find((entry) => entry.requirement === position)?.turns[turnIndex] ?? { submit: first };
+      const seen = new SeenMessages(messages);
+      const calls =
+        "submit" in turn
+          ? [
+              {
+                name: "submit_assessment",
+                args: {
+                  fit: turn.submit.fit,
+                  rationale: turn.submit.rationale,
+                  evidence_handles: turn.submit.cite.map((passage) => seen.handleOf(passage)).filter((handle): handle is string => Boolean(handle)),
+                },
+              },
+            ]
+          : turn.lookups.map(({ tool, args }) => ({ name: tool, args }));
+      return new AIMessage({ content: "", tool_calls: calls.map((entry, index) => ({ ...entry, type: "tool_call" as const, id: `r${position}-${turnIndex}-${index}` })) });
     },
   };
 }
@@ -142,6 +187,8 @@ export function offlineFixtureLibrary(corpus: FixtureCorpus, activeExport: Struc
 }
 
 export interface OfflineFixtureDependencies {
+  /** Null keeps the investigator off, whatever the environment says. */
+  investigatorModel: InvestigatorModel | null;
   client: FixtureScriptedModelClient;
   search: JdFitSearch;
   /** Experience passage read over the fixture's named passages, so expansion never reaches Supabase. */
@@ -185,6 +232,7 @@ export function createOfflineDependencies(
   );
   return {
     client: new FixtureScriptedModelClient(corpus.fixture.offline),
+    investigatorModel: fixtureScriptedInvestigator(corpus.fixture.offline),
     search: scriptedSearch(resultsByQuery).search,
     readPassages: passageReadFrom(offlineFixtureLibrary(corpus, activeExport)),
     readActiveContent: async () => [

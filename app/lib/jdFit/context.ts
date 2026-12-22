@@ -134,7 +134,7 @@ export function retainedSourceSpan(hit: ApprovedExperienceSearchResult): Retaine
   return { block_id: blockId, start: start as number, end: end as number };
 }
 
-function evidenceLogicalIds(hit: ApprovedExperienceSearchResult) {
+export function evidenceLogicalIds(hit: ApprovedExperienceSearchResult) {
   const ids = hit.metadata?.evidence_logical_ids;
   return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string" && id.length > 0) : [];
 }

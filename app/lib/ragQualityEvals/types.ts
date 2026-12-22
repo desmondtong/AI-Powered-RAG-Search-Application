@@ -2,6 +2,7 @@ import type { ApprovedExperienceSearchResult } from "../experience/approvedSearc
 import type { StructuredExperienceExport } from "../experience/contracts";
 import type { JdFitResponse } from "../jdFit/contracts";
 import type { JdFitPipelineObservation } from "../jdFit/evaluate";
+import type { InvestigationHistory } from "../jdFit/investigation";
 import type { PassageAnchor, RevisionIdentity } from "./anchors";
 import type { RagEvalFixture, RagEvalMetric } from "./fixtureSchema";
 
@@ -18,6 +19,7 @@ export const FINDING_CATEGORIES = [
   "gap-hidden",
   "label-disagreement",
   "anchor-not-reached",
+  "investigation-worsened",
   "wrong-revision",
   "contract",
   "run-error",
@@ -95,6 +97,21 @@ export interface ReportUsage {
   duration_ms: number;
 }
 
+/** What the investigator did in one report. All zero when it was off. */
+export const INVESTIGATION_COUNTS = [
+  "investigated",
+  "raised",
+  "lowered",
+  "confirmed",
+  "toward_expected",
+  "away_from_expected",
+  "kept_first_pass",
+  "tool_calls",
+  "rejected_submissions",
+] as const;
+export type InvestigationCount = (typeof INVESTIGATION_COUNTS)[number];
+export type InvestigationCounts = Record<InvestigationCount, number>;
+
 export interface FixtureObservation {
   fixture_id: string;
   probe: SourceSelectionProbe;
@@ -109,4 +126,6 @@ export interface FixtureObservation {
   pipeline: JdFitPipelineObservation | null;
   /** Absent in raw outputs recorded before usage was measured. */
   usage?: ReportUsage;
+  /** Full message history of every investigation. Fixtures are synthetic, so nothing private is kept. */
+  investigation_histories?: InvestigationHistory[];
 }

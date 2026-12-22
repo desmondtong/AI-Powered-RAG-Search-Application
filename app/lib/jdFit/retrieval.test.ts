@@ -10,7 +10,7 @@ import { retrieveRequirementEvidence, type JdFitSearch } from "./retrieval";
 import { makeHit, scriptedSearch } from "./testFixtures";
 
 function requirement(id: number, query = `query ${id}`): JdFitRequirement {
-  return { requirement_id: `R${id}`, text: `Requirement ${id}`, importance: "required", retrieval_query: query, category: "technical-skill", key_terms: [], years: null };
+  return { requirement_id: `R${id}`, text: `Requirement ${id}`, importance: "required", retrieval_query: query, category: "technical-skill", key_terms: [], years: null, linked_conditions: false };
 }
 
 const vector = () => Array.from({ length: 1536 }, (_, index) => (index === 0 ? 1 : 0));

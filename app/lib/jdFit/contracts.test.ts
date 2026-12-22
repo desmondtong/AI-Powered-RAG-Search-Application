@@ -17,8 +17,8 @@ export function validResponseFixture(): JdFitResponse {
   return {
     status: "evaluated",
     requirements: [
-      { requirement_id: "R1", text: "Build REST APIs in TypeScript", importance: "required", retrieval_query: "TypeScript REST API", category: "technical-skill", key_terms: [], years: null },
-      { requirement_id: "R2", text: "Kubernetes operations", importance: "preferred", retrieval_query: "Kubernetes", category: "technical-skill", key_terms: [], years: null },
+      { requirement_id: "R1", text: "Build REST APIs in TypeScript", importance: "required", retrieval_query: "TypeScript REST API", category: "technical-skill", key_terms: [], years: null, linked_conditions: false },
+      { requirement_id: "R2", text: "Kubernetes operations", importance: "preferred", retrieval_query: "Kubernetes", category: "technical-skill", key_terms: [], years: null, linked_conditions: false },
     ],
     assessments: [
       {

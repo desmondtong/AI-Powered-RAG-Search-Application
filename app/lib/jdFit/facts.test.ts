@@ -9,7 +9,7 @@ const NOW = Date.UTC(2026, 11, 2);
 const TODAY = 2026 * 12 + 11;
 
 function yearsRequirement(term: string, minimum: number): JdFitRequirement {
-  return { requirement_id: "R1", text: `${minimum}+ years of ${term}`, importance: "required", retrieval_query: term, category: "years-of-experience", key_terms: [term], years: { term, minimum } };
+  return { requirement_id: "R1", text: `${minimum}+ years of ${term}`, importance: "required", retrieval_query: term, category: "years-of-experience", key_terms: [term], years: { term, minimum }, linked_conditions: false };
 }
 
 function period(start: string | null, end: string | null, precision: string) {
@@ -127,7 +127,7 @@ describe("JD-fit computed facts: education and passages", () => {
       experience("job", { technologies: ["Python"], period: period("2020", "2021", "year") }),
     ]),
   ];
-  const education: JdFitRequirement = { requirement_id: "R2", text: "Bachelor's degree in CS", importance: "required", retrieval_query: "degree", category: "education", key_terms: [], years: null };
+  const education: JdFitRequirement = { requirement_id: "R2", text: "Bachelor's degree in CS", importance: "required", retrieval_query: "degree", category: "education", key_terms: [], years: null, linked_conditions: false };
 
   it("lists every approved education experience", () => {
     const fact = computeEducationFact(education, records)!;

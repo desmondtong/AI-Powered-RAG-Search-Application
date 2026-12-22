@@ -81,6 +81,8 @@ export const JdFitRequirementSchema = z
     key_terms: z.array(z.string().min(1)).max(JD_FIT_MAX_KEY_TERMS),
     /** For years-of-experience requirements only: the term the years are counted for and the stated minimum. */
     years: yearsSchema.nullable(),
+    /** True when pieces of work must be related to judge it. Selects work to investigate; never changes a label. Reports stored before v3 lack it. */
+    linked_conditions: z.boolean().default(false),
   })
   .strict();
 export type JdFitRequirement = z.infer<typeof JdFitRequirementSchema>;
@@ -265,6 +267,7 @@ export const JdRequirementExtractionOutputSchema = z.object({
       years: z
         .object({ term: z.string().max(200), minimum: z.number().nonnegative().max(60) })
         .nullable(),
+      linked_conditions: z.boolean().default(false),
     }),
   ),
 });

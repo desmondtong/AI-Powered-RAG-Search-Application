@@ -5,8 +5,8 @@ function readPositiveInt(name: string, fallback: number) {
 
 export const JD_FIT_MODEL =
   process.env.JD_FIT_MODEL || process.env.GEMINI_GENERATION_MODEL || "gemini-3.5-flash-lite";
-/** v2 adds category, key terms and years to each requirement (design D1). */
-export const JD_FIT_REQUIREMENT_PROMPT_VERSION = "jd-fit-requirements-v2";
+/** v3 marks requirements whose conditions must be related to each other; v2 added category, key terms and years. */
+export const JD_FIT_REQUIREMENT_PROMPT_VERSION = "jd-fit-requirements-v3";
 /** v3 groups evidence by experience: approved context once, then each passage with its handle (design D3). */
 export const JD_FIT_REPORT_PROMPT_VERSION = "jd-fit-report-v3";
 export const JD_FIT_VALIDATION_VERSION = "jd-fit-validation-v1";

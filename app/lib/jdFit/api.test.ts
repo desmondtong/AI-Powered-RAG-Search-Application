@@ -50,7 +50,7 @@ describe("POST /api/jd-fit", () => {
     assert.equal(report.status, "evaluated");
     assert.equal(report.assessments[0].citations[0].quote, "Built TypeScript REST APIs.");
     assert.deepEqual(report.gaps.map((gap) => gap.requirement_id), ["R2"]);
-    assert.equal(report.diagnostics.requirement_prompt_version, "jd-fit-requirements-v2");
+    assert.equal(report.diagnostics.requirement_prompt_version, "jd-fit-requirements-v3");
     assert.equal(searched.calls.length, 2);
   });
 

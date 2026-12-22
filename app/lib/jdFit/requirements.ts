@@ -34,7 +34,7 @@ export const JD_REQUIREMENT_RESPONSE_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["text", "importance", "retrieval_query", "category", "key_terms", "years"],
+        required: ["text", "importance", "retrieval_query", "category", "key_terms", "years", "linked_conditions"],
         properties: {
           text: { type: "string" },
           importance: { type: "string", enum: ["required", "preferred"] },
@@ -47,6 +47,7 @@ export const JD_REQUIREMENT_RESPONSE_SCHEMA = {
             required: ["term", "minimum"],
             properties: { term: { type: "string" }, minimum: { type: "number" } },
           },
+          linked_conditions: { type: "boolean" },
         },
       },
     },
@@ -87,6 +88,7 @@ export function buildRequirementPrompt(jdText: string, repair?: JdFitRepairConte
     '- category is one of: "technical-skill" (a tool, language, platform or method), "responsibility" (work the role does), "years-of-experience" (a minimum number of years with something), "education" (a degree, certificate or course), "soft-skill" (communication, leadership and similar).',
     `- key_terms lists up to ${JD_FIT_MAX_KEY_TERMS} exact tool, platform, method or credential names as written in the job description, for example "Apache Airflow", "dbt", "AWS", "PMP". Copy them verbatim. Leave it empty when the requirement names none; never add generic words such as "experience" or "skills".`,
     '- years is set only for "years-of-experience": term is what the years are counted with, as written (for example "Python" or "backend development"), and minimum is the stated minimum number of years (5 for "5+ years"). Otherwise years is null.',
+    '- linked_conditions is true when the requirement can only be judged by relating pieces of past work to each other: several conditions must hold for the same system, product or project ("led a migration and ran on-call for the same system"); a number of jobs, employers, industries or projects is stated ("at three or more companies"); or the most recent or current role is named ("in your most recent role"). Keep such a requirement whole, with every condition in text. Otherwise it is false, including for a plain list of skills ("Python and SQL") or a number of years.',
     "- Return JSON only, matching the response schema. Do not include scores.",
     "",
     "BEGIN_JOB_DESCRIPTION_JSON",
@@ -154,6 +156,7 @@ export async function extractJdRequirements(input: ExtractJdRequirementsInput): 
       importance: requirement.importance,
       retrieval_query: requirement.retrieval_query.replace(/\s+/g, " "),
       ...typedFields(requirement, input.jdText),
+      linked_conditions: requirement.linked_conditions,
     })),
     repairAttempted,
   };

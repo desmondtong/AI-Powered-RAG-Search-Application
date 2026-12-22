@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { JD_FIT_MAX_OUTPUT_TOKENS, JD_FIT_REQUIREMENT_PROMPT_VERSION } from "./config";
 import { JdFitError } from "./contracts";
 import { JdFitDeadline } from "./generation";
-import { buildRequirementPrompt, extractJdRequirements, normalizeJdText } from "./requirements";
+import { JD_REQUIREMENT_RESPONSE_SCHEMA, buildRequirementPrompt, extractJdRequirements, normalizeJdText } from "./requirements";
 import { ScriptedModelClient, jsonResponse } from "./testFixtures";
 
 const NORMAL_JD = "Senior Backend Engineer. Required: 5+ years TypeScript, REST API design. Nice to have: Kubernetes.";
@@ -193,5 +193,27 @@ describe("JD typed requirement extraction (v2)", () => {
     const prompt = buildRequirementPrompt("Required: dbt.");
     assert.match(prompt, /key_terms lists up to 5 exact tool/);
     assert.match(prompt, /years is set only for "years-of-experience"/);
+  });
+});
+
+describe("JD linked conditions (v3)", () => {
+  const linkedFor = async (text: string, linked_conditions?: unknown) => {
+    const item = { text, importance: "required", retrieval_query: "past work", category: "responsibility", key_terms: [], years: null, linked_conditions };
+    const client = new ScriptedModelClient({ requirements: [jsonResponse({ requirements: [item] })] });
+    return (await extractJdRequirements({ jdText: text, client, deadline: deadline() })).requirements[0].linked_conditions;
+  };
+
+  it("keeps the flag for same-work, count and most-recent requirements and for a plain list", async () => {
+    assert.equal(await linkedFor("Led a migration and ran on-call for the same system", true), true);
+    assert.equal(await linkedFor("Shipped payments at three or more companies", true), true);
+    assert.equal(await linkedFor("Used Kafka in your most recent role", true), true);
+    assert.equal(await linkedFor("Python and SQL", false), false);
+    assert.equal(await linkedFor("Python and SQL"), false, "an answer without the flag is not linked");
+  });
+
+  it("defines each kind in the prompt and requires the flag in the response", () => {
+    const prompt = buildRequirementPrompt("Python and SQL");
+    for (const phrase of [/ran on-call for the same system/, /at three or more companies/, /in your most recent role/, /plain list of skills \("Python and SQL"\)/]) assert.match(prompt, phrase);
+    assert.ok(JD_REQUIREMENT_RESPONSE_SCHEMA.properties.requirements.items.required.includes("linked_conditions"));
   });
 });

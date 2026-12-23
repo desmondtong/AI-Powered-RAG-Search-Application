@@ -127,16 +127,16 @@ The browser sends only what the interview needs: job title, a caller reference, 
 | `agent_checkpoints` | The latest checkpoint per thread, as `jsonb` |
 | `agent_checkpoint_writes` | Pending writes for it, with task path, task id and index |
 
-**Isolation.** Each row carries `workspace_id` with a composite key to its thread. Visitors may read their own rows under RLS and have no direct write grant. Writes go through functions that call `private.assert_workspace_access()` and require the turn's lease. An id from another workspace gets the usual not-found answer.
+**Isolation.** Each row carries `workspace_id` with a composite key to its thread. Visitors may read their own rows under RLS and have no direct write grant. Writes go through public functions that run as the caller, call `private.assert_workspace_access()` and then delegate to an implementation that runs as the owner and requires the turn's lease. The check looks at `current_user`, so it would pass for everyone inside a `SECURITY DEFINER` function. An id from another workspace gets the usual not-found answer.
 
-**Plain data.** The saver stores JSON and never uses LangChain's object revival, because a visitor can call the write functions with their own payload. State is checked against a Zod schema after loading. Spending does not rely on it: starting an interview consumes quota, and the turn function counts turns that use a model in the database, where a visitor cannot lower the count.
+**Plain data.** The saver stores JSON and never uses LangChain's object revival, because a visitor can call the write functions with their own payload. State is checked against a Zod schema after loading. Spending does not rely on it: starting an interview consumes quota, and the turn function counts turns that use a model in the database, where a visitor cannot lower the count. A demo workspace gets 20 model turns per interview that the quota admitted, 60 at most, so a conversation created by calling the function directly gets none, and deleting one gives none back. A turn over the limit is still accepted and runs with `modelAllowed: false`, so the graph can go straight to the notes.
 
 **One turn:**
-1. `begin_agent_turn(workspace, thread, expected_turn, input, lease_seconds, uses_model)` checks the turn, takes the lease (120 s for interviews) and stores the input. This is the record of acceptance.
+1. `begin_agent_turn(workspace, thread, reply_to, input, uses_model, lease_seconds)` checks that `reply_to` is the id of the waiting question, takes the lease (120 s for interviews) and stores the input. This is the record of acceptance.
 2. The graph resumes with `durability: "sync"`.
 3. `complete_agent_turn(...)` moves the turn on, clears the input and lease, sets the new expiry and deletes superseded checkpoints.
 
-A repeat of an applied reply gets the current state. Any other stale reply gets `409 question-changed`. If the server dies, the next request finds an expired lease with input stored: it resumes the waiting question with that input, or continues with `invoke(null)` if the answer was already recorded. Writes from an expired lease are refused.
+A repeat of an applied reply gets the current state. Any other stale reply gets `409 question-changed`. If the server dies, the next request finds an expired lease with input stored: it resumes the waiting question with that input, or continues with `invoke(null)` if the answer was already recorded. If the graph already waits at another question, only the end of the turn was lost and nothing is run. A step that fails gives the lease back (`release_agent_turn`), so a retry does not wait for it to expire. Writes from an expired lease are refused.
 
 *Alternatives considered:*
 | Option | Why not |
@@ -196,7 +196,7 @@ interface InterviewView {
 
 **How the Copilot should use it.** Run the interview as its own thread. Keep `interview_id` in the parent state, interrupt the parent, and on resume call `readInterview()` instead of trusting the resume value. This follows LangGraph's advice for approvals that live outside the graph. *Alternative: a nested subgraph.* The parent node would restart from its beginning on every answer, and the two would share limits and expiry.
 
-The Copilot reuses `agentThreads` with its own `kind` and lease length. A turn may also end between steps with nothing to ask: the thread is then `waiting` with a pending item of type `continue`, and the next turn goes on with `invoke(null)`. The interviewer does not use this, but the thread service supports and tests it. Its migration extends the kind check, the quota kinds and `delete_workspace` from their then-current versions.
+The Copilot reuses `agentThreads` with its own `kind` and lease length. A turn may also end between steps with nothing to ask: the graph interrupts with an item of type `continue`, and the next turn replies to it like to a question, so the once-only rule needs no second mechanism. The interviewer does not use this, but the thread service supports and tests it. Its migration extends the kind check, the quota kinds and `delete_workspace` from their then-current versions.
 
 Routes: `POST` and `GET /api/interviews`, `GET` and `DELETE /api/interviews/[id]`, `POST /api/interviews/[id]/answers`, `POST /api/interviews/[id]/notes`. They follow the existing same-origin, workspace and error rules.
 

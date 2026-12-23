@@ -12,9 +12,12 @@ export const WORKSPACE_TABLES = [
   "experience_index_staging",
   "parent_documents",
   "document_chunks",
+  "agent_threads",
+  "agent_checkpoints",
+  "agent_checkpoint_writes",
 ] as const;
 
-/** Public database functions that take `p_workspace_id` (see the workspace-isolation migration). */
+/** Public database functions that take `p_workspace_id` (see the workspace-isolation and agent-threads migrations). */
 export const WORKSPACE_FUNCTIONS = [
   "reserve_experience_source",
   "reconcile_experience_source_storage",
@@ -29,6 +32,16 @@ export const WORKSPACE_FUNCTIONS = [
   "match_approved_experience_chunks",
   "match_approved_experience_chunks_hybrid",
   "read_approved_experience_passages",
+  "create_agent_thread",
+  "begin_agent_turn",
+  "save_agent_checkpoint",
+  "save_agent_writes",
+  "complete_agent_turn",
+  "release_agent_turn",
+  "delete_agent_thread",
+  "read_agent_thread",
+  "list_agent_threads",
+  "load_agent_checkpoint",
 ] as const;
 
 export interface UnscopedCall {

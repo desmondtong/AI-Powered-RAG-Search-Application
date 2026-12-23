@@ -14,6 +14,7 @@ function fakeProject() {
     ],
     files: ["w-expired-demo/sources/a.docx", "w-expired-demo/sources/b.docx", "w-live-demo/sources/c.docx", "sources/owner.docx"],
     users: new Set(["u1", "u2"]),
+    expiredConversations: 3,
     calls: [],
   };
   const client = {
@@ -24,6 +25,11 @@ function fakeProject() {
       }
       if (fn === "list_workspace_storage_objects") {
         return { data: state.files.filter((name) => name.startsWith(`${args.p_workspace_id}/`)).map((name) => ({ name })), error: null };
+      }
+      if (fn === "prune_agent_threads") {
+        const removed = state.expiredConversations;
+        state.expiredConversations = 0;
+        return { data: removed, error: null };
       }
       if (fn === "prune_demo_analytics") return { data: { visits: 2, days: 1 }, error: null };
       if (fn === "delete_workspace") {
@@ -67,6 +73,17 @@ describe("demo cleanup job", () => {
     assert.deepEqual([...state.users], ["u2"]);
     assert.deepEqual(result.prune, { visits: 2, days: 1 }, "analytics past retention are pruned after the workspaces");
     assert.equal(state.calls.at(-1), "prune_demo_analytics");
+    assert.deepEqual(result.conversations, { removed: 3 });
+  });
+
+  it("reports a failure to remove expired conversations and still does the rest", async () => {
+    const { client } = fakeProject();
+    for (const fail of [async () => ({ data: null, error: { message: "timeout" } }), async () => { throw new Error("timeout"); }]) {
+      const failing = { ...client, rpc: async (fn, args) => (fn === "prune_agent_threads" ? fail() : client.rpc(fn, args)) };
+      const result = await runCleanup(failing);
+      assert.match(result.conversations.error, /timeout/);
+      assert.deepEqual([result.failed, result.prune], [[], { visits: 2, days: 1 }]);
+    }
   });
 
   it("reports a prune failure without failing the workspace results", async () => {
@@ -91,8 +108,8 @@ describe("demo cleanup job", () => {
     await runCleanup(client);
     state.calls.length = 0;
     const second = await runCleanup(client);
-    assert.deepEqual(second, { cleaned: [], failed: [], prune: { visits: 2, days: 1 } });
-    assert.deepEqual(state.calls, ["list_expired_workspaces", "prune_demo_analytics"]);
+    assert.deepEqual(second, { cleaned: [], failed: [], conversations: { removed: 0 }, prune: { visits: 2, days: 1 } });
+    assert.deepEqual(state.calls, ["list_expired_workspaces", "prune_agent_threads", "prune_demo_analytics"]);
   });
 
   it("finishes a workspace whose visitor was already deleted, and reports a failure without stopping the others", async () => {

@@ -28,7 +28,7 @@ CI runs on every pull request and on pushes to `main` ([ci.yml](../.github/workf
 
 | Job | Runs |
 | --- | --- |
-| `checks` | `npm run test:experience`, `npm run test:jd-fit`, `npm run test:rag-eval`, `npm run eval:rag` (offline retrieval-quality eval), `openspec validate --all`, `npm run lint`, `npx tsc --noEmit`, `npm run build` |
+| `checks` | `npm run test:experience`, `npm run test:jd-fit`, `npm run test:agents`, `npm run test:rag-eval`, `npm run eval:rag` (offline retrieval-quality eval), `openspec validate --all`, `npm run lint`, `npx tsc --noEmit`, `npm run build` |
 | `browser` | `npx playwright install --with-deps chromium`, then `npm run test:browser` |
 | `image` | `docker build` of the production image, then checks that `pdftotext` is present, that no secret or Supabase URL is baked in, and that the server answers |
 | `deploy` | Only on `main`, after the three jobs pass and once the GCP repository variables exist: pushes the image and deploys it to Cloud Run ([docs/deploy.md](deploy.md)) |

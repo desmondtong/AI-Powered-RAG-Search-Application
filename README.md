@@ -282,7 +282,7 @@ Fit Check limits (requirements, batch size, context budget, deadline) can be ove
 
 ### Database setup
 
-Apply the SQL files in `supabase/migrations/` in filename order, using the Supabase SQL editor, or the Supabase MCP `apply_migration` tool with write access enabled on a development project ([docs/development.md](docs/development.md)). Do not reapply migrations already recorded there. Together they create the eight tables described above, the workspace and demo functions, the hybrid search, passage-read and publication functions, the private `experience-sources` bucket, and a cosine HNSW index and a full-text GIN index on `document_chunks`. pgvector may live in either `public` or `extensions`.
+Apply the SQL files in `supabase/migrations/` in filename order, using the Supabase SQL editor, or the Supabase MCP `apply_migration` tool with write access enabled on a development project ([docs/development.md](docs/development.md)). Do not reapply migrations already recorded there. Together they create the eight tables described above, three tables for saved agent conversations ([app/lib/agentThreads](app/lib/agentThreads/README.md)), the workspace and demo functions, the hybrid search, passage-read and publication functions, the private `experience-sources` bucket, and a cosine HNSW index and a full-text GIN index on `document_chunks`. pgvector may live in either `public` or `extensions`.
 
 Every table has RLS enabled. The experience tables and the bucket have
 policies only for the `authenticated` role, limited to the caller's own
@@ -299,7 +299,9 @@ data needs preserving. `supabase/rollback/approved_experience_hybrid_search.sql`
 reverts the hybrid search migration only. `supabase/rollback/public_demo_workspaces.sql`
 reverts workspace isolation and deletes every row outside the owner workspace.
 `supabase/checks/workspace_isolation.sql` and `supabase/checks/demo_workspaces.sql`
-prove that workspaces stay apart and that the demo functions behave.
+prove that workspaces stay apart and that the demo functions behave;
+`supabase/checks/agent_threads.sql` does the same for saved conversations, and
+`supabase/rollback/agent_threads.sql` removes them.
 
 ### Run
 

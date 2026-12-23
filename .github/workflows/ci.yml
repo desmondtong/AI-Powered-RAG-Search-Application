@@ -28,6 +28,7 @@ jobs:
       - run: npm ci
       - run: npm run test:experience
       - run: npm run test:jd-fit
+      - run: npm run test:agents
       - run: npm run test:rag-eval
       - run: npm run test:pipeline-explainer
       - name: Offline retrieval-quality eval

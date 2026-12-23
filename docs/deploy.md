@@ -195,7 +195,7 @@ Check from a private browser window: the service URL must show a Google sign-in,
 
 ## Public demo
 
-A second Cloud Run service, `jd-fit-check-demo`, runs the same image with `PUBLIC_DEMO=true` and no IAP, so anyone with the link can try the whole workflow. Each visitor gets an anonymous Supabase session and a private workspace, seeded with a fictional sample, that expires after 48 hours. Row-level security confines the visitor's session to that workspace, and the demo service holds no service-role key. A Cloud Run Job, `jd-fit-demo-cleanup`, deletes expired demo and evaluation workspaces every hour.
+A second Cloud Run service, `jd-fit-check-demo`, runs the same image with `PUBLIC_DEMO=true` and no IAP, so anyone with the link can try the whole workflow. Each visitor gets an anonymous Supabase session and a private workspace, seeded with a fictional sample, that expires after 48 hours. Row-level security confines the visitor's session to that workspace, and the demo service holds no service-role key. A Cloud Run Job, `jd-fit-demo-cleanup`, deletes expired demo and evaluation workspaces every hour, and saved interview conversations that have expired in any workspace, the owner's included. It reports the number as `conversations.removed`. Apply `20261223150000_agent_threads.sql` before deploying a build whose job calls it; without the function the job reports an error for that step and still does the rest.
 
 | Setting | Owner service `jd-fit-check` | Demo service `jd-fit-check-demo` | Cleanup job `jd-fit-demo-cleanup` |
 |---|---|---|---|

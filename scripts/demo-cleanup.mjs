@@ -1,5 +1,6 @@
 // Removes expired demo and evaluation workspaces: their stored files, their rows, and the anonymous visitor's auth
-// user. A workspace's demo visit record is kept; visit records and daily refusal counts are pruned after 365 days. Runs as the Cloud Run Job `jd-fit-demo-cleanup` (hourly, from Cloud Scheduler) with the service-role key, so the
+// user. Expired saved conversations of any workspace, the owner's included, are removed too. A workspace's demo visit
+// record is kept; visit records and daily refusal counts are pruned after 365 days. Runs as the Cloud Run Job `jd-fit-demo-cleanup` (hourly, from Cloud Scheduler) with the service-role key, so the
 // public demo service never holds that key. Idempotent: a rerun, or a run after a partial failure, finishes the work and
 // otherwise does nothing.
 //
@@ -39,8 +40,8 @@ async function cleanWorkspace(client, workspace) {
 
 /**
  * One cleanup pass. Returns what was removed and what failed; a failed workspace is retried by the next run. Demo
- * analytics past retention are pruned last; a prune failure is reported in `prune` and leaves the workspace results as
- * they are.
+ * analytics past retention and expired saved conversations are pruned last; each failure is reported in its own result
+ * (`prune`, `conversations`) and leaves the others as they are.
  */
 export async function runCleanup(client) {
   const expired = await client.rpc("list_expired_workspaces");
@@ -54,7 +55,18 @@ export async function runCleanup(client) {
       failed.push({ workspace_id: workspace.id, error: error.message });
     }
   }
-  return { cleaned, failed, prune: await pruneAnalytics(client) };
+  return { cleaned, failed, conversations: await pruneConversations(client), prune: await pruneAnalytics(client) };
+}
+
+/** Deletes expired saved conversations with their state (prune_agent_threads). Files saved from them are kept. */
+async function pruneConversations(client) {
+  try {
+    const pruned = await client.rpc("prune_agent_threads");
+    if (pruned.error) throw failure("prune conversations", pruned.error);
+    return { removed: pruned.data ?? 0 };
+  } catch (error) {
+    return { error: error.message };
+  }
 }
 
 /** Deletes demo visit records and daily refusal counts older than the retention period (prune_demo_analytics). */
@@ -101,8 +113,8 @@ async function main() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
   const result = await runCleanup(restClient(url, key));
-  console.log(JSON.stringify({ cleaned: result.cleaned.length, failed: result.failed, workspaces: result.cleaned, prune: result.prune }));
-  if (result.failed.length > 0 || result.prune.error) process.exitCode = 1;
+  console.log(JSON.stringify({ cleaned: result.cleaned.length, failed: result.failed, workspaces: result.cleaned, conversations: result.conversations, prune: result.prune }));
+  if (result.failed.length > 0 || result.conversations.error || result.prune.error) process.exitCode = 1;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

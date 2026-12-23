@@ -56,7 +56,7 @@ describe("rag-eval run comparison", () => {
 
   it("shows a gain on investigation fixtures and flags the drop on existing ones", async () => {
     const table = await baseTable();
-    assert.deepEqual(Object.keys(table.groups!), ["existing", "investigation", "held-out"]);
+    assert.deepEqual(Object.keys(table.groups!), ["existing", "investigation", "held-out", "interview"]);
     const agreement = (existing: number, investigation: number): MetricTable => ({
       ...table,
       groups: {

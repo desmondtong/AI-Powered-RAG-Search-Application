@@ -22,7 +22,7 @@ function fixture(id: string) {
 describe("parse coverage fixtures", () => {
   it("cover the observed document patterns with every paragraph labelled", () => {
     const fixtures = loadParseCoverageFixtures();
-    assert.deepEqual(fixtures.map((entry) => entry.fixture_id).sort(), ["goal-scope-reflection", "label-prefixed-project", "long-multi-project", "profile-subsections"]);
+    assert.deepEqual(fixtures.map((entry) => entry.fixture_id).sort(), ["goal-scope-reflection", "label-prefixed-project", "long-multi-project", "profile-subsections", "spoken-interview-notes"]);
     const all = fixtures.flatMap((entry) => entry.blocks.map((block) => block.text)).join("\n");
     for (const label of ["Goal:", "Scope:", "Reflection:", "Organization:", "Period:", "Bachelor of"]) assert.ok(all.includes(label), label);
     const longText = fixture("long-multi-project").blocks.map((block) => block.text).join("\n\n");

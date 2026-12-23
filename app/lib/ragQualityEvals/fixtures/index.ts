@@ -3,6 +3,7 @@ import { activeVsLatestFixture } from "./activeVsLatest";
 import { distractorHeavyFixture } from "./distractorHeavy";
 import { educationFixture } from "./education";
 import { exactTermFixture } from "./exactTerm";
+import { interviewFixtures } from "./interview";
 import { investigationFixtures } from "./investigation";
 import { missingEvidenceFixture } from "./missingEvidence";
 import { paraphraseFixture } from "./paraphrase";
@@ -26,6 +27,7 @@ export const RAG_EVAL_FIXTURE_INPUTS: readonly RagEvalFixtureInput[] = [
   educationFixture,
   ...scaleLibraryFixtures,
   ...investigationFixtures,
+  ...interviewFixtures,
 ];
 
 /** Validated fixtures, sorted by fixture ID. Throws a FixtureValidationError before any evaluation if one is invalid. */

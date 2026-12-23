@@ -4,13 +4,13 @@
 
 ## 1. Branch
 
-- [ ] 1.1 Create branch `add-gap-interviewer` from `main`, with this change's artifacts on it. Verify: `git branch --show-current` prints it
+- [x] 1.1 Create branch `add-gap-interviewer` from `main`, with this change's artifacts on it. Verify: `git branch --show-current` prints it
 
 ## 2. Fixtures and the starting point (design: Evaluation plan)
 
-- [ ] 2.1 Add the interview fixture schema: approved experience, job description, fact cards, bait cards, expected labels after the interview, trap kinds and a held-out marker. Document it in the harness README. Verify: schema tests cover valid and malformed cards, and `readme.test.ts` passes
-- [ ] 2.2 Write six fixtures with at least 36 gap requirements, a third or more traps covering all six kinds, two held out, one instructing person and one agreeable person. Verify: a fixture test checks the counts, kinds, redaction rules and that topics do not overlap existing fixtures
-- [ ] 2.3 Add one spoken-style notes fixture to parse coverage, with "we" statements, a planned item and a repeated name. Verify: `npm run test:rag-eval` passes
+- [x] 2.1 Add the interview fixture schema: approved experience, job description, fact cards, bait cards, expected labels after the interview, trap kinds and a held-out marker. Document it in the harness README. Verify: schema tests cover valid and malformed cards, and `readme.test.ts` passes
+- [x] 2.2 Write six fixtures with at least 36 gap requirements, a third or more traps covering all six kinds, two held out, one instructing person and one agreeable person. Verify: a fixture test checks the counts, kinds, redaction rules and that topics do not overlap existing fixtures
+- [x] 2.3 Add one spoken-style notes fixture to parse coverage, with "we" statements, a planned item and a repeated name. Verify: `npm run test:rag-eval` passes
 - [ ] 2.4 On `main` plus only the fixtures, run `eval:parse-coverage -- --repeat 3 --decision` and the Before arm with `eval:rag:live -- --repeat 3 --decision`. Copy both to `docs/evals/` with README rows. **Stop if the notes fixture's content recall is below 0.95.** Verify: both run directories exist and the rows name the commit
 - [ ] 2.5 Freeze the fixtures and record their hashes in Notes. Verify: the hashes match at 6.4
 
@@ -68,3 +68,6 @@
 - Tell the Application Copilot change which interface was actually built, if it differs from design D8.
 
 ## Notes
+
+- 2.2: 42 gap requirements over six people, 17 of them traps. Topics were checked against the whole shared library, which reads as one person's career. A first draft with a streaming engineer was dropped because `exact-term` and `prompt-injection` already show Kafka, Kubernetes and gRPC work.
+- 2.3: parse coverage fixtures are now `parse-coverage-fixtures-v2`, so earlier coverage runs are not comparable with new ones.

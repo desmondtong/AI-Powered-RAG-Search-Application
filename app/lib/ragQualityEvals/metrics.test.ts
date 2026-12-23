@@ -241,16 +241,17 @@ describe("rag-eval fixture groups and usage", () => {
     const { runOfflineRagEval } = await import("./runner");
     const fixtures = loadRagEvalFixtures();
     const clean = await runOfflineRagEval(fixtures);
-    assert.equal(clean.groups.existing!.fixture_ids.length, fixtures.filter((fixture) => !fixture.investigation).length);
+    assert.equal(clean.groups.existing!.fixture_ids.length, fixtures.filter((fixture) => !fixture.investigation && !fixture.interview).length);
     assert.equal(clean.groups.investigation!.fixture_ids.length, 4);
     assert.equal(clean.groups["held-out"]!.fixture_ids.length, 2);
+    assert.equal(clean.groups.interview!.fixture_ids.length, 6);
 
     fixtures.find((fixture) => fixture.fixture_id === "strong-match")!.offline.report[0].fit = "partial";
     const dropped = await runOfflineRagEval(fixtures);
     assert.equal(dropped.groups.investigation!.measures.label_agreement.value, 1);
     assert.ok(dropped.groups.existing!.measures.label_agreement.value! < 1);
-    const { existing, investigation } = dropped.groups;
-    assert.equal(dropped.measure_aggregates.label_agreement.denominator, existing!.measures.label_agreement.denominator + investigation!.measures.label_agreement.denominator);
+    const { existing, investigation, interview } = dropped.groups;
+    assert.equal(dropped.measure_aggregates.label_agreement.denominator, existing!.measures.label_agreement.denominator + investigation!.measures.label_agreement.denominator + interview!.measures.label_agreement.denominator);
   });
 
   it("records calls, tokens and duration per report, and no token total when a call reports none", async () => {

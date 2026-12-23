@@ -44,6 +44,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
           "Read the verdict first: how many must-haves and nice-to-haves your files cover, and the biggest gap.",
           "Select a fit in the legend under the requirement bar to show only that group; select it again to show every group.",
           "Read each requirement with the quoted evidence behind it, then the reason. Select a gap to jump to its requirement.",
+          `Open ${FIT_CHECK.doubleChecked} on a requirement to see what was looked up when its rating was checked a second time, and whether the rating changed.`,
           "Select Open in source on a citation to see the quoted sentence highlighted in its experience file, then Back to report to return.",
           `Select ${FIT_CHECK.newCheck} to start again with an empty job description.`,
           `Reopen an earlier check from the Recent menu. Recent checks are kept in this browser only, and opening one sends no new request.`,
@@ -53,6 +54,10 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
       {
         kind: "terms",
         items: Object.values(FIT_LABEL_DISPLAY).map(({ text, definition }) => ({ term: text, description: definition })),
+      },
+      {
+        kind: "paragraph",
+        text: "Ratings below Strong, and Strong ones that depend on linked conditions, are checked a second time by an agent that searches your files again. It can raise, lower or confirm a rating. Long job descriptions have more of these than one check covers, so the must-haves go first.",
       },
       { kind: "paragraph", text: FIT_CHECK.gapsNote },
       { kind: "paragraph", text: "If you change the job description after a report, the report is marked out of date until you select Evaluate again." },

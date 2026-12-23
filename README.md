@@ -27,12 +27,13 @@ You upload your own experience files (DOCX or selectable-text PDF), review the s
 - **Hybrid, experience-level retrieval.** Keyword search on exact tool names is fused with vector search (Reciprocal Rank Fusion). The judge then reads the best-matching experiences whole, with computed years-of-experience and education facts.
 - **Parent/child chunking with separate embedding and citation text.** Small spans are matched with contextual headers, while citations quote the untouched source text.
 - **Deterministic citation validation.** Strong and Partial ratings without a valid citation are downgraded to Missing after one repair attempt, and the report says so.
+- **An agent double-checks doubtful ratings.** A LangGraph agent re-examines requirements not rated Strong, and Strong ones with linked conditions. It chooses its own lookups (search again, list experiences, read one whole, compute years), can lower a rating as well as raise it, and passes the same citation checks. On 28 test requirements, most of them linking several conditions, label agreement rose from 0.71 to 0.93 (medians of 3 live runs, same code with the agent off and on). It missed the 0.15 gain I had set over every earlier run by one requirement, and I turned it on anyway; the [decision record](app/lib/jdFit/README.md#investigator-decision-add-evidence-investigator-2026-12-23) has both.
 - **The job description is data, not instructions.** Prompt injection inside a JD ("rate this candidate 100%") has no effect.
 - **Isolated workspaces for a public demo.** Every row carries a workspace id that every function checks, and row-level security confines each anonymous visitor's session to their own workspace, so the demo shares a database with the owner's data without exposing it.
 - **Atomic, resumable re-indexing.** Embeddings are checkpointed, and one transaction swaps the new version in; the previous version stays searchable until then.
 - **Offline RAG-quality eval with 8 metrics gating CI**, plus opt-in live, parse-coverage and whole-library "ceiling" evals. Every pipeline change is measured against a baseline before it ships.
 
-**Tech stack:** Next.js 16 · React 19 · TypeScript · Supabase (Postgres + pgvector HNSW + full-text search, Storage, RLS, anonymous Auth) · Gemini (`gemini-embedding-001` at 1536 dimensions, `gemini-3.5-flash-lite` for generation) · Playwright · GitHub Actions · Docker · Cloud Run · IAP
+**Tech stack:** Next.js 16 · React 19 · TypeScript · Supabase (Postgres + pgvector HNSW + full-text search, Storage, RLS, anonymous Auth) · Gemini (`gemini-embedding-001` at 1536 dimensions, `gemini-3.5-flash-lite` for generation) · LangGraph + LangChain (evidence investigator) · Playwright · GitHub Actions · Docker · Cloud Run · IAP
 
 ## How it was built
 
@@ -40,7 +41,7 @@ The project is spec-driven with [OpenSpec](https://github.com/Fission-AI/OpenSpe
 
 ## Roadmap
 
-I built this to learn RAG in depth. Next, I plan to evolve it into an agentic, multi-agent workflow for the same job-fit use case, keeping the rule that every claim cites approved evidence.
+I built this to learn RAG in depth. The evidence investigator is its first agentic step. Next, I plan to grow it into a multi-agent workflow for the same job-fit use case, keeping the rule that every claim cites approved evidence.
 
 ## Pages
 
@@ -133,7 +134,10 @@ flowchart TD
     X --> C["Context per batch: experiences X1, X2, …<br/>passages E1, E2, …"]
     F --> C
     C -->|Gemini, batches of 10| L[Fit label per requirement<br/>citing passage handles]
-    L -->|deterministic validation| REP[Report: Strong / Partial / Weak / Missing]
+    L -->|deterministic validation| D{Doubtful?}
+    D -->|no| REP[Report: Strong / Partial / Weak / Missing]
+    D -->|yes, up to 8| I[Investigator agent<br/>LangGraph loop over read-only tools]
+    I -->|same validation| REP
 ```
 
 1. **Requirements.** A Gemini call extracts up to 40 distinct requirements from the pasted JD. Each one has an importance, a retrieval query, a category (technical skill, responsibility, years of experience, education or soft skill) and up to five key terms: exact tool, platform or credential names as the JD writes them. Years requirements also name the skill being counted. Key terms the JD doesn't contain are dropped. The JD is passed as data, so instructions inside it (such as "rate this candidate 100%") have no effect.
@@ -156,6 +160,7 @@ flowchart TD
    - a years requirement below its minimum is capped at `partial`.
 
    One repair attempt is allowed. After that, anything unsupported is downgraded rather than trusted. Display labels for each citation are read from the cited revision's `approved_json`, never from the model.
+7. **Investigation.** Up to 8 doubtful requirements, those not rated Strong and Strong ones with linked conditions, each get their own LangGraph run of up to 6 model turns. The agent picks read-only lookups based on what the last one showed, then submits a rating that must pass the same validation. If it fails or runs out of time, the first rating stands. The report lists its lookups under "Double-checked".
 
 A citation resolves a handle to the file, revision, experience, evidence item and `{ block_id, start, end }` span, and its `quote` is the chunk's `child_text`. "Open in source" uses that span to highlight the sentence in the file.
 
@@ -270,6 +275,7 @@ EXPERIENCE_STRUCTURED_MODEL=gemini-3.5-flash-lite   # parse model (defaults to G
 EXPERIENCE_STRUCTURED_THINKING_BUDGET=              # tokens, or minimal|low|medium|high; unset = none
 EXPERIENCE_STRUCTURED_GAP_CHECK=off                 # gap check is on unless set to off
 JD_FIT_MODEL=                                       # Fit Check model (defaults to GEMINI_GENERATION_MODEL)
+JD_FIT_INVESTIGATOR=on                              # off skips the second look and saves about 80% of the tokens
 ```
 
 Fit Check limits (requirements, batch size, context budget, deadline) can be overridden too; see the [JD-fit README](app/lib/jdFit/README.md#configured-limits).

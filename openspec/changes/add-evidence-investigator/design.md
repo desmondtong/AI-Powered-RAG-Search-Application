@@ -111,7 +111,7 @@ Handles come from the report's shared registry, so one passage has one handle ev
 
 | Setting | Variable | Default |
 |---|---|---|
-| Enabled | `JD_FIT_INVESTIGATOR` (`on`/`off`) | decided by the evaluation |
+| Enabled | `JD_FIT_INVESTIGATOR` (`on`/`off`) | `on`, by the owner's choice (see Evaluation plan) |
 | Investigations per report | `JD_FIT_MAX_INVESTIGATIONS` | 8 |
 | Model turns per investigation | `JD_FIT_INVESTIGATION_TURNS` | 6 |
 | Rejected submissions | fixed | 2 |
@@ -162,6 +162,8 @@ A collapsed "Double-checked" disclosure on an investigated card lists the steps 
 
 **Second attempt, 2026-12-23.** The first recorded run of I missed rule 1 by one requirement. The owner chose to fix and rerun once. One fix (years misread from a count of industries) is in the shared first pass, so L is run again on the same commit as L2. Fixed before either run: I2 must meet every rule against the baseline, L **and** L2, whichever is highest. This is the last attempt; no further tuning follows it.
 
+**Outcome.** I2 missed rule 1 against L by one requirement (+0.143) and met the rest. The owner turned the investigator on anyway, on 2026-12-23; the JD-fit README records both the failed rule and the choice.
+
 Model calls, tokens and duration per report are reported next to the gain. If the rule fails, the setting defaults to `off` and the owner decides whether to keep, change or drop the code.
 
 ## Risks / Trade-offs
@@ -176,6 +178,6 @@ Model calls, tokens and duration per report are reported next to the gain. If th
 
 ## Migration Plan
 
-1. Merge with the default the decision rule chose. No database change.
+1. Merge with the investigator on, as the owner chose. No database change.
 2. Watch the first owner and demo reports for duration and outcomes.
 3. **Rollback:** set `JD_FIT_INVESTIGATOR=off` on the service. Reports already saved with a trail still open.

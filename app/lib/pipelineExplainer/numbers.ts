@@ -18,6 +18,10 @@ export const EXPLAINER_NUMBERS = {
   batchConcurrency: 3,
   /** Requirements searched at the same time (`JD_FIT_RETRIEVAL_CONCURRENCY`). */
   retrievalConcurrency: 4,
+  /** Requirements the investigator re-examines per report (`JD_FIT_MAX_INVESTIGATIONS`). */
+  maxInvestigations: 8,
+  /** Model turns per investigation (`JD_FIT_INVESTIGATION_TURNS`). */
+  investigationTurns: 6,
   /** Character budget of each batch's evidence context (`JD_FIT_CONTEXT_CHARACTERS`). */
   contextCharacters: 48_000,
   /** Most requirements one job description may have (`JD_FIT_MAX_REQUIREMENTS`). */

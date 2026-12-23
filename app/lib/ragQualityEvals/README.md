@@ -209,7 +209,7 @@ Each report also records `model_calls`, `tokens` (total reported by the provider
 
 Each fixture, each group and the aggregate count what the investigator did: `investigated`, `raised`, `lowered`, `confirmed`, `toward_expected` and `away_from_expected` (whether a changed label moved nearer to or further from `expected_fit`), `kept_first_pass` (rejected, exhausted, timed out or failed), `tool_calls` and `rejected_submissions`. All are zero when it is off, and informational in comparisons. A change away from the expected label is also an `investigation-worsened` finding that names the requirement. The investigator's calls, tokens and time count in the cost figures. Offline, these counts are harness checks over scripted turns.
 
-Live runs use the investigator when `JD_FIT_INVESTIGATOR=on`. Every investigation's messages, tool results and submissions are kept in `raw/fixture-<id>.json` under `observation.investigation_histories`.
+Live runs use the investigator unless `JD_FIT_INVESTIGATOR=off`. Every investigation's messages, tool results and submissions are kept in `raw/fixture-<id>.json` under `observation.investigation_histories`.
 
 ### Ceiling runs
 

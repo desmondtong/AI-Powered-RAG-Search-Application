@@ -33,10 +33,10 @@ export const JD_FIT_FACTS_VERSION = "jd-fit-facts-v1";
 export const JD_FIT_MAX_RATIONALE_CHARACTERS = 1_200;
 
 /**
- * Second pass over doubtful requirements (evidence investigator). Off unless `JD_FIT_INVESTIGATOR=on`; the evaluation
- * decides the default.
+ * Second pass over doubtful requirements (evidence investigator). On unless `JD_FIT_INVESTIGATOR=off`. The owner chose
+ * this default although it narrowly missed the evaluation's rule; see "Investigator decision" in the README.
  */
-export const JD_FIT_INVESTIGATOR_ENABLED = (process.env.JD_FIT_INVESTIGATOR || "off").trim().toLowerCase() === "on";
+export const JD_FIT_INVESTIGATOR_ENABLED = (process.env.JD_FIT_INVESTIGATOR || "on").trim().toLowerCase() !== "off";
 export const JD_FIT_INVESTIGATION_PROMPT_VERSION = "jd-fit-investigation-v2";
 export const JD_FIT_MAX_INVESTIGATIONS = readPositiveInt("JD_FIT_MAX_INVESTIGATIONS", 8);
 /** Model turns per investigation; the last one may only submit. */

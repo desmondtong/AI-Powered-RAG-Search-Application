@@ -539,7 +539,63 @@ try {
     { fitResponse: { status: 200, json: NO_EVIDENCE } },
   );
 
-  await scenario(
+  const LONG_QUERY = "kubernetes-cluster-operations-".repeat(12) + "on-call";
+const INVESTIGATED = {
+  ...REPORT,
+  investigations: [
+    {
+      requirement_id: "R3",
+      trigger: "not-strong",
+      first_fit: "missing",
+      final_fit: "partial",
+      outcome: "accepted",
+      steps: [
+        { tool: "list_experiences", detail: null, result_count: 4 },
+        { tool: "search_evidence", detail: LONG_QUERY, result_count: 3 },
+      ],
+    },
+    { requirement_id: "R4", trigger: "not-strong", first_fit: "weak", final_fit: "weak", outcome: "accepted", steps: [{ tool: "read_experience", detail: "Dispatch Platform", result_count: 5 }] },
+    { requirement_id: "R6", trigger: "not-strong", first_fit: "missing", final_fit: "missing", outcome: "timed-out", steps: [] },
+  ],
+};
+
+await scenario(
+  "Double-checked opens by keyboard, wraps at 390 px and is absent when an investigation did not finish",
+  async ({ page }) => {
+    await evaluate(page);
+    const triggers = page.getByRole("button", { name: "Double-checked" });
+    assert.equal(await triggers.count(), 2);
+    assert.equal(await page.locator("#requirement-R6").getByRole("button", { name: "Double-checked" }).count(), 0);
+
+    const changed = page.locator("#requirement-R3");
+    const trigger = changed.getByRole("button", { name: "Double-checked" });
+    assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await changed.getByText("The rating changed from Not in your files yet to Partial.").waitFor();
+    assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+    const steps = await changed.getByRole("listitem").allTextContents();
+    assert.equal(steps[0], "Listed your experiences: 4 experiences found.");
+    assert.ok(steps[1].includes(LONG_QUERY));
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(overflow <= 0, `page scrolls sideways by ${overflow}px`);
+    const card = await changed.boundingBox();
+    const step = await changed.getByRole("listitem").nth(1).boundingBox();
+    assert.ok(step.x + step.width <= card.x + card.width, "the long query must wrap inside the card");
+
+    const confirmed = page.locator("#requirement-R4");
+    await confirmed.getByRole("button", { name: "Double-checked" }).click();
+    await confirmed.getByText("The rating was confirmed: Weak.").waitFor();
+  },
+  { fitResponse: { status: 200, json: INVESTIGATED }, contextOptions: { viewport: { width: 390, height: 844 } } },
+);
+
+await scenario("a report stored before investigations shows no Double-checked section", async ({ page }) => {
+  await evaluate(page);
+  assert.equal(await page.getByRole("button", { name: "Double-checked" }).count(), 0);
+});
+
+await scenario(
     "phone-report-actions",
     async ({ page }) => {
       // F23: on a phone, Copy summary lines up with the text edge and Print is not offered.

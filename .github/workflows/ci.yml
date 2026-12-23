@@ -110,6 +110,13 @@ jobs:
           done
           if [ "$code" != "200" ]; then docker logs web; echo "::error::Fit Check page did not answer 200"; exit 1; fi
           echo "Fit Check page answered 200"
+          # An empty job description is refused before any model call, but only after the route has loaded, and with it
+          # LangGraph and LangChain. A package missing from the image answers 500 instead.
+          fit="$(curl -s -w ' %{http_code}' -X POST -H 'content-type: application/json' -d '{"jdText":""}' http://127.0.0.1:8080/api/jd-fit)"
+          case "$fit" in
+            *'"jd-required"'*' 400') echo "Fit Check API loaded and refused an empty job description" ;;
+            *) docker logs web; echo "::error::Fit Check API answered: ${fit}"; exit 1 ;;
+          esac
           # The page must link a stylesheet in which Tailwind has generated utilities. A build path without the
           # Tailwind pipeline still serves CSS, but it holds raw @tailwind/@theme source and the page renders unstyled.
           css_path="$(curl -s http://127.0.0.1:8080/ | grep -oE '/_next/static/[^"?]+\.css' | head -1)"

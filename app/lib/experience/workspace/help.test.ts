@@ -61,7 +61,7 @@ describe("Help content", () => {
 
   it("covers the verdict, four fit groups, the bar's legend filter, citations, back to report and recent checks", () => {
     const text = allText(section("fit-check").blocks);
-    for (const phrase of ["verdict", "Strong", "Partial", "Weak", "Not in your files yet", "Evaluate fit", "legend", "Open in source", "Back to report", "Recent", "New check", "Copy summary", "Print", "Evaluate again", "Only indexed files are searched", "Evaluate anyway", "Keep editing", "must-haves", "nice-to-haves"]) {
+    for (const phrase of ["verdict", "Strong", "Partial", "Weak", "Not in your files yet", "Evaluate fit", "legend", "Open in source", "Back to report", "Recent", "New check", "Copy summary", "Print", "Evaluate again", "Only indexed files are searched", "Evaluate anyway", "Keep editing", "must-haves", "nice-to-haves", "Double-checked", "checked a second time"]) {
       assert.ok(text.includes(phrase), phrase);
     }
   });

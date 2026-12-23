@@ -40,6 +40,7 @@
 - [x] 6.2 Tune the prompt and limits on the development fixtures only, without running the held-out ones. Verify: each kept change is listed in Notes with its reason
 - [x] 6.3 Run candidate I like the baseline over all fixtures, compare with the baseline and L, copy to `docs/evals/` with a README row. Verify: the comparisons are recorded and the fixture hashes match 2.5
 - [x] 6.4 Apply the decision rule and set the `JD_FIT_INVESTIGATOR` default. Add a decision record to the JD-fit README: each rule's result, labels raised and lowered, cost and duration, ceiling reading, and known misses. **If the rule fails, default to `off` and ask the owner before section 7.** Verify: the record cites the run directories and `docs.test.ts` passes
+- [ ] 6.6 Second and last attempt (owner approved): fix the faults the first run showed, then run L2 and I2 on one commit and apply the rule against the baseline, L and L2. Verify: both runs, comparisons and the decision record are committed
 - [ ] 6.5 Tear down the seeded corpus. Verify: the teardown command reports every manifest source deleted
 
 ## 7. Report and explanation (D9)
@@ -116,3 +117,15 @@ Development and existing fixtures only; the held-out ones were not run.
 - Rule 1 fails: 0.929 against L's 0.786 is +0.143, and 0.15 is needed. Rules 2 to 5 hold. The default stays `off`; numbers and known problems are in the JD-fit README.
 - Section 7 and teardown (6.5) wait for the owner's decision. The corpus is kept because another run would need it.
 - Fixed after the run: an investigation that hit its deadline could leave its hung model request running, because cleanup cancelled the abort timer first. It now always aborts. This happens after the outcome is settled, so it cannot change a label and the run stands.
+
+### 6.6 second attempt, 2026-12-23
+
+Fixes, found in transcripts of the development and existing fixtures only. Histories of the held-out fixtures were not opened; their labels were seen in the first run's findings.
+
+- A model call without a reply in 20 s is aborted and asked once more.
+- A submission rejected on the last turn can still be corrected.
+- First pass: `years` is dropped when the requirement does not mention years. "Three different industries" had been read as three years of industries, which made a correct `strong` impossible. This is why L runs again as L2.
+- `missing` that names evidence is answered with what the labels mean, not with "must not cite evidence", which made the agent drop the citation and keep `missing`.
+- Prompt v2: conditions met only by different work are partial, not missing; evaluating a tool that was then not used is weak.
+
+Checks before freezing: Airflow right in 8 of 8 repeats (3 of 6 before the last two fixes), `investigate-platform` 7/7 in 4 of 4 repeats, `investigate-data` 6/7 in three and 5/7 in one. Left alone: "Writing model cards" (team work), and one "Bayesian modelling" miss where the agent did not take Comfrey Stores for a supermarket.

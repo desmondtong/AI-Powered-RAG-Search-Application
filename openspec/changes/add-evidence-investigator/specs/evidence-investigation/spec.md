@@ -99,8 +99,16 @@ An accepted investigation result SHALL replace the first-pass label, rationale a
 Each investigation SHALL be limited in model turns and in the size of each tool result, and all investigations SHALL finish within the evaluation's overall deadline.
 
 #### Scenario: Turn limit is reached
-- **WHEN** the agent has used all its turns without an accepted submission
+- **WHEN** the agent has used all its turns, and any corrections still allowed, without an accepted submission
 - **THEN** the investigation ends and the requirement keeps its first-pass result
+
+#### Scenario: Submission on the last turn is rejected
+- **WHEN** a submission made on the last turn is rejected and the rejection limit is not reached
+- **THEN** the agent may correct it, and may do nothing else
+
+#### Scenario: Model reply stalls
+- **WHEN** a model call gives no reply within its time limit
+- **THEN** it is aborted and asked once more; if that stalls too, the requirement keeps its first-pass result
 
 #### Scenario: Little time is left
 - **WHEN** the first pass leaves less than the minimum time needed for an investigation

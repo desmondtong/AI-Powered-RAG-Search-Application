@@ -5,7 +5,7 @@ JD-fit turns a pasted job description into a categorical, cited fit report again
 ## Pipeline
 
 1. **Request.** `POST /api/jd-fit` accepts `{ "jdText": string }` only. Any other field, including `sourceIds`, is rejected with `unsupported-request-field`. Requests from another origin are rejected before any work.
-2. **Requirements.** A dedicated Gemini call extracts distinct requirements (`requirements.ts`). The JD is passed as one JSON string between delimiter lines and treated as data, never as instructions. Each requirement carries a `category` (technical skill, responsibility, years of experience, education or soft skill), up to five `key_terms` (exact tool, platform, method or credential names as the JD writes them) and, for years-of-experience requirements, `years` (`term` and `minimum`). `linked_conditions` is true when a requirement can only be judged by relating pieces of work: conditions that must hold for the same work, a count across jobs, or the most recent role. It never changes a label, and reports stored before it existed read as false. Validation trims and dedupes key terms, drops any the JD does not contain, and drops `years` on other categories instead of failing.
+2. **Requirements.** A dedicated Gemini call extracts distinct requirements (`requirements.ts`). The JD is passed as one JSON string between delimiter lines and treated as data, never as instructions. Each requirement carries a `category` (technical skill, responsibility, years of experience, education or soft skill), up to five `key_terms` (exact tool, platform, method or credential names as the JD writes them) and, for years-of-experience requirements, `years` (`term` and `minimum`). `linked_conditions` is true when a requirement can only be judged by relating pieces of work: conditions that must hold for the same work, a count across jobs, or the most recent role. It never changes a label, and reports stored before it existed read as false. Validation trims and dedupes key terms, drops any the JD does not contain, and drops `years` on other categories, or when the requirement does not mention years, instead of failing.
 3. **Retrieval.** Each requirement goes to `searchApprovedExperienceEvidenceHybrid()` without a source list, so every eligible active indexed experience source is searched (`retrieval.ts`). The vector side ranks the retrieval query's embedding; the keyword side matches each key term as a phrase over the embedded text (unstemmed `simple` configuration, so tool names stay intact); the top 30 of each side are fused with reciprocal rank fusion, `1 / (60 + rank)` summed over the sides, and the best 30 are kept. A requirement with no key terms is ranked by vectors only. Lookups run at most four at a time.
 4. **Facts.** Years-of-experience requirements with a term, and education requirements, get a computed fact (`facts.ts`). `readActiveApprovedContent()` reads the approved records of every active indexed source, only when such a requirement exists. A years fact merges the periods of every experience whose technologies or evidence skills name the term exactly (case-folded, whitespace collapsed): year, month and quarter precision parse, an end of "Present", "current", "now" or "ongoing" counts to today, overlapping months count once, and a `label` or `unknown` period, or one that does not parse, is left out and counted as unknown. An education fact lists every approved education experience. Each fact is backed by passages: for years, the passages of the evidence items naming the term (or, when only the technologies name it, passages whose text does); for education, the whole experience. Those passages are read with the expansion below and packed ahead of it.
 5. **Context.** Each requirement's hits are grouped by experience (source, revision, logical experience) and the best three experiences are kept, ranked by their best hit, then hit count, then first appearance. One read, `readApprovedExperiencePassages()`, returns every active passage of those experiences; an experience whose revision is no longer active returns nothing and is dropped as stale. Experiences are packed into the character budget round-robin by experience rank across requirements, so each requirement gets its best experience before any gets a second; an experience that does not fit whole falls back to the requirement's own hit passages and is marked partial (`context.ts`). Each passage gets one handle, such as `E1`, however many requirements share it.
@@ -21,7 +21,7 @@ The first pass judges each requirement once, from passages one search chose. The
 
 **Which requirements.** Every one not labelled `strong`, and `strong` ones with `linked_conditions`. Required items come first, then preferred, in JD order, up to the cap. The rest keep their first-pass result. A wrong `strong` on a simple requirement is therefore not re-examined.
 
-**Control flow.** Each requirement runs its own LangGraph `StateGraph` (`graph.ts`): `agent` picks tools, `tools` runs them, `validate` checks a submission and either ends or hands the problems back. The last turn offers only `submit_assessment`. A turn without a tool call counts and gets a reminder.
+**Control flow.** Each requirement runs its own LangGraph `StateGraph` (`graph.ts`): `agent` picks tools, `tools` runs them, `validate` checks a submission and either ends or hands the problems back. The last turn offers only `submit_assessment`; if that submission is rejected, it may still be corrected. A turn without a tool call counts and gets a reminder.
 
 | Tool | Arguments | Returns |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ The tools only read, through the same workspace-bound helpers as the pipeline. N
 
 **Accepting an answer.** A submission passes the same checks as the report, against only the passages that investigation was shown, and cannot be `strong` when computed years are below the minimum. It may be corrected twice; a third rejection keeps the first pass. An accepted answer replaces the label, rationale and citations whether it is higher, equal or lower.
 
-**Limits and failure.** Investigations share the overall deadline and stop when 5 seconds remain. One that fails, times out, or runs out of turns or corrections keeps the validated first pass and never fails the report. None starts with less than 20 seconds left.
+**Limits and failure.** A model call without a reply after 20 seconds is aborted and asked once more. Investigations share the overall deadline and stop when 5 seconds remain. One that fails, times out, or runs out of turns or corrections keeps the validated first pass and never fails the report. None starts with less than 20 seconds left.
 
 **Trail.** `investigations` lists each one: `trigger` (`not-strong` or `linked-conditions`), `first_fit`, `final_fit`, `outcome` (`accepted`, `rejected`, `out-of-turns`, `timed-out` or `failed`; only `accepted` can change a label) and `steps`, the lookups in order with their query, term or experience title and result count. It holds no model reasoning and no passage text. `diagnostics.investigation` holds versions and counts only, and is `null` in reports stored before investigation existed.
 
@@ -98,11 +98,12 @@ While the request runs, "Evaluate fit" is busy and a skeleton in the report's la
 | Investigator | `JD_FIT_INVESTIGATOR` (`on` or `off`) | `off` |
 | Investigations per report | `JD_FIT_MAX_INVESTIGATIONS` | 8 |
 | Model turns per investigation | `JD_FIT_INVESTIGATION_TURNS` | 6 |
+| Time per investigation model call | fixed | 20 s, asked once more |
 | Investigation concurrency | fixed | 4 |
 | Retrieval concurrency | fixed | 4 |
 | Batch concurrency | fixed | 3 |
 | Search depth per side | fixed | 30 (hybrid search, retrieval version `hybrid-rrf-v1`) |
-| Prompt versions | fixed | `jd-fit-requirements-v3`, `jd-fit-report-v3`, `jd-fit-investigation-v1` |
+| Prompt versions | fixed | `jd-fit-requirements-v3`, `jd-fit-report-v3`, `jd-fit-investigation-v2` |
 | Facts version | fixed | `jd-fit-facts-v1` |
 | Validation version | fixed | `jd-fit-validation-v1` |
 
@@ -199,7 +200,7 @@ Successful response (HTTP 200):
     "validation": { "downgraded_claim_count": 0, "removed_citation_count": 0 },
     "investigation": {
       "enabled": true,
-      "prompt_version": "jd-fit-investigation-v1",
+      "prompt_version": "jd-fit-investigation-v2",
       "investigated_count": 1,
       "over_cap_count": 0,
       "out_of_time_count": 0,

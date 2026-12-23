@@ -24,6 +24,7 @@ import {
 } from "./contracts";
 import { persistExperienceDraft, type ExperienceDraftPersistenceClient } from "./draftPersistence";
 import { snapshotFromExperienceExtractionRow, type ExperienceExtractionInsertRow } from "./extractionSnapshot";
+import { buildInterviewNotes } from "./interviewNotes";
 import {
   freezeApprovedExperienceIndexPlan,
   type ExperienceChildPlanEntry,
@@ -902,6 +903,27 @@ function docxProposal(snapshot: ExtractionSnapshot): StructuredExperienceModelPr
   };
 }
 
+/** One project with a title and nothing else. */
+function titledProposal(snapshot: ExtractionSnapshot, title: string): StructuredExperienceModelProposal {
+  const none = { value: null, source_refs: [] };
+  return {
+    schema_version: "2",
+    warnings: [],
+    experiences: [
+      {
+        type: "project",
+        title: { value: title, source_refs: [quote(snapshot, title)] },
+        organization: none,
+        role: none,
+        period: { start: none, end: none, precision: "unknown" },
+        technologies: { value: [], source_refs: [] },
+        context_refs: [],
+        evidence_items: [],
+      },
+    ],
+  };
+}
+
 function pdfProposal(snapshot: ExtractionSnapshot): StructuredExperienceModelProposal {
   return {
     schema_version: "2",
@@ -1168,5 +1190,32 @@ describe("cross-workflow acceptance", () => {
     assert.equal(pdfResults[0].revision_id, pdf.revisionId);
     assert.match(pdfResults[0].child_text, /Generic PDF extraction works/);
     assert.ok(pdf.exported.source_blocks.some((block) => /Generic PDF extraction works/.test(block.text)));
+  });
+
+  it("cites interview notes in the words the user confirmed", async () => {
+    const words = "I ran Kafka in production at Acme & wrote the \"replay\" tool.";
+    const notes = buildInterviewNotes({ startedAt: new Date(NOW), sections: [{ context: { name: "Event platform" }, answers: [words] }] });
+    const client = new InMemoryExperienceClient();
+    const flow = await runAcceptanceFlow({
+      client,
+      file: fileFromBuffer(notes.bytes, notes.fileName, DOCX_MIME),
+      revisionId: "revision-acceptance-notes",
+      proposal: (snapshot) => {
+        const base = titledProposal(snapshot, "Event platform");
+        base.experiences[0].evidence_items = [
+          { kind: "contribution", summary: "Ran Kafka and wrote a replay tool.", source_refs: [quote(snapshot, words)], attribution: "individual", activity_status: "completed" },
+        ];
+        return { ...base, block_dispositions: [{ block_id: snapshot.blocks[0].block_id, disposition: "structural", reason: "Heading" }] };
+      },
+    });
+    assert.deepEqual(flow.exported.source_blocks.map((block) => block.text), notes.paragraphs);
+    const results = await searchApprovedExperienceEvidence("Kafka", {
+      workspace: testScope(client),
+      sourceIds: [flow.sourceId],
+      matchCount: 1,
+      embed: async (query) => vectorForText(query),
+    });
+    assert.equal(results[0].child_text, words);
+    assert.equal(results[0].source_id, flow.sourceId);
   });
 });

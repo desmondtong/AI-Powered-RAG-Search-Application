@@ -1,7 +1,7 @@
 /**
  * Minimal DOCX writer using only Node built-ins: a stored (uncompressed) ZIP holding `[Content_Types].xml`,
- * `_rels/.rels`, and `word/document.xml` with one `<w:p>` per paragraph. Used by `seed` so fixture text stays the
- * single source of truth for ground-truth passages.
+ * `_rels/.rels`, and `word/document.xml` with one `<w:p>` per paragraph. Used for interview notes, and by the
+ * evaluation harness and demo template so fixture text stays the single source of truth.
  */
 
 const CRC_TABLE = (() => {

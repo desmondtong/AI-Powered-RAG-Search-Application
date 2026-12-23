@@ -13,7 +13,7 @@ import {
   type StructuredGenerationModelClient,
 } from "../../experience/structuredGeneration";
 import { runDirectoryName, type RawModelCall } from "../artifacts";
-import { buildMinimalDocx } from "../docxWriter";
+import { buildMinimalDocx } from "../../experience/docxWriter";
 import { ModelCallRecorder, checkPinnedModels, readGitProvenance, recordingModelClient, type GitProvenance, type RunProvenance } from "../provenance";
 import { summarizeRunSet, renderRunSetMarkdown, type MetricTable, type RunSetSummary } from "../runSets";
 import { DEFAULT_RETRY_POLICY, withTransientRetry, type RetryPolicy } from "../transient";

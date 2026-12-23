@@ -37,7 +37,7 @@ export const JD_FIT_MAX_RATIONALE_CHARACTERS = 1_200;
  * decides the default.
  */
 export const JD_FIT_INVESTIGATOR_ENABLED = (process.env.JD_FIT_INVESTIGATOR || "off").trim().toLowerCase() === "on";
-export const JD_FIT_INVESTIGATION_PROMPT_VERSION = "jd-fit-investigation-v1";
+export const JD_FIT_INVESTIGATION_PROMPT_VERSION = "jd-fit-investigation-v2";
 export const JD_FIT_MAX_INVESTIGATIONS = readPositiveInt("JD_FIT_MAX_INVESTIGATIONS", 8);
 /** Model turns per investigation; the last one may only submit. */
 export const JD_FIT_INVESTIGATION_TURNS = readPositiveInt("JD_FIT_INVESTIGATION_TURNS", 6);
@@ -47,6 +47,9 @@ export const JD_FIT_INVESTIGATION_CONCURRENCY = 4;
 /** Time that must be left to start an investigation, and the time kept back for the report. */
 export const JD_FIT_INVESTIGATION_MIN_MS = 20_000;
 export const JD_FIT_INVESTIGATION_RESERVE_MS = 5_000;
+/** One model turn's time limit. A turn that exceeds it is asked once more, so a stalled reply cannot hold the report. */
+export const JD_FIT_INVESTIGATION_CALL_MS = 20_000;
+export const JD_FIT_INVESTIGATION_CALL_ATTEMPTS = 2;
 /** Passages per agent search, and the size limit of any one tool result. */
 export const JD_FIT_INVESTIGATION_MATCHES = 8;
 export const JD_FIT_INVESTIGATION_RESULT_CHARACTERS = 8_000;

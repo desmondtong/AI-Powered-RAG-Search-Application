@@ -1,12 +1,12 @@
 import { AIMessage, HumanMessage, ToolMessage, type BaseMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
-import { JD_FIT_INVESTIGATION_REJECTIONS } from "../config";
+import { JD_FIT_INVESTIGATION_CALL_ATTEMPTS, JD_FIT_INVESTIGATION_CALL_MS, JD_FIT_INVESTIGATION_REJECTIONS } from "../config";
 import { JdFitError, type JdFitInvestigationOutcome, type JdFitInvestigationStep, type JdFitRequirement } from "../contracts";
 import type { EvidenceRecord } from "../context";
 import type { JdFitDeadline } from "../generation";
 import { findReportIssues } from "../validation";
 import type { InvestigationEvidence } from "./evidence";
-import type { InvestigatorModel } from "./model";
+import type { InvestigatorModel, InvestigatorModelRequest } from "./model";
 import { LAST_TURN_NOTICE, SUBMIT_REMINDER } from "./prompt";
 import { SUBMIT_DECLARATION, SUBMIT_TOOL, SubmissionSchema, TOOL_DECLARATIONS, argumentIssues, lookup, type Submission } from "./tools";
 
@@ -36,6 +36,31 @@ export interface InvestigationGraphInput {
   signal: AbortSignal;
   maxTurns: number;
   now: number;
+  /** Time limit of one model call; defaults to the configured one. */
+  callMs?: number;
+}
+
+const STALLED = Symbol("stalled");
+
+/** One model turn. A call that gives no reply within the limit is aborted and asked once more. */
+async function askModel(model: InvestigatorModel, request: InvestigatorModelRequest, callMs: number): Promise<AIMessage> {
+  for (let attempt = 1; ; attempt += 1) {
+    const call = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stalled = new Promise<typeof STALLED>((resolve) => {
+      timer = setTimeout(() => resolve(STALLED), callMs);
+    });
+    try {
+      const reply = await Promise.race([model.invoke({ ...request, signal: AbortSignal.any([request.signal, call.signal]) }), stalled]);
+      if (reply !== STALLED) return reply;
+      if (attempt >= JD_FIT_INVESTIGATION_CALL_ATTEMPTS || request.signal.aborted) {
+        throw new JdFitError("deadline-exceeded", "The investigator's model did not reply in time.", 504);
+      }
+    } finally {
+      clearTimeout(timer);
+      call.abort();
+    }
+  }
 }
 
 function lastCalls(state: State) {
@@ -50,6 +75,12 @@ function answer(call: { id?: string; name: string }, content: string) {
 /** Problems with a submission, checked by the report's own rules against only the passages this agent was shown. */
 export function submissionIssues(submission: Submission, input: Pick<InvestigationGraphInput, "requirement" | "belowMinimum">, shown: EvidenceRecord[]) {
   const id = input.requirement.requirement_id;
+  if (submission.fit === "missing" && (submission.evidence_handles.length > 0 || /\bE\d+\b/.test(submission.rationale))) {
+    // The report's own wording only says to drop the citation, which turned slight evidence into none.
+    return [
+      `${id}: missing contradicts the evidence you name. missing is only for a requirement nothing touches. If those passages show slight or indirect exposure, submit weak and cite them; if they show part of it, submit partial and cite them. Submit missing, naming no evidence, only if they are unrelated to the requirement.`,
+    ];
+  }
   const issues = findReportIssues({ assessments: [{ requirement_id: id, ...submission }] }, [input.requirement], shown);
   if (submission.fit === "strong" && input.belowMinimum) issues.push(`${id}: the computed years are below the stated minimum, so it cannot be strong.`);
   return issues;
@@ -69,10 +100,10 @@ export function buildInvestigationGraph(input: InvestigationGraphInput) {
   const agent = async (state: State): Promise<Update> => {
     const turns = state.turns + 1;
     const last = turns >= maxTurns;
-    const notice = last ? [new HumanMessage(LAST_TURN_NOTICE)] : [];
+    const notice = turns === maxTurns ? [new HumanMessage(LAST_TURN_NOTICE)] : [];
     try {
       const reply = await deadline.race(
-        model.invoke({ messages: [...state.messages, ...notice], tools: last ? [SUBMIT_DECLARATION] : TOOL_DECLARATIONS, signal }),
+        askModel(model, { messages: [...state.messages, ...notice], tools: last ? [SUBMIT_DECLARATION] : TOOL_DECLARATIONS, signal }, input.callMs ?? JD_FIT_INVESTIGATION_CALL_MS),
         "investigation",
       );
       return { messages: [...notice, reply], turns };
@@ -116,6 +147,8 @@ export function buildInvestigationGraph(input: InvestigationGraphInput) {
 
   const outOfTurns = (): Update => ({ outcome: "out-of-turns" });
   const again = (state: State) => (state.outcome ? END : state.turns >= maxTurns ? "outOfTurns" : "agent");
+  // A submission rejected on the last turn may still be corrected, within the rejection limit.
+  const correct = (state: State) => (state.outcome ? END : "agent");
 
   return new StateGraph(InvestigationState)
     .addNode("agent", agent)
@@ -125,7 +158,7 @@ export function buildInvestigationGraph(input: InvestigationGraphInput) {
     .addEdge(START, "agent")
     .addConditionalEdges("agent", (state) => (state.outcome ? END : lastCalls(state).some((call) => call.name === SUBMIT_TOOL) ? "validate" : "tools"), ["validate", "tools", END])
     .addConditionalEdges("tools", again, ["agent", "outOfTurns", END])
-    .addConditionalEdges("validate", again, ["agent", "outOfTurns", END])
+    .addConditionalEdges("validate", correct, ["agent", END])
     .addEdge("outOfTurns", END)
     .compile();
 }

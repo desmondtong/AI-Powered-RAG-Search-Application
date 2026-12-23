@@ -144,6 +144,15 @@ describe("JD typed requirement extraction (v2)", () => {
     assert.deepEqual(requirement.years, { term: "Python", minimum: 5 });
   });
 
+  it("drops years from a count of employers or industries, and keeps the usual ways of writing years", async () => {
+    const item = (text: string, term: string) => ({ text, importance: "required", retrieval_query: "q", category: "years-of-experience", key_terms: [], years: { term, minimum: 3 } });
+    const count = await extractOne("Required: forecasting in at least three different industries.", item("Forecasting in at least three different industries", "industries"));
+    assert.equal(count.years, null);
+    for (const text of ["3+ yrs Python", "3yrs of Python", "3 YOE Python", "3 years' Python"]) {
+      assert.deepEqual((await extractOne(`Required: ${text}.`, item(text, "Python"))).years, { term: "Python", minimum: 3 }, text);
+    }
+  });
+
   it("leaves key terms and years empty when the requirement names no exact term", async () => {
     const requirement = await extractOne("Required: strong stakeholder communication.", {
       text: "Strong stakeholder communication",

@@ -83,7 +83,7 @@ async function investigate(
   requirements: JdFitRequirement[],
   assessments: JdFitAssessment[],
   turns: Record<string, ScriptedTurn[]>,
-  options: Parameters<typeof setup>[0] & Partial<Pick<InvestigateInput, "maxInvestigations" | "maxTurns" | "deadline" | "model" | "contexts">> = {},
+  options: Parameters<typeof setup>[0] & Partial<Pick<InvestigateInput, "maxInvestigations" | "maxTurns" | "callMs" | "deadline" | "model" | "contexts">> = {},
 ) {
   const { reads, searches, handleRegistry, contexts } = setup(options);
   const model = new ScriptedInvestigator(turns);
@@ -98,6 +98,7 @@ async function investigate(
     deadline: options.deadline ?? new JdFitDeadline(120_000),
     maxInvestigations: options.maxInvestigations ?? 8,
     maxTurns: options.maxTurns ?? 6,
+    callMs: options.callMs,
     observe: (history) => histories.push(history),
   });
   return { ...result, model, searches, histories };
@@ -279,6 +280,31 @@ describe("investigation graph (designs D3, D6)", () => {
     assert.deepEqual(assessments, [first]);
   });
 
+  it("lets a submission rejected on the last turn be corrected, within the rejection limit", async () => {
+    const search = [call("search_evidence", { query: "q" })];
+    const run = (...last: ScriptedTurn[]) =>
+      investigate([requirement(1, "r")], [assessment(1, "weak")], { r: [search, ...last] }, { maxTurns: 2, matched: { R1: [migration] } });
+    const fixed = await run(submit("strong", "No handle."), submit("partial", "Shown.", ["E1"]));
+    assert.equal(fixed.investigations[0].outcome, "accepted");
+    assert.equal(fixed.assessments[0].fit, "partial");
+    assert.deepEqual(fixed.model.requests[2].tools, ["submit_assessment"]);
+    const never = await run(submit("strong", "No handle."), submit("strong", "No handle."), submit("strong", "No handle."));
+    assert.equal(never.investigations[0].outcome, "rejected");
+    assert.equal(never.model.requests.length, 4);
+  });
+
+  it("tells an agent that cites evidence for missing that slight evidence is weak", async () => {
+    const { assessments, model } = await investigate(
+      [requirement(1, "r")],
+      [assessment(1, "weak")],
+      { r: [submit("missing", "Only evaluated.", ["E1"]), submit("weak", "Only evaluated.", ["E1"])] },
+      { matched: { R1: [migration] } },
+    );
+    assert.match(String(model.requests[1].messages.at(-1)!.content), /slight or indirect exposure, submit weak and cite them/);
+    assert.doesNotMatch(String(model.requests[1].messages.at(-1)!.content), /must not cite/);
+    assert.equal(assessments[0].fit, "weak");
+  });
+
   it("answers a reply without a tool call with a reminder and counts the turn", async () => {
     const { investigations, model, diagnostics } = await investigate([requirement(1, "r")], [assessment(1, "missing")], { r: ["I think it is missing.", submit("missing", "Nothing supports it.")] });
     assert.match(String(model.requests[1].messages.at(-1)!.content), /No tool was called/);
@@ -331,6 +357,27 @@ describe("investigation limits and failures (design D7)", () => {
     assert.deepEqual(investigations, []);
     assert.equal(diagnostics.out_of_time_count, 1);
     assert.equal(model.requests.length, 0);
+  });
+
+  it("aborts a stalled model call and asks once more", async () => {
+    const scripted = new ScriptedInvestigator({ a: [submit("partial", "Shown.", ["E1"])] });
+    const signals: AbortSignal[] = [];
+    const stallFirst = (stalls: number): InvestigateInput["model"] => ({
+      invoke: (request) => {
+        signals.push(request.signal);
+        return signals.length <= stalls ? new Promise(() => {}) : scripted.invoke(request);
+      },
+    });
+    const once = await investigate([requirement(1, "a")], [assessment(1, "missing")], {}, { model: stallFirst(1), callMs: 20, matched: { R1: [migration] } });
+    assert.equal(once.investigations[0].outcome, "accepted");
+    assert.equal(once.assessments[0].fit, "partial");
+    assert.equal(signals[0].aborted, true);
+
+    signals.length = 0;
+    const twice = await investigate([requirement(1, "a")], [assessment(1, "missing")], {}, { model: stallFirst(9), callMs: 20 });
+    assert.equal(twice.investigations[0].outcome, "timed-out");
+    assert.equal(twice.assessments[0].fit, "missing");
+    assert.equal(signals.length, 2);
   });
 
   it("aborts a hanging model call when only the reserve is left", async () => {

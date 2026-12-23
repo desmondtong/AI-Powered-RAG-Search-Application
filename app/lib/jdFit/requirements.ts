@@ -166,10 +166,13 @@ function collapse(text: string) {
   return text.replace(/\s+/g, " ").trim();
 }
 
+/** A stated count of years. Without one, "three different industries" was read as three years of industries. */
+const YEAR_WORDS = /(?<![a-z])(?:years?|yrs?|yoe|decades?)(?![a-z])|年/i;
+
 /**
  * Cleans the typed fields instead of failing on them: key terms are trimmed, deduped case-insensitively, kept only
- * when the JD contains them, and capped; years are kept only on years-of-experience requirements whose term the JD
- * contains. Key terms and years therefore come only from the JD text.
+ * when the JD contains them, and capped; years are kept only on years-of-experience requirements that mention years and whose
+ * term the JD contains. Key terms and years therefore come only from the JD text.
  */
 export function typedFields(requirement: JdRequirementExtractionOutput["requirements"][number], jdText: string) {
   const jd = collapse(jdText).toLowerCase();
@@ -185,6 +188,7 @@ export function typedFields(requirement: JdRequirementExtractionOutput["requirem
   }
   const yearsTerm = requirement.years ? collapse(requirement.years.term) : "";
   const years =
+    YEAR_WORDS.test(requirement.text) &&
     requirement.category === "years-of-experience" && requirement.years && yearsTerm && jd.includes(yearsTerm.toLowerCase())
       ? { term: yearsTerm, minimum: requirement.years.minimum }
       : null;

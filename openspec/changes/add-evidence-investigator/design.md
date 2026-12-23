@@ -115,13 +115,14 @@ Handles come from the report's shared registry, so one passage has one handle ev
 | Investigations per report | `JD_FIT_MAX_INVESTIGATIONS` | 8 |
 | Model turns per investigation | `JD_FIT_INVESTIGATION_TURNS` | 6 |
 | Rejected submissions | fixed | 2 |
+| Time per model call | fixed | 20 s, asked once more |
 | Concurrent investigations | fixed | 4 |
 | Minimum time left to start one | fixed | 20 s |
 | Time reserved for the report | fixed | 5 s |
 
 Investigations share the overall deadline and are aborted when only the reserve is left. A timeout, provider error, block or exhausted budget keeps the first-pass assessment and records the outcome. First-pass failures still fail the evaluation as today.
 
-Worst case is 48 extra model calls per report (8 × 6). The demo can set a lower cap through its own environment.
+A submission rejected on the last turn may still be corrected, so the worst case is 64 extra model calls per report (8 × 8), plus one repeat of any call that stalls. The demo can set a lower cap through its own environment.
 
 ### D8. What is recorded
 
@@ -158,6 +159,8 @@ A collapsed "Double-checked" disclosure on an investigated card lists the steps 
 3. On the existing 13 fixtures it is no more than 0.03 below the baseline (one requirement is within recorded judge noise).
 4. Unsupported positive claims are 0 in every repeat, and citation validity is not below the baseline.
 5. Every report finishes inside the deadline.
+
+**Second attempt, 2026-12-23.** The first recorded run of I missed rule 1 by one requirement. The owner chose to fix and rerun once. One fix (years misread from a count of industries) is in the shared first pass, so L is run again on the same commit as L2. Fixed before either run: I2 must meet every rule against the baseline, L **and** L2, whichever is highest. This is the last attempt; no further tuning follows it.
 
 Model calls, tokens and duration per report are reported next to the gain. If the rule fails, the setting defaults to `off` and the owner decides whether to keep, change or drop the code.
 

@@ -3,6 +3,7 @@ import {
   JD_FIT_INVESTIGATION_CONCURRENCY,
   JD_FIT_INVESTIGATION_MIN_MS,
   JD_FIT_INVESTIGATION_PROMPT_VERSION,
+  JD_FIT_INVESTIGATION_REJECTIONS,
   JD_FIT_INVESTIGATION_RESERVE_MS,
   JD_FIT_INVESTIGATION_RESULT_CHARACTERS,
 } from "../config";
@@ -36,6 +37,8 @@ export interface InvestigateInput {
   now?: () => number;
   maxInvestigations: number;
   maxTurns: number;
+  /** Overrides the time limit of one model call, for tests. */
+  callMs?: number;
   observe?: (history: InvestigationHistory) => void;
 }
 
@@ -96,10 +99,11 @@ async function investigateOne(candidate: InvestigationCandidate, input: Investig
       signal: abort.signal,
       maxTurns: input.maxTurns,
       now: now(),
+      callMs: input.callMs,
     });
     const final = await graph.invoke(
       { messages: openingMessages(candidate, shown, facts), shownHandles: shown.handles, shownLabels: shown.labels },
-      { recursionLimit: input.maxTurns * 2 + 5 },
+      { recursionLimit: (input.maxTurns + JD_FIT_INVESTIGATION_REJECTIONS) * 2 + 5 },
     );
     const outcome = final.outcome ?? "failed";
     input.observe?.({ requirement_id: id, outcome, messages: mapChatMessagesToStoredMessages(final.messages) });

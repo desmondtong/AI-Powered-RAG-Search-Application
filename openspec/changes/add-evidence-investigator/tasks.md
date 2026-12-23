@@ -38,8 +38,8 @@
 
 - [x] 6.1 Offline scripted investigations, the investigation measures, and saved histories in run directories. Verify: `runner.test.ts` shows two identical offline runs, and `metrics.test.ts` covers changes toward and away from the expected label
 - [x] 6.2 Tune the prompt and limits on the development fixtures only, without running the held-out ones. Verify: each kept change is listed in Notes with its reason
-- [ ] 6.3 Run candidate I like the baseline over all fixtures, compare with the baseline and L, copy to `docs/evals/` with a README row. Verify: the comparisons are recorded and the fixture hashes match 2.5
-- [ ] 6.4 Apply the decision rule and set the `JD_FIT_INVESTIGATOR` default. Add a decision record to the JD-fit README: each rule's result, labels raised and lowered, cost and duration, ceiling reading, and known misses. **If the rule fails, default to `off` and ask the owner before section 7.** Verify: the record cites the run directories and `docs.test.ts` passes
+- [x] 6.3 Run candidate I like the baseline over all fixtures, compare with the baseline and L, copy to `docs/evals/` with a README row. Verify: the comparisons are recorded and the fixture hashes match 2.5
+- [x] 6.4 Apply the decision rule and set the `JD_FIT_INVESTIGATOR` default. Add a decision record to the JD-fit README: each rule's result, labels raised and lowered, cost and duration, ceiling reading, and known misses. **If the rule fails, default to `off` and ask the owner before section 7.** Verify: the record cites the run directories and `docs.test.ts` passes
 - [ ] 6.5 Tear down the seeded corpus. Verify: the teardown command reports every manifest source deleted
 
 ## 7. Report and explanation (D9)
@@ -108,3 +108,11 @@ Development and existing fixtures only; the held-out ones were not run.
 - One change kept: "missing means nothing you were shown touches the requirement... only evaluating a named tool is weak". Reason: on `partial-match` the agent moved a correct `weak` to `missing`. Before, wrong in 2 of 2 repeats; after, 1 of 4.
 - Known miss left alone: "Writing model cards" is sometimes `partial`, because ingestion marked that passage as team work and team-only work cannot be `strong`.
 - Limits unchanged from D7.
+
+### 6.3 and 6.4 candidate I, 2026-12-23
+
+- Valid run: `docs/evals/20261223-0319-live-investigator-candidate-i-2` at `e060647` (clean). The first attempt was invalid because the machine slept; the repeat used the same commit.
+- Fixtures: ground truth identical to the baseline's run for all 17. Only the offline script of `investigate-platform` changed, as 2.5 allows. Seeded exports differ from the baseline's only in `exported_at`.
+- Rule 1 fails: 0.929 against L's 0.786 is +0.143, and 0.15 is needed. Rules 2 to 5 hold. The default stays `off`; numbers and known problems are in the JD-fit README.
+- Section 7 and teardown (6.5) wait for the owner's decision. The corpus is kept because another run would need it.
+- Fixed after the run: an investigation that hit its deadline could leave its hung model request running, because cleanup cancelled the abort timer first. It now always aborts. This happens after the outcome is settled, so it cannot change a label and the run stands.

@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readRunDirectory } from "./artifacts";
+import { interviewMetricTable, type InterviewReport } from "./interview/report";
 import { parseCoverageMetricTable, type ParseCoverageReport } from "./parseCoverage/runner";
 import { formatRange, metricRange, ragEvalMetricTable, readRunSet, type MetricDirection, type MetricRange, type MetricTable, type RunSetSummary } from "./runSets";
 
@@ -32,10 +33,11 @@ export interface RunComparison {
   regressions: Array<{ fixture: string; metric: string; message: string }>;
 }
 
-/** Reads either evaluation type's report as a metric table. */
+/** Reads any evaluation type's report as a metric table. */
 export function metricTableOfRunDirectory(directory: string): MetricTable {
   const report = JSON.parse(readFileSync(join(directory, "report.json"), "utf8")) as { evaluation?: string };
   if (report.evaluation === "parse-coverage") return parseCoverageMetricTable(report as ParseCoverageReport);
+  if (report.evaluation === "interview") return interviewMetricTable(report as InterviewReport);
   return ragEvalMetricTable(readRunDirectory(directory).report);
 }
 

@@ -7,6 +7,7 @@ import * as apiService from "../experience/apiService";
 import * as draftPersistence from "../experience/draftPersistence";
 import * as embeddingPreparation from "../experience/embeddingPreparation";
 import * as extractionSnapshot from "../experience/extractionSnapshot";
+import * as interviewNotes from "../experience/interviewNotes";
 import * as sourceStorage from "../experience/sourceStorage";
 import * as gemini from "../gemini";
 import * as jdFitGeneration from "../jdFit/generation";
@@ -34,6 +35,7 @@ const SPIED: Array<[string, Record<string, unknown>, string[]]> = [
       "deleteExperienceSource",
     ],
   ],
+  ["interview notes", interviewNotes as unknown as Record<string, unknown>, ["saveInterviewNotesSource"]],
   ["source storage", sourceStorage as unknown as Record<string, unknown>, ["reserveExperienceSource", "storeExperienceSourceFile"]],
   ["draft persistence", draftPersistence as unknown as Record<string, unknown>, ["persistExperienceDraft", "recordExperienceParseFailure"]],
   ["embedding preparation", embeddingPreparation as unknown as Record<string, unknown>, ["prepareExperienceEmbeddingBatch"]],
@@ -64,12 +66,12 @@ afterEach(() => {
   for (const [target, name, original] of originals.splice(0)) target[name] = original;
 });
 
-/** Runner-side sources: everything except the corpus commands, their CLI entry, and test support. */
+/** Runner-side sources: everything except the corpus commands, the CLI entries that write through them, and test support. */
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return name === "corpus" ? [] : sourceFiles(path);
-    const corpusEntry = path.endsWith(join("cli", "corpus.ts"));
+    const corpusEntry = ["corpus.ts", "interview.ts"].some((entry) => path.endsWith(join("cli", entry)));
     return name.endsWith(".ts") && !name.endsWith(".test.ts") && name !== "testSupport.ts" && !corpusEntry ? [path] : [];
   });
 }

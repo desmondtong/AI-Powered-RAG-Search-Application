@@ -266,6 +266,7 @@ I2 (`docs/evals/20261223-0546-live-investigator-final-i2`, prompt `jd-fit-invest
 - **Cost per report,** I2 against L2, all fixtures: about 9.7 against 2.2 model calls, 35,700 against 7,000 tokens, 7.6 s against 4.2 s (medians).
 - **Reading.** L and L2 differ by 0.07 at the median although L2 should be no worse, so the controls themselves vary by about two requirements. The held-out fixtures were run by the investigator in both attempts and their labels were seen after the first; no transcript of theirs was read and nothing was tuned on them.
 - **Known misses.** "Writing model cards" is below `strong` in every repeat: the approved evidence marks that passage as team work, which cannot be `strong`. With that one fixed miss, passing needed every other label right in two of three repeats. The other two misses are counts across employers rated `partial` instead of `strong`.
+- **Flagged against L2.** Distractor precision, through one fixture: `distractor-heavy` 0.40 to 0.33. The investigator made no lookup there; the first pass worded its search differently and matched one more look-alike passage. Its labels stayed right.
 
 #### First attempt (I)
 

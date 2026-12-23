@@ -22,7 +22,7 @@ import {
   uploadExperienceSourceFromFile,
 } from "../../experience/apiService";
 import { searchApprovedExperienceEvidenceHybrid } from "../../experience/approvedSearch";
-import { buildMinimalDocx } from "../../ragQualityEvals/docxWriter";
+import { buildMinimalDocx } from "../../experience/docxWriter";
 import { getSupabaseAdminClient } from "../../supabaseServer";
 import { TEMPLATE_WORKSPACE_ID } from "../constants";
 import { scopeOf, serviceWorkspace } from "../context";

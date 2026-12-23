@@ -24,8 +24,8 @@
 
 ## 4. Notes path, form and gate (design D1, D2)
 
-- [ ] 4.1 Move the minimal DOCX writer to `app/lib/experience/` and build notes from confirmed text: heading, context line without dates, one paragraph per line, control characters removed, and the extract-and-compare check. Verify: tests cover the special characters in the spec, a 2,000-character answer, equal bytes for equal notes, and a mismatch that stores nothing
-- [ ] 4.2 Store notes through the existing upload service, with the file limit and repeat behaviour in the spec. Update the experience README. Verify: tests cover a repeat, a full demo workspace, and a citation from indexed notes that equals the confirmed words
+- [x] 4.1 Move the minimal DOCX writer to `app/lib/experience/` and build notes from confirmed text: heading, context line without dates, one paragraph per line, control characters removed, and the extract-and-compare check. Verify: tests cover the special characters in the spec, a 2,000-character answer, equal bytes for equal notes, and a mismatch that stores nothing
+- [x] 4.2 Store notes through the existing upload service, with the file limit and repeat behaviour in the spec. Update the experience README. Verify: tests cover a repeat, a full demo workspace, and a citation from indexed notes that equals the confirmed words
 - [ ] 4.3 Live interview evaluation command: its own evaluation workspace, the card-picking interviewee, the Form and Complete arms, approval and indexing as parsed, fit check, measures, transcripts and teardown. Verify: tests show that it refuses any other workspace before its first write, that answers are always card text, and that each measure is counted as specified
 - [ ] 4.4 Run Form and Complete with `--repeat 3 --decision`; copy to `docs/evals/` with rows and an `eval:compare` against Before. **Stop and ask the owner if Complete is below 0.8 or Form is within 0.10 of Complete.** Verify: the gate result is in Notes
 

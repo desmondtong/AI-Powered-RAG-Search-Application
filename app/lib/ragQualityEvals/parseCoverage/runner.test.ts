@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { EXPERIENCE_STRUCTURED_SCHEMA_VERSION, type StructuredGenerationModelClient } from "../../experience/structuredGeneration";
-import { buildMinimalDocx } from "../docxWriter";
+import { buildMinimalDocx } from "../../experience/docxWriter";
 import { loadParseCoverageFixtures } from "./fixtures";
 import { parseCoverageMetricTable, privateCases, runParseCoverage, syntheticCases, writeParseCoverageRuns, type ParseCoverageDependencies } from "./runner";
 

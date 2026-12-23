@@ -110,6 +110,15 @@ Retained revision export is the stable contract for JD-fit fixtures and later qu
 
 Coordinated deletion is intentionally terminal for normal APIs. `DELETE /api/experiences/[id]` tombstones the source, removes mapped parents and cascading children, deletes retained revisions, extractions, and staging rows, then removes the private storage object. If storage cleanup fails, the source remains `cleanup-pending`; approved search, detail, file serving, retained export, parsing, approval, and indexing still treat it as ineligible, and only DELETE retry should use the retained cleanup path.
 
+## Interview Notes
+
+[`interviewNotes.ts`](interviewNotes.ts) saves what a user confirmed in an interview as an ordinary DOCX source, the only source not created by an upload. `saveInterviewNotesSource()` builds the file, checks it and stores it through the upload service, so notes have the same limits, duplicate rule, download, review and deletion as any other file.
+
+- **Contents:** the heading `Interview notes, <date and time> UTC`, then per job or project one context line and the user's answers, one paragraph per line. Questions and other model text are left out because every paragraph can be cited.
+- **Context line:** the title, role and organization of a chosen experience, or a name the user typed. Its dates are left out, since the fit check would count them for every skill in the answer.
+- **Exact text:** before storing, the file goes through normal extraction and each block must equal its paragraph. Only control characters, unpaired surrogates, blank lines and spaces around a line are removed; a tab becomes a space. A mismatch gives `notes-not-retained` and stores nothing. A line over 2,000 characters fails this way, because extraction would split it.
+- **Repeats:** equal notes from the same interview give equal bytes, so a repeated save returns the first source.
+
 ## Parent And Child Planning
 
 Approved indexing plans are built by [parentPlanning.ts](./parentPlanning.ts) from the retained extraction snapshot and approved canonical revision. Parent text, child citation text, and source-span metadata all come from retained normalized source blocks. The planner must not use generated summaries as quotation text.

@@ -16,7 +16,7 @@ import { scoreFixture } from "./metrics";
 import { ModelCallRecorder, readGitProvenance, recordingInvestigator, recordingModelClient, type GitProvenance } from "./provenance";
 import { buildRagEvalReport, type FixtureRunResult, type RagEvalReport } from "./report";
 import type { CorpusIndex, FixtureCorpus, FixtureObservation, RagEvalMode, RecordedSearchCall, ReportUsage, SourceSelectionProbe } from "./types";
-import { DEFAULT_RETRY_POLICY, withTransientRetry, type RetryPolicy } from "./transient";
+import { DEFAULT_RETRY_POLICY, observedFailureMessage, withTransientRetry, type RetryPolicy } from "./transient";
 import { RAG_EVAL_RUNNER_VERSION } from "./versions";
 
 export interface FixtureRunDependencies {
@@ -54,7 +54,7 @@ export interface RunRagEvalInput {
   decisionRun?: boolean;
   /** Receives the raw outputs (corpus, observations, model answers) once the run finishes. */
   onRaw?: (raw: RawRun) => void;
-  /** Live runs retry a fixture after a transient provider error (503, 429); offline runs never retry. */
+  /** Live runs retry a fixture after a transient provider error (503, 429) or a failed search; offline runs never retry. */
   retry?: RetryPolicy;
   /** Marks a whole-library ceiling run in the report. The caller supplies the ceiling search and budget. */
   ceiling?: boolean;
@@ -221,7 +221,7 @@ export async function runRagEval(input: RunRagEvalInput): Promise<RagEvalReport>
     }
     const observation =
       input.mode === "live"
-        ? (await withTransientRetry(() => observeFixture(corpus, dependencies), input.retry ?? DEFAULT_RETRY_POLICY, (value) => value.error?.message ?? null)).value
+        ? (await withTransientRetry(() => observeFixture(corpus, dependencies), input.retry ?? DEFAULT_RETRY_POLICY, (value) => observedFailureMessage(value.error))).value
         : await observeFixture(corpus, dependencies);
     rawFixtures.push({ fixture_id: corpus.fixture.fixture_id, observation: JSON.parse(JSON.stringify(observation)), model_calls: modelCalls });
     results.push({ corpus, observation, score: scoreFixture(corpus, input.index, observation, input.mode) });

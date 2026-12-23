@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { NO_WAIT_RETRY_POLICY, isTransientProviderError, withTransientRetry } from "./transient";
+import { NO_WAIT_RETRY_POLICY, isTransientProviderError, isTransientProviderMessage, observedFailureMessage, withTransientRetry } from "./transient";
 
 const OVERLOADED = new Error('{"error":{"code":503,"message":"This model is currently experiencing high demand.","status":"UNAVAILABLE"}}');
 
@@ -32,6 +32,12 @@ describe("rag-eval transient provider retry", () => {
       /invalid JSON/,
     );
     assert.equal(calls, 1);
+  });
+
+  it("treats a failed remote search as transient, but not a rejected request or invalid output", () => {
+    assert.equal(isTransientProviderMessage(observedFailureMessage({ code: "retrieval-failed", message: "Approved experience evidence could not be searched." })), true);
+    assert.equal(isTransientProviderMessage(observedFailureMessage({ code: "model-invalid-output", message: "The report was not valid." })), false);
+    assert.equal(observedFailureMessage(null), null);
   });
 
   it("retries a captured failure that names a transient error", async () => {

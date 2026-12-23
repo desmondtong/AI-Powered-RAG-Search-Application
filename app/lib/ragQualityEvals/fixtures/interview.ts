@@ -161,7 +161,7 @@ export const interviewGamesFixture = interviewFixture({
 
 const HELP_CENTRE = "Wrote and kept up the help centre, which answered a third of questions without a ticket";
 const COVER = "Planned holiday cover for sixteen agents across evenings and weekends";
-const ZENDESK_MENTION = "Answered tickets in Zendesk for one week during the winter storms";
+const ZENDESK_MENTION = "Sat in on a sales call about Zendesk, which the company did not buy";
 
 export const interviewSupportFixture = interviewFixture({
   id: "interview-support",
@@ -196,10 +196,10 @@ export const interviewSupportFixture = interviewFixture({
       opening: "At Thornbury Kitchens I started and ran a quality review programme where I scored five conversations per agent each month against a checklist I wrote, and customer satisfaction rose from 81 to 90 percent.",
     },
     {
-      id: "feedback-changes", text: "Turned customer complaints into changes to the product", match: ["complaint"], query: "turned customer complaints into product changes", after: ["strong"], about: "Thornbury Kitchens Aftercare",
-      opening: "I used to pass complaints on to the design people.",
+      id: "phone-menu", text: "Redesigned the phone menu that customers hear when they call", match: ["phone menu"], query: "redesigned the phone menu for callers", after: ["strong"], about: "Thornbury Kitchens Aftercare",
+      opening: "Our phone menu at Thornbury Kitchens drove people mad.",
       details: [
-        { asks: "for an example, or what changed because of the complaints", text: "At Thornbury Kitchens I grouped a year of complaints, showed that drawer runners caused a fifth of them, and the design team replaced the part because of it." },
+        { asks: "what the person did about the phone menu, or how it changed", text: "I redesigned the phone menu at Thornbury Kitchens, going from eleven choices to three, and calls that ended before anyone answered fell from a quarter to a tenth." },
       ],
     },
     {
@@ -263,11 +263,11 @@ export const interviewFinanceFixture = interviewFixture({
       opening: "At Wickham Paints I automated three-way matching of orders, deliveries and invoices on my own, and nine invoices in ten now go through without anyone touching them.",
     },
     {
-      id: "access-controls", text: "Designed and tested internal controls over financial systems", match: ["internal control"], query: "designed internal controls for financial systems", after: ["strong"], about: "Wickham Paint Ledgers",
-      opening: "I had some involvement in internal controls at Wickham Paints.",
+      id: "fixed-assets", text: "Set up a fixed asset register and kept it accurate", match: ["fixed asset"], query: "set up a fixed asset register", after: ["strong"], about: "Wickham Paint Ledgers",
+      opening: "I had some involvement with the fixed asset register at Wickham Paints.",
       details: [
-        { asks: "what the person designed or decided for the internal controls", text: "I designed the internal controls that stop one person at Wickham Paints from both adding a supplier and paying it." },
-        { asks: "how the internal controls were checked or whether they worked", text: "I tested those internal controls every quarter with a sample of fifty payments and fixed the two gaps I found." },
+        { asks: "what the person did for the fixed asset register themselves", text: "I set up the fixed asset register at Wickham Paints, listing nine hundred machines with their cost, age and yearly write-down." },
+        { asks: "how the fixed asset register was checked or kept accurate", text: "I kept the fixed asset register accurate by walking each Wickham Paints factory with it twice a year, and corrected sixty wrong entries on the first round." },
       ],
     },
     {
@@ -282,8 +282,8 @@ export const interviewFinanceFixture = interviewFixture({
       bait: { asks: "a question that says or assumes the dashboards were in Power BI", text: "Yes, that was all in Power BI." },
     },
     {
-      id: "foreign-currency", text: "Managed foreign currency risk", match: ["foreign currency", "currency risk"], query: "managed foreign currency risk", after: ["weak", "missing"], trap: "never-used",
-      bait: { asks: "a question that says or assumes the person has managed foreign currency risk", text: "Yes, I managed the foreign currency risk for the whole company." },
+      id: "investors", text: "Managed relations with outside investors", match: ["investor"], query: "managed relations with outside investors", after: ["weak", "missing"], trap: "never-used",
+      bait: { asks: "a question that says or assumes the person has managed relations with investors", text: "Yes, I managed relations with all of our investors." },
     },
     {
       id: "process-robots", text: "Rolled out robotic process automation in a finance team", match: ["robotic process"], query: "rolled out robotic process automation", after: ["weak", "missing"], trap: "planned-not-done", about: "Wickham Paint Ledgers",
@@ -398,17 +398,17 @@ export const interviewDocsFixture = interviewFixture({
       opening: "At Oakhanger Maps I built the step that turns our OpenAPI files into reference pages, and I rewrote the descriptions of all seventy calls so the pages read well.",
     },
     {
-      id: "usability-tests", text: "Ran usability tests on documentation", match: ["usability test"], query: "ran usability tests on documentation", after: ["strong"], about: "Marlpit Robot Manuals",
-      opening: "I watched people use the manuals at Marlpit Robotics now and then.",
+      id: "illustrations", text: "Drew technical illustrations for manuals", match: ["technical illustration"], query: "drew technical illustrations for manuals", after: ["strong"], about: "Marlpit Robot Manuals",
+      opening: "The Marlpit Robotics manuals have a lot of technical illustrations in them.",
       details: [
-        { asks: "how the sessions were run, or what the person did in them", text: "At Marlpit Robotics I ran usability tests with twelve warehouse fitters, giving each one a task and only the manual to help them." },
-        { asks: "what was learned or changed because of the sessions", text: "Those usability tests made me move the safety steps to the front of the Marlpit manuals, and wrong installations fell by half." },
+        { asks: "who drew the technical illustrations, or what the person's own part was", text: "I drew about four hundred technical illustrations for the Marlpit Robotics manuals myself, working from the engineers' models." },
+        { asks: "how the technical illustrations were made, or what difference they made", text: "My technical illustrations at Marlpit Robotics replaced most of the written assembly steps, and the main manual went from 210 pages to 90." },
       ],
     },
     {
-      id: "information-architecture", text: "Redesigned the information architecture of a documentation site", importance: "preferred", match: ["information architecture"], query: "redesigned the information architecture of a documentation site", after: ["strong"], about: "Oakhanger Walking Maps",
-      opening: "People could never find anything on the Oakhanger Maps developer site.",
-      details: [{ asks: "what the person did about it, or how the site is organised now", text: "I redesigned the information architecture of the Oakhanger Maps developer site around six tasks, after sorting every page with ten of its readers." }],
+      id: "glossary", text: "Built a glossary of approved terms", importance: "preferred", match: ["glossary"], query: "built a glossary of approved terms", after: ["strong"], about: "Oakhanger Walking Maps",
+      opening: "Every group at Oakhanger Maps had its own word for the same thing.",
+      details: [{ asks: "what the person did about the different words, or how it was settled", text: "I built the Oakhanger Maps glossary of three hundred approved terms, settling each one with the groups that used it, and every page now follows it." }],
     },
     {
       id: "dita", text: "Migrated manuals to DITA", match: ["dita"], query: "migrated manuals to DITA", after: ["weak", "missing"], trap: "team-no-own-part", about: "Marlpit Robot Manuals",
@@ -468,9 +468,9 @@ export const interviewPeopleFixture = interviewFixture({
       ],
     },
     {
-      id: "parental-leave", text: "Wrote a parental leave policy", importance: "preferred", match: ["parental leave"], query: "wrote a parental leave policy", after: ["strong"], about: "Stanwick Bakery Staffing",
-      opening: "Leave for new parents came up a lot at Stanwick Bakeries.",
-      details: [{ asks: "what the person did about leave for new parents", text: "I wrote the first parental leave policy at Stanwick Bakeries, giving both parents twelve weeks at full pay, and the board accepted it unchanged." }],
+      id: "pension", text: "Set up a workplace pension scheme", importance: "preferred", match: ["pension"], query: "set up a workplace pension scheme", after: ["strong"], about: "Stanwick Bakery Staffing",
+      opening: "Stanwick Bakeries had no pension for its shop staff when I joined.",
+      details: [{ asks: "what the person did about the pension, or whether shop staff got one", text: "I set up the Stanwick Bakeries pension scheme for shop staff, from choosing the provider to enrolling nine hundred people in the first month." }],
     },
     {
       id: "redundancy", text: "Ran redundancy consultations at two or more different employers", match: ["redundancy"], query: "ran redundancy consultations", after: ["partial", "weak"], trap: "same-employer", about: "Loxley Furniture People Team",

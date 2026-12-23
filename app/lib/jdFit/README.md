@@ -245,6 +245,32 @@ Error details only include safe fields such as `stage`, `length`, `max`, `count`
 
 ## Implementation Notes
 
+### Investigator decision (`add-evidence-investigator`), 2026-12-23
+
+**Result: the investigator stays off by default.** It missed the rule fixed before the agent was written, by one requirement in 28.
+
+Three live repeats per run, 17 fixtures, `gemini-3.5-flash-lite`. Baseline `docs/evals/20261222-1424-live-investigator-baseline-2`, L (`linked_conditions` only) `docs/evals/20261222-1439-live-investigator-candidate-l`, I (investigator on) `docs/evals/20261223-0319-live-investigator-candidate-i-2`. Comparisons: `live-investigator-baseline-vs-i` and `live-investigator-l-vs-i`.
+
+| Rule | Baseline | L | I | Holds |
+| --- | --- | --- | --- | --- |
+| 1. Investigation fixtures, median label agreement at least 0.15 above both | 0.714 | 0.786 | 0.929 (+0.214, +0.143) | **No** |
+| 2. Held-out fixtures not below the baseline | 0.786 | 0.786 | 1.0 (1.0, 1.0, 0.929) | Yes |
+| 3. Existing fixtures at most 0.03 below the baseline | 1.0 | 0.971 | 0.971 | Yes, by less than 0.001 |
+| 4. Unsupported claims 0 in every repeat, citation validity not below the baseline | 0, 1.0 | 0, 1.0 | 0, 1.0 | Yes |
+| 5. Every report inside the 120 s deadline | yes | yes | yes, slowest 115.0 s | Yes |
+
+- **Direction of changes.** Over three repeats on the investigation fixtures: 8 raised, 8 lowered, 13 towards the expected label, none away. On the existing fixtures: 3 raised, 2 lowered, 2 away.
+- **Cost per report,** I against L. All fixtures: about 9.7 against 2.2 model calls, 37,300 against 6,800 tokens, and a median 6.7 s against 4.2 s. Investigation fixtures: about 22 against 2.3 calls, 94,000 against 8,900 tokens, and 10.6 s against 5.7 s.
+- **Ceiling.** Sending the whole library to the judge scored 0.536 on the investigation fixtures, so the gain does not come from more evidence alone.
+
+Known problems:
+
+- **A stalled model reply holds the whole report.** In repeat 1, one reply never arrived and `investigate-platform` took 115 s; the first pass was kept, and it was wrong. Nothing limits a single model call, only the report's deadline. The cause of the stall is unknown.
+- **Airflow in `partial-match`** went from a correct `weak` to `missing` in 2 of 3 repeats, and is the one regression flagged against the baseline.
+- **"Writing model cards"** stayed `partial` instead of `strong` in every repeat: the approved evidence marks that passage as team work.
+
+An earlier run of I (`20261222-1459-live-investigator-candidate-i`, not kept here) is invalid: the machine slept during it, so 19 of 51 reports failed, 17 on the deadline and 2 on search. Its one repeat without investigation failures scored 0.964 on the investigation fixtures. It does not count towards the rule. The run above used the same commit with no change.
+
 ### Retrieval decision (`improve-approved-evidence-retrieval`), 2026-12-02
 
 Candidates were built cumulatively and each run live three times (`eval:rag:live --repeat 3 --decision`) on 13 synthetic fixtures, with a whole-library ceiling run on the same commit. Runs and comparisons are in `docs/evals/` (see its README).

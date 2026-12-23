@@ -115,6 +115,8 @@ async function investigateOne(candidate: InvestigationCandidate, input: Investig
     return { investigation: { ...entry, final_fit: assessment.fit, outcome: "failed", steps: [] }, assessment, turns: 0, rejections: 0 };
   } finally {
     clearTimeout(timer);
+    // The deadline can end the graph just before the timer fires; without this the hung request would keep running.
+    abort.abort();
   }
 }
 

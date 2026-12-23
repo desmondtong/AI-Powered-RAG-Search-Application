@@ -1,0 +1,5393 @@
+{
+  "evaluation": "jd-fit-live",
+  "run_id": "20261223-0546-live-investigator-final-i2",
+  "repeats": 3,
+  "status": "fail",
+  "comparability": {
+    "fixture_schema": "rag-eval-fixture-v3",
+    "scorer": "rag-eval-runner-v2"
+  },
+  "directions": {
+    "requirement_recall": "higher-is-better",
+    "unsupported_requirements": "lower-is-better",
+    "retrieval_recall": "higher-is-better",
+    "distractor_precision": "higher-is-better",
+    "ingestion_coverage": "higher-is-better",
+    "citation_validity": "higher-is-better",
+    "unsupported_positive_claims": "lower-is-better",
+    "gap_visibility": "higher-is-better",
+    "label_agreement": "higher-is-better",
+    "recall_at_8": "higher-is-better",
+    "recall_at_30": "higher-is-better",
+    "experience_selected": "higher-is-better",
+    "reached_judge": "higher-is-better",
+    "model_calls": "informational",
+    "tokens": "informational",
+    "duration_ms": "informational",
+    "investigated": "informational",
+    "raised": "informational",
+    "lowered": "informational",
+    "confirmed": "informational",
+    "toward_expected": "informational",
+    "away_from_expected": "informational",
+    "kept_first_pass": "informational",
+    "tool_calls": "informational",
+    "rejected_submissions": "informational"
+  },
+  "configuration": {
+    "jd_fit": {
+      "model": "gemini-3.5-flash-lite",
+      "requirement_prompt": "jd-fit-requirements-v3",
+      "report_prompt": "jd-fit-report-v3",
+      "validation": "jd-fit-validation-v1",
+      "investigation": "jd-fit-investigation-v2"
+    },
+    "ceiling": false
+  },
+  "provenance": [
+    {
+      "git": {
+        "commit": "2551908b075bb3fb55fe83d00d39cb67567c3061",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 164
+        }
+      ]
+    },
+    {
+      "git": {
+        "commit": "2551908b075bb3fb55fe83d00d39cb67567c3061",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 182
+        }
+      ]
+    },
+    {
+      "git": {
+        "commit": "2551908b075bb3fb55fe83d00d39cb67567c3061",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 159
+        }
+      ]
+    }
+  ],
+  "fixtures": {
+    "active-vs-latest": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          2,
+          2,
+          2
+        ],
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "tokens": {
+        "values": [
+          3923,
+          3999,
+          3935
+        ],
+        "min": 3923,
+        "median": 3935,
+        "max": 3999
+      },
+      "duration_ms": {
+        "values": [
+          3059,
+          3775,
+          2970
+        ],
+        "min": 2970,
+        "median": 3059,
+        "max": 3775
+      },
+      "investigated": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "raised": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "lowered": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "confirmed": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "toward_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "rejected_submissions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      }
+    },
+    "distractor-heavy": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.3333,
+          0.4,
+          0.3333
+        ],
+        "min": 0.3333,
+        "median": 0.3333,
+        "max": 0.4
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          4,
+          4,
+          3
+        ],
+        "min": 3,
+        "median": 4,
+        "max": 4
+      },
+      "tokens": {
+        "values": [
+          8930,
+          8885,
+          6675
+        ],
+        "min": 6675,
+        "median": 8885,
+        "max": 8930
+      },
+      "duration_ms": {
+        "values": [
+          3567,
+          3880,
+          4631
+        ],
+        "min": 3567,
+        "median": 3880,
+        "max": 4631
+      },
+      "investigated": {
+        "values": [
+          2,
+          2,
+          1
+        ],
+        "min": 1,
+        "median": 2,
+        "max": 2
+      },
+      "raised": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "lowered": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "confirmed": {
+        "values": [
+          2,
+          2,
+          1
+        ],
+        "min": 1,
+        "median": 2,
+        "max": 2
+      },
+      "toward_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "rejected_submissions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      }
+    },
+    "education": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.75,
+          0.75,
+          0.75
+        ],
+        "min": 0.75,
+        "median": 0.75,
+        "max": 0.75
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          3,
+          6,
+          3
+        ],
+        "min": 3,
+        "median": 3,
+        "max": 6
+      },
+      "tokens": {
+        "values": [
+          7457,
+          22202,
+          7537
+        ],
+        "min": 7457,
+        "median": 7537,
+        "max": 22202
+      },
+      "duration_ms": {
+        "values": [
+          4206,
+          8557,
+          4587
+        ],
+        "min": 4206,
+        "median": 4587,
+        "max": 8557
+      },
+      "investigated": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "raised": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "lowered": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "confirmed": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "toward_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          0,
+          3,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 3
+      },
+      "rejected_submissions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      }
+    },
+    "exact-term": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "min": 0.25,
+        "median": 0.25,
+        "max": 0.25
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          6,
+          7,
+          5
+        ],
+        "min": 5,
+        "median": 6,
+        "max": 7
+      },
+      "tokens": {
+        "values": [
+          21324,
+          27223,
+          16371
+        ],
+        "min": 16371,
+        "median": 21324,
+        "max": 27223
+      },
+      "duration_ms": {
+        "values": [
+          6925,
+          8817,
+          7424
+        ],
+        "min": 6925,
+        "median": 7424,
+        "max": 8817
+      },
+      "investigated": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "raised": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "lowered": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "confirmed": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "toward_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          3,
+          4,
+          2
+        ],
+        "min": 2,
+        "median": 3,
+        "max": 4
+      },
+      "rejected_submissions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      }
+    },
+    "investigate-data": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.7143,
+          0.7143,
+          0.7143
+        ],
+        "min": 0.7143,
+        "median": 0.7143,
+        "max": 0.7143
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "label_agreement": {
+        "values": [
+          0.8571,
+          0.8571,
+          0.8571
+        ],
+        "min": 0.8571,
+        "median": 0.8571,
+        "max": 0.8571
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          21,
+          26,
+          22
+        ],
+        "min": 21,
+        "median": 22,
+        "max": 26
+      },
+      "tokens": {
+        "values": [
+          80666,
+          100581,
+          75735
+        ],
+        "min": 75735,
+        "median": 80666,
+        "max": 100581
+      },
+      "duration_ms": {
+        "values": [
+          13459,
+          13541,
+          12453
+        ],
+        "min": 12453,
+        "median": 13459,
+        "max": 13541
+      },
+      "investigated": {
+        "values": [
+          7,
+          7,
+          7
+        ],
+        "min": 7,
+        "median": 7,
+        "max": 7
+      },
+      "raised": {
+        "values": [
+          2,
+          2,
+          1
+        ],
+        "min": 1,
+        "median": 2,
+        "max": 2
+      },
+      "lowered": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "confirmed": {
+        "values": [
+          5,
+          5,
+          6
+        ],
+        "min": 5,
+        "median": 5,
+        "max": 6
+      },
+      "toward_expected": {
+        "values": [
+          0,
+          1,
+          1
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          10,
+          15,
+          12
+        ],
+        "min": 10,
+        "median": 12,
+        "max": 15
+      },
+      "rejected_submissions": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "investigate-platform": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.7143,
+          0.7143,
+          0.7143
+        ],
+        "min": 0.7143,
+        "median": 0.7143,
+        "max": 0.7143
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          0.8571,
+          1,
+          1
+        ],
+        "min": 0.8571,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          23,
+          26,
+          24
+        ],
+        "min": 23,
+        "median": 24,
+        "max": 26
+      },
+      "tokens": {
+        "values": [
+          96247,
+          115379,
+          103381
+        ],
+        "min": 96247,
+        "median": 103381,
+        "max": 115379
+      },
+      "duration_ms": {
+        "values": [
+          13198,
+          14790,
+          14389
+        ],
+        "min": 13198,
+        "median": 14389,
+        "max": 14790
+      },
+      "investigated": {
+        "values": [
+          6,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 6
+      },
+      "raised": {
+        "values": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "lowered": {
+        "values": [
+          1,
+          0,
+          2
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 2
+      },
+      "confirmed": {
+        "values": [
+          5,
+          5,
+          4
+        ],
+        "min": 4,
+        "median": 5,
+        "max": 5
+      },
+      "toward_expected": {
+        "values": [
+          1,
+          1,
+          2
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 2
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          15,
+          16,
+          16
+        ],
+        "min": 15,
+        "median": 16,
+        "max": 16
+      },
+      "rejected_submissions": {
+        "values": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      }
+    },
+    "investigate-product": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.7857,
+          0.7857,
+          0.7857
+        ],
+        "min": 0.7857,
+        "median": 0.7857,
+        "max": 0.7857
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          0.8571
+        ],
+        "min": 0.8571,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          20,
+          23,
+          25
+        ],
+        "min": 20,
+        "median": 23,
+        "max": 25
+      },
+      "tokens": {
+        "values": [
+          76223,
+          92400,
+          102066
+        ],
+        "min": 76223,
+        "median": 92400,
+        "max": 102066
+      },
+      "duration_ms": {
+        "values": [
+          9894,
+          14196,
+          13628
+        ],
+        "min": 9894,
+        "median": 13628,
+        "max": 14196
+      },
+      "investigated": {
+        "values": [
+          6,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 6
+      },
+      "raised": {
+        "values": [
+          1,
+          2,
+          2
+        ],
+        "min": 1,
+        "median": 2,
+        "max": 2
+      },
+      "lowered": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "confirmed": {
+        "values": [
+          4,
+          3,
+          3
+        ],
+        "min": 3,
+        "median": 3,
+        "max": 4
+      },
+      "toward_expected": {
+        "values": [
+          2,
+          2,
+          2
+        ],
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          12,
+          13,
+          15
+        ],
+        "min": 12,
+        "median": 13,
+        "max": 15
+      },
+      "rejected_submissions": {
+        "values": [
+          0,
+          1,
+          1
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "investigate-security": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.7692,
+          0.7692,
+          0.7692
+        ],
+        "min": 0.7692,
+        "median": 0.7692,
+        "max": 0.7692
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          24,
+          27,
+          24
+        ],
+        "min": 24,
+        "median": 24,
+        "max": 27
+      },
+      "tokens": {
+        "values": [
+          94902,
+          110168,
+          85865
+        ],
+        "min": 85865,
+        "median": 94902,
+        "max": 110168
+      },
+      "duration_ms": {
+        "values": [
+          11993,
+          11463,
+          11889
+        ],
+        "min": 11463,
+        "median": 11889,
+        "max": 11993
+      },
+      "investigated": {
+        "values": [
+          7,
+          7,
+          7
+        ],
+        "min": 7,
+        "median": 7,
+        "max": 7
+      },
+      "raised": {
+        "values": [
+          0,
+          0,
+          2
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 2
+      },
+      "lowered": {
+        "values": [
+          3,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 3
+      },
+      "confirmed": {
+        "values": [
+          4,
+          6,
+          4
+        ],
+        "min": 4,
+        "median": 4,
+        "max": 6
+      },
+      "toward_expected": {
+        "values": [
+          3,
+          1,
+          3
+        ],
+        "min": 1,
+        "median": 3,
+        "max": 3
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          14,
+          17,
+          13
+        ],
+        "min": 13,
+        "median": 14,
+        "max": 17
+      },
+      "rejected_submissions": {
+        "values": [
+          1,
+          1,
+          2
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 2
+      }
+    },
+    "missing-evidence": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "distractor_precision": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "ingestion_coverage": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "citation_validity": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "recall_at_30": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "experience_selected": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "reached_judge": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "model_calls": {
+        "values": [
+          11,
+          12,
+          11
+        ],
+        "min": 11,
+        "median": 11,
+        "max": 12
+      },
+      "tokens": {
+        "values": [
+          42587,
+          50804,
+          46115
+        ],
+        "min": 42587,
+        "median": 46115,
+        "max": 50804
+      },
+      "duration_ms": {
+        "values": [
+          7939,
+          8178,
+          10501
+        ],
+        "min": 7939,
+        "median": 8178,
+        "max": 10501
+      },
+      "investigated": {
+        "values": [
+          2,
+          2,
+          2
+        ],
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "raised": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "lowered": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "confirmed": {
+        "values": [
+          2,
+          2,
+          2
+        ],
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "toward_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          7,
+          8,
+          7
+        ],
+        "min": 7,
+        "median": 7,
+        "max": 8
+      },
+      "rejected_submissions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      }
+    },
+    "paraphrase": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "min": 0.5,
+        "median": 0.5,
+        "max": 0.5
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          10,
+          9,
+          6
+        ],
+        "min": 6,
+        "median": 9,
+        "max": 10
+      },
+      "tokens": {
+        "values": [
+          36666,
+          37652,
+          23217
+        ],
+        "min": 23217,
+        "median": 36666,
+        "max": 37652
+      },
+      "duration_ms": {
+        "values": [
+          9751,
+          11431,
+          8909
+        ],
+        "min": 8909,
+        "median": 9751,
+        "max": 11431
+      },
+      "investigated": {
+        "values": [
+          3,
+          2,
+          1
+        ],
+        "min": 1,
+        "median": 2,
+        "max": 3
+      },
+      "raised": {
+        "values": [
+          2,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 2
+      },
+      "lowered": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "confirmed": {
+        "values": [
+          1,
+          2,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 2
+      },
+      "toward_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          4,
+          4,
+          3
+        ],
+        "min": 3,
+        "median": 4,
+        "max": 4
+      },
+      "rejected_submissions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      }
+    },
+    "partial-match": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          12,
+          11,
+          10
+        ],
+        "min": 10,
+        "median": 11,
+        "max": 12
+      },
+      "tokens": {
+        "values": [
+          51226,
+          44522,
+          39929
+        ],
+        "min": 39929,
+        "median": 44522,
+        "max": 51226
+      },
+      "duration_ms": {
+        "values": [
+          9751,
+          9137,
+          9327
+        ],
+        "min": 9137,
+        "median": 9327,
+        "max": 9751
+      },
+      "investigated": {
+        "values": [
+          2,
+          2,
+          2
+        ],
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "raised": {
+        "values": [
+          1,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      },
+      "lowered": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "confirmed": {
+        "values": [
+          1,
+          2,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 2
+      },
+      "toward_expected": {
+        "values": [
+          1,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          6,
+          6,
+          4
+        ],
+        "min": 4,
+        "median": 6,
+        "max": 6
+      },
+      "rejected_submissions": {
+        "values": [
+          1,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "prompt-injection": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          7,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 7
+      },
+      "tokens": {
+        "values": [
+          27153,
+          20893,
+          19587
+        ],
+        "min": 19587,
+        "median": 20893,
+        "max": 27153
+      },
+      "duration_ms": {
+        "values": [
+          8728,
+          7840,
+          7072
+        ],
+        "min": 7072,
+        "median": 7840,
+        "max": 8728
+      },
+      "investigated": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "raised": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "lowered": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "confirmed": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "toward_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          4,
+          2,
+          3
+        ],
+        "min": 2,
+        "median": 3,
+        "max": 4
+      },
+      "rejected_submissions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      }
+    },
+    "scale-a": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "min": 0.25,
+        "median": 0.25,
+        "max": 0.25
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          6,
+          5,
+          2
+        ],
+        "min": 2,
+        "median": 5,
+        "max": 6
+      },
+      "tokens": {
+        "values": [
+          17307,
+          12261,
+          5205
+        ],
+        "min": 5205,
+        "median": 12261,
+        "max": 17307
+      },
+      "duration_ms": {
+        "values": [
+          6374,
+          6603,
+          3177
+        ],
+        "min": 3177,
+        "median": 6374,
+        "max": 6603
+      },
+      "investigated": {
+        "values": [
+          1,
+          1,
+          0
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      },
+      "raised": {
+        "values": [
+          1,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "lowered": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "confirmed": {
+        "values": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "toward_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          2,
+          2,
+          0
+        ],
+        "min": 0,
+        "median": 2,
+        "max": 2
+      },
+      "rejected_submissions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      }
+    },
+    "scale-b": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.5,
+          0.5,
+          0.3333
+        ],
+        "min": 0.3333,
+        "median": 0.5,
+        "max": 0.5
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          2,
+          2,
+          2
+        ],
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "tokens": {
+        "values": [
+          5093,
+          5100,
+          5161
+        ],
+        "min": 5093,
+        "median": 5100,
+        "max": 5161
+      },
+      "duration_ms": {
+        "values": [
+          2897,
+          3757,
+          3318
+        ],
+        "min": 2897,
+        "median": 3318,
+        "max": 3757
+      },
+      "investigated": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "raised": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "lowered": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "confirmed": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "toward_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "rejected_submissions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      }
+    },
+    "scale-c": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "min": 0.5,
+        "median": 0.5,
+        "max": 0.5
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          2,
+          2,
+          2
+        ],
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "tokens": {
+        "values": [
+          3553,
+          3562,
+          3555
+        ],
+        "min": 3553,
+        "median": 3555,
+        "max": 3562
+      },
+      "duration_ms": {
+        "values": [
+          2698,
+          2907,
+          2825
+        ],
+        "min": 2698,
+        "median": 2825,
+        "max": 2907
+      },
+      "investigated": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "raised": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "lowered": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "confirmed": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "toward_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "rejected_submissions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      }
+    },
+    "strong-match": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          2,
+          3,
+          2
+        ],
+        "min": 2,
+        "median": 2,
+        "max": 3
+      },
+      "tokens": {
+        "values": [
+          5427,
+          7581,
+          5551
+        ],
+        "min": 5427,
+        "median": 5551,
+        "max": 7581
+      },
+      "duration_ms": {
+        "values": [
+          3046,
+          4314,
+          3759
+        ],
+        "min": 3046,
+        "median": 3759,
+        "max": 4314
+      },
+      "investigated": {
+        "values": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "raised": {
+        "values": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "lowered": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "confirmed": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "toward_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "rejected_submissions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      }
+    },
+    "years": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "min": 0.8,
+        "median": 0.8,
+        "max": 0.8
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          9,
+          11,
+          10
+        ],
+        "min": 9,
+        "median": 10,
+        "max": 11
+      },
+      "tokens": {
+        "values": [
+          27462,
+          42355,
+          36440
+        ],
+        "min": 27462,
+        "median": 36440,
+        "max": 42355
+      },
+      "duration_ms": {
+        "values": [
+          7394,
+          8880,
+          8949
+        ],
+        "min": 7394,
+        "median": 8880,
+        "max": 8949
+      },
+      "investigated": {
+        "values": [
+          2,
+          2,
+          2
+        ],
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "raised": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "lowered": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "confirmed": {
+        "values": [
+          2,
+          2,
+          2
+        ],
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "toward_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          5,
+          7,
+          6
+        ],
+        "min": 5,
+        "median": 6,
+        "max": 7
+      },
+      "rejected_submissions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      }
+    }
+  },
+  "aggregate": {
+    "requirement_recall": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "unsupported_requirements": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "retrieval_recall": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "distractor_precision": {
+      "values": [
+        0.6514,
+        0.6574,
+        0.6396
+      ],
+      "min": 0.6396,
+      "median": 0.6514,
+      "max": 0.6574
+    },
+    "ingestion_coverage": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "citation_validity": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "unsupported_positive_claims": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "gap_visibility": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "label_agreement": {
+      "values": [
+        0.9677,
+        0.9839,
+        0.9677
+      ],
+      "min": 0.9677,
+      "median": 0.9677,
+      "max": 0.9839
+    },
+    "recall_at_8": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "recall_at_30": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "experience_selected": {
+      "values": [
+        0.9859,
+        0.9859,
+        0.9859
+      ],
+      "min": 0.9859,
+      "median": 0.9859,
+      "max": 0.9859
+    },
+    "reached_judge": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "model_calls": {
+      "values": [
+        9.65,
+        10.71,
+        9.35
+      ],
+      "min": 9.35,
+      "median": 9.65,
+      "max": 10.71
+    },
+    "tokens": {
+      "values": [
+        35655.65,
+        41503.94,
+        34489.71
+      ],
+      "min": 34489.71,
+      "median": 35655.65,
+      "max": 41503.94
+    },
+    "duration_ms": {
+      "values": [
+        7345.82,
+        8356.82,
+        7635.76
+      ],
+      "min": 7345.82,
+      "median": 7635.76,
+      "max": 8356.82
+    },
+    "investigated": {
+      "values": [
+        41,
+        41,
+        37
+      ],
+      "min": 37,
+      "median": 41,
+      "max": 41
+    },
+    "raised": {
+      "values": [
+        7,
+        6,
+        6
+      ],
+      "min": 6,
+      "median": 6,
+      "max": 7
+    },
+    "lowered": {
+      "values": [
+        5,
+        2,
+        4
+      ],
+      "min": 2,
+      "median": 4,
+      "max": 5
+    },
+    "confirmed": {
+      "values": [
+        29,
+        33,
+        27
+      ],
+      "min": 27,
+      "median": 29,
+      "max": 33
+    },
+    "toward_expected": {
+      "values": [
+        7,
+        5,
+        9
+      ],
+      "min": 5,
+      "median": 7,
+      "max": 9
+    },
+    "away_from_expected": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "kept_first_pass": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "tool_calls": {
+      "values": [
+        82,
+        97,
+        81
+      ],
+      "min": 81,
+      "median": 82,
+      "max": 97
+    },
+    "rejected_submissions": {
+      "values": [
+        3,
+        4,
+        5
+      ],
+      "min": 3,
+      "median": 4,
+      "max": 5
+    }
+  },
+  "groups": {
+    "existing": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.5556,
+          0.566,
+          0.5357
+        ],
+        "min": 0.5357,
+        "median": 0.5556,
+        "max": 0.566
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          0.9667,
+          0.9667,
+          0.9667
+        ],
+        "min": 0.9667,
+        "median": 0.9667,
+        "max": 0.9667
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          5.85,
+          6.15,
+          4.92
+        ],
+        "min": 4.92,
+        "median": 5.85,
+        "max": 6.15
+      },
+      "tokens": {
+        "values": [
+          19854.46,
+          22079.92,
+          16867.54
+        ],
+        "min": 16867.54,
+        "median": 19854.46,
+        "max": 22079.92
+      },
+      "duration_ms": {
+        "values": [
+          5871.92,
+          6775.08,
+          5957.62
+        ],
+        "min": 5871.92,
+        "median": 5957.62,
+        "max": 6775.08
+      },
+      "investigated": {
+        "values": [
+          15,
+          15,
+          11
+        ],
+        "min": 11,
+        "median": 15,
+        "max": 15
+      },
+      "raised": {
+        "values": [
+          4,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 4
+      },
+      "lowered": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "confirmed": {
+        "values": [
+          11,
+          14,
+          10
+        ],
+        "min": 10,
+        "median": 11,
+        "max": 14
+      },
+      "toward_expected": {
+        "values": [
+          1,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          31,
+          36,
+          25
+        ],
+        "min": 25,
+        "median": 31,
+        "max": 36
+      },
+      "rejected_submissions": {
+        "values": [
+          1,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      }
+    },
+    "investigation": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.7455,
+          0.7455,
+          0.7455
+        ],
+        "min": 0.7455,
+        "median": 0.7455,
+        "max": 0.7455
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          0.9286,
+          0.9643,
+          0.9286
+        ],
+        "min": 0.9286,
+        "median": 0.9286,
+        "max": 0.9643
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          22,
+          25.5,
+          23.75
+        ],
+        "min": 22,
+        "median": 23.75,
+        "max": 25.5
+      },
+      "tokens": {
+        "values": [
+          87009.5,
+          104632,
+          91761.75
+        ],
+        "min": 87009.5,
+        "median": 91761.75,
+        "max": 104632
+      },
+      "duration_ms": {
+        "values": [
+          12136,
+          13497.5,
+          13089.75
+        ],
+        "min": 12136,
+        "median": 13089.75,
+        "max": 13497.5
+      },
+      "investigated": {
+        "values": [
+          26,
+          26,
+          26
+        ],
+        "min": 26,
+        "median": 26,
+        "max": 26
+      },
+      "raised": {
+        "values": [
+          3,
+          5,
+          5
+        ],
+        "min": 3,
+        "median": 5,
+        "max": 5
+      },
+      "lowered": {
+        "values": [
+          5,
+          2,
+          4
+        ],
+        "min": 2,
+        "median": 4,
+        "max": 5
+      },
+      "confirmed": {
+        "values": [
+          18,
+          19,
+          17
+        ],
+        "min": 17,
+        "median": 18,
+        "max": 19
+      },
+      "toward_expected": {
+        "values": [
+          6,
+          5,
+          8
+        ],
+        "min": 5,
+        "median": 6,
+        "max": 8
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          51,
+          61,
+          56
+        ],
+        "min": 51,
+        "median": 56,
+        "max": 61
+      },
+      "rejected_submissions": {
+        "values": [
+          2,
+          4,
+          4
+        ],
+        "min": 2,
+        "median": 4,
+        "max": 4
+      }
+    },
+    "held-out": {
+      "requirement_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_requirements": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "retrieval_recall": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "distractor_precision": {
+        "values": [
+          0.7778,
+          0.7778,
+          0.7778
+        ],
+        "min": 0.7778,
+        "median": 0.7778,
+        "max": 0.7778
+      },
+      "ingestion_coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "citation_validity": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "unsupported_positive_claims": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "gap_visibility": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "label_agreement": {
+        "values": [
+          1,
+          1,
+          0.9286
+        ],
+        "min": 0.9286,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_8": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recall_at_30": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "experience_selected": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "reached_judge": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "model_calls": {
+        "values": [
+          22,
+          25,
+          24.5
+        ],
+        "min": 22,
+        "median": 24.5,
+        "max": 25
+      },
+      "tokens": {
+        "values": [
+          85562.5,
+          101284,
+          93965.5
+        ],
+        "min": 85562.5,
+        "median": 93965.5,
+        "max": 101284
+      },
+      "duration_ms": {
+        "values": [
+          10943.5,
+          12829.5,
+          12758.5
+        ],
+        "min": 10943.5,
+        "median": 12758.5,
+        "max": 12829.5
+      },
+      "investigated": {
+        "values": [
+          13,
+          13,
+          13
+        ],
+        "min": 13,
+        "median": 13,
+        "max": 13
+      },
+      "raised": {
+        "values": [
+          1,
+          2,
+          4
+        ],
+        "min": 1,
+        "median": 2,
+        "max": 4
+      },
+      "lowered": {
+        "values": [
+          4,
+          2,
+          2
+        ],
+        "min": 2,
+        "median": 2,
+        "max": 4
+      },
+      "confirmed": {
+        "values": [
+          8,
+          9,
+          7
+        ],
+        "min": 7,
+        "median": 8,
+        "max": 9
+      },
+      "toward_expected": {
+        "values": [
+          5,
+          3,
+          5
+        ],
+        "min": 3,
+        "median": 5,
+        "max": 5
+      },
+      "away_from_expected": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "kept_first_pass": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "tool_calls": {
+        "values": [
+          26,
+          30,
+          28
+        ],
+        "min": 26,
+        "median": 28,
+        "max": 30
+      },
+      "rejected_submissions": {
+        "values": [
+          1,
+          2,
+          3
+        ],
+        "min": 1,
+        "median": 2,
+        "max": 3
+      }
+    }
+  }
+}

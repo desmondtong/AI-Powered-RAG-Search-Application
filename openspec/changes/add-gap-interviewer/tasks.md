@@ -1,0 +1,70 @@
+# Tasks
+
+> Order matters. Fixtures, the notes path and the Form and Complete runs come before any agent code, and task 4.4 is a stop point. Confirm with the owner before applying the migration (3.3) and before the first live run (2.4): both use the only remote Supabase project, and live runs call Gemini.
+
+## 1. Branch
+
+- [ ] 1.1 Create branch `add-gap-interviewer` from `main`, with this change's artifacts on it. Verify: `git branch --show-current` prints it
+
+## 2. Fixtures and the starting point (design: Evaluation plan)
+
+- [ ] 2.1 Add the interview fixture schema: approved experience, job description, fact cards, bait cards, expected labels after the interview, trap kinds and a held-out marker. Document it in the harness README. Verify: schema tests cover valid and malformed cards, and `readme.test.ts` passes
+- [ ] 2.2 Write six fixtures with at least 36 gap requirements, a third or more traps covering all six kinds, two held out, one instructing person and one agreeable person. Verify: a fixture test checks the counts, kinds, redaction rules and that topics do not overlap existing fixtures
+- [ ] 2.3 Add one spoken-style notes fixture to parse coverage, with "we" statements, a planned item and a repeated name. Verify: `npm run test:rag-eval` passes
+- [ ] 2.4 On `main` plus only the fixtures, run `eval:parse-coverage -- --repeat 3 --decision` and the Before arm with `eval:rag:live -- --repeat 3 --decision`. Copy both to `docs/evals/` with README rows. **Stop if the notes fixture's content recall is below 0.95.** Verify: both run directories exist and the rows name the commit
+- [ ] 2.5 Freeze the fixtures and record their hashes in Notes. Verify: the hashes match at 6.4
+
+## 3. Saved conversations (design D6; spec `agent-conversation-state`)
+
+- [ ] 3.1 Prove the saver before building on it: a plain-JSON `WorkspaceCheckpointSaver` over an injected client. Verify: contract tests on the pinned LangGraph cover interrupt, resume in a new process, a kill before and after the answer is recorded, write ordering, and state holding a serialized-object payload that stays plain data
+- [ ] 3.2 Write the migration, rollback and `supabase/checks/agent_threads.sql`: three tables, policies, `begin_agent_turn`, the lease-checked saver functions, `complete_agent_turn`, `prune_agent_threads`, thread deletion, and new versions of `consume_demo_quota`, the `demo_usage` kind check and `delete_workspace`, taken from their current definitions. Verify: the check covers another workspace's id, unfiltered reads, a refused direct write, stale and doubled turns, an expired lease, the demo turn limit with notes still savable after it, expiry and workspace removal
+- [ ] 3.3 With the owner's go-ahead, run the migration and all workspace checks in a rolled-back transaction on the remote project, then apply it. Verify: each check prints that it passed, and a fit check and an upload still work on the running app
+- [ ] 3.4 Thread service: create by caller reference, run a turn with a caller-set lease, end a turn with a question or with `continue`, read, list, delete, recovery from stored input, format version, and Zod check on load. Document it in `app/lib/agentThreads/README.md`, including how another agent adds a kind. Verify: tests cover every scenario of the spec with a fake client
+- [ ] 3.5 Call `prune_agent_threads` from the cleanup job and report its count. Update `docs/deploy.md`. Verify: `scripts/demo-cleanup.test.mjs` covers success, failure and nothing to remove
+
+## 4. Notes path, form and gate (design D1, D2)
+
+- [ ] 4.1 Move the minimal DOCX writer to `app/lib/experience/` and build notes from confirmed text: heading, context line without dates, one paragraph per line, control characters removed, and the extract-and-compare check. Verify: tests cover the special characters in the spec, a 2,000-character answer, equal bytes for equal notes, and a mismatch that stores nothing
+- [ ] 4.2 Store notes through the existing upload service, with the file limit and repeat behaviour in the spec. Update the experience README. Verify: tests cover a repeat, a full demo workspace, and a citation from indexed notes that equals the confirmed words
+- [ ] 4.3 Live interview evaluation command: its own evaluation workspace, the card-picking interviewee, the Form and Complete arms, approval and indexing as parsed, fit check, measures, transcripts and teardown. Verify: tests show that it refuses any other workspace before its first write, that answers are always card text, and that each measure is counted as specified
+- [ ] 4.4 Run Form and Complete with `--repeat 3 --decision`; copy to `docs/evals/` with rows and an `eval:compare` against Before. **Stop and ask the owner if Complete is below 0.8 or Form is within 0.10 of Complete.** Verify: the gate result is in Notes
+
+## 5. Interviewer (design D3, D4, D5, D7, D8; spec `gap-interview`)
+
+- [ ] 5.1 Settings, limits and contracts, with the README settings table. Verify: tests cover defaults, bad values and a strict start request that refuses strong, unknown and too many requirements
+- [ ] 5.2 Question check and fixed questions per requirement category. Verify: tests cover an unseen figure, an unseen tool, assumed ownership, two questions in one, a figure the user gave first, and a second failure that uses the fixed question
+- [ ] 5.3 Prompt `gap-interview-v1` and the interviewer call, with text sent as data and the prompt size capped. Verify: scripted-model tests cover a follow-up, moving on, stopping, "no experience" in words, a model that keeps pressing after it, an instruction inside an answer, and a model that fails twice
+- [ ] 5.4 The graph: prepare, interviewer, ask, record, notes and save, with interrupts alone in their nodes. Verify: tests cover each control, both question limits, outcomes for every path, an interview with nothing to save, and a crash between storing the file and recording it
+- [ ] 5.5 The interface in D8, with stage derived from the notes file. Verify: tests cover each stage, a repeated start, not-found after deletion, and the switch turned off during an interview
+- [ ] 5.6 Routes with same-origin, workspace, demo quota and error rules, read against the Next.js route handler guide in `node_modules/next/dist/docs/`. Verify: route tests cover every error code, a workspace id in the body being ignored, quota used once at start, and no question or answer text in logs
+- [ ] 5.7 Document the flow, limits, saved data and interface in `app/lib/gapInterview/README.md`. Verify: a docs test checks the settings table and examples against the code
+
+## 6. Evaluate the interviewer
+
+- [ ] 6.1 Offline scripted interviews on the real graph with in-memory storage. Verify: two runs give identical reports, and CI runs them without network access
+- [ ] 6.2 Write the rubric for leading questions, with examples, before any agent run. Verify: it is committed and linked from the harness README
+- [ ] 6.3 Tune on the four development fixtures only. Verify: each kept change is in Notes with its reason, and the prompt version is raised
+- [ ] 6.4 Run all four arms on one commit with `--repeat 3 --decision`, compare Agent with Form and Before using `eval:compare`, copy to `docs/evals/` with rows. Verify: fixture hashes match 2.5
+- [ ] 6.5 Judge every question from the recorded Agent runs against the rubric, apply the decision rule and set the `GAP_INTERVIEWER` default. Add a decision record to the interview README: each rule's result, labels moved both ways, questions, tokens and time per interview, and known misses. **If the rule fails, keep `off` and ask the owner before section 7.** Verify: the record cites the run directories
+- [ ] 6.6 Tear down the evaluation workspaces. Verify: the teardown reports every source and conversation removed
+
+## 7. Pages and help (specs `jd-fit-workspace-ui`, `in-app-help`)
+
+- [ ] 7.1 Start from a report: requirement choice with the defaults in the spec, also from older recent checks. Verify: `ui.test.ts` covers no gaps, more gaps than the limit, and interviews off
+- [ ] 7.2 `/interview/[id]`: exchange, progress, controls, pending and retry states, and the leave warning. Verify: browser tests cover a reload with a question waiting, a lost response, a stale second tab, keyboard use, announcements, 390 px and dark mode
+- [ ] 7.3 Notes check: edit, leave out, link to a job, the unclear mark, outcomes, and saving with chained extract and parse. Verify: browser tests cover saving, nothing to save, a full demo workspace, and a parse failure after saving
+- [ ] 7.4 Unfinished interviews on Fit Check with continue and delete, and "Evaluate again" once the notes are indexed. Verify: browser tests cover both, with and without the original check in the browser
+- [ ] 7.5 Help text shown only while interviews are on, the privacy sentence, and the root README's description and roadmap, claiming only what the decision record shows. Verify: `help.test.ts` covers on and off
+
+## 8. Integration
+
+- [ ] 8.1 Run `npm run lint`, `npx tsc --noEmit`, `test:jd-fit`, `test:experience`, `test:rag-eval`, `test:pipeline-explainer`, `eval:rag`, `test:browser`, `build` and `openspec validate --strict`, and add the new test folders to CI. Verify: all pass, and a test shows the existing prompt versions unchanged
+- [ ] 8.2 Walk through in a real browser on the production build with synthetic data: report, interview with a vague answer, a no and a skip, server stopped and restarted before the next answer, notes edited and saved, review, approve, index, evaluate again, and open the new citation. Verify: command, URL, steps and results are in Notes, and one rating changed because of the notes
+- [ ] 8.3 Repeat the start, answer, save and delete steps in demo mode. Verify: one interview unit and one parse unit were used, a second visitor gets not-found for the interview, and nothing remains after the cleanup removes the workspace
+
+## Workflow follow-up
+
+- Archive the change as the last commit on the branch, then open the PR.
+- Tell the Application Copilot change which interface was actually built, if it differs from design D8.
+
+## Notes

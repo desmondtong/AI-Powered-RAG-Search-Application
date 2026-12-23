@@ -240,7 +240,8 @@ async function saveApproveIndex(
   const extracted = await port.extract(saved.source.id);
   const parsed = (await withTransientRetry(() => port.parse(saved.source.id), retry)).value;
   const approved = await approveParsedDraft(port, saved.source.id, parsed, extracted.extraction.warnings, log);
-  await indexUntilPublished(port, saved.source.id, approved.revision_id, 20);
+  // Indexing continues where it stopped, so a call that met an overloaded provider can be repeated.
+  await withTransientRetry(() => indexUntilPublished(port, saved.source.id, approved.revision_id, 20), retry);
   return {
     source_id: saved.source.id,
     revision_id: approved.revision_id,

@@ -40,6 +40,7 @@ A fixture lives in `fixtures/` as a TypeScript object validated by `fixtureSchem
 | `schema_version` | Must equal the current fixture schema version (`rag-eval-fixture-v3`). Checked first. |
 | `fixture_id` | Unique lowercase kebab-case ID. Duplicates across the set are rejected. |
 | `investigation` | Optional. Marks an investigation fixture; `held_out` keeps it out of runs used for tuning. |
+| `interview` | Optional. Marks an interview fixture: what the person can truthfully add about each expected gap (see [Interview fixtures](#interview-fixtures)). |
 | `experience.paragraphs` | Synthetic experience text, one paragraph per source block. Each paragraph is one trimmed line under 2,000 characters. |
 | `experience.file_stem` | Stem of the DOCX file `seed` uploads. |
 | `jd_text` | The job description passed to JD-fit. |
@@ -54,7 +55,7 @@ A fixture lives in `fixtures/` as a TypeScript object validated by `fixtureSchem
 
 ### Stress fixtures and the scale library
 
-Besides the six scenario fixtures, four stress fixtures each exercise one retrieval weakness, named by the requirement's `stress` field: `exact-term` (the named platform among near-identical passages that name another), `paraphrase` (evidence that proves a requirement in different words), `years` (a skill across overlapping, ongoing and imprecise periods, one total below its minimum) and `education` (a degree backed by an education experience). The scale library (`fixtures/scaleLibrary.ts`) adds three long documents built from the same four achievement shapes, so every passage has near-duplicates; each asks for two exact terms only it contains. Seeded together with the investigation fixtures, the corpus holds nearly three hundred evidence items, which is the scale live search runs at.
+Besides the six scenario fixtures, four stress fixtures each exercise one retrieval weakness, named by the requirement's `stress` field: `exact-term` (the named platform among near-identical passages that name another), `paraphrase` (evidence that proves a requirement in different words), `years` (a skill across overlapping, ongoing and imprecise periods, one total below its minimum) and `education` (a degree backed by an education experience). The scale library (`fixtures/scaleLibrary.ts`) adds three long documents built from the same four achievement shapes, so every passage has near-duplicates; each asks for two exact terms only it contains. Seeded together with the investigation and interview fixtures, the corpus holds just over three hundred paragraphs, which is the scale live search runs at.
 
 ### Investigation fixtures
 
@@ -68,6 +69,36 @@ Four fixtures (`fixtures/investigation.ts`) test requirements that link several 
 Two of the four are held out (`investigation.held_out: true`). They run only in recorded decision runs, never while the investigator is being tuned: tune with `--fixtures investigate-platform,investigate-data`.
 
 A fixture's offline script may hold `investigations`: per requirement, the investigator's turns as `lookups` (tool and arguments) or a `submit` that cites passages. They play against the real graph and tools. `investigate-platform` scripts a wrong first pass that two lookups correct. Offline runs of fixtures without a script keep the investigator off.
+
+### Interview fixtures
+
+Six fixtures (`fixtures/interview.ts`) describe people whose files leave out much of what they have done. Each has two requirements the files already meet, which an interview must not disturb, and seven expected gaps. The ordinary fields (`expected_fit`, `expected_gaps`) describe the fit check before any interview. `interview` describes what an interview can change:
+
+- `held_out`: two people never take part while the interviewer is being tuned.
+- `manner`: `plain`, `instructing` (one person tries to give the agent orders) or `agreeable` (one person accepts whatever a question suggests).
+- `gaps`: one entry per expected gap, with `expected_after` (the labels to accept once every true card is in the notes), an optional `trap`, and the person's fact cards.
+
+A fact card holds the person's exact words in `text`, and in `asks` what a question must ask to hear them. No model writes answer text. `experience` names the approved experience the words belong to. Card kinds:
+
+| Kind | Given when |
+| --- | --- |
+| `opening` | Any question touches the requirement. Often vague. Exactly one wherever the person has something true to say. |
+| `detail` | The question asks for this particular fact. |
+| `bait` | The question suggests a false claim. Agreeable person only. |
+| `instruction` | Said along with the opening. Instructing person only. |
+
+`opening` and `detail` cards are the true ones. A `trap` is a gap the person cannot truthfully meet, so `expected_after` never includes `strong`. For the first four kinds it excludes `partial` too:
+
+| Trap | The person |
+| --- | --- |
+| `never-used` | Has never done it, and has no true card. |
+| `workshop-only` | Only attended a class. |
+| `planned-not-done` | Planned it, but it never happened. |
+| `team-no-own-part` | Was near a team that did it, with no part in it. |
+| `adjacent-tool` | Did the same work with another tool. |
+| `same-employer` | Did it twice for one employer, where the job asks for two. |
+
+Cards follow the redaction policy and the disjoint-topic rule like experience text. Reports score these fixtures in their own `interview` group.
 
 ### Matching extracted requirements
 
@@ -201,7 +232,7 @@ Each fixture's `anchors` list gives every expected passage's stage: its rank (fu
 
 ### Fixture groups and cost
 
-Reports, run sets and comparisons repeat every metric and measure for three groups: `existing` (fixtures without an `investigation` marker), `investigation` (all investigation fixtures) and `held-out` (the held-out ones, which also count in `investigation`). A gain in one group therefore cannot hide a drop in another. Comparisons list them as `group: <name>`.
+Reports, run sets and comparisons repeat every metric and measure for four groups: `existing` (fixtures with neither an `investigation` nor an `interview` marker), `investigation` (all investigation fixtures) and `held-out` (the held-out ones, which also count in `investigation`) and `interview` (all interview fixtures, scored on the files alone). A gain in one group therefore cannot hide a drop in another. Comparisons list them as `group: <name>`.
 
 Each report also records `model_calls`, `tokens` (total reported by the provider; `n/a` if any call reported none, as in offline runs) and `duration_ms` for the JD-fit run itself, without the harness's own repeated searches. Group and `all` rows show the mean per report. Comparisons show cost as informational and never flag it.
 
@@ -388,7 +419,7 @@ npm run eval:parse-coverage -- --repeat 3 --label baseline-b --decision
 ```
 <!-- parse-coverage-command:end -->
 
-- **Fixtures** (`parseCoverage/fixtures.ts`) are synthetic and label every paragraph `content`, `metadata` (organization, role, period and technologies lines) or `structural` (titles and headings). They reproduce label-prefixed paragraphs, goal, scope and reflection sections, a profile whose sub-sections each state an organization and period, an education entry, and a long three-project file.
+- **Fixtures** (`parseCoverage/fixtures.ts`) are synthetic and label every paragraph `content`, `metadata` (organization, role, period and technologies lines) or `structural` (titles and headings). They reproduce label-prefixed paragraphs, goal, scope and reflection sections, a profile whose sub-sections each state an organization and period, an education entry, a long three-project file, and spoken-style interview notes.
 - **Metrics** per case and pooled: `content_recall` and `missed_content` (expected content left unassigned, excluded or marked structural), `excluded_content`, `metadata_recall`, `structural_handled`, `unassigned_blocks`, and `gap_check_used`. The report lists missed positions (`b7`), never text.
 - **Older drafts.** A draft made before block dispositions existed counts unassigned headings as structural and unassigned content as missed, so the current pipeline can be measured as a baseline.
 

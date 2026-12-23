@@ -30,7 +30,7 @@ export const METRIC_FINDING_CATEGORY: Record<RagEvalMetric, FindingCategory> = {
 };
 
 /** Fixture groups scored apart from the aggregate. Held-out fixtures count in `investigation` too. */
-export const FIXTURE_GROUPS = ["existing", "investigation", "held-out"] as const;
+export const FIXTURE_GROUPS = ["existing", "investigation", "held-out", "interview"] as const;
 export type FixtureGroup = (typeof FIXTURE_GROUPS)[number];
 
 export interface GroupReport {
@@ -304,9 +304,10 @@ function aggregateInvestigation(results: FixtureRunResult[]) {
 
 function groupReports(results: FixtureRunResult[], mode: RagEvalMode) {
   const inGroup: Record<FixtureGroup, (result: FixtureRunResult) => boolean> = {
-    existing: ({ corpus }) => !corpus.fixture.investigation,
+    existing: ({ corpus }) => !corpus.fixture.investigation && !corpus.fixture.interview,
     investigation: ({ corpus }) => Boolean(corpus.fixture.investigation),
     "held-out": ({ corpus }) => corpus.fixture.investigation?.held_out === true,
+    interview: ({ corpus }) => Boolean(corpus.fixture.interview),
   };
   const groups: Partial<Record<FixtureGroup, GroupReport>> = {};
   for (const name of FIXTURE_GROUPS) {

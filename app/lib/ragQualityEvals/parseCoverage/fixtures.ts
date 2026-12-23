@@ -2,11 +2,11 @@
  * Synthetic parse-coverage fixtures. Every paragraph is invented: no real resume, personal or internal document text,
  * even with names removed. They reproduce the document patterns observed on 2026-12-01 (label-prefixed paragraphs,
  * goal, scope and reflection sections, profile sub-sections that each state an organization and period, an education
- * entry, and a long multi-project file), each paragraph labelled with the role it should end up in.
+ * entry, and a long multi-project file), plus spoken-style interview notes (2026-12-23), each paragraph labelled with the role it should end up in.
  */
 
 /** Bump when fixture paragraphs or roles change, so older coverage runs are reported as not comparable. */
-export const PARSE_COVERAGE_FIXTURE_VERSION = "parse-coverage-fixtures-v1";
+export const PARSE_COVERAGE_FIXTURE_VERSION = "parse-coverage-fixtures-v2";
 
 /**
  * `content`: must become evidence or context. `metadata`: an organization, role, period or technologies line that
@@ -203,8 +203,29 @@ const LONG_MULTI_PROJECT: ParseCoverageFixture = {
   ],
 };
 
+/** The shape `add-gap-interviewer` saves: a heading, a job line without dates, then answers as the person typed them. */
+const SPOKEN_NOTES: ParseCoverageFixture = {
+  fixture_id: "spoken-interview-notes",
+  title: "Interview notes in the person's own words",
+  pattern: "first-person answers with team statements, a planned item, and a project name that repeats across jobs and answers",
+  blocks: [
+    s("Interview notes, 14 March 2026, 10:32"),
+    m("Harvest Box Checkout, Senior Engineer, Contoso Grocers"),
+    c("So at Contoso Grocers I ran the Harvest Box message queues myself, I did the upgrades and I was the one who got woken up when they fell behind."),
+    c("I worked out the sizing for them as well. We had about nine thousand orders an hour on a Friday and I made sure there was room for double that."),
+    c("We moved Harvest Box to the new payment provider that year. That was the whole team, I only looked after the refund part."),
+    c("The plan was to split Harvest Box into two services but we never got to it before I left."),
+    c("Honestly the thing I'm proudest of is the replay tool. I wrote it over a weekend, and support used it about twice a week after that."),
+    m("Harvest Box Driver App, Engineer, Contoso Grocers"),
+    c("I built the screen where drivers mark a Harvest Box as delivered, and it had to work with no signal in basements."),
+    c("We tested it with six drivers. I went out in the van with two of them and changed the button size because of what I saw."),
+    m("Community food bank website"),
+    c("I look after the website for our local food bank, just me, a few hours a month. I moved it off an old server and it hasn't been down since."),
+  ],
+};
+
 export function loadParseCoverageFixtures(): ParseCoverageFixture[] {
-  return [GOAL_SCOPE_REFLECTION, LABEL_PREFIXED, LONG_MULTI_PROJECT, PROFILE_SUBSECTIONS].map((fixture) => ({
+  return [GOAL_SCOPE_REFLECTION, LABEL_PREFIXED, LONG_MULTI_PROJECT, PROFILE_SUBSECTIONS, SPOKEN_NOTES].map((fixture) => ({
     ...fixture,
     blocks: fixture.blocks.map((block) => ({ ...block })),
   }));

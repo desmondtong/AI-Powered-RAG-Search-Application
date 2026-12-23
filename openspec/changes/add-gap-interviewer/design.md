@@ -254,10 +254,10 @@ At most two recorded attempts. A second one compares with the better of its own 
 
 ## Open Questions
 
-Choices for the owner. Each has a default that the specs and tasks already use, and changing it alters a setting or a sentence, not the design.
+None. On 2026-12-23 the owner accepted the default for each:
 
-1. **Partial requirements:** offered but not preselected. Preselect them?
-2. **Keeping interviews:** 30 days after the last activity for the owner. Shorter, or delete as soon as the notes are indexed?
-3. **Demo allowance:** three interviews of ten questions per visitor. Is that the right spend?
-4. **After a no:** never ask again. Allow one question about similar work?
-5. **If the rule narrowly fails:** the setting stays off. Do you want to hold to that this time, or decide case by case as with the investigator?
+1. **Partial requirements** are offered but not preselected.
+2. **Owner interviews** are kept for 30 days after the last activity.
+3. **Demo visitors** get three interviews of ten questions.
+4. **After a no** the agent never asks about that requirement again.
+5. **If the decision rule narrowly fails**, the setting stays off and the owner decides.

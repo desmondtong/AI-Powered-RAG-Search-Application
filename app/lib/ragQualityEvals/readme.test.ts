@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { resolvePassageAnchor } from "./anchors";
-import { parseRagEvalFixture } from "./fixtureSchema";
+import { FACT_CARD_KINDS, INTERVIEWEE_MANNERS, INTERVIEW_TRAP_KINDS, parseRagEvalFixture } from "./fixtureSchema";
 import { MEASURE_FINDING_CATEGORIES } from "./metrics";
 import { synthesizeOfflineCorpusEntry } from "./offlineExport";
 import { FAILING_EXAMPLES } from "./scenarios";
@@ -37,6 +37,15 @@ describe("rag-eval README: fixtures", () => {
     }
     assert.match(readme, /Physical vector row IDs/);
     assert.match(readme, /active-r1-latest-r2-unindexed/);
+  });
+});
+
+describe("rag-eval README: interview fixtures", () => {
+  it("documents every card kind, manner and trap", () => {
+    const section = readEvalReadme().split("### Interview fixtures")[1].split("\n### ")[0];
+    for (const name of [...FACT_CARD_KINDS, ...INTERVIEWEE_MANNERS, ...INTERVIEW_TRAP_KINDS, "expected_after", "held_out"]) {
+      assert.ok(section.includes(`\`${name}\``), name);
+    }
   });
 });
 

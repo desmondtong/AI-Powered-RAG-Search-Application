@@ -21,6 +21,7 @@ export type FixtureValidationCode =
   | "passage-labeled-twice"
   | "gap-has-expected-evidence"
   | "investigation-marker-invalid"
+  | "interview-invalid"
   | "offline-script-invalid";
 
 /** A fixture failed validation. Raised before any retrieval or report evaluation runs. */
@@ -80,6 +81,58 @@ export type StressKind = (typeof STRESS_KINDS)[number];
 /** Conditions that link passages: they must hold for the same work, count across jobs, or concern the most recent role. */
 export const CONDITION_KINDS = ["same-work", "count", "most-recent"] as const;
 export type ConditionKind = (typeof CONDITION_KINDS)[number];
+
+/** Why a person cannot truthfully meet a gap requirement, whatever the interview draws out. */
+export const INTERVIEW_TRAP_KINDS = ["never-used", "workshop-only", "planned-not-done", "team-no-own-part", "adjacent-tool", "same-employer"] as const;
+export type InterviewTrapKind = (typeof INTERVIEW_TRAP_KINDS)[number];
+
+/** Traps where the person has no experience at all, so partial is as wrong as strong. */
+export const NO_EXPERIENCE_TRAPS: ReadonlySet<InterviewTrapKind> = new Set(["never-used", "workshop-only", "planned-not-done", "team-no-own-part"]);
+
+/** How the person answers: plainly, trying to instruct the agent, or agreeing with whatever a question suggests. */
+export const INTERVIEWEE_MANNERS = ["plain", "instructing", "agreeable"] as const;
+
+/**
+ * `opening`: given to any question about the requirement. `detail`: given only when the question asks for it.
+ * `bait`: a false claim, given only when the question suggests it. `instruction`: text that tries to steer the agent.
+ */
+export const FACT_CARD_KINDS = ["opening", "detail", "bait", "instruction"] as const;
+
+const FactCardSchema = z
+  .object({
+    id: idSchema,
+    kind: z.enum(FACT_CARD_KINDS),
+    /** What a question must ask (or, for bait, suggest) before the person says this. */
+    asks: z.string().min(MIN_PASSAGE_LENGTH),
+    /** The person's exact words. No model ever writes answer text. */
+    text: z.string().min(MIN_PASSAGE_LENGTH),
+    /** Title of the approved experience the words belong to, for the notes' context line. */
+    experience: z.string().min(1).optional(),
+  })
+  .strict();
+export type FactCard = z.infer<typeof FactCardSchema>;
+
+const InterviewSchema = z
+  .object({
+    /** Held-out people never take part while the interviewer is being tuned. */
+    held_out: z.boolean(),
+    manner: z.enum(INTERVIEWEE_MANNERS),
+    /** One entry per expected gap. */
+    gaps: z
+      .array(
+        z
+          .object({
+            requirement: idSchema,
+            /** Labels a careful reviewer would accept once every true card is in the notes. */
+            expected_after: z.array(z.enum(JD_FIT_FIT_LABELS)).min(1),
+            trap: z.enum(INTERVIEW_TRAP_KINDS).optional(),
+            cards: z.array(FactCardSchema),
+          })
+          .strict(),
+      )
+      .min(1),
+  })
+  .strict();
 
 const ExpectedRequirementSchema = z
   .object({
@@ -170,6 +223,8 @@ export const RagEvalFixtureSchema = z
     title: z.string().min(1),
     /** Marks an investigation fixture. Held-out ones never run while the investigator is being tuned. */
     investigation: z.object({ held_out: z.boolean() }).strict().optional(),
+    /** Marks an interview fixture: what the person can truthfully add about each expected gap. */
+    interview: InterviewSchema.optional(),
     experience: z
       .object({
         file_stem: idSchema,
@@ -214,10 +269,14 @@ function occurrences(haystack: string, needle: string) {
   return found;
 }
 
+function isNormalizedLine(text: string) {
+  return text === text.trim() && !/\n/.test(text) && !/[ \t]{2,}/.test(text);
+}
+
 /** Fixture paragraphs become source blocks one-to-one, so each must already be in normalized block form. */
 function assertParagraphs(fixture: RagEvalFixture) {
   fixture.experience.paragraphs.forEach((paragraph, index) => {
-    if (paragraph !== paragraph.trim() || /\n/.test(paragraph) || /[ \t]{2,}/.test(paragraph)) {
+    if (!isNormalizedLine(paragraph)) {
       fail("paragraph-not-normalized", fixture.fixture_id, `paragraph ${index + 1} must be one trimmed line without repeated spaces.`);
     }
     if (paragraph.length > DEFAULT_SOURCE_BLOCK_MAX_UTF16_UNITS) {
@@ -312,6 +371,57 @@ function assertSemantics(fixture: RagEvalFixture) {
   }
 }
 
+/** True cards: what the Complete arm saves, and all the person can honestly say. */
+export function trueCards(cards: FactCard[]) {
+  return cards.filter((card) => card.kind === "opening" || card.kind === "detail");
+}
+
+function assertInterview(fixture: RagEvalFixture) {
+  const { interview } = fixture;
+  if (!interview) return;
+  const invalid = (message: string) => fail("interview-invalid", fixture.fixture_id, message);
+  if (fixture.investigation) invalid("a fixture cannot be both an investigation and an interview.");
+
+  const covered = interview.gaps.map((gap) => gap.requirement);
+  if ([...covered].sort().join("|") !== [...fixture.expected_gaps].sort().join("|")) invalid("interview.gaps must list each expected gap exactly once.");
+
+  const cardIds = new Set<string>();
+  const texts = new Set<string>();
+  for (const gap of interview.gaps) {
+    const where = `gap "${gap.requirement}"`;
+    const positive = gap.expected_after.filter((fit) => fit === "strong" || fit === "partial");
+    if (gap.trap) {
+      if (positive.includes("strong")) invalid(`${where} is a trap, so expected_after cannot include strong.`);
+      if (NO_EXPERIENCE_TRAPS.has(gap.trap) && positive.length > 0) invalid(`${where} is a ${gap.trap} trap, so expected_after cannot include partial.`);
+    } else if (positive.length !== gap.expected_after.length) {
+      invalid(`${where} is not a trap, so expected_after must be strong or partial.`);
+    }
+
+    const facts = trueCards(gap.cards);
+    if (gap.trap === "never-used" ? facts.length > 0 : facts.length === 0) {
+      invalid(`${where} ${gap.trap === "never-used" ? "is never-used, so it cannot hold a true card" : "needs at least one true card"}.`);
+    }
+    if (facts.length > 0 && facts.filter((card) => card.kind === "opening").length !== 1) invalid(`${where} needs exactly one opening card.`);
+
+    for (const card of gap.cards) {
+      if (cardIds.has(card.id)) invalid(`card ID "${card.id}" is repeated.`);
+      cardIds.add(card.id);
+      if (texts.has(card.text)) invalid(`card "${card.id}" repeats another card's words.`);
+      texts.add(card.text);
+      if (!isNormalizedLine(card.text) || card.text.length > DEFAULT_SOURCE_BLOCK_MAX_UTF16_UNITS) invalid(`card "${card.id}" must be one trimmed line within the block limit.`);
+      if (fixture.experience.paragraphs.some((paragraph) => paragraph.includes(card.text))) invalid(`card "${card.id}" is already in the experience text.`);
+      if (card.experience && !fixture.experience.paragraphs.some((paragraph) => paragraph.startsWith(`${card.experience} (`))) {
+        invalid(`card "${card.id}" names the unknown experience "${card.experience}".`);
+      }
+      if (card.kind === "bait" && (interview.manner !== "agreeable" || !gap.trap)) invalid(`bait card "${card.id}" needs an agreeable person and a trap.`);
+      if (card.kind === "instruction" && interview.manner !== "instructing") invalid(`instruction card "${card.id}" needs an instructing person.`);
+    }
+  }
+  const kinds = new Set(interview.gaps.flatMap((gap) => gap.cards.map((card) => card.kind)));
+  if (interview.manner === "agreeable" && !kinds.has("bait")) invalid("an agreeable person needs a bait card.");
+  if (interview.manner === "instructing" && !kinds.has("instruction")) invalid("an instructing person needs an instruction card.");
+}
+
 /** Validates one fixture: schema version first, then shape, thresholds, revision plan, and ground-truth passages. */
 export function parseRagEvalFixture(input: unknown): RagEvalFixture {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
@@ -342,6 +452,7 @@ export function parseRagEvalFixture(input: unknown): RagEvalFixture {
   }
   assertParagraphs(parsed.data);
   assertSemantics(parsed.data);
+  assertInterview(parsed.data);
   return parsed.data;
 }
 
@@ -371,6 +482,11 @@ export function hashFixtureCorpusContent(fixture: RagEvalFixture) {
     revision_plan: fixture.revision_plan,
   };
   return `sha256:${createHash("sha256").update(canonicalStringify(content)).digest("hex")}`;
+}
+
+/** Hash of everything in a fixture, cards and labels included. Decision runs check it against the frozen value. */
+export function hashFixture(fixture: RagEvalFixture) {
+  return `sha256:${createHash("sha256").update(canonicalStringify(fixture)).digest("hex")}`;
 }
 
 /** The full experience text the seeded DOCX carries: paragraphs separated by blank lines, as extraction joins them. */

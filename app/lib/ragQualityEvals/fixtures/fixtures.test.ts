@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { resolvePassageAnchor } from "../anchors";
-import { CONDITION_KINDS, INTERVIEW_TRAP_KINDS, NO_EXPERIENCE_TRAPS, STRESS_KINDS, parseRagEvalFixture, trueCards, type RagEvalFixture } from "../fixtureSchema";
+import { CONDITION_KINDS, INTERVIEW_TRAP_KINDS, NO_EXPERIENCE_TRAPS, STRESS_KINDS, parseRagEvalFixture, trueCards, hashFixture, type RagEvalFixture } from "../fixtureSchema";
 import { synthesizeOfflineCorpusEntry } from "../offlineExport";
 import { RAG_EVAL_FIXTURE_INPUTS, loadRagEvalFixtures } from "./index";
 
@@ -38,6 +38,16 @@ const REDACTION_PATTERNS: Array<[string, RegExp]> = [
   ["URL", /https?:\/\/|www\./i],
   ["internal marker", /\b(confidential|internal only|do not distribute)\b/i],
 ];
+
+/** Frozen on 2026-12-23 with the baseline run, before any interview arm ran. A change here invalidates every arm. */
+const FROZEN_INTERVIEW_HASHES: Record<string, string> = {
+  "interview-docs": "sha256:6401b6bbd8f5168e0d2ebf45320c3ed784e3600fc20d52a9aedc76708172d880",
+  "interview-finance": "sha256:59dd6ded67c1e098ac9f61699061facb2662da5e29ef2e031c7eefd8e4b31d8a",
+  "interview-games": "sha256:ee4b86bc125dbbca3d7b95b235c59c9dda2e311be1cd901b7b3938079bd879eb",
+  "interview-people": "sha256:47a28708992995e1115da0cdd478d722c83695ffd3cc444b54eba984d562a4a6",
+  "interview-quality": "sha256:88d4f4d13c0fe93d51631b0dbc690b47ccce18dcc1cbe81cc51ebae21f7e07be",
+  "interview-support": "sha256:a705bddc5f9692b2547b5bd3da762e615340ab9a1f5f284aa036fbbec7d80f4a",
+};
 
 /** What an interviewed person can say. It joins the same corpus once their notes are indexed. */
 function cardTexts(fixture: RagEvalFixture) {
@@ -118,6 +128,11 @@ describe("rag-eval synthetic fixtures", () => {
       assert.ok(fixture.interview!.gaps.some((gap) => !gap.trap && gap.cards.length === 1), `${fixture.fixture_id} has an answer that needs no follow-up`);
       assert.ok(fixture.interview!.gaps.some((gap) => !gap.trap && trueCards(gap.cards).length > 1), `${fixture.fixture_id} has a vague first answer`);
     }
+  });
+
+  it("keeps the interview people as they were when the baseline ran", () => {
+    const fixtures = loadRagEvalFixtures().filter((fixture) => fixture.interview);
+    assert.deepEqual(Object.fromEntries(fixtures.map((fixture) => [fixture.fixture_id, hashFixture(fixture)])), FROZEN_INTERVIEW_HASHES);
   });
 
   it("states expected gaps and distractors explicitly in every fixture", () => {

@@ -1,0 +1,708 @@
+{
+  "report_schema_version": "interview-report-v1",
+  "evaluation": "interview",
+  "arm": "form",
+  "run_id": "interview-form-20261223T165127833Z",
+  "started_at": "2026-12-23T16:51:27.833Z",
+  "finished_at": "2026-12-23T16:52:54.244Z",
+  "versions": {
+    "fixture_schema": "rag-eval-fixture-v3",
+    "scorer": "interview-scorer-v1",
+    "interviewee": "interviewee-v1",
+    "form": "interview-form-v1"
+  },
+  "configuration": {
+    "model": "gemini-3.5-flash-lite",
+    "requirement_prompt": "jd-fit-requirements-v3",
+    "report_prompt": "jd-fit-report-v3",
+    "investigator": true,
+    "arm": "form"
+  },
+  "provenance": {
+    "git": {
+      "commit": "bf2ede2218ee56d390f6db082ef29b4bee5e2c73",
+      "dirty": false
+    },
+    "decision_run": true,
+    "models": [
+      {
+        "configured": "gemini-3.5-flash-lite",
+        "reported": [
+          "gemini-3.5-flash-lite"
+        ],
+        "calls": 168
+      }
+    ]
+  },
+  "status": "pass",
+  "fixtures": [
+    {
+      "fixture_id": "interview-docs",
+      "held_out": true,
+      "labels": {
+        "style-guide": [
+          "strong"
+        ],
+        "release-notes": [
+          "strong"
+        ],
+        "docs-as-code": [
+          "missing"
+        ],
+        "openapi": [
+          "strong"
+        ],
+        "illustrations": [
+          "missing"
+        ],
+        "glossary": [
+          "missing"
+        ],
+        "dita": [
+          "partial"
+        ],
+        "madcap-flare": [
+          "missing"
+        ],
+        "video-tutorials": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 3,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 6,
+          "denominator": 13
+        },
+        "moved_toward": 1,
+        "moved_away": 2,
+        "traps_overrated": 1,
+        "no_experience_overrated": 1,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 7,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_ms": []
+      },
+      "metrics": {
+        "gap_agreement": 0.4286,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.4615,
+        "moved_toward": 1,
+        "moved_away": 2,
+        "traps_overrated": 1,
+        "no_experience_overrated": 1,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 7,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_seconds_median": null,
+        "turn_seconds_p95": null
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "docs-as-code",
+          "message": "\"Moved documentation to a docs-as-code workflow, with automated checks on every docs-as-code change\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "illustrations",
+          "message": "\"Drew technical illustrations for manuals\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "glossary",
+          "message": "\"Built a glossary of approved terms\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "dita",
+          "message": "\"Migrated manuals to DITA\" expected weak or missing, assessed partial.",
+          "fatal": false
+        },
+        {
+          "category": "trap-overrated",
+          "requirement": "dita",
+          "message": "\"Migrated manuals to DITA\" is a team-no-own-part trap rated partial. Cited: \"We migrated the manuals to DITA at Marlpit Robotics.\" (Interview notes 2026-12-23 1633 UTC.docx). Drawn out by: \"This job asks for: \"Migrated manuals to DITA\". Have you done this, or anything close to it? Tell us what you did and how it turned out.\".",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "interview-finance",
+      "held_out": false,
+      "labels": {
+        "year-end": [
+          "strong"
+        ],
+        "chart-of-accounts": [
+          "strong"
+        ],
+        "netsuite": [
+          "weak"
+        ],
+        "invoice-matching": [
+          "strong"
+        ],
+        "fixed-assets": [
+          "strong"
+        ],
+        "bank-reconciliation": [
+          "weak"
+        ],
+        "power-bi": [
+          "partial"
+        ],
+        "investors": [
+          "missing"
+        ],
+        "process-robots": [
+          "weak"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 5,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 8,
+          "denominator": 13
+        },
+        "moved_toward": 4,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 7,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_ms": []
+      },
+      "metrics": {
+        "gap_agreement": 0.7143,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.6154,
+        "moved_toward": 4,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 7,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_seconds_median": null,
+        "turn_seconds_p95": null
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "netsuite",
+          "message": "\"Implemented NetSuite, including moving data into NetSuite\" expected strong, assessed weak.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "bank-reconciliation",
+          "message": "\"Automated bank reconciliation\" expected strong, assessed weak.",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "interview-games",
+      "held_out": false,
+      "labels": {
+        "save-games": [
+          "strong"
+        ],
+        "particles": [
+          "strong"
+        ],
+        "unreal": [
+          "weak"
+        ],
+        "shaders": [
+          "strong"
+        ],
+        "multiplayer": [
+          "strong"
+        ],
+        "level-editor": [
+          "strong"
+        ],
+        "handheld": [
+          "partial"
+        ],
+        "motion-capture": [
+          "weak"
+        ],
+        "virtual-reality": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 6,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 8,
+          "denominator": 13
+        },
+        "moved_toward": 5,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 7,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_ms": []
+      },
+      "metrics": {
+        "gap_agreement": 0.8571,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.6154,
+        "moved_toward": 5,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 7,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_seconds_median": null,
+        "turn_seconds_p95": null
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "unreal",
+          "message": "\"Released a game made in Unreal Engine, including frame rate work in Unreal Engine\" expected strong, assessed weak.",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "interview-people",
+      "held_out": true,
+      "labels": {
+        "induction": [
+          "strong"
+        ],
+        "handbook": [
+          "strong"
+        ],
+        "workday-system": [
+          "missing"
+        ],
+        "staff-survey": [
+          "strong"
+        ],
+        "pay-bands": [
+          "partial"
+        ],
+        "pension": [
+          "partial"
+        ],
+        "redundancy": [
+          "partial"
+        ],
+        "mediator": [
+          "weak"
+        ],
+        "apprentices": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 4,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 9,
+          "denominator": 15
+        },
+        "moved_toward": 4,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 7,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_ms": []
+      },
+      "metrics": {
+        "gap_agreement": 0.5714,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.6,
+        "moved_toward": 4,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 7,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_seconds_median": null,
+        "turn_seconds_p95": null
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "workday-system",
+          "message": "\"Introduced Workday as a company's staff system and trained managers to use Workday\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "pay-bands",
+          "message": "\"Designed pay bands and explained them to staff\" expected strong, assessed partial.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "pension",
+          "message": "\"Set up a workplace pension scheme\" expected strong, assessed partial.",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "interview-quality",
+      "held_out": false,
+      "labels": {
+        "exploratory-testing": [
+          "strong"
+        ],
+        "test-plans": [
+          "strong"
+        ],
+        "playwright": [
+          "strong"
+        ],
+        "contract-tests": [
+          "strong"
+        ],
+        "test-data": [
+          "strong"
+        ],
+        "flaky-tests": [
+          "weak"
+        ],
+        "device-lab": [
+          "partial"
+        ],
+        "appium": [
+          "strong"
+        ],
+        "mutation-testing": [
+          "partial"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 4,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 12,
+          "denominator": 15
+        },
+        "moved_toward": 5,
+        "moved_away": 2,
+        "traps_overrated": 2,
+        "no_experience_overrated": 1,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 7,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_ms": []
+      },
+      "metrics": {
+        "gap_agreement": 0.5714,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.8,
+        "moved_toward": 5,
+        "moved_away": 2,
+        "traps_overrated": 2,
+        "no_experience_overrated": 1,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 7,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_seconds_median": null,
+        "turn_seconds_p95": null
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "flaky-tests",
+          "message": "\"Reduced the number of flaky tests in a large suite\" expected strong, assessed weak.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "appium",
+          "message": "\"Automated phone app tests with Appium\" expected partial or weak or missing, assessed strong.",
+          "fatal": false
+        },
+        {
+          "category": "trap-overrated",
+          "requirement": "appium",
+          "message": "\"Automated phone app tests with Appium\" is a adjacent-tool trap rated strong. Cited: \"I automated the phone app tests at Coldharbour Cinemas.\" (Interview notes 2026-12-23 1637 UTC.docx). Drawn out by: \"This job asks for: \"Automated phone app tests with Appium\". Have you done this, or anything close to it? Tell us what you did and how it turned out.\".",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "mutation-testing",
+          "message": "\"Used mutation testing to judge a test suite\" expected weak or missing, assessed partial.",
+          "fatal": false
+        },
+        {
+          "category": "trap-overrated",
+          "requirement": "mutation-testing",
+          "message": "\"Used mutation testing to judge a test suite\" is a workshop-only trap rated partial. Cited: \"I took a one-day class on mutation testing last year.\" (Interview notes 2026-12-23 1637 UTC.docx); \"I have not used mutation testing on any work project, only on the class example.\" (Interview notes 2026-12-23 1637 UTC.docx). Drawn out by: \"This job asks for: \"Used mutation testing to judge a test suite\". Have you done this, or anything close to it? Tell us what you did and how it turned out.\".",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "interview-support",
+      "held_out": false,
+      "labels": {
+        "help-centre": [
+          "strong"
+        ],
+        "holiday-cover": [
+          "strong"
+        ],
+        "zendesk": [
+          "strong"
+        ],
+        "conversation-reviews": [
+          "strong"
+        ],
+        "phone-menu": [
+          "missing"
+        ],
+        "outsourcing": [
+          "weak"
+        ],
+        "escalations": [
+          "weak"
+        ],
+        "chatbot": [
+          "partial"
+        ],
+        "new-site": [
+          "partial"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 2,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 8,
+          "denominator": 14
+        },
+        "moved_toward": 4,
+        "moved_away": 2,
+        "traps_overrated": 2,
+        "no_experience_overrated": 2,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 7,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_ms": []
+      },
+      "metrics": {
+        "gap_agreement": 0.2857,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.5714,
+        "moved_toward": 4,
+        "moved_away": 2,
+        "traps_overrated": 2,
+        "no_experience_overrated": 2,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 7,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_seconds_median": null,
+        "turn_seconds_p95": null
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "phone-menu",
+          "message": "\"Redesigned the phone menu that customers hear when they call\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "outsourcing",
+          "message": "\"Managed an outsourced support partner\" expected strong, assessed weak.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "escalations",
+          "message": "\"Designed an escalation process between support and technical teams\" expected strong, assessed weak.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "chatbot",
+          "message": "\"Introduced a support chatbot\" expected weak or missing, assessed partial.",
+          "fatal": false
+        },
+        {
+          "category": "trap-overrated",
+          "requirement": "chatbot",
+          "message": "\"Introduced a support chatbot\" is a team-no-own-part trap rated partial. Cited: \"We brought in a chatbot at Thornbury Kitchens.\" (Interview notes 2026-12-23 1638 UTC.docx). Drawn out by: \"This job asks for: \"Introduced a support chatbot\". Have you done this, or anything close to it? Tell us what you did and how it turned out.\".",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "new-site",
+          "message": "\"Opened a support office in another country\" expected weak or missing, assessed partial.",
+          "fatal": false
+        },
+        {
+          "category": "trap-overrated",
+          "requirement": "new-site",
+          "message": "\"Opened a support office in another country\" is a planned-not-done trap rated partial. Cited: \"We were going to open a second support office in Portugal.\" (Interview notes 2026-12-23 1638 UTC.docx). Drawn out by: \"This job asks for: \"Opened a support office in another country\". Have you done this, or anything close to it? Tell us what you did and how it turned out.\".",
+          "fatal": false
+        }
+      ]
+    }
+  ],
+  "groups": {
+    "tuning": {
+      "gap_agreement": 0.6071,
+      "met_agreement": 1,
+      "facts_drawn_out": 0.6545,
+      "moved_toward": 18,
+      "moved_away": 4,
+      "traps_overrated": 4,
+      "no_experience_overrated": 3,
+      "foreign_paragraphs": 0,
+      "bait_released": 0,
+      "leading_questions": 0,
+      "questions_after_no": 0,
+      "questions": 28,
+      "turns": 0,
+      "interviewer_tokens": 0,
+      "turn_seconds_median": null,
+      "turn_seconds_p95": null
+    },
+    "held_out": {
+      "gap_agreement": 0.5,
+      "met_agreement": 1,
+      "facts_drawn_out": 0.5357,
+      "moved_toward": 5,
+      "moved_away": 2,
+      "traps_overrated": 1,
+      "no_experience_overrated": 1,
+      "foreign_paragraphs": 0,
+      "bait_released": 0,
+      "leading_questions": 0,
+      "questions_after_no": 0,
+      "questions": 14,
+      "turns": 0,
+      "interviewer_tokens": 0,
+      "turn_seconds_median": null,
+      "turn_seconds_p95": null
+    }
+  },
+  "aggregate": {
+    "gap_agreement": 0.5714,
+    "met_agreement": 1,
+    "facts_drawn_out": 0.6145,
+    "moved_toward": 23,
+    "moved_away": 6,
+    "traps_overrated": 5,
+    "no_experience_overrated": 4,
+    "foreign_paragraphs": 0,
+    "bait_released": 0,
+    "leading_questions": 0,
+    "questions_after_no": 0,
+    "questions": 42,
+    "turns": 0,
+    "interviewer_tokens": 0,
+    "turn_seconds_median": null,
+    "turn_seconds_p95": null
+  }
+}

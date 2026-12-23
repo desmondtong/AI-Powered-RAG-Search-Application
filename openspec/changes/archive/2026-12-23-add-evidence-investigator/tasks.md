@@ -17,7 +17,7 @@
 ## 3. Dependencies and model check (D4, D8)
 
 - [x] 3.1 Add `@langchain/langgraph`, `@langchain/core` and `@langchain/google` at exact versions. With a throwaway script outside the repo, check `ChatGoogle` with `gemini-3.5-flash-lite`: a multi-turn tool call, forced tool choice, abort, reported model version and token usage. Verify: results are in Notes; if any fails, switch to the D4 fallback before section 5
-- [ ] 3.2 Check the packages in the production image. CI builds the image, starts it and calls `/api/jd-fit` with an empty job description: the route loads LangGraph and LangChain before it can answer 400. Verify: the step passes against a local production server, and in CI on the PR
+- [x] 3.2 Check the packages in the production image. CI builds the image, starts it and calls `/api/jd-fit` with an empty job description: the route loads LangGraph and LangChain before it can answer 400. Verify: the step passes against a local production server, and in CI on the PR
 
 ## 4. Candidate L: linked conditions (D2)
 
@@ -41,7 +41,7 @@
 - [x] 6.3 Run candidate I like the baseline over all fixtures, compare with the baseline and L, copy to `docs/evals/` with a README row. Verify: the comparisons are recorded and the fixture hashes match 2.5
 - [x] 6.4 Apply the decision rule and set the `JD_FIT_INVESTIGATOR` default. Add a decision record to the JD-fit README: each rule's result, labels raised and lowered, cost and duration, ceiling reading, and known misses. **If the rule fails, default to `off` and ask the owner before section 7.** Verify: the record cites the run directories and `docs.test.ts` passes
 - [x] 6.6 Second and last attempt (owner approved): fix the faults the first run showed, then run L2 and I2 on one commit and apply the rule against the baseline, L and L2. Verify: both runs, comparisons and the decision record are committed
-- [ ] 6.5 Tear down the seeded corpus. Verify: the teardown command reports every manifest source deleted
+- [x] 6.5 Tear down the seeded corpus. Verify: the teardown command reports every manifest source deleted
 
 ## 7. Report and explanation (D9)
 
@@ -90,9 +90,9 @@ First 16 hex digits of SHA-256. Ground truth covers the whole fixture except its
 - `@langchain/langgraph` 1.8.1, `@langchain/core` 1.5.6, `@langchain/google` 0.2.22. `npm audit` reports the same 10 advisories with and without them.
 - `ChatGoogle` with `gemini-3.5-flash-lite`: a three-step dependent tool chain, `tool_choice` `any` and a named tool, abort after 150 ms, model version (`response_metadata.model`) and token usage (`usage_metadata`) all work. No fallback needed.
 
-### 3.2 waiting for CI
+### 3.2 checked in CI
 
-- Docker is not installed on this machine, so CI builds the image. The new CI request was run against the local standalone server with CI's dummy keys: 400 `jd-required`, as expected. It still has to pass in CI on the PR.
+- Docker is not installed on this machine, so CI builds the image. The new CI request was run against the local standalone server with CI's dummy keys: 400 `jd-required`, as expected. It also passed inside the image in CI on PR 26.
 
 ### 4.2 candidate L, 2026-12-22
 
@@ -149,3 +149,7 @@ Standalone production server (`.next/standalone/server.js`) with `PUBLIC_DEMO=tr
 - Quota: `private.demo_usage` showed one `fit_check` after the first check. The demo workspace holds one file, and every citation is from it.
 - Double-checked opened by keyboard; "Open in source" and "Back to report" worked; the first report reopened from Recent with its trails; dark mode at 390 px had no sideways scroll; no console errors.
 - Wrong and left alone: "Improved API latency and mentored engineers at the same employer" and "Led an infrastructure migration and mentored engineers in the same role" stayed Partial, although one role shows both. The first pass was wrong and the agent confirmed it.
+
+### 6.5 teardown, 2026-12-23
+
+With the owner's approval, `npm run rag-eval:corpus -- teardown` reported all 17 manifest sources deleted and removed the `eval` workspace and the manifest. The owner's, template and demo workspaces were not touched. Another live run needs a new `seed`.

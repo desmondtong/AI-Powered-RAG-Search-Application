@@ -18,6 +18,7 @@ next-env.d.ts
 # Test and eval build output
 .experience-test-build
 .jd-fit-test-build
+.agent-test-build
 .rag-eval-test-build
 .rag-eval
 coverage

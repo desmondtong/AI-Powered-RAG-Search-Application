@@ -13,6 +13,7 @@ const eslintConfig = defineConfig([
     "build/**",
     ".experience-test-build/**",
     ".jd-fit-test-build/**",
+    ".agent-test-build/**",
     ".rag-eval-test-build/**",
     ".pipeline-explainer-test-build/**",
     // Local eval output and scratch: run directories, worktrees, walkthrough scripts.

@@ -14,6 +14,7 @@
 /coverage
 /.experience-test-build
 /.jd-fit-test-build
+/.agent-test-build
 /.rag-eval-test-build
 /.pipeline-explainer-test-build
 /.rag-eval/

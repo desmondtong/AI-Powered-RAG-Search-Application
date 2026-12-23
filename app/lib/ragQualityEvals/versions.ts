@@ -10,3 +10,9 @@ export const RAG_EVAL_MANIFEST_VERSION = "rag-eval-manifest-v2";
 export const RAG_EVAL_FILE_PREFIX = "rag-eval__";
 /** Ignored local directory for the corpus manifest and report files. */
 export const RAG_EVAL_OUTPUT_DIR = ".rag-eval";
+/** Version of the interview measures and their counting rules. Bump when either changes. */
+export const INTERVIEW_SCORER_VERSION = "interview-scorer-v1";
+/** Version of the synthetic interviewee: its card-picking prompt and fixed phrases. */
+export const INTERVIEWEE_VERSION = "interviewee-v1";
+/** Version of the fixed form's one question. */
+export const INTERVIEW_FORM_VERSION = "interview-form-v1";

@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { resolvePassageAnchor } from "./anchors";
 import { FACT_CARD_KINDS, INTERVIEWEE_MANNERS, INTERVIEW_TRAP_KINDS, parseRagEvalFixture } from "./fixtureSchema";
+import { INTERVIEW_ARMS } from "./interview/arms";
+import { INTERVIEW_METRICS } from "./interview/report";
 import { MEASURE_FINDING_CATEGORIES } from "./metrics";
 import { synthesizeOfflineCorpusEntry } from "./offlineExport";
 import { FAILING_EXAMPLES } from "./scenarios";
@@ -46,6 +48,17 @@ describe("rag-eval README: interview fixtures", () => {
     for (const name of [...FACT_CARD_KINDS, ...INTERVIEWEE_MANNERS, ...INTERVIEW_TRAP_KINDS, "expected_after", "held_out"]) {
       assert.ok(section.includes(`\`${name}\``), name);
     }
+  });
+});
+
+describe("rag-eval README: interview evaluation", () => {
+  it("documents the command, every arm and every measure", () => {
+    const command = readmeBlock("interview-command").trim();
+    assert.match(command, /^npm run eval:interview -- --before /);
+    const pkg = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8")) as { scripts: Record<string, string> };
+    assert.match(pkg.scripts["eval:interview"], /cli\/interview\.js/);
+    const section = readEvalReadme().split("## Interview evaluation")[1].split("\n## ")[0];
+    for (const name of [...INTERVIEW_ARMS, ...Object.keys(INTERVIEW_METRICS)]) assert.ok(section.includes(`\`${name}\``), name);
   });
 });
 

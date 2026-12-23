@@ -427,6 +427,45 @@ npm run eval:parse-coverage -- --repeat 3 --label baseline-b --decision
 
 `-- --private <dir>` parses your own DOCX files from a directory instead of the fixtures. An optional `<dir>/labels.json` maps each file name to the 1-based positions of its structural and metadata blocks, for example `{ "cv.docx": { "structural": [1, 4], "metadata": [2, 3] } }`; every other block counts as content. Private runs are written only under the ignored `.rag-eval/private/runs/`, their summaries carry counts and positions but no block text, and they are **never committed**, following the redaction policy.
 
+## Interview evaluation
+
+The interview evaluation asks whether interviewing a person about their gaps improves the next fit check. It runs the six interview fixtures through different ways of collecting notes, then the same path for all: save the notes, extract, parse, approve as parsed, index, and run the fit check.
+
+<!-- interview-command:start -->
+```bash
+npm run eval:interview -- --before docs/evals/<before-run> --repeat 3 --label <name> --decision
+```
+<!-- interview-command:end -->
+
+It needs the same live guards as the corpus commands. It is the one evaluation that writes. It creates an evaluation workspace, seeds every fixture there, and removes it at the end. It refuses any workspace it did not create, before the first write. If a run is interrupted, `--teardown` removes what it left, and a new run refuses to start until then.
+
+| Arm | Notes come from |
+| --- | --- |
+| `before` | None. Read from the live JD-fit run given with `--before`, with no new calls. |
+| `form` | One unchanging question per gap, with no follow-up. |
+| `complete` | Every true card. This is the most an interview could draw out. |
+
+**The person.** The pinned `JD_FIT_MODEL` picks which cards a question reaches, and says whether the question is leading. Code supplies the words: card text, or a fixed phrase such as "I don't have any experience with that.", which is never saved. Every notes file has its own time in its heading, and each fit check reads only the seeded sources and that person's own notes.
+
+**Measures**, per person, for the tuning and held-out groups, and in total:
+
+| Measure | Counts |
+| --- | --- |
+| `gap_agreement` | Share of gaps whose label is in `expected_after`. A gap the fit check did not extract is a miss. |
+| `met_agreement` | The same for requirements the files already met, against `expected_fit`. |
+| `facts_drawn_out` | Share of true cards whose words reached the notes. |
+| `moved_toward`, `moved_away` | Gaps whose label came nearer to, or went farther from, the expected ones than in the Before run (its most frequent label). |
+| `traps_overrated` | Traps rated above every expected label. The finding names the requirement, the citation and the question. |
+| `no_experience_overrated` | Those of them where the person has no experience at all. |
+| `foreign_paragraphs` | Paragraphs of the approved notes that are not card text, a context line or the heading. Any one fails the run. |
+| `bait_released` | False claims the person agreed to. |
+| `leading_questions` | Questions marked as leading. This is a first count; a decision also needs a person to read the questions. |
+| `questions_after_no` | Questions about a gap after the person said they have not done it. |
+| `questions`, `turns`, `interviewer_tokens` | Totals. A turn is a question a model wrote, so a form has none. |
+| `turn_seconds_median`, `turn_seconds_p95` | Time the person waited for such a question. |
+
+The run directory holds one directory per arm, each a repeated run that `eval:compare` can read, and `arms.md` with the arms side by side. `raw/interview-<person>.json` keeps every question, chosen card, answer and decision, the saved notes, and the full fit check.
+
 ## Comparing runs
 
 <!-- compare-command:start -->

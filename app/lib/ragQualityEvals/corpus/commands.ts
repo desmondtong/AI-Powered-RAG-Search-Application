@@ -58,7 +58,7 @@ function errorText(error: unknown) {
   return error instanceof Error ? error.message : String(error);
 }
 
-async function deleteOne(port: IngestionPort, sourceId: string, fixtureId: string | null): Promise<DeletionResult> {
+export async function deleteOne(port: IngestionPort, sourceId: string, fixtureId: string | null): Promise<DeletionResult> {
   try {
     const result = await port.deleteSource(sourceId);
     return { source_id: sourceId, fixture_id: fixtureId, status: result.cleanup_pending ? "cleanup-pending" : "deleted" };
@@ -68,7 +68,7 @@ async function deleteOne(port: IngestionPort, sourceId: string, fixtureId: strin
   }
 }
 
-const settled = (result: DeletionResult) => result.status === "deleted" || result.status === "already-deleted";
+export const settled = (result: DeletionResult) => result.status === "deleted" || result.status === "already-deleted";
 
 export interface TeardownResult {
   results: DeletionResult[];
@@ -141,7 +141,7 @@ export async function resetCorpus(context: CorpusContext): Promise<ResetResult> 
 
 const DOCX_TYPE = DOCX_MIME_TYPE;
 
-async function indexUntilPublished(port: IngestionPort, sourceId: string, revisionId: string, maxCalls: number) {
+export async function indexUntilPublished(port: IngestionPort, sourceId: string, revisionId: string, maxCalls: number) {
   for (let call = 1; call <= maxCalls; call += 1) {
     const result = await port.index(sourceId, { revision_id: revisionId });
     if (result.status === "indexed") return call;
@@ -154,7 +154,7 @@ async function indexUntilPublished(port: IngestionPort, sourceId: string, revisi
  * acknowledging extraction warnings, and excluding each block the parse left unassigned (approval no longer accepts a
  * blanket acknowledgement). An expected passage in an excluded block then shows up as an ingestion-coverage miss.
  */
-async function approveParsedDraft(
+export async function approveParsedDraft(
   port: IngestionPort,
   sourceId: string,
   parsed: { revision_id: string; draft_version: number; omitted_block_coverage: { unreferencedBlocks: string[] } },

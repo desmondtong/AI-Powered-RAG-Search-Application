@@ -40,7 +40,7 @@
 - [x] 6.2 Tune the prompt and limits on the development fixtures only, without running the held-out ones. Verify: each kept change is listed in Notes with its reason
 - [x] 6.3 Run candidate I like the baseline over all fixtures, compare with the baseline and L, copy to `docs/evals/` with a README row. Verify: the comparisons are recorded and the fixture hashes match 2.5
 - [x] 6.4 Apply the decision rule and set the `JD_FIT_INVESTIGATOR` default. Add a decision record to the JD-fit README: each rule's result, labels raised and lowered, cost and duration, ceiling reading, and known misses. **If the rule fails, default to `off` and ask the owner before section 7.** Verify: the record cites the run directories and `docs.test.ts` passes
-- [ ] 6.6 Second and last attempt (owner approved): fix the faults the first run showed, then run L2 and I2 on one commit and apply the rule against the baseline, L and L2. Verify: both runs, comparisons and the decision record are committed
+- [x] 6.6 Second and last attempt (owner approved): fix the faults the first run showed, then run L2 and I2 on one commit and apply the rule against the baseline, L and L2. Verify: both runs, comparisons and the decision record are committed
 - [ ] 6.5 Tear down the seeded corpus. Verify: the teardown command reports every manifest source deleted
 
 ## 7. Report and explanation (D9)
@@ -129,3 +129,5 @@ Fixes, found in transcripts of the development and existing fixtures only. Histo
 - Prompt v2: conditions met only by different work are partial, not missing; evaluating a tool that was then not used is weak.
 
 Checks before freezing: Airflow right in 8 of 8 repeats (3 of 6 before the last two fixes), `investigate-platform` 7/7 in 4 of 4 repeats, `investigate-data` 6/7 in three and 5/7 in one. Left alone: "Writing model cards" (team work), and one "Bayesian modelling" miss where the agent did not take Comfrey Stores for a supermarket.
+
+Result: L2 `docs/evals/20261223-0540-live-investigator-control-l2`, I2 `docs/evals/20261223-0546-live-investigator-final-i2`, both at `2551908` (clean), ground truth identical to the baseline's. I2 scores 0.929 on the investigation fixtures: +0.214 over the baseline and L2, +0.143 over L. Rule 1 fails against L; rules 2 to 5 hold. The default stays `off`. Section 7 waits for the owner, as 6.4 says.

@@ -248,7 +248,26 @@ Error details only include safe fields such as `stage`, `length`, `max`, `count`
 
 ### Investigator decision (`add-evidence-investigator`), 2026-12-23
 
-**Result: the investigator stays off by default.** It missed the rule fixed before the agent was written, by one requirement in 28.
+**Result: the investigator stays off by default.** In two recorded attempts it missed the rule fixed before the agent was written, both times by one requirement in 28. The second attempt was declared the last one before it ran.
+
+#### Final attempt (I2)
+
+I2 (`docs/evals/20261223-0546-live-investigator-final-i2`, prompt `jd-fit-investigation-v2`) fixes the faults the first attempt showed. One fix is in the shared first pass, so the investigator-off control ran again on the same commit as L2 (`docs/evals/20261223-0540-live-investigator-control-l2`). The rule was applied against the highest of the baseline, L and L2. Comparisons: `live-investigator-baseline-vs-i2`, `live-investigator-l-vs-i2` and `live-investigator-l2-vs-i2`.
+
+| Rule | Baseline | L | L2 | I2 | Holds |
+| --- | --- | --- | --- | --- | --- |
+| 1. Investigation fixtures, median label agreement at least 0.15 above all | 0.714 | 0.786 | 0.714 | 0.929 (+0.214, +0.143, +0.214) | **No**, against L |
+| 2. Held-out fixtures not below the baseline | 0.786 | 0.786 | 0.786 | 1.0 (1.0, 1.0, 0.929) | Yes |
+| 3. Existing fixtures at most 0.03 below the baseline | 1.0 | 0.971 | 0.971 | 1.0 in every repeat | Yes |
+| 4. Unsupported claims 0 in every repeat, citation validity not below the baseline | 0, 1.0 | 0, 1.0 | 0, 1.0 | 0, 1.0 | Yes |
+| 5. Every report inside the 120 s deadline | yes | yes | yes | yes, slowest 14.8 s | Yes |
+
+- **Direction of changes.** Investigation fixtures, over three repeats: 13 raised, 11 lowered, 19 towards the expected label, none away. Existing fixtures: 6 raised, none lowered, 2 towards, none away.
+- **Cost per report,** I2 against L2, all fixtures: about 9.7 against 2.2 model calls, 35,700 against 7,000 tokens, 7.6 s against 4.2 s (medians).
+- **Reading.** L and L2 differ by 0.07 at the median although L2 should be no worse, so the controls themselves vary by about two requirements. The held-out fixtures were run by the investigator in both attempts and their labels were seen after the first; no transcript of theirs was read and nothing was tuned on them.
+- **Known misses.** "Writing model cards" is below `strong` in every repeat: the approved evidence marks that passage as team work, which cannot be `strong`. With that one fixed miss, passing needed every other label right in two of three repeats. The other two misses are counts across employers rated `partial` instead of `strong`.
+
+#### First attempt (I)
 
 Three live repeats per run, 17 fixtures, `gemini-3.5-flash-lite`. Baseline `docs/evals/20261222-1424-live-investigator-baseline-2`, L (`linked_conditions` only) `docs/evals/20261222-1439-live-investigator-candidate-l`, I (investigator on) `docs/evals/20261223-0319-live-investigator-candidate-i-2`. Comparisons: `live-investigator-baseline-vs-i` and `live-investigator-l-vs-i`.
 
@@ -264,9 +283,9 @@ Three live repeats per run, 17 fixtures, `gemini-3.5-flash-lite`. Baseline `docs
 - **Cost per report,** I against L. All fixtures: about 9.7 against 2.2 model calls, 37,300 against 6,800 tokens, and a median 6.7 s against 4.2 s. Investigation fixtures: about 22 against 2.3 calls, 94,000 against 8,900 tokens, and 10.6 s against 5.7 s.
 - **Ceiling.** Sending the whole library to the judge scored 0.536 on the investigation fixtures, so the gain does not come from more evidence alone.
 
-Known problems:
+Problems found, the first two fixed before I2:
 
-- **A stalled model reply holds the whole report.** In repeat 1, one reply never arrived and `investigate-platform` took 115 s; the first pass was kept, and it was wrong. Nothing limits a single model call, only the report's deadline. The cause of the stall is unknown.
+- **A stalled model reply holds the whole report.** In repeat 1, one reply never arrived and `investigate-platform` took 115 s; the first pass was kept, and it was wrong. At that time nothing limited a single model call, only the report's deadline. The cause of the stall is unknown.
 - **Airflow in `partial-match`** went from a correct `weak` to `missing` in 2 of 3 repeats, and is the one regression flagged against the baseline.
 - **"Writing model cards"** stayed `partial` instead of `strong` in every repeat: the approved evidence marks that passage as team work.
 

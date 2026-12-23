@@ -14,6 +14,15 @@ export function isTransientProviderError(error: unknown) {
   return isTransientProviderMessage(error instanceof Error ? `${error.name} ${error.message}` : String(error));
 }
 
+/**
+ * What a captured JD-fit failure says to the retry rule. JD-fit reports a failed remote search as `retrieval-failed`
+ * (its HTTP 502) without the cause, so it counts as transient here. A search that is really broken fails every attempt.
+ */
+export function observedFailureMessage(error: { code: string; message: string } | null | undefined) {
+  if (!error) return null;
+  return error.code === "retrieval-failed" ? `502 ${error.message}` : error.message;
+}
+
 export interface RetryPolicy {
   /** Total attempts, including the first. */
   attempts: number;

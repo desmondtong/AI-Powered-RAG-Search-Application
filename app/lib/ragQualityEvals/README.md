@@ -407,7 +407,7 @@ Run directories default to the ignored `.rag-eval/runs/`. A JD-fit run can be sc
 
 Model output varies, so one live run proves little. `--repeat N` (1 to 10) runs every fixture N times under one run identity and writes `repeat-1/` to `repeat-N/` (each a full run directory) plus `summary.json` and `summary.md`, which give every metric's minimum, median and maximum per fixture and in aggregate. Comparisons read the same ranges.
 
-Live JD-fit and parse-coverage runs retry a fixture or document up to three times, waiting 10 then 30 seconds, when the model provider returns a transient error such as `503 UNAVAILABLE` or `429`. A temporary overload says nothing about the pipeline under test. Parse-coverage reports record the attempts used per document. Deterministic runs never retry, and production parsing and JD-fit are unchanged.
+Live JD-fit and parse-coverage runs retry a fixture or document up to three times, waiting 10 then 30 seconds, when the model provider returns a transient error such as `503 UNAVAILABLE` or `429`, or when a remote search fails (`retrieval-failed`). A temporary overload says nothing about the pipeline under test. Parse-coverage reports record the attempts used per document. Deterministic runs never retry, and production parsing and JD-fit are unchanged.
 
 ## Parse coverage evaluation
 

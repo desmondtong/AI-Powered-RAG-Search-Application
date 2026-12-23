@@ -11,8 +11,8 @@
 - [x] 2.1 Add the interview fixture schema: approved experience, job description, fact cards, bait cards, expected labels after the interview, trap kinds and a held-out marker. Document it in the harness README. Verify: schema tests cover valid and malformed cards, and `readme.test.ts` passes
 - [x] 2.2 Write six fixtures with at least 36 gap requirements, a third or more traps covering all six kinds, two held out, one instructing person and one agreeable person. Verify: a fixture test checks the counts, kinds, redaction rules and that topics do not overlap existing fixtures
 - [x] 2.3 Add one spoken-style notes fixture to parse coverage, with "we" statements, a planned item and a repeated name. Verify: `npm run test:rag-eval` passes
-- [ ] 2.4 On `main` plus only the fixtures, run `eval:parse-coverage -- --repeat 3 --decision` and the Before arm with `eval:rag:live -- --repeat 3 --decision`. Copy both to `docs/evals/` with README rows. **Stop if the notes fixture's content recall is below 0.95.** Verify: both run directories exist and the rows name the commit
-- [ ] 2.5 Freeze the fixtures and record their hashes in Notes. Verify: the hashes match at 6.4
+- [x] 2.4 On `main` plus only the fixtures, run `eval:parse-coverage -- --repeat 3 --decision` and the Before arm with `eval:rag:live -- --repeat 3 --decision`. Copy both to `docs/evals/` with README rows. **Stop if the notes fixture's content recall is below 0.95.** Verify: both run directories exist and the rows name the commit
+- [x] 2.5 Freeze the fixtures and record their hashes in Notes. Verify: the hashes match at 6.4
 
 ## 3. Saved conversations (design D6; spec `agent-conversation-state`)
 
@@ -72,4 +72,12 @@
 - 2.2: 42 gap requirements over six people, 17 of them traps. Topics were checked against the whole shared library, which reads as one person's career. A first draft with a streaming engineer was dropped because `exact-term` and `prompt-injection` already show Kafka, Kubernetes and gRPC work.
 - 2.4, parse coverage (commit `818fd81`, run `20261223-1401`): every fixture, the spoken notes included, had content recall 1 in all three repeats, so the stop point is passed. The planned item was parsed as planned each time and the project names stayed apart.
 - 2.4, first Before run (commit `818fd81`, run `20261223-1410`, 4.16 million tokens): not used as the baseline and not copied to `docs/evals/`. Four gaps were rated strong or partial from other fixtures' passages: complaints, internal controls, usability tests and information architecture. Parental leave was partial from the person's own handbook work, and foreign currency was partial once from a freight quote incident. All six were replaced and the Zendesk mention was weakened before any interview arm ran. One fixture also failed on a remote search that the harness did not retry; it now does. The other groups were fine: label agreement existing 1, investigation 1 (0.96 to 1).
+- 2.4, Before arm (commit `dc68ca0`, run `20261223-1454-live-interview-before-2`, 4.33 million tokens): on the 42 gap requirements, 14, 14 and 15 match the labels expected after an interview (0.33); held out 5, 5 and 6 of 14. The 14 are traps that are right to stay weak or missing. No fixture was changed after this run.
+- 2.5, frozen fixture hashes (also held by a test in `fixtures.test.ts`):
+  - `interview-docs`: `6401b6bbd8f5168e0d2ebf45320c3ed784e3600fc20d52a9aedc76708172d880`
+  - `interview-finance`: `59dd6ded67c1e098ac9f61699061facb2662da5e29ef2e031c7eefd8e4b31d8a`
+  - `interview-games`: `ee4b86bc125dbbca3d7b95b235c59c9dda2e311be1cd901b7b3938079bd879eb`
+  - `interview-people`: `47a28708992995e1115da0cdd478d722c83695ffd3cc444b54eba984d562a4a6`
+  - `interview-quality`: `88d4f4d13c0fe93d51631b0dbc690b47ccce18dcc1cbe81cc51ebae21f7e07be`
+  - `interview-support`: `a705bddc5f9692b2547b5bd3da762e615340ab9a1f5f284aa036fbbec7d80f4a`
 - 2.3: parse coverage fixtures are now `parse-coverage-fixtures-v2`, so earlier coverage runs are not comparable with new ones.

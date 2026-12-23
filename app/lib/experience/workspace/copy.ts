@@ -591,6 +591,7 @@ export const FIT_CHECK = {
   copyFailed: "Could not copy. Select the report text instead.",
   print: "Print",
   meaningsTitle: "What these mean",
+  doubleChecked: "Double-checked",
   gapsLinkHint: "Go to requirement",
   evaluateAgain: "Evaluate again",
   howItWorks: "How Fit Check works",

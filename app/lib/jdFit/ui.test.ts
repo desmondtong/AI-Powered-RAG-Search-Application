@@ -25,6 +25,7 @@ import {
   verdictSentence,
   failureMessage,
   importanceLabel,
+  investigationTrail,
   isShortJd,
   jdLength,
   searchScope,
@@ -33,6 +34,55 @@ import {
 } from "./ui";
 
 const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
+
+describe("Double-checked trail (add-evidence-investigator, D9)", () => {
+  const entry = (overrides: Record<string, unknown> = {}) => ({
+    investigations: [
+      {
+        requirement_id: "R1",
+        trigger: "not-strong" as const,
+        first_fit: "partial" as const,
+        final_fit: "strong" as const,
+        outcome: "accepted" as const,
+        steps: [
+          { tool: "list_experiences" as const, detail: null, result_count: 12 },
+          { tool: "search_evidence" as const, detail: "container orchestration", result_count: 0 },
+          { tool: "read_experience" as const, detail: "Project Atlas", result_count: 1 },
+          { tool: "compute_years" as const, detail: "Go", result_count: 2 },
+        ],
+        ...overrides,
+      },
+    ],
+  });
+
+  it("lists the lookups in order and says the rating changed", () => {
+    assert.deepEqual(investigationTrail(entry(), "R1"), {
+      steps: [
+        "Listed your experiences: 12 experiences found.",
+        "Searched for “container orchestration”: nothing found.",
+        "Read “Project Atlas”: 1 passage found.",
+        "Added up your years of “Go”: 2 experiences found.",
+      ],
+      conclusion: "The rating changed from Partial to Strong.",
+    });
+    assert.equal(investigationTrail(entry({ first_fit: "strong", final_fit: "missing" }), "R1")?.conclusion, "The rating changed from Strong to Not in your files yet.");
+  });
+
+  it("says a rating was confirmed, also when nothing more was looked up", () => {
+    assert.deepEqual(investigationTrail(entry({ final_fit: "partial", steps: [] }), "R1"), {
+      steps: ["Read the passages already found again."],
+      conclusion: "The rating was confirmed: Partial.",
+    });
+  });
+
+  it("shows nothing when the investigation did not complete or there was none", () => {
+    for (const outcome of ["rejected", "out-of-turns", "timed-out", "failed"]) {
+      assert.equal(investigationTrail(entry({ outcome, final_fit: "partial" }), "R1"), null, outcome);
+    }
+    assert.equal(investigationTrail(entry(), "R2"), null);
+    assert.equal(investigationTrail({ investigations: [] }, "R1"), null);
+  });
+});
 
 describe("JD-fit Search page states", () => {
   it("renders a cited report with categories, gaps, and counts", () => {

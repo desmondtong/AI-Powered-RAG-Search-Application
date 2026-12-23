@@ -14,7 +14,7 @@ The current evaluation fixtures cannot show whether this helps: median label agr
 - **Hard limits.** Investigations per report, model turns per investigation and time are capped. An investigation that fails or runs out keeps the first-pass result, so it never fails a report.
 - **Same trust rules.** Tools are read-only and confined to the requester's workspace, and the existing citation validation decides whether a submission is accepted.
 - **Visible trail.** An investigated requirement's card can show what the agent checked and whether the label changed.
-- **Off switch.** A setting turns the investigator off. It is on by default only if the evaluation decision rule passes.
+- **Off switch.** A setting turns the investigator off. It was to be on by default only if the evaluation decision rule passed. The rule failed by one requirement, and the owner turned it on anyway (see design, Evaluation plan).
 
 ## Capabilities
 

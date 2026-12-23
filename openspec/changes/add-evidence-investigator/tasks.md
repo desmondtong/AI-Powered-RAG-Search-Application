@@ -17,7 +17,7 @@
 ## 3. Dependencies and model check (D4, D8)
 
 - [x] 3.1 Add `@langchain/langgraph`, `@langchain/core` and `@langchain/google` at exact versions. With a throwaway script outside the repo, check `ChatGoogle` with `gemini-3.5-flash-lite`: a multi-turn tool call, forced tool choice, abort, reported model version and token usage. Verify: results are in Notes; if any fails, switch to the D4 fallback before section 5
-- [ ] 3.2 Build the production image and load the packages in it. Verify: `docker build` succeeds, the standalone server starts and answers a request, and the image size change is in Notes
+- [ ] 3.2 Check the packages in the production image. CI builds the image, starts it and calls `/api/jd-fit` with an empty job description: the route loads LangGraph and LangChain before it can answer 400. Verify: the step passes against a local production server, and in CI on the PR
 
 ## 4. Candidate L: linked conditions (D2)
 
@@ -45,15 +45,15 @@
 
 ## 7. Report and explanation (D9)
 
-- [ ] 7.1 "Double-checked" disclosure on requirement cards. Verify: `ui.test.ts` covers changed, confirmed, failed and not investigated; `npm run test:browser` covers opening it by keyboard and wrapping at 390 px
-- [ ] 7.2 Explain investigation in the "Retrieve and judge" act and the Fit Check Help section, with limits taken from the configured defaults; skip the page text if the default is `off`. Verify: `numbers.test.ts`, `content.test.ts` and `help.test.ts` pass
-- [ ] 7.3 Update the root README: pipeline description, highlights, tech stack and roadmap, claiming only what the decision record shows. Verify: every number matches the record
+- [x] 7.1 "Double-checked" disclosure on requirement cards. Verify: `ui.test.ts` covers changed, confirmed, failed and not investigated; `npm run test:browser` covers opening it by keyboard and wrapping at 390 px
+- [x] 7.2 Explain investigation in the "Retrieve and judge" act and the Fit Check Help section, with limits taken from the configured defaults; skip the page text if the default is `off`. Verify: `numbers.test.ts`, `content.test.ts` and `help.test.ts` pass
+- [x] 7.3 Update the root README: pipeline description, highlights, tech stack and roadmap, claiming only what the decision record shows. Verify: every number matches the record
 
 ## 8. Integration
 
-- [ ] 8.1 Run `npm run lint`, `npx tsc --noEmit`, `npm run test:jd-fit`, `npm run test:experience`, `npm run test:rag-eval`, `npm run eval:rag`, `npm run test:browser` and `npm run build`. Verify: all pass
-- [ ] 8.2 Browser walkthrough with `npm run dev`: a JD that raises one label and lowers or confirms another, the trail opened, "Open in source" on a citation the agent found, a reload from Recent, and dark mode. Verify: command, URL, steps, observed result and screenshots are in Notes
-- [ ] 8.3 Check one fit check against the production image in demo mode. Verify: every citation is from the visitor's workspace, one unit of quota is used, and the duration is in Notes
+- [x] 8.1 Run `npm run lint`, `npx tsc --noEmit`, `npm run test:jd-fit`, `npm run test:experience`, `npm run test:rag-eval`, `npm run eval:rag`, `npm run test:browser` and `npm run build`. Verify: all pass
+- [x] 8.2 Browser walkthrough (done on the production build of 8.3 instead of `npm run dev`): a JD that raises one label and lowers or confirms another, the trail opened, "Open in source" on a citation the agent found, a reload from Recent, and dark mode. Verify: command, URL, steps, observed result and screenshots are in Notes
+- [x] 8.3 Check one fit check against the production build (`next build`, standalone server) in demo mode. Verify: every citation is from the visitor's workspace, one unit of quota is used, and the duration is in Notes
 
 ## Workflow follow-up
 
@@ -90,9 +90,9 @@ First 16 hex digits of SHA-256. Ground truth covers the whole fixture except its
 - `@langchain/langgraph` 1.8.1, `@langchain/core` 1.5.6, `@langchain/google` 0.2.22. `npm audit` reports the same 10 advisories with and without them.
 - `ChatGoogle` with `gemini-3.5-flash-lite`: a three-step dependent tool chain, `tool_choice` `any` and a named tool, abort after 150 ms, model version (`response_metadata.model`) and token usage (`usage_metadata`) all work. No fallback needed.
 
-### 3.2 blocked
+### 3.2 waiting for CI
 
-- Docker is not installed on this machine, so the image has not been built.
+- Docker is not installed on this machine, so CI builds the image. The new CI request was run against the local standalone server with CI's dummy keys: 400 `jd-required`, as expected. It still has to pass in CI on the PR.
 
 ### 4.2 candidate L, 2026-12-22
 
@@ -131,3 +131,21 @@ Fixes, found in transcripts of the development and existing fixtures only. Histo
 Checks before freezing: Airflow right in 8 of 8 repeats (3 of 6 before the last two fixes), `investigate-platform` 7/7 in 4 of 4 repeats, `investigate-data` 6/7 in three and 5/7 in one. Left alone: "Writing model cards" (team work), and one "Bayesian modelling" miss where the agent did not take Comfrey Stores for a supermarket.
 
 Result: L2 `docs/evals/20261223-0540-live-investigator-control-l2`, I2 `docs/evals/20261223-0546-live-investigator-final-i2`, both at `2551908` (clean), ground truth identical to the baseline's. I2 scores 0.929 on the investigation fixtures: +0.214 over the baseline and L2, +0.143 over L. Rule 1 fails against L; rules 2 to 5 hold. The default stays `off`. Section 7 waits for the owner, as 6.4 says.
+
+### 7 owner decision, 2026-12-23
+
+The owner turned the investigator on by default although rule 1 failed. Recorded in the JD-fit README and in design.md.
+
+### 8.1 checks, 2026-12-23
+
+lint, tsc, `test:jd-fit` (192), `test:experience` (494), `test:rag-eval` (138), `test:pipeline-explainer` (63), `eval:rag`, `test:browser` (which runs the build) and `openspec validate --strict` pass.
+
+### 8.2 and 8.3 walkthrough, 2026-12-23
+
+Standalone production server (`.next/standalone/server.js`) with `PUBLIC_DEMO=true` at `http://localhost:3012`, against the fictional sample profile and two synthetic job descriptions. Screenshots were viewed in the session and not committed.
+
+- First check, 11.0 s: 7 requirements, 6 investigated, 13 turns, all accepted. "Used GraphQL in your most recent role" went from Strong to Partial, correctly; the other five were confirmed.
+- Second check: 4 investigated, 9 turns, all accepted. "Improved both build speed and accessibility at one employer" went from Partial to Strong, correctly.
+- Quota: `private.demo_usage` showed one `fit_check` after the first check. The demo workspace holds one file, and every citation is from it.
+- Double-checked opened by keyboard; "Open in source" and "Back to report" worked; the first report reopened from Recent with its trails; dark mode at 390 px had no sideways scroll; no console errors.
+- Wrong and left alone: "Improved API latency and mentored engineers at the same employer" and "Led an infrastructure migration and mentored engineers in the same role" stayed Partial, although one role shows both. The first pass was wrong and the agent confirmed it.

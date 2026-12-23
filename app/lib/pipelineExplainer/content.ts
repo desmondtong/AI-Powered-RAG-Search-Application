@@ -374,6 +374,18 @@ export const ACTS: readonly ActCopy[] = [
         },
       },
       {
+        id: "investigate",
+        title: "Double-check the doubtful ones",
+        paragraphs: [
+          `One search and one reading can miss evidence. An agent therefore re-examines up to ${N.maxInvestigations} requirements: those not rated strong, and strong ones that link conditions, such as two things done on the same system. For each one it decides what to look up next from what it has just found. It can search again in other words, list the experiences, read one in full, or compute years for a term.`,
+          `Each investigation has ${N.investigationTurns} model turns to reach an answer, which goes through the same citation checks as the first one. If it runs out of turns or fails, the first rating stands. The report lists every lookup under “Double-checked”.`,
+        ],
+        callout: {
+          wrong: "Double-checking is there to find a better rating.",
+          right: "The agent looks for the rating the evidence supports. It lowers a rating as readily as it raises one, for example when two conditions were met on different systems.",
+        },
+      },
+      {
         id: "cite",
         title: "Cite",
         paragraphs: [
@@ -390,6 +402,7 @@ export const ACTS: readonly ActCopy[] = [
       { path: "app/lib/jdFit/facts.ts", note: "Years and education facts" },
       { path: "app/lib/jdFit/report.ts", note: "Batched judge prompt" },
       { path: "app/lib/jdFit/validation.ts", note: "Citation checks and downgrades" },
+      { path: "app/lib/jdFit/investigation/graph.ts", note: "Investigation agent (LangGraph)" },
     ],
   },
 ];

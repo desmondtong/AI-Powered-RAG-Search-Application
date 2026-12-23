@@ -6,6 +6,7 @@ import {
   type JdFitCitation,
   type JdFitFitLabel,
   type JdFitGap,
+  type JdFitInvestigationStep,
   type JdFitRequirement,
   type JdFitResponse,
 } from "./contracts";
@@ -125,6 +126,40 @@ export function citationHref(
   const { block_id, start, end } = citation.source_span;
   const back = from ? `&check=${encodeURIComponent(from.checkId)}&req=${encodeURIComponent(from.requirementId)}` : "";
   return `/experience/${encodeURIComponent(citation.source_id)}?cite=${encodeURIComponent(block_id)}:${start}:${end}&rev=${encodeURIComponent(citation.revision_id)}${back}`;
+}
+
+export interface InvestigationTrail {
+  /** What was looked up, in order, in plain language. */
+  steps: string[];
+  /** Whether the rating changed or was confirmed. */
+  conclusion: string;
+}
+
+const counted = (count: number, one: string, many: string) => (count === 0 ? "nothing found" : `${count} ${count === 1 ? one : many} found`);
+
+function investigationStepText({ tool, detail, result_count: count }: JdFitInvestigationStep): string {
+  switch (tool) {
+    case "search_evidence":
+      return `Searched for “${detail ?? ""}”: ${counted(count, "passage", "passages")}.`;
+    case "read_experience":
+      return `Read ${detail ? `“${detail}”` : "an experience"}: ${counted(count, "passage", "passages")}.`;
+    case "list_experiences":
+      return `Listed your experiences: ${counted(count, "experience", "experiences")}.`;
+    case "compute_years":
+      return `Added up your years of “${detail ?? ""}”: ${counted(count, "experience", "experiences")}.`;
+  }
+}
+
+/** What "Double-checked" shows for a requirement, or null when it was not investigated or the investigation did not finish. */
+export function investigationTrail(report: Pick<JdFitResponse, "investigations">, requirementId: string): InvestigationTrail | null {
+  const entry = report.investigations.find((investigation) => investigation.requirement_id === requirementId);
+  if (!entry || entry.outcome !== "accepted") return null;
+  const from = FIT_LABEL_DISPLAY[entry.first_fit].text;
+  const to = FIT_LABEL_DISPLAY[entry.final_fit].text;
+  return {
+    steps: entry.steps.length > 0 ? entry.steps.map(investigationStepText) : ["Read the passages already found again."],
+    conclusion: entry.first_fit === entry.final_fit ? `The rating was confirmed: ${to}.` : `The rating changed from ${from} to ${to}.`,
+  };
 }
 
 /** "N requirements · M files searched · T s". Files are left out when the indexed count is unknown. */

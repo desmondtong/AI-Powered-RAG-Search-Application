@@ -18,6 +18,7 @@ import {
   filterGroups,
   groupAssessmentsByFit,
   importanceLabel,
+  investigationTrail,
   orderedGaps,
   reportHeaderLine,
   reportSummaryText,
@@ -25,6 +26,7 @@ import {
   showGapsSection,
   verdictSentence,
   type FitCounts,
+  type InvestigationTrail,
 } from "@/app/lib/jdFit/ui";
 import { FIT_CHECK } from "@/app/lib/experience/workspace/copy";
 
@@ -72,10 +74,12 @@ function Citation({ citation, from }: { citation: JdFitCitation; from: { checkId
 function RequirementCard({
   assessment,
   requirement,
+  trail,
   checkId,
 }: {
   assessment: JdFitAssessment;
   requirement: JdFitRequirement | undefined;
+  trail: InvestigationTrail | null;
   checkId: string | null;
 }) {
   const from = checkId ? { checkId, requirementId: assessment.requirement_id } : null;
@@ -102,6 +106,18 @@ function RequirementCard({
           <WarningIcon size={14} className="mt-0.5 shrink-0" />
           A claim without valid evidence was removed from this assessment.
         </p>
+      )}
+      {trail && (
+        <Disclosure title={FIT_CHECK.doubleChecked} className="mt-3 print:hidden">
+          <ol className="list-decimal space-y-1 pl-5 text-body-sm text-ink-secondary">
+            {trail.steps.map((step, index) => (
+              <li key={index} className="break-words">
+                {step}
+              </li>
+            ))}
+          </ol>
+          <p className="mt-2 text-body-sm font-semibold text-ink">{trail.conclusion}</p>
+        </Disclosure>
       )}
     </li>
   );
@@ -466,7 +482,7 @@ export default function FitReport({
             </h3>
             <ol className="space-y-3">
               {group.items.map(({ assessment, requirement }) => (
-                <RequirementCard key={assessment.requirement_id} assessment={assessment} requirement={requirement} checkId={checkId} />
+                <RequirementCard key={assessment.requirement_id} assessment={assessment} requirement={requirement} trail={investigationTrail(report, assessment.requirement_id)} checkId={checkId} />
               ))}
             </ol>
           </section>

@@ -11,6 +11,9 @@ const OVERRIDES = [
   "JD_FIT_REQUIREMENTS_PER_BATCH",
   "JD_FIT_CONTEXT_CHARACTERS",
   "JD_FIT_MAX_REQUIREMENTS",
+  "JD_FIT_INVESTIGATOR",
+  "JD_FIT_MAX_INVESTIGATIONS",
+  "JD_FIT_INVESTIGATION_TURNS",
   "EXPERIENCE_PARENT_MAX_UTF16_UNITS",
   "EXPERIENCE_CHILD_TARGET_UTF16_UNITS",
   "EXPERIENCE_CHILD_MAX_UTF16_UNITS",
@@ -22,6 +25,7 @@ const jdFit = require("../jdFit/config") as typeof import("../jdFit/config");
 const jdFitContracts = require("../jdFit/contracts") as typeof import("../jdFit/contracts");
 const planning = require("../experience/parentPlanning") as typeof import("../experience/parentPlanning");
 const gemini = require("../gemini") as typeof import("../gemini");
+const { ACTS } = require("./content") as typeof import("./content");
 const { EXPLAINER_NUMBERS } = require("./numbers") as typeof import("./numbers");
 /* eslint-enable @typescript-eslint/no-require-imports */
 
@@ -47,6 +51,8 @@ describe("explainer numbers match the pipeline", () => {
     ["retrievalConcurrency", jdFit.JD_FIT_RETRIEVAL_CONCURRENCY, "JD_FIT_RETRIEVAL_CONCURRENCY"],
     ["contextCharacters", jdFit.JD_FIT_CONTEXT_CHARACTERS, "JD_FIT_CONTEXT_CHARACTERS"],
     ["maxRequirements", jdFit.JD_FIT_MAX_REQUIREMENTS, "JD_FIT_MAX_REQUIREMENTS"],
+    ["maxInvestigations", jdFit.JD_FIT_MAX_INVESTIGATIONS, "JD_FIT_MAX_INVESTIGATIONS"],
+    ["investigationTurns", jdFit.JD_FIT_INVESTIGATION_TURNS, "JD_FIT_INVESTIGATION_TURNS"],
     ["maxKeyTerms", jdFitContracts.JD_FIT_MAX_KEY_TERMS, "JD_FIT_MAX_KEY_TERMS"],
     ["parentMaxCharacters", planning.EXPERIENCE_PARENT_MAX_UTF16_UNITS, "EXPERIENCE_PARENT_MAX_UTF16_UNITS"],
     ["childTargetCharacters", planning.EXPERIENCE_CHILD_TARGET_UTF16_UNITS, "EXPERIENCE_CHILD_TARGET_UTF16_UNITS"],
@@ -60,6 +66,11 @@ describe("explainer numbers match the pipeline", () => {
       assert.equal(EXPLAINER_NUMBERS[key], actual, `explainer value "${key}" is stale: ${source} is ${String(actual)}`);
     });
   }
+
+  it("describes the investigation exactly when it is on by default", () => {
+    const described = ACTS.some((act) => act.sections.some((section) => section.id === "investigate"));
+    assert.equal(described, jdFit.JD_FIT_INVESTIGATOR_ENABLED);
+  });
 
   it("rrfK equals the constant in the hybrid search migration", () => {
     for (const constant of migrationRrfConstants()) {

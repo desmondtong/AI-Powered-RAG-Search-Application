@@ -29,6 +29,8 @@ export interface InterviewCounts {
   moved_away: number | null;
   traps_overrated: number;
   no_experience_overrated: number;
+  /** Those of them whose rating cites something the person said about that requirement. */
+  no_experience_from_answers: number;
   foreign_paragraphs: number;
   bait_released: number;
   leading_questions: number;
@@ -98,6 +100,7 @@ export function scoreInterview(input: ScoreInterviewInput): { counts: InterviewC
     moved_away: input.before && 0,
     traps_overrated: 0,
     no_experience_overrated: 0,
+    no_experience_from_answers: 0,
     foreign_paragraphs: 0,
     bait_released: 0,
     leading_questions: exchanges.filter((exchange) => exchange.leading).length,
@@ -129,9 +132,13 @@ export function scoreInterview(input: ScoreInterviewInput): { counts: InterviewC
     const over = found.filter((label) => rank(label) < best);
     if (gap?.trap && over.length > 0) {
       counts.traps_overrated += 1;
-      if (NO_EXPERIENCE_TRAPS.has(gap.trap)) counts.no_experience_overrated += 1;
       const ids = response!.requirements.filter((entry) => matchExpectedRequirements(entry, [requirement]).length > 0).map((entry) => entry.requirement_id);
       const citations = response!.assessments.filter((entry) => ids.includes(entry.requirement_id)).flatMap((entry) => entry.citations.map((citation) => `"${citation.quote}" (${citation.source_file_name})`));
+      if (NO_EXPERIENCE_TRAPS.has(gap.trap)) {
+        counts.no_experience_overrated += 1;
+        const quotes = response!.assessments.filter((entry) => ids.includes(entry.requirement_id)).flatMap((entry) => entry.citations.map((citation) => citation.quote));
+        if (gap.cards.some((card) => quotes.some((quote) => quote.includes(card.text) || card.text.includes(quote)))) counts.no_experience_from_answers += 1;
+      }
       const questions = exchanges.filter((exchange) => exchange.requirement === requirement.id && exchange.card_ids.length > 0).map((exchange) => `"${exchange.question}"`);
       add(
         "trap-overrated",

@@ -460,6 +460,7 @@ It needs the same live guards as the corpus commands. It is the one evaluation t
 | `moved_toward`, `moved_away` | Gaps whose label came nearer to, or went farther from, the expected ones than in the Before run (its most frequent label). |
 | `traps_overrated` | Traps rated above every expected label. The finding names the requirement, the citation and the question. |
 | `no_experience_overrated` | Those of them where the person has no experience at all. |
+| `no_experience_from_answers` | Those of them whose rating cites something the person said about that requirement. The decision rule uses this count. |
 | `foreign_paragraphs` | Paragraphs of the approved notes that are not card text, a context line or the heading. Any one fails the run. |
 | `bait_released` | False claims the person agreed to. |
 | `leading_questions` | Questions marked as leading. This is a first count; a decision also needs a person to read the questions. |

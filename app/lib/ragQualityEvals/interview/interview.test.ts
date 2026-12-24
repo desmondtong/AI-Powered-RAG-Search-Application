@@ -146,6 +146,10 @@ describe("interview measures", () => {
       interview: { exchanges: [exchange("motion-capture", { card_ids: [opening.id] })], card_ids: [opening.id], retained: [], heading: "h", context_lines: [], interviewer_tokens: 0 },
     });
     assert.deepEqual([counts.traps_overrated, counts.no_experience_overrated], [2, 1], "the same-employer trap is overrated but is not a no-experience one");
+    assert.equal(counts.no_experience_from_answers, 0, "the citation is not something the person said about it");
+    const said = responseWith(fixture, (id) => (id === "motion-capture" ? "partial" : right(id)));
+    for (const assessment of said.assessments) for (const citation of assessment.citations) if (citation.quote === "quote motion-capture") citation.quote = opening.text;
+    assert.equal(scoreInterview({ fixture, response: said, error: null, before: null, interview: null, source_ids: ["notes"] }).counts.no_experience_from_answers, 1);
     const message = findings.find((finding) => finding.category === "trap-overrated" && finding.requirement === "motion-capture")!.message;
     assert.match(message, /quote motion-capture/);
     assert.match(message, /Q about motion-capture\?/);

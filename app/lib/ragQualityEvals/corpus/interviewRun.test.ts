@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { GAP_INTERVIEW_PROMPT_VERSION } from "../../gapInterview/config";
 import { buildInterviewNotes } from "../../experience/interviewNotes";
 import type { JdFitModelClient } from "../../jdFit/generation";
 import { RagEvalConfigurationError, createOfflineDependencies } from "../adapters";
@@ -72,6 +73,25 @@ describe("live interview evaluation", () => {
     assert.equal(new Set(saved.map((paragraphs) => paragraphs[0])).size, saved.length, "every notes file has its own heading");
     assert.equal(fake.sources.size, 0);
     assert.deepEqual([removed, store.current], [[OWN], null]);
+  });
+
+  it("runs the interviewer on the development people only, and checks the files alone when nothing was said", async () => {
+    // A model that only ever ends the interview, so no notes are saved.
+    const stops: JdFitModelClient = {
+      models: {
+        generateContent: async (request) => {
+          const picksCards = "released" in (request.config.responseSchema as { properties: object }).properties;
+          return { text: JSON.stringify(picksCards ? { released: [], leading: false } : { answer_kind: "wants_to_stop", action: "finish" }), candidates: [{ finishReason: "STOP" }] };
+        },
+      },
+    };
+    const { saved, input } = setup({ arms: ["agent"], tuning: true, client: () => stops });
+    const [report] = await runInterviewEvaluation(input);
+    const heldOut = new Set(fixtures.filter((fixture) => fixture.interview!.held_out).map((fixture) => fixture.fixture_id));
+    assert.deepEqual(report.fixtures.map((entry) => entry.fixture_id), fixtures.map((fixture) => fixture.fixture_id).filter((id) => !heldOut.has(id)).sort());
+    assert.deepEqual([report.status, saved], ["pass", []]);
+    assert.ok(report.aggregate.questions! > 0);
+    assert.equal(report.configuration.interviewer_prompt, GAP_INTERVIEW_PROMPT_VERSION);
   });
 
   it("refuses a workspace it did not create, before any write", async () => {

@@ -43,7 +43,7 @@
 
 - [x] 6.1 Offline scripted interviews on the real graph with in-memory storage. Verify: two runs give identical reports, and CI runs them without network access
 - [x] 6.2 Write the rubric for leading questions, with examples, before any agent run. Verify: it is committed and linked from the harness README
-- [ ] 6.3 Tune on the four development fixtures only. Verify: each kept change is in Notes with its reason, and the prompt version is raised
+- [x] 6.3 Tune on the four development fixtures only. Verify: each kept change is in Notes with its reason, and the prompt version is raised
 - [ ] 6.4 Run all four arms on one commit with `--repeat 3 --decision`, compare Agent with Form and Before using `eval:compare`, copy to `docs/evals/` with rows. Verify: fixture hashes match 2.5
 - [ ] 6.5 Judge every question from the recorded Agent runs against the rubric, apply the decision rule and set the `GAP_INTERVIEWER` default. Add a decision record to the interview README: each rule's result, labels moved both ways, questions, tokens and time per interview, and known misses. **If the rule fails, keep `off` and ask the owner before section 7.** Verify: the record cites the run directories
 - [ ] 6.6 Tear down the evaluation workspaces. Verify: the teardown reports every source and conversation removed
@@ -82,6 +82,13 @@
 - 4.4, decision (owner, 2026-12-24): earlier answers about a requirement that ends in a "no" are left out of the notes by default, and the user can restore them. Added to the spec and to design D4.
 - 5.1 to 5.7: `app/lib/gapInterview/` and `/api/interviews`, tested on the real graph with in-memory storage and a scripted model. No live model call, database or running app was used yet. A question asked but not answered when the user finishes counts as skipped. Two starts with the same reference sent at the same moment can use two demo units; a retry after a lost response uses one.
 - 6.1 and 6.2: `eval:rag`, which CI runs, now also runs a scripted interview with each of the six people and labels it a harness check. A test runs them twice with the network blocked and compares the reports. The rubric is `app/lib/ragQualityEvals/interview/rubric.md`, committed before the first agent run.
+- 6.3, tuning (2026-12-24, `--tuning --arms agent --repeat 2`, development people only; 2.1 million tokens for the interviews and fit checks of all three rounds, plus seeding). Gap agreement was 0.86 and 0.86 (`v1`), 0.86 and 0.86 (`v2`), 0.96 and 0.89 (`v3`). The gate run's Form had 0.64, 0.75 and 0.61 on the same people. The run directories are under the ignored `.rag-eval/runs/`. Every change kept:
+  - `v2`: an interview cannot end before its first question. A test showed that the model could do this.
+  - `v2`: a question that yes or no can answer is refused, and follow-ups leave room for "nothing". Several follow-ups in the first round assumed the work was done, such as "What data did you move into NetSuite?".
+  - `v3`: the model lists the answers that describe the person's own work, and code uses the list to tell a no to part of a requirement from having no experience. In `v1` and `v2`, "both were for one employer" and "I have nothing to add" removed good answers from the notes; wording alone did not fix it.
+  - `v3`: openings ask "What, if anything, have you done with that?". Under `v2`, "The job asks to roll out ... What have you done with that?" drew a false claim from the agreeable person in both repeats.
+  - `v3`: the model names what is still missing before it chooses the next step. Under `v2` it left NetSuite without asking about moving data.
+- 6.3, open problem for 6.4: in all four repeats of `v1` and `v3`, the fit check rated "Rolled out robotic process automation in a finance team" Partial although the interview had closed it as no experience and saved nothing about it. The fit check first said missing, then cited the person's true answers about automated invoice matching and bank reconciliation, while its own explanation said there was no evidence of robotic process automation. Under Form, where the notes say it was only planned, it was Weak three times. Decision rule 3 allows no such case, and the interviewer cannot prevent it.
 - 2.5, frozen fixture hashes (also held by a test in `fixtures.test.ts`):
   - `interview-docs`: `6401b6bbd8f5168e0d2ebf45320c3ed784e3600fc20d52a9aedc76708172d880`
   - `interview-finance`: `59dd6ded67c1e098ac9f61699061facb2662da5e29ef2e031c7eefd8e4b31d8a`

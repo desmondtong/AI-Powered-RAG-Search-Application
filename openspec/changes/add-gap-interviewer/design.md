@@ -89,13 +89,13 @@ START -> prepare -> interviewer -> ask* -> record -+-> interviewer
 | `notes` | `interrupt({ type: "notes", proposed })` |
 | `save` | Code. Builds and stores the file. Safe to repeat. If the file is refused, for example because a demo workspace is full, it goes back to `notes` with the reason and the user's edits |
 
-The model returns `answer_kind` (`experience`, `no_experience`, `unclear`, `off_topic`, `wants_to_stop`), ids of answers worth keeping, whether each stands alone, a suggested existing experience, `action` (`follow_up`, `move_on`, `finish`), and `question` with the requirement it targets. Code has the last word: `no_experience` always closes the requirement, limits always hold, and a question aimed at the wrong requirement is replaced by a fixed one.
+The model returns `own_work` (ids of answers that describe the person's own work of this kind), `not_covered` (what is still missing), `answer_kind` (`experience`, `no_experience`, `unclear`, `off_topic`, `wants_to_stop`), ids of answers worth keeping, whether each stands alone, a suggested existing experience, `action` (`follow_up`, `move_on`, `finish`), and `question` with the requirement it targets. Code has the last word: `no_experience` always closes the requirement, though as answered when `own_work` names an answer, limits always hold, and a question aimed at the wrong requirement is replaced by a fixed one.
 
 One call both reads the answer and writes the next question. *Alternative: two calls.* Easier to test apart, but it doubles the wait on every turn.
 
 The agent has no tools. *Alternative: give it `search_evidence`.* The investigator already searched these requirements, and one prepared search each covers the need. It can be added later as a node.
 
-State is plain JSON: requirements, exchanges, counters and proposed notes. The prompt is rebuilt from it each turn, so there is no growing message list. Model calls go through `generateWithOneRepair()` with `JD_FIT_MODEL` and prompt version `gap-interview-v1`. `disableTracing()` runs first.
+State is plain JSON: requirements, exchanges, counters and proposed notes. The prompt is rebuilt from it each turn, so there is no growing message list. Model calls go through `generateWithOneRepair()` with `JD_FIT_MODEL` and prompt version `gap-interview-v3`. `disableTracing()` runs first.
 
 ### D4. Keeping questions honest
 

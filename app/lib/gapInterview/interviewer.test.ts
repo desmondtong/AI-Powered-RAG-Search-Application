@@ -22,9 +22,22 @@ const run = async (given: InterviewerInput, script: ConstructorParameters<typeof
 const read = (extra: Record<string, unknown>) => ({ answer_kind: "experience", keep: ["q1"], stand_alone: [], experience: null, question_about: null, question: null, ...extra });
 
 describe("interviewer", () => {
+  it("keeps work the person described when they say no to a part of the requirement, and still moves on", async () => {
+    const no = read({ answer_kind: "no_experience", own_work: ["q1"], keep: [], action: "follow_up", question_about: "R1", question: "What else have you done with Kafka?" });
+    const partial = await run(input(["I ran Kafka at Acme", "Only there, never at another employer"]), [no, no]);
+    assert.deepEqual([partial.reply?.reading?.kind, partial.reply?.reading?.keep, partial.reply?.step], ["experience", ["q1", "q2"], "move_on"]);
+    const never = await run(input(["We used Kafka", "I had no part in it"]), [{ ...no, own_work: [] }, { ...no, own_work: [] }]);
+    assert.deepEqual([never.reply?.reading?.kind, never.reply?.step], ["no_experience", "move_on"]);
+  });
+
+  it("never ends an interview before its first question", async () => {
+    const { reply } = await run(input([], { answered: null, next: kafka }), [{ action: "finish", question_about: null, question: null }, { action: "finish", question_about: null, question: null }]);
+    assert.deepEqual([reply?.step, reply?.question], ["move_on", null]);
+  });
+
   it("opens without a reading, then follows up on a vague answer", async () => {
     const opening = await run(input([], { answered: null, next: kafka }), [{ action: "move_on", question_about: "R1", question: "The job asks for Kafka. What have you done with it, or anything close to it?" }]);
-    assert.deepEqual([opening.reply?.reading, opening.reply?.step, opening.model.prompts[0].data.allowed_actions], [null, "move_on", ["move_on", "finish"]]);
+    assert.deepEqual([opening.reply?.reading, opening.reply?.step, opening.model.prompts[0].data.allowed_actions], [null, "move_on", ["move_on"]]);
     const { reply } = await run(input(["I worked on that a bit"]), [read({ answer_kind: "unclear", action: "follow_up", question_about: "R1", question: "What did you do with Kafka yourself?" })]);
     assert.deepEqual([reply?.step, reply?.question, reply?.reading?.keep], ["follow_up", "What did you do with Kafka yourself?", ["q1"]]);
   });

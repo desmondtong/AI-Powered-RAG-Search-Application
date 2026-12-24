@@ -4,7 +4,7 @@ import { JD_FIT_MODEL } from "../jdFit/config";
 import { JdFitDeadline, generateWithOneRepair, inertJson, repairSection, zodIssueText, type JdFitModelClient, type JdFitRepairContext } from "../jdFit/generation";
 import { GAP_INTERVIEW_CALL_MS, GAP_INTERVIEW_MAX_OUTPUT_TOKENS, GAP_INTERVIEW_MODEL_MS, GAP_INTERVIEW_PROMPT_CHARACTERS, GAP_INTERVIEW_PROMPT_VERSION } from "./config";
 import type { InterviewRequirement } from "./contracts";
-import { questionIssues } from "./questions";
+import { questionIssues, withCloseExperience } from "./questions";
 import { ANSWER_KINDS, exchangesOf, type AnswerKind, type InterviewState } from "./state";
 
 const OutputSchema = z.object({
@@ -57,6 +57,7 @@ const SYSTEM = [
   "- One short, plain question of at most 300 characters, with one question mark. question_about is the id of the requirement it is about.",
   '- An opening question about a requirement says what the job asks for and invites close experience too, for example: "The job asks for work with message queues. What, if anything, have you done with those, or with something close to them?"',
   '- A follow-up about something they have not mentioned leaves room for "nothing": "What, if anything, have you done about monitoring there?" Not "Did you set up monitoring?" and not "How did you set up monitoring?", which both suggest the answer. The same goes for results: "What came of it?", not "How did that improve things?"',
+  '- Do not treat any part of the requirement as done or true before they say so. If the job asks for work in two countries, ask "Where was that?", not "Which two countries were those?"',
   "- Never ask a question that yes or no could answer.",
   '- Fit the words of the requirement into a natural sentence. For "Migrated payroll", write "The job asks for experience migrating payroll", not "asks for migrated payroll" or "asks to migrate payroll".',
   "- Ask openly what they did. Never state or suggest an achievement, figure, tool, role or level of ownership that is not in the requirement, their answers or their files. Do not offer examples of answers.",
@@ -238,6 +239,9 @@ export async function askInterviewer(input: InterviewerInput, options: { client:
       if (output.question_about !== about.requirement_id) {
         issues.push(`The question must be about ${about.requirement_id}${output.answer_kind === "no_experience" ? `, because the person has no experience with ${answered!.requirement_id}` : ""}.`);
       }
+      const complete = step === "move_on" ? withCloseExperience(output.question) : output.question;
+      if (complete) output.question = complete;
+      else issues.push('An opening question must also ask about close experience: end it with "or with something close to it?".');
       issues.push(...questionIssues(output.question, basisOf(input, about)));
       if (issues.length > 0) replaced ??= output.question;
     }

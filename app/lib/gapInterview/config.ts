@@ -5,7 +5,7 @@ function readPositiveInt(env: Env, name: string, fallback: number) {
   return Number.isInteger(value) && value > 0 ? value : fallback;
 }
 
-export const GAP_INTERVIEW_PROMPT_VERSION = "gap-interview-v3";
+export const GAP_INTERVIEW_PROMPT_VERSION = "gap-interview-v4";
 /** Raise it when a saved interview can no longer be continued by the graph. */
 export const GAP_INTERVIEW_FORMAT_VERSION = 1;
 

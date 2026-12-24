@@ -73,6 +73,18 @@ function names(question: string) {
   return found;
 }
 
+/**
+ * An opening that asks only about the job's own words invites a yes: in the first recorded evaluation it drew false
+ * claims, and the same question with "or with something close to it" drew none. The model often leaves that out, so
+ * code adds it. Returns null when it is missing and cannot be added. Questions in other languages are left as they are.
+ */
+export function withCloseExperience(question: string): string | null {
+  if (/\b(?:close|closest|similar|related|comparable)\b|\bsomething like\b|\balong (?:those|these) lines\b/i.test(question)) return question;
+  const ending = /\bwith (that|this|it|those|these|them)\s*\?$/i.exec(question);
+  if (ending) return `${question.replace(/\s*\?$/, "")}, or with something close to ${/^th(?:ose|ese|em)$/i.test(ending[1]) ? "them" : "it"}?`;
+  return /\b(?:what|which|have|you|the job)\b/i.test(question) ? null : question;
+}
+
 /** What is wrong with a question, in words the model can act on. Empty when it may be shown. */
 export function questionIssues(question: string, basis: QuestionBasis): string[] {
   const issues: string[] = [];

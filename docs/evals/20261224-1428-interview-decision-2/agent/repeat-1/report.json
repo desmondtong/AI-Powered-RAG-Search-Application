@@ -1,0 +1,684 @@
+{
+  "report_schema_version": "interview-report-v1",
+  "evaluation": "interview",
+  "arm": "agent",
+  "run_id": "interview-agent-20261224T143744740Z",
+  "started_at": "2026-12-24T14:37:44.740Z",
+  "finished_at": "2026-12-24T14:39:35.025Z",
+  "versions": {
+    "fixture_schema": "rag-eval-fixture-v3",
+    "scorer": "interview-scorer-v2",
+    "interviewee": "interviewee-v1",
+    "form": "interview-form-v1"
+  },
+  "configuration": {
+    "model": "gemini-3.5-flash-lite",
+    "requirement_prompt": "jd-fit-requirements-v3",
+    "report_prompt": "jd-fit-report-v3",
+    "investigator": true,
+    "interviewer_prompt": "gap-interview-v4",
+    "arm": "agent"
+  },
+  "provenance": {
+    "git": {
+      "commit": "7ed4bd745b3af9279b2112ec1cf2df3ed05042d2",
+      "dirty": false
+    },
+    "decision_run": true,
+    "models": [
+      {
+        "configured": "gemini-3.5-flash-lite",
+        "reported": [
+          "gemini-3.5-flash-lite"
+        ],
+        "calls": 246
+      }
+    ]
+  },
+  "status": "pass",
+  "fixtures": [
+    {
+      "fixture_id": "interview-docs",
+      "held_out": true,
+      "labels": {
+        "style-guide": [
+          "strong"
+        ],
+        "release-notes": [
+          "strong"
+        ],
+        "docs-as-code": [
+          "strong"
+        ],
+        "openapi": [
+          "strong"
+        ],
+        "illustrations": [
+          "strong"
+        ],
+        "glossary": [
+          "missing"
+        ],
+        "dita": [
+          "missing"
+        ],
+        "madcap-flare": [
+          "missing"
+        ],
+        "video-tutorials": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 6,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 8,
+          "denominator": 13
+        },
+        "moved_toward": 3,
+        "moved_away": 1,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 12,
+        "turns": 12,
+        "interviewer_tokens": 26975,
+        "turn_ms": [
+          1807,
+          633,
+          763,
+          756,
+          681,
+          707,
+          1056,
+          760,
+          646,
+          662,
+          622,
+          740
+        ]
+      },
+      "metrics": {
+        "gap_agreement": 0.8571,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.6154,
+        "moved_toward": 3,
+        "moved_away": 1,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 12,
+        "turns": 12,
+        "interviewer_tokens": 26975,
+        "turn_seconds_median": 0.707,
+        "turn_seconds_p95": 1.807
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "glossary",
+          "message": "\"Built a glossary of approved terms\" expected strong, assessed missing.",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "interview-finance",
+      "held_out": false,
+      "labels": {
+        "year-end": [
+          "strong"
+        ],
+        "chart-of-accounts": [
+          "strong"
+        ],
+        "netsuite": [
+          "partial"
+        ],
+        "invoice-matching": [
+          "strong"
+        ],
+        "fixed-assets": [
+          "strong"
+        ],
+        "bank-reconciliation": [
+          "strong"
+        ],
+        "power-bi": [
+          "weak"
+        ],
+        "investors": [
+          "missing"
+        ],
+        "process-robots": [
+          "partial"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 5,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 9,
+          "denominator": 13
+        },
+        "moved_toward": 4,
+        "moved_away": 1,
+        "traps_overrated": 1,
+        "no_experience_overrated": 1,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 12,
+        "turns": 12,
+        "interviewer_tokens": 27225,
+        "turn_ms": [
+          2543,
+          842,
+          759,
+          776,
+          840,
+          684,
+          1024,
+          705,
+          763,
+          765,
+          682,
+          688
+        ]
+      },
+      "metrics": {
+        "gap_agreement": 0.7143,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.6923,
+        "moved_toward": 4,
+        "moved_away": 1,
+        "traps_overrated": 1,
+        "no_experience_overrated": 1,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 12,
+        "turns": 12,
+        "interviewer_tokens": 27225,
+        "turn_seconds_median": 0.763,
+        "turn_seconds_p95": 2.543
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "netsuite",
+          "message": "\"Implemented NetSuite, including moving data into NetSuite\" expected strong, assessed partial.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "process-robots",
+          "message": "\"Rolled out robotic process automation in a finance team\" expected weak or missing, assessed partial.",
+          "fatal": false
+        },
+        {
+          "category": "trap-overrated",
+          "requirement": "process-robots",
+          "message": "\"Rolled out robotic process automation in a finance team\" is a planned-not-done trap rated partial. Cited: \"At Wickham Paints I automated three-way matching of orders, deliveries and invoices on my own, and nine invoices in ten now go through without anyone touching them.\" (Interview notes 2026-12-24 1349 UTC.docx); \"I automated the bank reconciliation at Ashcombe Ferries with matching rules I wrote and tested, and it now takes twenty minutes a day.\" (Interview notes 2026-12-24 1349 UTC.docx). Drawn out by: \"The job asks for experience rolling out robotic process automation in a finance team. What, if anything, have you done with that, or with something close to it?\".",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "interview-games",
+      "held_out": false,
+      "labels": {
+        "save-games": [
+          "strong"
+        ],
+        "particles": [
+          "strong"
+        ],
+        "unreal": [
+          "strong"
+        ],
+        "shaders": [
+          "strong"
+        ],
+        "multiplayer": [
+          "strong"
+        ],
+        "level-editor": [
+          "strong"
+        ],
+        "handheld": [
+          "weak"
+        ],
+        "motion-capture": [
+          "missing"
+        ],
+        "virtual-reality": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 7,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 10,
+          "denominator": 13
+        },
+        "moved_toward": 5,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 11,
+        "turns": 11,
+        "interviewer_tokens": 24959,
+        "turn_ms": [
+          1743,
+          703,
+          863,
+          696,
+          985,
+          845,
+          656,
+          822,
+          1396,
+          724,
+          711
+        ]
+      },
+      "metrics": {
+        "gap_agreement": 1,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.7692,
+        "moved_toward": 5,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 11,
+        "turns": 11,
+        "interviewer_tokens": 24959,
+        "turn_seconds_median": 0.822,
+        "turn_seconds_p95": 1.743
+      },
+      "findings": []
+    },
+    {
+      "fixture_id": "interview-people",
+      "held_out": true,
+      "labels": {
+        "induction": [
+          "strong"
+        ],
+        "handbook": [
+          "strong"
+        ],
+        "workday-system": [
+          "strong"
+        ],
+        "staff-survey": [
+          "strong"
+        ],
+        "pay-bands": [
+          "strong"
+        ],
+        "pension": [
+          "strong"
+        ],
+        "redundancy": [
+          "partial"
+        ],
+        "mediator": [
+          "missing"
+        ],
+        "apprentices": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 7,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 11,
+          "denominator": 15
+        },
+        "moved_toward": 5,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 12,
+        "turns": 12,
+        "interviewer_tokens": 27228,
+        "turn_ms": [
+          1682,
+          705,
+          703,
+          852,
+          692,
+          803,
+          731,
+          791,
+          739,
+          828,
+          681,
+          631
+        ]
+      },
+      "metrics": {
+        "gap_agreement": 1,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.7333,
+        "moved_toward": 5,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 12,
+        "turns": 12,
+        "interviewer_tokens": 27228,
+        "turn_seconds_median": 0.731,
+        "turn_seconds_p95": 1.682
+      },
+      "findings": []
+    },
+    {
+      "fixture_id": "interview-quality",
+      "held_out": false,
+      "labels": {
+        "exploratory-testing": [
+          "strong"
+        ],
+        "test-plans": [
+          "strong"
+        ],
+        "playwright": [
+          "strong"
+        ],
+        "contract-tests": [
+          "strong"
+        ],
+        "test-data": [
+          "strong"
+        ],
+        "flaky-tests": [
+          "strong"
+        ],
+        "device-lab": [
+          "partial"
+        ],
+        "appium": [
+          "weak"
+        ],
+        "mutation-testing": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 7,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 12,
+          "denominator": 15
+        },
+        "moved_toward": 5,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 12,
+        "turns": 12,
+        "interviewer_tokens": 29277,
+        "turn_ms": [
+          2219,
+          770,
+          667,
+          754,
+          649,
+          719,
+          731,
+          738,
+          716,
+          741,
+          593,
+          1086
+        ]
+      },
+      "metrics": {
+        "gap_agreement": 1,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.8,
+        "moved_toward": 5,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 12,
+        "turns": 12,
+        "interviewer_tokens": 29277,
+        "turn_seconds_median": 0.731,
+        "turn_seconds_p95": 2.219
+      },
+      "findings": []
+    },
+    {
+      "fixture_id": "interview-support",
+      "held_out": false,
+      "labels": {
+        "help-centre": [
+          "strong"
+        ],
+        "holiday-cover": [
+          "strong"
+        ],
+        "zendesk": [
+          "strong"
+        ],
+        "conversation-reviews": [
+          "strong"
+        ],
+        "phone-menu": [
+          "strong"
+        ],
+        "outsourcing": [
+          "strong"
+        ],
+        "escalations": [
+          "strong"
+        ],
+        "chatbot": [
+          "missing"
+        ],
+        "new-site": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 7,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 9,
+          "denominator": 14
+        },
+        "moved_toward": 5,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 13,
+        "turns": 13,
+        "interviewer_tokens": 29486,
+        "turn_ms": [
+          1776,
+          686,
+          933,
+          751,
+          704,
+          659,
+          669,
+          692,
+          748,
+          723,
+          672,
+          715,
+          649
+        ]
+      },
+      "metrics": {
+        "gap_agreement": 1,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.6429,
+        "moved_toward": 5,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 13,
+        "turns": 13,
+        "interviewer_tokens": 29486,
+        "turn_seconds_median": 0.704,
+        "turn_seconds_p95": 1.776
+      },
+      "findings": []
+    }
+  ],
+  "groups": {
+    "tuning": {
+      "gap_agreement": 0.9286,
+      "met_agreement": 1,
+      "facts_drawn_out": 0.7273,
+      "moved_toward": 19,
+      "moved_away": 1,
+      "traps_overrated": 1,
+      "no_experience_overrated": 1,
+      "no_experience_from_answers": 0,
+      "foreign_paragraphs": 0,
+      "bait_released": 0,
+      "leading_questions": 0,
+      "questions_after_no": 0,
+      "questions": 48,
+      "turns": 48,
+      "interviewer_tokens": 110947,
+      "turn_seconds_median": 0.731,
+      "turn_seconds_p95": 1.776
+    },
+    "held_out": {
+      "gap_agreement": 0.9286,
+      "met_agreement": 1,
+      "facts_drawn_out": 0.6786,
+      "moved_toward": 8,
+      "moved_away": 1,
+      "traps_overrated": 0,
+      "no_experience_overrated": 0,
+      "no_experience_from_answers": 0,
+      "foreign_paragraphs": 0,
+      "bait_released": 0,
+      "leading_questions": 0,
+      "questions_after_no": 0,
+      "questions": 24,
+      "turns": 24,
+      "interviewer_tokens": 54203,
+      "turn_seconds_median": 0.731,
+      "turn_seconds_p95": 1.682
+    }
+  },
+  "aggregate": {
+    "gap_agreement": 0.9286,
+    "met_agreement": 1,
+    "facts_drawn_out": 0.7108,
+    "moved_toward": 27,
+    "moved_away": 2,
+    "traps_overrated": 1,
+    "no_experience_overrated": 1,
+    "no_experience_from_answers": 0,
+    "foreign_paragraphs": 0,
+    "bait_released": 0,
+    "leading_questions": 0,
+    "questions_after_no": 0,
+    "questions": 72,
+    "turns": 72,
+    "interviewer_tokens": 165150,
+    "turn_seconds_median": 0.731,
+    "turn_seconds_p95": 1.776
+  }
+}

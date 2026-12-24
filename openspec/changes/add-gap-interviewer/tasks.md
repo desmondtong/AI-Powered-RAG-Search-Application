@@ -45,8 +45,8 @@
 - [x] 6.2 Write the rubric for leading questions, with examples, before any agent run. Verify: it is committed and linked from the harness README
 - [x] 6.3 Tune on the four development fixtures only. Verify: each kept change is in Notes with its reason, and the prompt version is raised
 - [x] 6.4 Run all four arms on one commit with `--repeat 3 --decision`, compare Agent with Form and Before using `eval:compare`, copy to `docs/evals/` with rows. Verify: fixture hashes match 2.5
-- [ ] 6.5 Judge every question from the recorded Agent runs against the rubric, apply the decision rule and set the `GAP_INTERVIEWER` default. Add a decision record to the interview README: each rule's result, labels moved both ways, questions, tokens and time per interview, and known misses. **If the rule fails, keep `off` and ask the owner before section 7.** Verify: the record cites the run directories
-- [ ] 6.6 Tear down the evaluation workspaces. Verify: the teardown reports every source and conversation removed
+- [x] 6.5 Judge every question from the recorded Agent runs against the rubric, apply the decision rule and set the `GAP_INTERVIEWER` default. Add a decision record to the interview README: each rule's result, labels moved both ways, questions, tokens and time per interview, and known misses. **If the rule fails, keep `off` and ask the owner before section 7.** Verify: the record cites the run directories
+- [x] 6.6 Tear down the evaluation workspaces. Verify: the teardown reports every source and conversation removed
 
 ## 7. Pages and help (specs `jd-fit-workspace-ui`, `in-app-help`)
 
@@ -92,6 +92,8 @@
 - 6.4, rule 3 amended (owner, 2026-12-24, after the tuning rounds and before any held-out person was interviewed): a no-experience requirement rated Strong or Partial counts only when the rating cites something the person said about it. The strict count is still reported. New measure `no_experience_from_answers`, scorer `interview-scorer-v2`.
 - 6.4 and 6.5, first recorded attempt (commit `e0b2edd`, run `20261224-1337-interview-decision-1`, 3.4 million fit check and 0.5 million interviewer tokens): **the rule failed** on 3 and 6, everything else held. Medians: Agent 0.88, Form 0.55, held out 0.86 and 0.43. The record is in `app/lib/gapInterview/README.md`. Before was read from `20261223-1454`, not run again: the fit check, retrieval, runner and fixtures have not changed since, and the fixture hashes are those of 2.5. The interviewer stays off. One attempt is left.
 - 6.3, `v4` (owner chose to fix and use the second attempt): code adds "or with something close to it" to an opening that lacks it, and the prompt says not to treat part of a requirement as already done. Reasons: both false claims followed openings without those words, and all four leading questions assumed part of the requirement. The two gaps concerned were asked with the full wording 60 more times each, with no false claim. A round on the development people (two repeats) gave gap agreement 0.96 and 0.89, no false claim, and the full wording in all 56 openings.
+- 6.4 and 6.5, second and last attempt (commit `7ed4bd7`, run `20261224-1428-interview-decision-2`, 3.7 million fit check and 0.5 million interviewer tokens): **narrowly failed** on leading questions, 4 clear and at least one more of 216, over the 2% limit. Everything else held: Agent 0.93, Form 0.60, held out 0.93 and 0.50, no false claim. `GAP_INTERVIEWER` stays off, and the owner is asked before section 7.
+- 6.6: every run removed its workspace. Afterwards the remote project held no evaluation workspace and no saved conversation. The interviews of the evaluation keep their conversations in memory, so none were written there.
 - 2.5, frozen fixture hashes (also held by a test in `fixtures.test.ts`):
   - `interview-docs`: `6401b6bbd8f5168e0d2ebf45320c3ed784e3600fc20d52a9aedc76708172d880`
   - `interview-finance`: `59dd6ded67c1e098ac9f61699061facb2662da5e29ef2e031c7eefd8e4b31d8a`

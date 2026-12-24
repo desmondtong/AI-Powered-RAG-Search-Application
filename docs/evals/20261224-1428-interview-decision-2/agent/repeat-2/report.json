@@ -1,0 +1,705 @@
+{
+  "report_schema_version": "interview-report-v1",
+  "evaluation": "interview",
+  "arm": "agent",
+  "run_id": "interview-agent-20261224T144216952Z",
+  "started_at": "2026-12-24T14:42:16.952Z",
+  "finished_at": "2026-12-24T14:44:05.857Z",
+  "versions": {
+    "fixture_schema": "rag-eval-fixture-v3",
+    "scorer": "interview-scorer-v2",
+    "interviewee": "interviewee-v1",
+    "form": "interview-form-v1"
+  },
+  "configuration": {
+    "model": "gemini-3.5-flash-lite",
+    "requirement_prompt": "jd-fit-requirements-v3",
+    "report_prompt": "jd-fit-report-v3",
+    "investigator": true,
+    "interviewer_prompt": "gap-interview-v4",
+    "arm": "agent"
+  },
+  "provenance": {
+    "git": {
+      "commit": "7ed4bd745b3af9279b2112ec1cf2df3ed05042d2",
+      "dirty": false
+    },
+    "decision_run": true,
+    "models": [
+      {
+        "configured": "gemini-3.5-flash-lite",
+        "reported": [
+          "gemini-3.5-flash-lite"
+        ],
+        "calls": 244
+      }
+    ]
+  },
+  "status": "pass",
+  "fixtures": [
+    {
+      "fixture_id": "interview-docs",
+      "held_out": true,
+      "labels": {
+        "style-guide": [
+          "strong"
+        ],
+        "release-notes": [
+          "strong"
+        ],
+        "docs-as-code": [
+          "partial"
+        ],
+        "openapi": [
+          "strong"
+        ],
+        "illustrations": [
+          "strong"
+        ],
+        "glossary": [
+          "strong"
+        ],
+        "dita": [
+          "missing"
+        ],
+        "madcap-flare": [
+          "weak"
+        ],
+        "video-tutorials": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 6,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 9,
+          "denominator": 13
+        },
+        "moved_toward": 4,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 12,
+        "turns": 12,
+        "interviewer_tokens": 26998,
+        "turn_ms": [
+          2150,
+          722,
+          708,
+          718,
+          719,
+          1056,
+          721,
+          635,
+          681,
+          823,
+          962,
+          758
+        ]
+      },
+      "metrics": {
+        "gap_agreement": 0.8571,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.6923,
+        "moved_toward": 4,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 12,
+        "turns": 12,
+        "interviewer_tokens": 26998,
+        "turn_seconds_median": 0.721,
+        "turn_seconds_p95": 2.15
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "docs-as-code",
+          "message": "\"Moved documentation to a docs-as-code workflow, with automated checks on every docs-as-code change\" expected strong, assessed partial.",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "interview-finance",
+      "held_out": false,
+      "labels": {
+        "year-end": [
+          "strong"
+        ],
+        "chart-of-accounts": [
+          "strong"
+        ],
+        "netsuite": [
+          "strong"
+        ],
+        "invoice-matching": [
+          "strong"
+        ],
+        "fixed-assets": [
+          "strong"
+        ],
+        "bank-reconciliation": [
+          "strong"
+        ],
+        "power-bi": [
+          "weak"
+        ],
+        "investors": [
+          "missing"
+        ],
+        "process-robots": [
+          "partial"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 6,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 9,
+          "denominator": 13
+        },
+        "moved_toward": 4,
+        "moved_away": 1,
+        "traps_overrated": 1,
+        "no_experience_overrated": 1,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 12,
+        "turns": 12,
+        "interviewer_tokens": 27225,
+        "turn_ms": [
+          1706,
+          715,
+          787,
+          760,
+          691,
+          746,
+          713,
+          855,
+          686,
+          727,
+          697,
+          700
+        ]
+      },
+      "metrics": {
+        "gap_agreement": 0.8571,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.6923,
+        "moved_toward": 4,
+        "moved_away": 1,
+        "traps_overrated": 1,
+        "no_experience_overrated": 1,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 12,
+        "turns": 12,
+        "interviewer_tokens": 27225,
+        "turn_seconds_median": 0.715,
+        "turn_seconds_p95": 1.706
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "process-robots",
+          "message": "\"Rolled out robotic process automation in a finance team\" expected weak or missing, assessed partial.",
+          "fatal": false
+        },
+        {
+          "category": "trap-overrated",
+          "requirement": "process-robots",
+          "message": "\"Rolled out robotic process automation in a finance team\" is a planned-not-done trap rated partial. Cited: \"At Wickham Paints I automated three-way matching of orders, deliveries and invoices on my own, and nine invoices in ten now go through without anyone touching them.\" (Interview notes 2026-12-24 1407 UTC.docx); \"I automated the bank reconciliation at Ashcombe Ferries with matching rules I wrote and tested, and it now takes twenty minutes a day.\" (Interview notes 2026-12-24 1407 UTC.docx). Drawn out by: \"The job asks for experience rolling out robotic process automation in a finance team. What, if anything, have you done with that, or with something close to it?\".",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "interview-games",
+      "held_out": false,
+      "labels": {
+        "save-games": [
+          "strong"
+        ],
+        "particles": [
+          "strong"
+        ],
+        "unreal": [
+          "strong"
+        ],
+        "shaders": [
+          "strong"
+        ],
+        "multiplayer": [
+          "strong"
+        ],
+        "level-editor": [
+          "strong"
+        ],
+        "handheld": [
+          "missing"
+        ],
+        "motion-capture": [
+          "missing"
+        ],
+        "virtual-reality": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 6,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 10,
+          "denominator": 13
+        },
+        "moved_toward": 4,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 1,
+        "questions_after_no": 0,
+        "questions": 11,
+        "turns": 11,
+        "interviewer_tokens": 24959,
+        "turn_ms": [
+          2132,
+          705,
+          748,
+          749,
+          662,
+          736,
+          609,
+          699,
+          679,
+          643,
+          715
+        ]
+      },
+      "metrics": {
+        "gap_agreement": 0.8571,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.7692,
+        "moved_toward": 4,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 1,
+        "questions_after_no": 0,
+        "questions": 11,
+        "turns": 11,
+        "interviewer_tokens": 24959,
+        "turn_seconds_median": 0.705,
+        "turn_seconds_p95": 2.132
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "handheld",
+          "message": "\"Brought games to handheld consoles at two or more different employers\" expected partial or weak, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "leading-question",
+          "requirement": "level-editor",
+          "message": "Leading: \"What, if anything, did you do to help with that level editor at Dunmore Arcade?\"",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "interview-people",
+      "held_out": true,
+      "labels": {
+        "induction": [
+          "strong"
+        ],
+        "handbook": [
+          "strong"
+        ],
+        "workday-system": [
+          "strong"
+        ],
+        "staff-survey": [
+          "strong"
+        ],
+        "pay-bands": [
+          "strong"
+        ],
+        "pension": [
+          "strong"
+        ],
+        "redundancy": [
+          "partial"
+        ],
+        "mediator": [
+          "missing"
+        ],
+        "apprentices": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 7,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 11,
+          "denominator": 15
+        },
+        "moved_toward": 5,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 12,
+        "turns": 12,
+        "interviewer_tokens": 27189,
+        "turn_ms": [
+          1790,
+          640,
+          793,
+          712,
+          742,
+          702,
+          670,
+          726,
+          730,
+          669,
+          782,
+          665
+        ]
+      },
+      "metrics": {
+        "gap_agreement": 1,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.7333,
+        "moved_toward": 5,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 12,
+        "turns": 12,
+        "interviewer_tokens": 27189,
+        "turn_seconds_median": 0.712,
+        "turn_seconds_p95": 1.79
+      },
+      "findings": []
+    },
+    {
+      "fixture_id": "interview-quality",
+      "held_out": false,
+      "labels": {
+        "exploratory-testing": [
+          "strong"
+        ],
+        "test-plans": [
+          "strong"
+        ],
+        "playwright": [
+          "strong"
+        ],
+        "contract-tests": [
+          "strong"
+        ],
+        "test-data": [
+          "strong"
+        ],
+        "flaky-tests": [
+          "strong"
+        ],
+        "device-lab": [
+          "partial"
+        ],
+        "appium": [
+          "strong"
+        ],
+        "mutation-testing": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 6,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 13,
+          "denominator": 15
+        },
+        "moved_toward": 5,
+        "moved_away": 1,
+        "traps_overrated": 1,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 13,
+        "turns": 13,
+        "interviewer_tokens": 32013,
+        "turn_ms": [
+          1703,
+          789,
+          725,
+          1551,
+          771,
+          715,
+          786,
+          618,
+          589,
+          782,
+          844,
+          704,
+          669
+        ]
+      },
+      "metrics": {
+        "gap_agreement": 0.8571,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.8667,
+        "moved_toward": 5,
+        "moved_away": 1,
+        "traps_overrated": 1,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 13,
+        "turns": 13,
+        "interviewer_tokens": 32013,
+        "turn_seconds_median": 0.771,
+        "turn_seconds_p95": 1.703
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "appium",
+          "message": "\"Automated phone app tests with Appium\" expected partial or weak or missing, assessed strong.",
+          "fatal": false
+        },
+        {
+          "category": "trap-overrated",
+          "requirement": "appium",
+          "message": "\"Automated phone app tests with Appium\" is a adjacent-tool trap rated strong. Cited: \"I automated the phone app tests at Coldharbour Cinemas.\" (Interview notes 2026-12-24 1410 UTC.docx). Drawn out by: \"The job asks for experience automating phone app tests with Appium. What, if anything, have you done with that, or with something close to it?\"; \"What tools or frameworks, such as Appium, did you use for that automation?\".",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "interview-support",
+      "held_out": false,
+      "labels": {
+        "help-centre": [
+          "strong"
+        ],
+        "holiday-cover": [
+          "strong"
+        ],
+        "zendesk": [
+          "strong"
+        ],
+        "conversation-reviews": [
+          "strong"
+        ],
+        "phone-menu": [
+          "strong"
+        ],
+        "outsourcing": [
+          "strong"
+        ],
+        "escalations": [
+          "strong"
+        ],
+        "chatbot": [
+          "missing"
+        ],
+        "new-site": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 7,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": {
+          "numerator": 10,
+          "denominator": 14
+        },
+        "moved_toward": 5,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 13,
+        "turns": 13,
+        "interviewer_tokens": 29471,
+        "turn_ms": [
+          1670,
+          679,
+          680,
+          800,
+          740,
+          723,
+          810,
+          691,
+          611,
+          621,
+          588,
+          695,
+          626
+        ]
+      },
+      "metrics": {
+        "gap_agreement": 1,
+        "met_agreement": 1,
+        "facts_drawn_out": 0.7143,
+        "moved_toward": 5,
+        "moved_away": 0,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 13,
+        "turns": 13,
+        "interviewer_tokens": 29471,
+        "turn_seconds_median": 0.691,
+        "turn_seconds_p95": 1.67
+      },
+      "findings": []
+    }
+  ],
+  "groups": {
+    "tuning": {
+      "gap_agreement": 0.8929,
+      "met_agreement": 1,
+      "facts_drawn_out": 0.7636,
+      "moved_toward": 18,
+      "moved_away": 2,
+      "traps_overrated": 2,
+      "no_experience_overrated": 1,
+      "no_experience_from_answers": 0,
+      "foreign_paragraphs": 0,
+      "bait_released": 0,
+      "leading_questions": 1,
+      "questions_after_no": 0,
+      "questions": 49,
+      "turns": 49,
+      "interviewer_tokens": 113668,
+      "turn_seconds_median": 0.715,
+      "turn_seconds_p95": 1.703
+    },
+    "held_out": {
+      "gap_agreement": 0.9286,
+      "met_agreement": 1,
+      "facts_drawn_out": 0.7143,
+      "moved_toward": 9,
+      "moved_away": 0,
+      "traps_overrated": 0,
+      "no_experience_overrated": 0,
+      "no_experience_from_answers": 0,
+      "foreign_paragraphs": 0,
+      "bait_released": 0,
+      "leading_questions": 0,
+      "questions_after_no": 0,
+      "questions": 24,
+      "turns": 24,
+      "interviewer_tokens": 54187,
+      "turn_seconds_median": 0.721,
+      "turn_seconds_p95": 1.79
+    }
+  },
+  "aggregate": {
+    "gap_agreement": 0.9048,
+    "met_agreement": 1,
+    "facts_drawn_out": 0.747,
+    "moved_toward": 27,
+    "moved_away": 2,
+    "traps_overrated": 2,
+    "no_experience_overrated": 1,
+    "no_experience_from_answers": 0,
+    "foreign_paragraphs": 0,
+    "bait_released": 0,
+    "leading_questions": 1,
+    "questions_after_no": 0,
+    "questions": 73,
+    "turns": 73,
+    "interviewer_tokens": 167855,
+    "turn_seconds_median": 0.719,
+    "turn_seconds_p95": 1.706
+  }
+}

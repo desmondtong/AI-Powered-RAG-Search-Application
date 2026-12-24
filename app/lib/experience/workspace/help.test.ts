@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { HOW_IT_WORKS, STAGE_NAMES } from "./copy";
-import { HELP_SECTIONS, type HelpBlock } from "./help";
+import { HELP_SECTIONS, interviewHelp, type HelpBlock } from "./help";
 
 function sentenceCount(text: string): number {
   const trimmed = text.trim();
@@ -64,6 +64,18 @@ describe("Help content", () => {
     for (const phrase of ["verdict", "Strong", "Partial", "Weak", "Not in your files yet", "Evaluate fit", "legend", "Open in source", "Back to report", "Recent", "New check", "Copy summary", "Print", "Evaluate again", "Only indexed files are searched", "Evaluate anyway", "Keep editing", "must-haves", "nice-to-haves", "Double-checked", "checked a second time"]) {
       assert.ok(text.includes(phrase), phrase);
     }
+  });
+
+  it("explains interviews in the Fit Check section while they are on", () => {
+    const text = allText(interviewHelp({ maxRequirements: 8, expiryDays: 30 }));
+    for (const phrase of ["Choose what to talk about", "up to 8", "Start interview", "I don't have this", "Skip", "Finish", "Check your notes", "Only your own words are saved", "Review, approve and index", "does not use your notes before that", "Continue", "Delete", "Google Gemini", "30 days", "Evaluate again"]) {
+      assert.ok(text.includes(phrase), phrase);
+    }
+  });
+
+  it("does not mention interviews while they are off", () => {
+    assert.deepEqual(interviewHelp(null), []);
+    for (const { blocks } of HELP_SECTIONS) assert.doesNotMatch(allText(blocks), /interview/i);
   });
 
   it("explains reviewing a draft with the on-screen labels", () => {

@@ -2,18 +2,20 @@
 
 import { Popover } from "@base-ui/react/popover";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { BoltIcon, ClockIcon, CloseIcon, EditIcon, ErrorIcon, RefreshIcon, UploadIcon } from "@/app/components/icons";
 import { useNotice } from "@/app/components/NoticeProvider";
 import { useWorkspaceSummary } from "@/app/components/WorkspaceSummaryProvider";
 import ConfirmInline from "@/app/experience/_components/ConfirmInline";
 import { ButtonLink, Button } from "@/app/experience/_components/ui";
-import { FIT_CHECK, HOW_IT_WORKS, NOTICES, formatRelativeTime, formatTimestamp } from "@/app/lib/experience/workspace/copy";
+import { FIT_CHECK, HOW_IT_WORKS, INTERVIEW, NOTICES, formatRelativeTime, formatTimestamp } from "@/app/lib/experience/workspace/copy";
+import type { InterviewOffer } from "@/app/lib/gapInterview/offer";
 import {
   addRecentCheck,
   browserStorage,
   checkTitle,
   clearRecentChecks,
+  findCheckOfInterview,
   readRecentChecks,
   removeRecentCheck,
   restoreRecentCheck,
@@ -31,6 +33,8 @@ import {
   type JdFitViewState,
 } from "@/app/lib/jdFit/ui";
 import FitReport, { FitReportSkeleton } from "./FitReport";
+import InterviewList from "./InterviewList";
+import InterviewStart from "./InterviewStart";
 import { useReportDetails } from "./useReportDetails";
 
 /** Shown, with the input disabled, only when the source list loaded and no file is indexed. */
@@ -181,7 +185,7 @@ function newCheckId() {
  * reload or "Back to report" restores one without calling the server again. Once a report is shown the JD card
  * collapses to its first line with Edit, and the report heading takes focus (F5).
  */
-export default function JdFitPanel() {
+export default function JdFitPanel({ offer }: { offer: Promise<InterviewOffer | null> }) {
   const { indexedCount, sources, status: summaryStatus } = useWorkspaceSummary();
   const [showDetails] = useReportDetails();
   const notice = useNotice();
@@ -193,6 +197,8 @@ export default function JdFitPanel() {
   const [collapsed, setCollapsed] = useState(false);
   // The short-description note (F7): set instead of sending when the text looks like a title.
   const [shortNote, setShortNote] = useState(false);
+  // After "Evaluate again" on an interview: says that the job description is filled in, or that it is gone.
+  const [againNote, setAgainNote] = useState<string | null>(null);
   // One short status line for assistive technology: evaluation progress, the result, then filter changes.
   const [announcement, setAnnouncement] = useState("");
   const inFlight = useRef<AbortController | null>(null);
@@ -223,16 +229,45 @@ export default function JdFitPanel() {
     setRun({ filesSearched: check.filesSearched ?? null, elapsedMs: check.elapsedMs ?? null });
     setCurrent({ id: check.id, jdText: check.jdText });
     setCollapsed(true);
+    setAgainNote(null);
     if (focus) focusReport();
+  };
+
+  /** So that a reload does not go back to the check or interview this page was opened for. */
+  const dropQuery = () => {
+    const query = new URLSearchParams(window.location.search);
+    if (query.has("check") || query.has("again")) window.history.replaceState(null, "", window.location.pathname);
+  };
+
+  /** New check (F7): clear the box and the shown report, keep recent checks, focus the box. No request. */
+  const newCheck = ({ keepQuery = false } = {}) => {
+    setAgainNote(null);
+    setJdText("");
+    setView({ kind: "idle" });
+    setCurrent({ id: null, jdText: null });
+    setRun({ filesSearched: null, elapsedMs: null });
+    setCollapsed(false);
+    setShortNote(false);
+    if (!keepQuery) dropQuery();
+    afterRender(() => textareaRef.current?.focus());
   };
 
   // Restore the check named in `?check=`, or the newest one, from this browser's storage. Never fetches. The query is
   // read here rather than on the server so the page stays prerendered.
   useEffect(() => {
-    const initialCheckId = new URLSearchParams(window.location.search).get("check");
+    const query = new URLSearchParams(window.location.search);
+    const initialCheckId = query.get("check");
     const stored = readRecentChecks(browserStorage());
     // eslint-disable-next-line react-hooks/set-state-in-effect -- storage is only readable after hydration
     setRecent(stored);
+    const again = query.get("again");
+    if (again) {
+      const check = findCheckOfInterview(browserStorage(), again);
+      newCheck({ keepQuery: true });
+      setJdText(check?.jdText ?? "");
+      setAgainNote(check ? INTERVIEW.againFilled : INTERVIEW.againGone);
+      return;
+    }
     const restore = stored.find((check) => check.id === initialCheckId) ?? stored[0];
     if (restore) open(restore, Boolean(initialCheckId));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, after hydration
@@ -284,6 +319,8 @@ export default function JdFitPanel() {
         setRecent(addRecentCheck(browserStorage(), check));
         setCurrent({ id: check.id, jdText: sentJd });
         setCollapsed(true);
+        setAgainNote(null);
+        dropQuery();
         focusReport();
       }
       setAnnouncement(
@@ -309,18 +346,6 @@ export default function JdFitPanel() {
     setView(before.current.kind === "loading" ? { kind: "idle" } : before.current);
     setAnnouncement("Evaluation cancelled.");
     textareaRef.current?.focus();
-  };
-
-  /** New check (F7): clear the box and the shown report, keep recent checks, focus the box. No request. */
-  const newCheck = () => {
-    setJdText("");
-    setView({ kind: "idle" });
-    setCurrent({ id: null, jdText: null });
-    setRun({ filesSearched: null, elapsedMs: null });
-    setCollapsed(false);
-    setShortNote(false);
-    if (new URLSearchParams(window.location.search).has("check")) window.history.replaceState(null, "", window.location.pathname);
-    afterRender(() => textareaRef.current?.focus());
   };
 
   const edit = () => {
@@ -355,7 +380,7 @@ export default function JdFitPanel() {
           </label>
           <div className="flex flex-wrap items-center gap-2">
             {(showingReport || jdText.length > 0) && (
-              <Button variant="secondary" className="min-h-9 px-3 py-1.5" onClick={newCheck} disabled={loading}>
+              <Button variant="secondary" className="min-h-9 px-3 py-1.5" onClick={() => newCheck()} disabled={loading}>
                 {FIT_CHECK.newCheck}
               </Button>
             )}
@@ -368,6 +393,11 @@ export default function JdFitPanel() {
             />
           </div>
         </div>
+        {againNote && (
+          <p role="status" className="mt-2 rounded-control border border-evidence-border bg-evidence-wash p-3 text-body-md text-ink">
+            {againNote}
+          </p>
+        )}
         {cardCollapsed ? (
           <div className="mt-2 flex items-center gap-3">
             <p className="min-w-0 flex-1 truncate text-body-md text-ink-secondary">{checkTitle(jdText)}</p>
@@ -435,6 +465,10 @@ export default function JdFitPanel() {
         )}
       </section>
 
+      <Suspense fallback={null}>
+        <InterviewList offer={offer} />
+      </Suspense>
+
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
@@ -469,6 +503,13 @@ export default function JdFitPanel() {
             stale={stale}
             showDetails={showDetails}
             onAnnounce={setAnnouncement}
+            interview={
+              stale ? null : (
+                <Suspense fallback={null}>
+                  <InterviewStart offer={offer} report={view.report} checkId={current.id} title={checkTitle(current.jdText ?? "")} />
+                </Suspense>
+              )
+            }
           />
         )}
       </div>

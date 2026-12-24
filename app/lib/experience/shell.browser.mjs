@@ -46,6 +46,7 @@ async function scenario(name, options, body) {
     }
     if (!url.pathname.startsWith("/api/")) return route.continue();
     if (failApi) return route.fulfill({ status: 503, json: { error: { message: "Synthetic outage" } } });
+    if (url.pathname === "/api/interviews" && request.method() === "GET") return route.fulfill({ json: { interviews: [] } });
     if (url.pathname === "/api/experiences" && request.method() === "GET") {
       if (summaryDelayMs) await new Promise((resolve) => setTimeout(resolve, summaryDelayMs));
       return route.fulfill({ json: { sources } }).catch(() => {});
@@ -654,6 +655,7 @@ try {
         return route.abort();
       }
       if (!u.pathname.startsWith("/api/")) return route.continue();
+      if (u.pathname === "/api/interviews" && request.method() === "GET") return route.fulfill({ json: { interviews: [] } });
       if (u.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [summary()] } });
       if (u.pathname === "/api/experiences/cv/version" && request.method() === "POST") {
         posts.push(u.pathname);

@@ -296,6 +296,7 @@ function createMockApi(initialStage) {
     const method = request.method();
     const p = url.pathname;
     const base = `/api/experiences/${SOURCE_ID}`;
+    if (p === "/api/interviews" && method === "GET") return { json: { interviews: [] } };
     if (p === "/api/experiences" && method === "GET") {
       return { json: { sources: [...(state.stage === "none" ? [] : [summary()]), ...OTHER_SOURCES] } };
     }

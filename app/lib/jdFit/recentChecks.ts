@@ -16,6 +16,8 @@ export interface RecentCheck {
   report: JdFitResponse;
   filesSearched?: number | null;
   elapsedMs?: number | null;
+  /** Interviews started from this check, so that a finished one can find its job description again. */
+  interviewIds?: string[];
 }
 
 /** The part of `Storage` the store uses, so tests can pass a fake. */
@@ -87,6 +89,21 @@ export function findRecentCheck(storage: CheckStorage | null | undefined, id: st
   if (!id) return null;
   return readRecentChecks(storage).find((entry) => entry.id === id) ?? null;
 }
+
+export function linkInterview(storage: CheckStorage | null | undefined, checkId: string | null, interviewId: string): void {
+  const checks = readRecentChecks(storage);
+  if (!checks.some((check) => check.id === checkId)) return;
+  writeRecentChecks(
+    storage,
+    checks.map((check) => (check.id === checkId ? { ...check, interviewIds: [...new Set([...interviewIdsOf(check), interviewId])] } : check)),
+  );
+}
+
+export function findCheckOfInterview(storage: CheckStorage | null | undefined, interviewId: string): RecentCheck | null {
+  return readRecentChecks(storage).find((check) => interviewIdsOf(check).includes(interviewId)) ?? null;
+}
+
+const interviewIdsOf = (check: RecentCheck) => (Array.isArray(check.interviewIds) ? check.interviewIds : []);
 
 /** The browser's localStorage, or null where it is unavailable (private modes, blocked storage, the server). */
 export function browserStorage(): CheckStorage | null {

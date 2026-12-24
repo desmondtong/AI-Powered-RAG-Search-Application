@@ -194,6 +194,7 @@ async function scenario(name, body, { fitResponse = { status: 200, json: REPORT 
       if (fitResponse.delayFrom && counter.fit >= fitResponse.delayFrom) await new Promise((resolve) => setTimeout(resolve, fitResponse.delayMs));
       return fitResponse.json ? route.fulfill({ status: fitResponse.status, json: fitResponse.json }) : route.fulfill({ status: fitResponse.status, body: "upstream" });
     }
+    if (url.pathname === "/api/interviews" && request.method() === "GET") return route.fulfill({ json: { interviews: [] } });
     if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [SOURCE, DRAFT_SOURCE] } });
     if (url.pathname === `/api/experiences/${SOURCE_ID}` && request.method() === "GET") {
       return route.fulfill({

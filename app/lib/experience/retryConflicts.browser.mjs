@@ -62,6 +62,7 @@ try {
         return route.abort();
       }
       if (!url.pathname.startsWith("/api/")) return route.continue();
+      if (url.pathname === "/api/interviews" && request.method() === "GET") return route.fulfill({ json: { interviews: [] } });
       if (url.pathname === "/api/experiences" && request.method() === "GET") {
         // The shared workspace summary (top-bar pill); not counted as a detail refresh.
         return route.fulfill({ json: { sources: [summary()] } });
@@ -217,6 +218,7 @@ try {
         return route.abort();
       }
       if (!url.pathname.startsWith("/api/")) return route.continue();
+      if (url.pathname === "/api/interviews" && request.method() === "GET") return route.fulfill({ json: { interviews: [] } });
       if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [source] } });
       if (url.pathname === "/api/experiences/failed-fixture" && request.method() === "GET") {
         return route.fulfill({ json: { source, latest_extraction: null, latest_revision: null, approved_versions: [] } });
@@ -257,6 +259,7 @@ try {
         return route.abort();
       }
       if (!url.pathname.startsWith("/api/")) return route.continue();
+      if (url.pathname === "/api/interviews" && request.method() === "GET") return route.fulfill({ json: { interviews: [] } });
       if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [] } });
       if (url.pathname === "/api/experiences" && request.method() === "POST") {
         uploads.push(request.url());
@@ -315,6 +318,7 @@ try {
         return route.abort();
       }
       if (!url.pathname.startsWith("/api/")) return route.continue();
+      if (url.pathname === "/api/interviews" && request.method() === "GET") return route.fulfill({ json: { interviews: [] } });
       if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [source] } });
       if (url.pathname === "/api/experiences/slow-fixture" && request.method() === "GET") {
         return route.fulfill({
@@ -383,6 +387,7 @@ try {
         return route.abort();
       }
       if (!url.pathname.startsWith("/api/")) return route.continue();
+      if (url.pathname === "/api/interviews" && request.method() === "GET") return route.fulfill({ json: { interviews: [] } });
       if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [] } });
       if (url.pathname === "/api/experiences" && request.method() === "POST") {
         uploads.push(Date.now());

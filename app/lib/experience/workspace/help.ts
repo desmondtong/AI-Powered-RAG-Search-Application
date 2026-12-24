@@ -6,7 +6,7 @@
  * Fit Check empty state.
  */
 import { FIT_LABEL_DISPLAY } from "../../jdFit/ui";
-import { ACTION_LABELS, ADD_PASSAGE, BATCH, FIT_CHECK, HOW_IT_WORKS, NAV, RAIL, REVIEW, SETTINGS_PAGE } from "./copy";
+import { ACTION_LABELS, ADD_PASSAGE, BATCH, FIT_CHECK, HOW_IT_WORKS, INTERVIEW, NAV, RAIL, REVIEW, SETTINGS_PAGE } from "./copy";
 import { ATTRIBUTION_LABELS, EVIDENCE_KIND_LABELS } from "./labels";
 
 export type HelpBlock =
@@ -26,6 +26,35 @@ export const HELP_PAGE = {
   title: "Help",
   onThisPage: "On this page",
 } as const;
+
+/** Closes the Fit Check section while interviews are on. Null offer: interviews are off, and Help does not mention them. */
+export function interviewHelp(offer: { maxRequirements: number; expiryDays: number } | null): readonly HelpBlock[] {
+  if (!offer) return [];
+  return [
+    {
+      kind: "paragraph",
+      text: "If you have done something your files don't show, an interview can help you write it down. It asks about gaps in a report, one question at a time, and turns your answers into a notes file.",
+    },
+    {
+      kind: "steps",
+      items: [
+        `Under a report's summary, select ${INTERVIEW.offerAction}. Weak and missing requirements are already chosen, you can add partial ones, and one interview covers up to ${offer.maxRequirements}. Then select ${INTERVIEW.start}.`,
+        `Answer in your own words and select ${INTERVIEW.send}. Or select ${INTERVIEW.noExperience}, which closes the requirement for good, ${INTERVIEW.skip} to go on to the next one, or ${INTERVIEW.finish} to stop asking.`,
+        `Check your notes: edit them, leave some out or restore them, and say which job or project each belongs to. Then select ${INTERVIEW.save}. Only your own words are saved, never the questions.`,
+        "Review, approve and index the notes file like an uploaded one. A fit check does not use your notes before that.",
+        `When the notes are indexed, open the finished interview and select ${INTERVIEW.again} to check the same job description.`,
+      ],
+    },
+    {
+      kind: "paragraph",
+      text: `Fit Check lists your interviews under ${INTERVIEW.listTitle}. Select Continue to resume one at the waiting question, on any device, or ${INTERVIEW.delete} to remove its questions and answers. Notes you already saved stay in Experience.`,
+    },
+    {
+      kind: "paragraph",
+      text: `Your answers are sent to Google Gemini to write the next question. An interview is kept in your workspace until you delete it, or until ${offer.expiryDays} days after your last answer.`,
+    },
+  ];
+}
 
 export const HELP_SECTIONS: readonly HelpSection[] = [
   {

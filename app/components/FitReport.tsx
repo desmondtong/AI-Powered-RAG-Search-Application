@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowIcon, CheckIcon, LinkIcon, WarningIcon } from "@/app/components/icons";
 import { useNotice } from "@/app/components/NoticeProvider";
 import { Button, Disclosure } from "@/app/experience/_components/ui";
@@ -369,6 +369,7 @@ export default function FitReport({
   stale = false,
   showDetails = false,
   onAnnounce,
+  interview = null,
 }: {
   report: JdFitResponse;
   checkId?: string | null;
@@ -380,6 +381,8 @@ export default function FitReport({
   stale?: boolean;
   showDetails?: boolean;
   onAnnounce?: (message: string) => void;
+  /** The offer to be interviewed about the gaps, under the summary. */
+  interview?: ReactNode;
 }) {
   const notice = useNotice();
   const [filter, setFilter] = useState<JdFitFitLabel | null>(null);
@@ -459,6 +462,8 @@ export default function FitReport({
         <p className="mt-2 max-w-3xl text-body-lg text-ink text-pretty">{verdictSentence(report)}</p>
         <RequirementBar report={report} filter={filter} stale={stale} onChoose={choose} />
       </section>
+
+      {interview}
 
       {shown.map((group) =>
         group.items.length === 0 ? (

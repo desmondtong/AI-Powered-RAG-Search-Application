@@ -3,6 +3,7 @@ import Link from "next/link";
 import JdFitPanel from "./components/JdFitPanel";
 import { PAGE_COLUMN, PageShell } from "./components/PageShell";
 import { FIT_CHECK } from "./lib/experience/workspace/copy";
+import { interviewOffer } from "./lib/gapInterview/offer";
 
 // The root layout's title template does not apply to a page in the same segment, so the full title is given here.
 export const metadata: Metadata = { title: { absolute: "Fit Check · JD Fit Check" } };
@@ -19,7 +20,8 @@ export default function Home() {
       }
     >
       <div className={PAGE_COLUMN}>
-        <JdFitPanel />
+        {/* Not awaited, so the page stays prerendered; only the interview parts wait for the setting. */}
+        <JdFitPanel offer={interviewOffer()} />
       </div>
     </PageShell>
   );

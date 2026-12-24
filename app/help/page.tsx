@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { PAGE_COLUMN, PageShell } from "@/app/components/PageShell";
-import { HELP_PAGE, HELP_SECTIONS, type HelpBlock } from "@/app/lib/experience/workspace/help";
+import { HELP_PAGE, HELP_SECTIONS, interviewHelp, type HelpBlock } from "@/app/lib/experience/workspace/help";
+import { interviewOffer } from "@/app/lib/gapInterview/offer";
 
 export const metadata: Metadata = { title: HELP_PAGE.title };
 
@@ -46,6 +48,11 @@ function Block({ block }: { block: HelpBlock }) {
   );
 }
 
+/** Read per request, because interviews are switched on and off without a new build. */
+async function InterviewHelp() {
+  return interviewHelp(await interviewOffer()).map((block, index) => <Block key={index} block={block} />);
+}
+
 /**
  * The single home for how-to content (in-app-help). Static: no API request, so it renders fully even when the
  * experience API is down. Add a section in `HELP_SECTIONS` when a feature ships.
@@ -84,6 +91,11 @@ export default function HelpPage() {
               {section.blocks.map((block, index) => (
                 <Block key={index} block={block} />
               ))}
+              {section.id === "fit-check" && (
+                <Suspense fallback={null}>
+                  <InterviewHelp />
+                </Suspense>
+              )}
             </section>
           ))}
         </div>

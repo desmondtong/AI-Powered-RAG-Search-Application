@@ -50,6 +50,7 @@ async function scenario(base, name, body, { sources = [] } = {}) {
       return route.abort();
     }
     if (!url.pathname.startsWith("/api/")) return route.continue();
+    if (url.pathname === "/api/interviews" && request.method() === "GET") return route.fulfill({ json: { interviews: [] } });
     if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources } });
     if (url.pathname === "/api/experiences" && request.method() === "POST") {
       uploads.push(request.postDataBuffer() ?? Buffer.alloc(0));

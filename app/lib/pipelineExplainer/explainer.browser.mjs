@@ -35,6 +35,7 @@ async function scenario(name, options, body) {
     if (!target.pathname.startsWith("/api/")) return route.continue();
     apiCalls.push(target.pathname);
     if (failApi) return route.fulfill({ status: 503, json: { error: { message: "Synthetic outage" } } });
+    if (target.pathname === "/api/interviews" && request.method() === "GET") return route.fulfill({ json: { interviews: [] } });
     if (target.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [] } });
     return route.abort();
   });
@@ -44,7 +45,7 @@ async function scenario(name, options, body) {
     const details = (await body({ page, apiCalls })) ?? {};
     assert.deepEqual(pageErrors, [], `${name}: page errors`);
     assert.deepEqual(escaped, [], `${name}: no request may leave the preview origin (Supabase, Gemini or anything else)`);
-    assert.ok(apiCalls.every((p) => p === "/api/experiences"), `${name}: the page made its own API request: ${apiCalls.join(", ")}`);
+    assert.ok(apiCalls.every((p) => p === "/api/experiences" || p === "/api/interviews"), `${name}: the page made its own API request: ${apiCalls.join(", ")}`);
     reports.push({ scenario: name, status: "PASS", ...details });
   } finally {
     await context.close();

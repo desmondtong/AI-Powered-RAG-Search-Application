@@ -2,7 +2,7 @@ import { createDemoRequestClient } from "./context";
 import { isPublicDemo, isUuid, WORKSPACE_ID_HEADER } from "./constants";
 
 /** A visitor's steps whose server errors are counted on their visit (record_demo_error). */
-export type DemoStep = "upload" | "extract" | "parse" | "index" | "fit_check";
+export type DemoStep = "upload" | "extract" | "parse" | "index" | "fit_check" | "interview";
 
 export interface DemoErrorRecordingOptions {
   env?: Record<string, string | undefined>;

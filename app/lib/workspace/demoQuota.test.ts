@@ -42,11 +42,12 @@ const throwingClient = new Proxy({}, {
 
 describe("demo quotas", () => {
   it("uses the design defaults and reads overrides, ignoring invalid values", () => {
-    assert.deepEqual(demoQuotaLimits({}), { parse: 10, index: 10, fit_check: 15, dailyCap: 300 });
+    assert.deepEqual(demoQuotaLimits({}), { parse: 10, index: 10, fit_check: 15, interview: 3, dailyCap: 300 });
     assert.deepEqual(demoQuotaLimits({ DEMO_DAILY_CAP: "0", DEMO_PARSE_LIMIT: "3", DEMO_INDEX_LIMIT: "-1", DEMO_FIT_CHECK_LIMIT: "x" }), {
       parse: 3,
       index: 10,
       fit_check: 15,
+      interview: 3,
       dailyCap: 0,
     });
   });

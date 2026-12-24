@@ -1,7 +1,7 @@
 import { WorkspaceRequestError, type WorkspaceContext } from "./context";
 
 /** Model-backed steps a demo visitor is metered on. Extraction calls no model and is free. */
-export type DemoQuotaKind = "parse" | "index" | "fit_check";
+export type DemoQuotaKind = "parse" | "index" | "fit_check" | "interview";
 
 type Env = Record<string, string | undefined>;
 
@@ -11,7 +11,7 @@ export const DEMO_MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
 /** Allowance for the multipart envelope around the file when the body size is checked before reading it. */
 const MULTIPART_ALLOWANCE_BYTES = 64 * 1024;
 
-const DEFAULTS = { parse: 10, index: 10, fit_check: 15, dailyCap: 300 } as const;
+const DEFAULTS = { parse: 10, index: 10, fit_check: 15, interview: 3, dailyCap: 300 } as const;
 
 function readLimit(env: Env, name: string, fallback: number) {
   const raw = env[name];
@@ -26,6 +26,7 @@ export function demoQuotaLimits(env: Env = process.env) {
     parse: readLimit(env, "DEMO_PARSE_LIMIT", DEFAULTS.parse),
     index: readLimit(env, "DEMO_INDEX_LIMIT", DEFAULTS.index),
     fit_check: readLimit(env, "DEMO_FIT_CHECK_LIMIT", DEFAULTS.fit_check),
+    interview: readLimit(env, "DEMO_INTERVIEW_LIMIT", DEFAULTS.interview),
     dailyCap: readLimit(env, "DEMO_DAILY_CAP", DEFAULTS.dailyCap),
   };
 }
@@ -34,6 +35,7 @@ const KIND_LABEL: Record<DemoQuotaKind | "sources", string> = {
   parse: "parse runs",
   index: "index runs",
   fit_check: "fit checks",
+  interview: "interviews",
   sources: "files",
 };
 

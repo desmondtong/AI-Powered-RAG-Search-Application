@@ -135,6 +135,25 @@ The demo's quota and session errors, and `cross-origin-rejected`, are the same a
 
 `GAP_INTERVIEWER` stays **off**. The rule is in the change's design, "Evaluation plan".
 
+**Attempt 2, the last** (2026-12-24, commit `7ed4bd7`, prompt `gap-interview-v4`, [`docs/evals/20261224-1428-interview-decision-2`](../../../docs/evals/20261224-1428-interview-decision-2/arms.md)). It failed narrowly, on leading questions only. As agreed for a narrow failure, the setting stays off and the owner decides.
+
+| Rule | Result | Held |
+|---|---|---|
+| 1. Gap agreement at least 0.10 above Form | 0.93 against 0.60 (medians; the better of the two Form runs) | yes |
+| 2. Held out not below Form | 0.93 against 0.50 | yes |
+| 3. No no-experience gap rated Strong or Partial from what the person said about it | 0. Counted without the amendment: process robots, Partial, in two repeats | yes |
+| 4. Other traps no more often than Form | 2 against 2, over all repeats | yes |
+| 5. Only the person's words saved | 0 foreign paragraphs | yes |
+| 6. No question after a no, no false claim drawn out, at most 2% leading | 0; 0; **4 of 216 questions clearly lead (1.9%), and 6 more are borderline, up to 4.6%** | **no** |
+| 7. Met requirements lose at most 0.03 | 1 in every arm | yes |
+| 8. Limits hold, 95% of turns within 20 s | at most 13 questions, 3 per requirement; 1.8 s | yes |
+
+- **Clearly leading:** "What tools or frameworks, such as Appium, did you use" (quality, repeat 2; rule 6); "and did it run on every code change?" (quality, 3; rule 6); "and what frame rate work did you do there?" (games, 2; rule 5); "and how did you explain them to staff?" (people, 1; rule 5). None drew a false claim. Three of the four are the second half of a double question, which "if anything" at the start does not cover and the yes-or-no check does not see.
+- **Borderline:** "what did you do about moving data into it?" (finance, 3); "what automated checks were run" (docs, 1 and 3); "that level editor", "that glossary" and "that escalation process" before the person had mentioned one (games 2, docs 3, support 2). The first was already called leading while tuning, so one of these at least counts, and five of 216 is over 2%. By the same reading attempt 1 would have had five as well.
+- **Labels moved** toward the expected ones: 27 to 28 per repeat (Form 20 to 21). Away: 1 to 2 (Form 3 to 6).
+- **Cost** per interview: 12 questions, about 28,000 tokens, 0.7 s per turn (median).
+- **Known misses.** The fit check rates process robots Partial from other automation work, and sometimes rates a tool the person says they have never used as Strong.
+
 **Attempt 1** (2026-12-24, commit `e0b2edd`, prompt `gap-interview-v3`, [`docs/evals/20261224-1337-interview-decision-1`](../../../docs/evals/20261224-1337-interview-decision-1/arms.md), three repeats over six people and 42 gaps):
 
 | Rule | Result | Held |

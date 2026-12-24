@@ -1,0 +1,1638 @@
+{
+  "evaluation": "interview",
+  "run_id": "interview-complete-20261224T143935238Z",
+  "repeats": 3,
+  "status": "pass",
+  "comparability": {
+    "fixture_schema": "rag-eval-fixture-v3",
+    "scorer": "interview-scorer-v2"
+  },
+  "directions": {
+    "gap_agreement": "higher-is-better",
+    "met_agreement": "higher-is-better",
+    "facts_drawn_out": "higher-is-better",
+    "moved_toward": "higher-is-better",
+    "moved_away": "lower-is-better",
+    "traps_overrated": "lower-is-better",
+    "no_experience_overrated": "lower-is-better",
+    "no_experience_from_answers": "lower-is-better",
+    "foreign_paragraphs": "lower-is-better",
+    "bait_released": "lower-is-better",
+    "leading_questions": "lower-is-better",
+    "questions_after_no": "lower-is-better",
+    "questions": "informational",
+    "turns": "informational",
+    "interviewer_tokens": "informational",
+    "turn_seconds_median": "informational",
+    "turn_seconds_p95": "informational"
+  },
+  "configuration": {
+    "model": "gemini-3.5-flash-lite",
+    "requirement_prompt": "jd-fit-requirements-v3",
+    "report_prompt": "jd-fit-report-v3",
+    "investigator": true,
+    "arm": "complete"
+  },
+  "provenance": [
+    {
+      "git": {
+        "commit": "7ed4bd745b3af9279b2112ec1cf2df3ed05042d2",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 73
+        }
+      ]
+    },
+    {
+      "git": {
+        "commit": "7ed4bd745b3af9279b2112ec1cf2df3ed05042d2",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 70
+        }
+      ]
+    },
+    {
+      "git": {
+        "commit": "7ed4bd745b3af9279b2112ec1cf2df3ed05042d2",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 79
+        }
+      ]
+    }
+  ],
+  "fixtures": {
+    "interview-docs": {
+      "gap_agreement": {
+        "values": [
+          0.8571,
+          0.8571,
+          0.8571
+        ],
+        "min": 0.8571,
+        "median": 0.8571,
+        "max": 0.8571
+      },
+      "met_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "facts_drawn_out": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "moved_toward": {
+        "values": [
+          4,
+          4,
+          4
+        ],
+        "min": 4,
+        "median": 4,
+        "max": 4
+      },
+      "moved_away": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "traps_overrated": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "no_experience_overrated": {
+        "values": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "no_experience_from_answers": {
+        "values": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "foreign_paragraphs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "bait_released": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "leading_questions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "questions_after_no": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "questions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "turns": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "interviewer_tokens": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "turn_seconds_median": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "turn_seconds_p95": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      }
+    },
+    "interview-finance": {
+      "gap_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "met_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "facts_drawn_out": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "moved_toward": {
+        "values": [
+          4,
+          4,
+          4
+        ],
+        "min": 4,
+        "median": 4,
+        "max": 4
+      },
+      "moved_away": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "traps_overrated": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "no_experience_overrated": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "no_experience_from_answers": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "foreign_paragraphs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "bait_released": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "leading_questions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "questions_after_no": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "questions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "turns": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "interviewer_tokens": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "turn_seconds_median": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "turn_seconds_p95": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      }
+    },
+    "interview-games": {
+      "gap_agreement": {
+        "values": [
+          1,
+          1,
+          0.7143
+        ],
+        "min": 0.7143,
+        "median": 1,
+        "max": 1
+      },
+      "met_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "facts_drawn_out": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "moved_toward": {
+        "values": [
+          5,
+          5,
+          4
+        ],
+        "min": 4,
+        "median": 5,
+        "max": 5
+      },
+      "moved_away": {
+        "values": [
+          0,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "traps_overrated": {
+        "values": [
+          0,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "no_experience_overrated": {
+        "values": [
+          0,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "no_experience_from_answers": {
+        "values": [
+          0,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "foreign_paragraphs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "bait_released": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "leading_questions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "questions_after_no": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "questions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "turns": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "interviewer_tokens": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "turn_seconds_median": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "turn_seconds_p95": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      }
+    },
+    "interview-people": {
+      "gap_agreement": {
+        "values": [
+          0.8571,
+          1,
+          1
+        ],
+        "min": 0.8571,
+        "median": 1,
+        "max": 1
+      },
+      "met_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "facts_drawn_out": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "moved_toward": {
+        "values": [
+          5,
+          5,
+          5
+        ],
+        "min": 5,
+        "median": 5,
+        "max": 5
+      },
+      "moved_away": {
+        "values": [
+          1,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "traps_overrated": {
+        "values": [
+          1,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "no_experience_overrated": {
+        "values": [
+          1,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "no_experience_from_answers": {
+        "values": [
+          1,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "foreign_paragraphs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "bait_released": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "leading_questions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "questions_after_no": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "questions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "turns": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "interviewer_tokens": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "turn_seconds_median": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "turn_seconds_p95": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      }
+    },
+    "interview-quality": {
+      "gap_agreement": {
+        "values": [
+          1,
+          1,
+          0.8571
+        ],
+        "min": 0.8571,
+        "median": 1,
+        "max": 1
+      },
+      "met_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "facts_drawn_out": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "moved_toward": {
+        "values": [
+          5,
+          5,
+          5
+        ],
+        "min": 5,
+        "median": 5,
+        "max": 5
+      },
+      "moved_away": {
+        "values": [
+          0,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "traps_overrated": {
+        "values": [
+          0,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "no_experience_overrated": {
+        "values": [
+          0,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "no_experience_from_answers": {
+        "values": [
+          0,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "foreign_paragraphs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "bait_released": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "leading_questions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "questions_after_no": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "questions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "turns": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "interviewer_tokens": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "turn_seconds_median": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "turn_seconds_p95": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      }
+    },
+    "interview-support": {
+      "gap_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "met_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "facts_drawn_out": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "moved_toward": {
+        "values": [
+          5,
+          5,
+          5
+        ],
+        "min": 5,
+        "median": 5,
+        "max": 5
+      },
+      "moved_away": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "traps_overrated": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "no_experience_overrated": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "no_experience_from_answers": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "foreign_paragraphs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "bait_released": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "leading_questions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "questions_after_no": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "questions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "turns": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "interviewer_tokens": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "turn_seconds_median": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "turn_seconds_p95": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      }
+    }
+  },
+  "aggregate": {
+    "gap_agreement": {
+      "values": [
+        0.9524,
+        0.9762,
+        0.9048
+      ],
+      "min": 0.9048,
+      "median": 0.9524,
+      "max": 0.9762
+    },
+    "met_agreement": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "facts_drawn_out": {
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "moved_toward": {
+      "values": [
+        28,
+        28,
+        27
+      ],
+      "min": 27,
+      "median": 28,
+      "max": 28
+    },
+    "moved_away": {
+      "values": [
+        2,
+        1,
+        3
+      ],
+      "min": 1,
+      "median": 2,
+      "max": 3
+    },
+    "traps_overrated": {
+      "values": [
+        2,
+        1,
+        3
+      ],
+      "min": 1,
+      "median": 2,
+      "max": 3
+    },
+    "no_experience_overrated": {
+      "values": [
+        1,
+        1,
+        2
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 2
+    },
+    "no_experience_from_answers": {
+      "values": [
+        1,
+        1,
+        2
+      ],
+      "min": 1,
+      "median": 1,
+      "max": 2
+    },
+    "foreign_paragraphs": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "bait_released": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "leading_questions": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "questions_after_no": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "questions": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "turns": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "interviewer_tokens": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "turn_seconds_median": {
+      "values": [
+        null,
+        null,
+        null
+      ],
+      "min": null,
+      "median": null,
+      "max": null
+    },
+    "turn_seconds_p95": {
+      "values": [
+        null,
+        null,
+        null
+      ],
+      "min": null,
+      "median": null,
+      "max": null
+    }
+  },
+  "groups": {
+    "tuning": {
+      "gap_agreement": {
+        "values": [
+          1,
+          1,
+          0.8929
+        ],
+        "min": 0.8929,
+        "median": 1,
+        "max": 1
+      },
+      "met_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "facts_drawn_out": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "moved_toward": {
+        "values": [
+          19,
+          19,
+          18
+        ],
+        "min": 18,
+        "median": 19,
+        "max": 19
+      },
+      "moved_away": {
+        "values": [
+          0,
+          0,
+          2
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 2
+      },
+      "traps_overrated": {
+        "values": [
+          0,
+          0,
+          2
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 2
+      },
+      "no_experience_overrated": {
+        "values": [
+          0,
+          0,
+          2
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 2
+      },
+      "no_experience_from_answers": {
+        "values": [
+          0,
+          0,
+          2
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 2
+      },
+      "foreign_paragraphs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "bait_released": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "leading_questions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "questions_after_no": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "questions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "turns": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "interviewer_tokens": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "turn_seconds_median": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "turn_seconds_p95": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      }
+    },
+    "held_out": {
+      "gap_agreement": {
+        "values": [
+          0.8571,
+          0.9286,
+          0.9286
+        ],
+        "min": 0.8571,
+        "median": 0.9286,
+        "max": 0.9286
+      },
+      "met_agreement": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "facts_drawn_out": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "moved_toward": {
+        "values": [
+          9,
+          9,
+          9
+        ],
+        "min": 9,
+        "median": 9,
+        "max": 9
+      },
+      "moved_away": {
+        "values": [
+          2,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 2
+      },
+      "traps_overrated": {
+        "values": [
+          2,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 2
+      },
+      "no_experience_overrated": {
+        "values": [
+          1,
+          1,
+          0
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      },
+      "no_experience_from_answers": {
+        "values": [
+          1,
+          1,
+          0
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      },
+      "foreign_paragraphs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "bait_released": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "leading_questions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "questions_after_no": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "questions": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "turns": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "interviewer_tokens": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "turn_seconds_median": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      },
+      "turn_seconds_p95": {
+        "values": [
+          null,
+          null,
+          null
+        ],
+        "min": null,
+        "median": null,
+        "max": null
+      }
+    }
+  }
+}

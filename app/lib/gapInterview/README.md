@@ -139,6 +139,8 @@ The demo's quota and session errors, and `cross-origin-rejected`, are the same a
 
 `GAP_INTERVIEWER` stays **off**. The rule is in the change's design, "Evaluation plan".
 
+The raw files of the interview runs are not in the repository, because of their size, so these runs cannot be scored again from it. Their reports, summaries and comparisons are. Commit ids changed when the files were left out and the branch was merged, so find the code of a run by its commit title: "add the live interview evaluation" (gate run, reported as `bf2ede2`), "count no-experience ratings" (attempt 1, `e0b2edd`) and "always ask about close experience" (attempt 2, `7ed4bd7`).
+
 **Attempt 2, the last** (2026-12-24, commit `7ed4bd7`, prompt `gap-interview-v4`, [`docs/evals/20261224-1428-interview-decision-2`](../../../docs/evals/20261224-1428-interview-decision-2/arms.md)). It failed narrowly, on leading questions only. As agreed for a narrow failure, the setting stays off and the owner decides.
 
 | Rule | Result | Held |

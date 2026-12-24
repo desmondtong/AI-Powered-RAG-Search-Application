@@ -11,6 +11,7 @@ Asks a person about requirements their files do not support, one question at a t
 | `interviewer.ts` | The model call: prompt `gap-interview-v5`, its limits and its one repair |
 | `questions.ts` | What a question may not do, and the fixed questions |
 | `state.ts` | Saved state, outcomes and the answers proposed for the notes |
+| `offer.ts`, `ui.ts` | What the pages need: whether interviews are on, and the logic of the list and the notes check |
 | `evidence.ts` | What the user's files already say, read once at the start |
 
 ## Flow
@@ -52,7 +53,9 @@ Only text the user typed, plus the name of a job or project they chose. Nothing 
 
 Fixed: answers of 2,000 characters, prompts of 16,000, 1,024 output tokens, 20 s per model attempt, 40 s for all of them, 60 s per turn. A turn makes at most three attempts: a call, its repair, and one repeat of a failed or stalled one. The database also counts model turns in the demo.
 
-With interviews off, none can start and nothing more is asked. Reading, saving notes and deleting still work.
+With interviews off, none can start and nothing more is asked. The offer on a report and the Help text disappear. Reading, saving notes and deleting still work, so Fit Check keeps listing interviews that already exist.
+
+The pages are `app/components/InterviewStart.tsx`, `app/components/InterviewList.tsx` and `app/interview/[id]/`. `interview.browser.mjs` covers them and runs with `npm run test:browser`.
 
 ## Saved data
 
@@ -136,7 +139,7 @@ The demo's quota and session errors, and `cross-origin-rejected`, are the same a
 
 `GAP_INTERVIEWER` stays **off**. The rule is in the change's design, "Evaluation plan".
 
-**Attempt 2, the last** (2026-12-24, commit `7ed4bd7`, prompt `gap-interview-v5`, [`docs/evals/20261224-1428-interview-decision-2`](../../../docs/evals/20261224-1428-interview-decision-2/arms.md)). It failed narrowly, on leading questions only. As agreed for a narrow failure, the setting stays off and the owner decides.
+**Attempt 2, the last** (2026-12-24, commit `7ed4bd7`, prompt `gap-interview-v4`, [`docs/evals/20261224-1428-interview-decision-2`](../../../docs/evals/20261224-1428-interview-decision-2/arms.md)). It failed narrowly, on leading questions only. As agreed for a narrow failure, the setting stays off and the owner decides.
 
 | Rule | Result | Held |
 |---|---|---|

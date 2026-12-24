@@ -7,7 +7,9 @@ import {
   addRecentCheck,
   checkTitle,
   clearRecentChecks,
+  findCheckOfInterview,
   findRecentCheck,
+  linkInterview,
   readRecentChecks,
   removeRecentCheck,
   restoreRecentCheck,
@@ -97,5 +99,20 @@ describe("recent fit checks", () => {
     assert.equal(checkTitle("\n  Senior Platform Engineer \nWe build…"), "Senior Platform Engineer");
     assert.equal(checkTitle("x".repeat(100)).length, 80);
     assert.equal(checkTitle("   "), "Job description");
+  });
+
+  it("finds the check an interview was started from, while this browser holds it", () => {
+    const storage = memory();
+    addRecentCheck(storage, check("a"));
+    addRecentCheck(storage, check("b"));
+    linkInterview(storage, "a", "first");
+    linkInterview(storage, "a", "second");
+    linkInterview(storage, "gone", "third");
+    linkInterview(storage, null, "fourth");
+    assert.equal(findCheckOfInterview(storage, "first")?.id, "a");
+    assert.equal(findCheckOfInterview(storage, "second")?.id, "a");
+    assert.equal(findCheckOfInterview(storage, "third"), null);
+    removeRecentCheck(storage, "a");
+    assert.equal(findCheckOfInterview(storage, "first"), null);
   });
 });

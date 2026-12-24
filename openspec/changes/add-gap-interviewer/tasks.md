@@ -50,11 +50,11 @@
 
 ## 7. Pages and help (specs `jd-fit-workspace-ui`, `in-app-help`)
 
-- [ ] 7.1 Start from a report: requirement choice with the defaults in the spec, also from older recent checks. Verify: `ui.test.ts` covers no gaps, more gaps than the limit, and interviews off
-- [ ] 7.2 `/interview/[id]`: exchange, progress, controls, pending and retry states, and the leave warning. Verify: browser tests cover a reload with a question waiting, a lost response, a stale second tab, keyboard use, announcements, 390 px and dark mode
-- [ ] 7.3 Notes check: edit, leave out, link to a job, the unclear mark, outcomes, and saving with chained extract and parse. Verify: browser tests cover saving, nothing to save, a full demo workspace, and a parse failure after saving
-- [ ] 7.4 Unfinished interviews on Fit Check with continue and delete, and "Evaluate again" once the notes are indexed. Verify: browser tests cover both, with and without the original check in the browser
-- [ ] 7.5 Help text shown only while interviews are on, the privacy sentence, and the root README's description and roadmap, claiming only what the decision record shows. Verify: `help.test.ts` covers on and off
+- [x] 7.1 Start from a report: requirement choice with the defaults in the spec, also from older recent checks. Verify: `ui.test.ts` covers no gaps, more gaps than the limit, and interviews off
+- [x] 7.2 `/interview/[id]`: exchange, progress, controls, pending and retry states, and the leave warning. Verify: browser tests cover a reload with a question waiting, a lost response, a stale second tab, keyboard use, announcements, 390 px and dark mode
+- [x] 7.3 Notes check: edit, leave out, link to a job, the unclear mark, outcomes, and saving with chained extract and parse. Verify: browser tests cover saving, nothing to save, a full demo workspace, and a parse failure after saving
+- [x] 7.4 Unfinished interviews on Fit Check with continue and delete, and "Evaluate again" once the notes are indexed. Verify: browser tests cover both, with and without the original check in the browser
+- [x] 7.5 Help text shown only while interviews are on, the privacy sentence, and the root README's description and roadmap, claiming only what the decision record shows. Verify: `help.test.ts` covers on and off
 
 ## 8. Integration
 
@@ -94,6 +94,11 @@
 - 6.3, `v4` (owner chose to fix and use the second attempt): code adds "or with something close to it" to an opening that lacks it, and the prompt says not to treat part of a requirement as already done. Reasons: both false claims followed openings without those words, and all four leading questions assumed part of the requirement. The two gaps concerned were asked with the full wording 60 more times each, with no false claim. A round on the development people (two repeats) gave gap agreement 0.96 and 0.89, no false claim, and the full wording in all 56 openings.
 - 6.4 and 6.5, second and last attempt (commit `7ed4bd7`, run `20261224-1428-interview-decision-2`, 3.7 million fit check and 0.5 million interviewer tokens): **narrowly failed** on leading questions, 4 clear and at least one more of 216, over the 2% limit. Everything else held: Agent 0.93, Form 0.60, held out 0.93 and 0.50, no false claim. `GAP_INTERVIEWER` stays off, and the owner is asked before section 7.
 - 6.5, after the evaluation (owner, 2026-12-24): build the pages with interviews off by default, and refuse double questions that lead. The check (`v5`, code only) refuses the four clear cases of the last attempt and one borderline one among its 124 different questions. It is tested in code and not proven by a recorded run, so the decision record still describes `v4`.
+- 7.1 to 7.5: pages checked by `app/lib/gapInterview/interview.browser.mjs` on a production build with every API request mocked, interviews on in the owner preview and off in the demo preview. Choices the spec leaves open:
+  - Fit Check also lists interviews whose notes still wait for review, and the newest finished one that saved notes, because "Evaluate again" would otherwise have no way in. The list stays while interviews are off, so that notes can be saved or deleted.
+  - The recent check in the browser remembers the interviews started from it, which is how "Evaluate again" finds its job description. No server field was added.
+  - Exchanges about earlier requirements are folded above the current one, so that the question stays near the top on a phone.
+  - "I don't have this", "Skip" and "Finish" ask first when the box holds unsent text.
 - 6.6: every run removed its workspace. Afterwards the remote project held no evaluation workspace and no saved conversation. The interviews of the evaluation keep their conversations in memory, so none were written there.
 - 2.5, frozen fixture hashes (also held by a test in `fixtures.test.ts`):
   - `interview-docs`: `6401b6bbd8f5168e0d2ebf45320c3ed784e3600fc20d52a9aedc76708172d880`

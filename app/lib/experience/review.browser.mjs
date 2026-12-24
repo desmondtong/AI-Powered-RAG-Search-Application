@@ -121,6 +121,7 @@ async function scenario(name, body, { fromList = false, warnings = [], rejectPat
       return route.abort();
     }
     if (!url.pathname.startsWith("/api/")) return route.continue();
+    if (url.pathname === "/api/interviews" && request.method() === "GET") return route.fulfill({ json: { interviews: [] } });
     if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [detail(version, draft).source] } });
     if (url.pathname === `/api/experiences/${SOURCE_ID}` && request.method() === "GET") return route.fulfill({ json: detail(version, draft, warnings) });
     if (url.pathname === `/api/experiences/${SOURCE_ID}/draft` && request.method() === "PATCH") {
@@ -752,6 +753,7 @@ try {
         return route.abort();
       }
       if (!url.pathname.startsWith("/api/")) return route.continue();
+      if (url.pathname === "/api/interviews" && request.method() === "GET") return route.fulfill({ json: { interviews: [] } });
       if (url.pathname === "/api/experiences" && request.method() === "GET") return route.fulfill({ json: { sources: [source] } });
       if (url.pathname === `/api/experiences/${SOURCE_ID}` && request.method() === "GET") {
         return route.fulfill({

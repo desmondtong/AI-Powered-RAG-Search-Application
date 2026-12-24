@@ -8,7 +8,7 @@ import { useLeaveGuard } from "./LeaveGuardProvider";
 import { useWorkspaceSummary } from "./WorkspaceSummaryProvider";
 
 const DESTINATIONS = [
-  { href: "/", label: NAV.fitCheck, matches: (path: string) => path === "/" },
+  { href: "/", label: NAV.fitCheck, matches: (path: string) => path === "/" || path.startsWith("/interview/") },
   { href: "/experience", label: NAV.experience, matches: (path: string) => path === "/experience" || path.startsWith("/experience/") },
   // The RAG explainer is reached from Help's "How the matching works" section, so Help stays current there (F16).
   { href: "/help", label: NAV.help, matches: (path: string) => path === "/help" || path === "/how-it-works" },

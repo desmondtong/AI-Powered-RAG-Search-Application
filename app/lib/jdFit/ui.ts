@@ -312,3 +312,46 @@ export function reportSummaryText(report: JdFitResponse, title?: string | null):
   }
   return lines.join("\n").trimEnd();
 }
+
+/** A requirement an interview can be about, and whether the choice starts with it selected. */
+export interface InterviewChoice {
+  requirement: JdFitRequirement;
+  fit: "partial" | "weak" | "missing";
+  selected: boolean;
+}
+
+/**
+ * The partial, weak and missing requirements, must-haves first and in job description order within each. Weak and
+ * missing ones start selected, up to `max`. Null when interviews are off (`max` null) or nothing is missing.
+ */
+export function interviewChoices(report: Pick<JdFitResponse, "assessments" | "requirements">, max: number | null): InterviewChoice[] | null {
+  if (max === null) return null;
+  const fits = new Map(report.assessments.map((assessment) => [assessment.requirement_id, assessment.fit]));
+  const gaps = report.requirements.flatMap((requirement) => {
+    const fit = fits.get(requirement.requirement_id);
+    return fit && fit !== "strong" ? [{ requirement, fit }] : [];
+  });
+  if (gaps.length === 0) return null;
+  let left = max;
+  return [...gaps.filter((gap) => gap.requirement.importance === "required"), ...gaps.filter((gap) => gap.requirement.importance !== "required")].map((gap) => ({
+    ...gap,
+    selected: gap.fit !== "partial" && left-- > 0,
+  }));
+}
+
+/** The start request: only what the interview needs, never the report, a citation or the job description. */
+export function interviewStartRequest(callerRef: string, jobTitle: string, chosen: readonly InterviewChoice[]) {
+  return {
+    caller_ref: callerRef,
+    job_title: jobTitle,
+    requirements: chosen.map(({ requirement: { requirement_id, text, importance, category, key_terms, years }, fit }) => ({
+      requirement_id,
+      text,
+      importance,
+      category,
+      key_terms,
+      years,
+      label: fit,
+    })),
+  };
+}

@@ -14,6 +14,8 @@ import {
   filterAnnouncement,
   filterGroups,
   groupAssessmentsByFit,
+  interviewChoices,
+  interviewStartRequest,
   interpretJdFitResponse,
   isReportStale,
   reportSummaryText,
@@ -327,7 +329,7 @@ describe("JD-fit Search page states", () => {
     const report = read("app/components/FitReport.tsx");
     const ui = read("app/lib/jdFit/ui.ts");
 
-    assert.match(page, /<JdFitPanel \/>/);
+    assert.match(page, /<JdFitPanel offer=\{interviewOffer\(\)\} \/>/);
     assert.doesNotMatch(page, /role="tablist"/);
     assert.doesNotMatch(page, /\/api\/search/);
     assert.doesNotMatch(page, /\/api\/jd-fit/);
@@ -416,5 +418,41 @@ describe("JD-fit Search page states", () => {
     assert.ok(order.every((index, position) => index > 0 && (position === 0 || index > order[position - 1])), `report order ${order}`);
     assert.doesNotMatch(panel, /Reading requirements, searching your approved experience/);
     assert.match(report, /sticky top-14/, "group headings stay visible under the top bar");
+  });
+});
+
+describe("Starting an interview from a report", () => {
+  const report = (fits: Array<["required" | "preferred", "strong" | "partial" | "weak" | "missing"]>) => {
+    const [requirement] = validResponseFixture().requirements;
+    return {
+      requirements: fits.map(([importance], index) => ({ ...requirement, requirement_id: `R${index + 1}`, text: `Requirement ${index + 1}`, importance })),
+      assessments: fits.map(([, fit], index) => ({ requirement_id: `R${index + 1}`, fit, rationale: "", citations: [], downgraded: false })),
+    };
+  };
+  const chosen = (choices: ReturnType<typeof interviewChoices>) => choices?.filter((choice) => choice.selected).map((choice) => choice.requirement.requirement_id);
+
+  it("lists partial, weak and missing requirements, must-haves first, with only weak and missing selected", () => {
+    const choices = interviewChoices(report([["preferred", "missing"], ["required", "strong"], ["required", "partial"], ["required", "weak"], ["preferred", "partial"], ["required", "missing"], ["required", "partial"]]), 8);
+    assert.deepEqual(choices?.map((choice) => choice.requirement.requirement_id), ["R3", "R4", "R6", "R7", "R1", "R5"]);
+    assert.deepEqual(chosen(choices), ["R4", "R6", "R1"]);
+  });
+
+  it("selects up to the limit, must-haves before nice-to-haves, and still lists the rest", () => {
+    const choices = interviewChoices(report([["preferred", "missing"], ["required", "partial"], ["required", "weak"], ["required", "missing"], ["preferred", "weak"]]), 3);
+    assert.equal(choices?.length, 5);
+    assert.deepEqual(chosen(choices), ["R3", "R4", "R1"]);
+  });
+
+  it("offers nothing without gaps, or while interviews are off", () => {
+    assert.equal(interviewChoices(report([["required", "strong"], ["preferred", "strong"]]), 8), null);
+    assert.equal(interviewChoices(report([["required", "missing"]]), null), null);
+  });
+
+  it("sends only what the interview needs", () => {
+    const [choice] = interviewChoices(report([["required", "missing"]]), 8)!;
+    const request = interviewStartRequest("ref", "Engineer", [choice]);
+    assert.deepEqual(Object.keys(request), ["caller_ref", "job_title", "requirements"]);
+    assert.deepEqual(Object.keys(request.requirements[0]).sort(), ["category", "importance", "key_terms", "label", "requirement_id", "text", "years"]);
+    assert.equal(request.requirements[0].label, "missing");
   });
 });

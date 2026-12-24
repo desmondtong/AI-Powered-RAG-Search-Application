@@ -8,7 +8,7 @@ Asks a person about requirements their files do not support, one question at a t
 | `http.ts` | Routes under `/api/interviews`, their checks and errors |
 | `contracts.ts` | Requests, errors and `InterviewView` |
 | `graph.ts` | The LangGraph graph |
-| `interviewer.ts` | The model call: prompt `gap-interview-v4`, its limits and its one repair |
+| `interviewer.ts` | The model call: prompt `gap-interview-v5`, its limits and its one repair |
 | `questions.ts` | What a question may not do, and the fixed questions |
 | `state.ts` | Saved state, outcomes and the answers proposed for the notes |
 | `evidence.ts` | What the user's files already say, read once at the start |
@@ -26,6 +26,7 @@ One model call per turn reads the last answer and writes the next question. Code
 - A "no", by button or in words, closes the requirement for good.
 - Question limits hold whatever the model chooses.
 - A question that brings up a figure, name or role the person has not mentioned, or that assumes an answer, gets one repair and then a fixed question. The check catches figures, names and set phrases, not every slanted sentence.
+- A second half that assumes an answer ("..., and how did you explain it?") and an example of an answer ("such as ...") are refused too. This is `v5`, added after the last recorded evaluation: over its 124 different questions it refuses the four clearly leading ones and one borderline one. No live run has tested it.
 - If the model fails, the answer is kept and a fixed question follows.
 
 ## What reaches the notes
@@ -135,7 +136,7 @@ The demo's quota and session errors, and `cross-origin-rejected`, are the same a
 
 `GAP_INTERVIEWER` stays **off**. The rule is in the change's design, "Evaluation plan".
 
-**Attempt 2, the last** (2026-12-24, commit `7ed4bd7`, prompt `gap-interview-v4`, [`docs/evals/20261224-1428-interview-decision-2`](../../../docs/evals/20261224-1428-interview-decision-2/arms.md)). It failed narrowly, on leading questions only. As agreed for a narrow failure, the setting stays off and the owner decides.
+**Attempt 2, the last** (2026-12-24, commit `7ed4bd7`, prompt `gap-interview-v5`, [`docs/evals/20261224-1428-interview-decision-2`](../../../docs/evals/20261224-1428-interview-decision-2/arms.md)). It failed narrowly, on leading questions only. As agreed for a narrow failure, the setting stays off and the owner decides.
 
 | Rule | Result | Held |
 |---|---|---|

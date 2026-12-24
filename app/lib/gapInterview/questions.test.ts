@@ -41,6 +41,16 @@ describe("question check", () => {
     assert.equal(issues("What, if anything, have you done about alerts there?"), "");
   });
 
+  it("refuses a second half that assumes, and an example of an answer", () => {
+    for (const question of [
+      "What, if anything, was your own part in the pay bands, and how did you explain them?",
+      "What, if anything, was released, and what frame rate work did you do there?",
+      "What was your own part in using it, and did it run on every change?",
+    ]) assert.match(issues(question), /after "and" assumes/, question);
+    assert.match(issues("What tools, such as Kafka, did you use for that?"), /example of an answer/);
+    for (const question of ["What, if anything, did you do about that, and what came of it?", 'The job asks for: "Tools such as Kafka". What, if anything, have you done with this yourself?']) assert.equal(issues(question, ["Tools such as Kafka"]), "", question);
+  });
+
   it("makes an opening ask about close experience too", () => {
     const asks = "The job asks for experience running payroll.";
     assert.equal(withCloseExperience(`${asks} What, if anything, have you done with that?`), `${asks} What, if anything, have you done with that, or with something close to it?`);

@@ -30,6 +30,9 @@ export function fixedQuestion(requirement: { text: string; category: JdFitRequir
 /** A sentence that yes or no answers: an agreeable person would say yes. */
 const YES_OR_NO = /(?:^|[.!:]\s+)(?:(?:and|so|also),?\s+)?(?:did|do|does|have|has|had|was|were|are|is|would)\s+(?:you|your|it|that|this|the|they|there|any)\b/i;
 
+/** The second half of a double question: "if anything" at the start does not cover it. */
+const SECOND_HALF = /\band\s+(?:(?:how|why|when|where)|what(?:\s+[\w-]+){0,4})\s+did\s+you\b|\band\s+(?:did|was|were|is|are|have|has)\s+(?:you|your|it|that|this|they|those)\b/i;
+
 const ASSUMING = [
   /\bi (?:assume|imagine|guess|suppose|take it|bet)\b/i,
   /\b(?:presumably|surely|no doubt|obviously)\b/i,
@@ -108,6 +111,9 @@ export function questionIssues(question: string, basis: QuestionBasis): string[]
 
   if (ASSUMING.some((pattern) => pattern.test(question))) issues.push("The wording assumes an answer. Ask openly what they did.");
   if (YES_OR_NO.test(question)) issues.push('Yes or no could answer this. Ask "What, if anything, ..." instead.');
+  const asking = question.slice(Math.max(question.lastIndexOf(". "), question.lastIndexOf('". ')) + 1);
+  if (SECOND_HALF.test(asking)) issues.push('The part after "and" assumes an answer. Ask about one thing only.');
+  if (/\bsuch as\b|\be\.g\./i.test(asking)) issues.push("Do not offer an example of an answer.");
   for (const group of OWNERSHIP) {
     if (group.some((word) => knownWords.has(word))) continue;
     const used = new RegExp(`\\b(?:you|your)\\s+(?:\\w+ly\\s+|also\\s+|then\\s+|personally\\s+)?(${group.join("|")})\\b(?!\\s+(?:part|role|work|words|contribution|share))`, "i").exec(question);

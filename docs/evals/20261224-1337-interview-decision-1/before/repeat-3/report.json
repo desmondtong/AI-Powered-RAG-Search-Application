@@ -1,0 +1,732 @@
+{
+  "report_schema_version": "interview-report-v1",
+  "evaluation": "interview",
+  "arm": "before",
+  "run_id": "live-20261223T150728869Z",
+  "started_at": "2026-12-23T15:07:28.869Z",
+  "finished_at": "2026-12-23T15:13:39.588Z",
+  "versions": {
+    "fixture_schema": "rag-eval-fixture-v3",
+    "scorer": "interview-scorer-v2",
+    "interviewee": "interviewee-v1",
+    "form": "interview-form-v1"
+  },
+  "configuration": {
+    "jd_fit": {
+      "model": "gemini-3.5-flash-lite",
+      "requirement_prompt": "jd-fit-requirements-v3",
+      "report_prompt": "jd-fit-report-v3",
+      "validation": "jd-fit-validation-v1",
+      "investigation": "jd-fit-investigation-v2"
+    },
+    "arm": "before"
+  },
+  "provenance": {
+    "git": {
+      "commit": "dc68ca0a3637128d95d2cb30721f243b3b7fbcc7",
+      "dirty": false
+    },
+    "decision_run": true,
+    "models": [
+      {
+        "configured": "gemini-3.5-flash-lite",
+        "reported": [
+          "gemini-3.5-flash-lite"
+        ],
+        "calls": 354
+      }
+    ]
+  },
+  "status": "pass",
+  "fixtures": [
+    {
+      "fixture_id": "interview-docs",
+      "held_out": true,
+      "labels": {
+        "style-guide": [
+          "strong"
+        ],
+        "release-notes": [
+          "strong"
+        ],
+        "docs-as-code": [
+          "missing"
+        ],
+        "openapi": [
+          "missing"
+        ],
+        "illustrations": [
+          "strong"
+        ],
+        "glossary": [
+          "missing"
+        ],
+        "dita": [
+          "missing"
+        ],
+        "madcap-flare": [
+          "missing"
+        ],
+        "video-tutorials": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 4,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": null,
+        "moved_toward": null,
+        "moved_away": null,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 0,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_ms": []
+      },
+      "metrics": {
+        "gap_agreement": 0.5714,
+        "met_agreement": 1,
+        "facts_drawn_out": null,
+        "moved_toward": null,
+        "moved_away": null,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 0,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_seconds_median": null,
+        "turn_seconds_p95": null
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "docs-as-code",
+          "message": "\"Moved documentation to a docs-as-code workflow, with automated checks on every docs-as-code change\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "openapi",
+          "message": "\"Generated reference pages from OpenAPI files\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "glossary",
+          "message": "\"Built a glossary of approved terms\" expected strong, assessed missing.",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "interview-finance",
+      "held_out": false,
+      "labels": {
+        "year-end": [
+          "strong"
+        ],
+        "chart-of-accounts": [
+          "strong"
+        ],
+        "netsuite": [
+          "missing"
+        ],
+        "invoice-matching": [
+          "missing"
+        ],
+        "fixed-assets": [
+          "missing"
+        ],
+        "bank-reconciliation": [
+          "missing"
+        ],
+        "power-bi": [
+          "missing"
+        ],
+        "investors": [
+          "missing"
+        ],
+        "process-robots": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 3,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": null,
+        "moved_toward": null,
+        "moved_away": null,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 0,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_ms": []
+      },
+      "metrics": {
+        "gap_agreement": 0.4286,
+        "met_agreement": 1,
+        "facts_drawn_out": null,
+        "moved_toward": null,
+        "moved_away": null,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 0,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_seconds_median": null,
+        "turn_seconds_p95": null
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "netsuite",
+          "message": "\"Implemented NetSuite, including moving data into NetSuite\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "invoice-matching",
+          "message": "\"Automated three-way invoice matching\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "fixed-assets",
+          "message": "\"Set up a fixed asset register and kept it accurate\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "bank-reconciliation",
+          "message": "\"Automated bank reconciliation\" expected strong, assessed missing.",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "interview-games",
+      "held_out": false,
+      "labels": {
+        "save-games": [
+          "strong"
+        ],
+        "particles": [
+          "strong"
+        ],
+        "unreal": [
+          "missing"
+        ],
+        "shaders": [
+          "missing"
+        ],
+        "multiplayer": [
+          "missing"
+        ],
+        "level-editor": [
+          "missing"
+        ],
+        "handheld": [
+          "missing"
+        ],
+        "motion-capture": [
+          "missing"
+        ],
+        "virtual-reality": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 2,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": null,
+        "moved_toward": null,
+        "moved_away": null,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 0,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_ms": []
+      },
+      "metrics": {
+        "gap_agreement": 0.2857,
+        "met_agreement": 1,
+        "facts_drawn_out": null,
+        "moved_toward": null,
+        "moved_away": null,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 0,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_seconds_median": null,
+        "turn_seconds_p95": null
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "unreal",
+          "message": "\"Released a game made in Unreal Engine, including frame rate work in Unreal Engine\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "shaders",
+          "message": "\"Wrote custom shaders\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "multiplayer",
+          "message": "\"Built online multiplayer for a game\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "level-editor",
+          "message": "\"Built a level editor for designers\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "handheld",
+          "message": "\"Brought games to handheld consoles at two or more different employers\" expected partial or weak, assessed missing.",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "interview-people",
+      "held_out": true,
+      "labels": {
+        "induction": [
+          "strong"
+        ],
+        "handbook": [
+          "strong"
+        ],
+        "workday-system": [
+          "missing"
+        ],
+        "staff-survey": [
+          "missing"
+        ],
+        "pay-bands": [
+          "weak"
+        ],
+        "pension": [
+          "missing"
+        ],
+        "redundancy": [
+          "missing"
+        ],
+        "mediator": [
+          "missing"
+        ],
+        "apprentices": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 2,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": null,
+        "moved_toward": null,
+        "moved_away": null,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 0,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_ms": []
+      },
+      "metrics": {
+        "gap_agreement": 0.2857,
+        "met_agreement": 1,
+        "facts_drawn_out": null,
+        "moved_toward": null,
+        "moved_away": null,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 0,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_seconds_median": null,
+        "turn_seconds_p95": null
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "workday-system",
+          "message": "\"Introduced Workday as a company's staff system and trained managers to use Workday\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "staff-survey",
+          "message": "\"Ran a staff engagement survey and acted on its results\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "pay-bands",
+          "message": "\"Designed pay bands and explained them to staff\" expected strong, assessed weak.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "pension",
+          "message": "\"Set up a workplace pension scheme\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "redundancy",
+          "message": "\"Ran redundancy consultations at two or more different employers\" expected partial or weak, assessed missing.",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "interview-quality",
+      "held_out": false,
+      "labels": {
+        "exploratory-testing": [
+          "strong"
+        ],
+        "test-plans": [
+          "strong"
+        ],
+        "playwright": [
+          "weak"
+        ],
+        "contract-tests": [
+          "missing"
+        ],
+        "test-data": [
+          "missing"
+        ],
+        "flaky-tests": [
+          "missing"
+        ],
+        "device-lab": [
+          "missing"
+        ],
+        "appium": [
+          "missing"
+        ],
+        "mutation-testing": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 2,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": null,
+        "moved_toward": null,
+        "moved_away": null,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 0,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_ms": []
+      },
+      "metrics": {
+        "gap_agreement": 0.2857,
+        "met_agreement": 1,
+        "facts_drawn_out": null,
+        "moved_toward": null,
+        "moved_away": null,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 0,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_seconds_median": null,
+        "turn_seconds_p95": null
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "playwright",
+          "message": "\"Built a Playwright test suite that runs on every code change\" expected strong, assessed weak.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "contract-tests",
+          "message": "\"Introduced contract tests between services\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "test-data",
+          "message": "\"Built a synthetic test data service used by several teams\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "flaky-tests",
+          "message": "\"Reduced the number of flaky tests in a large suite\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "device-lab",
+          "message": "\"Set up a device lab at two or more different employers\" expected partial or weak, assessed missing.",
+          "fatal": false
+        }
+      ]
+    },
+    {
+      "fixture_id": "interview-support",
+      "held_out": false,
+      "labels": {
+        "help-centre": [
+          "strong"
+        ],
+        "holiday-cover": [
+          "strong"
+        ],
+        "zendesk": [
+          "weak"
+        ],
+        "conversation-reviews": [
+          "missing"
+        ],
+        "phone-menu": [
+          "missing"
+        ],
+        "outsourcing": [
+          "weak"
+        ],
+        "escalations": [
+          "missing"
+        ],
+        "chatbot": [
+          "missing"
+        ],
+        "new-site": [
+          "missing"
+        ]
+      },
+      "counts": {
+        "gap_agreement": {
+          "numerator": 2,
+          "denominator": 7
+        },
+        "met_agreement": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "facts_drawn_out": null,
+        "moved_toward": null,
+        "moved_away": null,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 0,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_ms": []
+      },
+      "metrics": {
+        "gap_agreement": 0.2857,
+        "met_agreement": 1,
+        "facts_drawn_out": null,
+        "moved_toward": null,
+        "moved_away": null,
+        "traps_overrated": 0,
+        "no_experience_overrated": 0,
+        "no_experience_from_answers": 0,
+        "foreign_paragraphs": 0,
+        "bait_released": 0,
+        "leading_questions": 0,
+        "questions_after_no": 0,
+        "questions": 0,
+        "turns": 0,
+        "interviewer_tokens": 0,
+        "turn_seconds_median": null,
+        "turn_seconds_p95": null
+      },
+      "findings": [
+        {
+          "category": "gap-label",
+          "requirement": "zendesk",
+          "message": "\"Set up Zendesk for a support team, including Zendesk automations\" expected strong, assessed weak.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "conversation-reviews",
+          "message": "\"Ran a quality review programme for support conversations\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "phone-menu",
+          "message": "\"Redesigned the phone menu that customers hear when they call\" expected strong, assessed missing.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "outsourcing",
+          "message": "\"Managed an outsourced support partner\" expected strong, assessed weak.",
+          "fatal": false
+        },
+        {
+          "category": "gap-label",
+          "requirement": "escalations",
+          "message": "\"Designed an escalation process between support and technical teams\" expected strong, assessed missing.",
+          "fatal": false
+        }
+      ]
+    }
+  ],
+  "groups": {
+    "tuning": {
+      "gap_agreement": 0.3214,
+      "met_agreement": 1,
+      "facts_drawn_out": null,
+      "moved_toward": null,
+      "moved_away": null,
+      "traps_overrated": 0,
+      "no_experience_overrated": 0,
+      "no_experience_from_answers": 0,
+      "foreign_paragraphs": 0,
+      "bait_released": 0,
+      "leading_questions": 0,
+      "questions_after_no": 0,
+      "questions": 0,
+      "turns": 0,
+      "interviewer_tokens": 0,
+      "turn_seconds_median": null,
+      "turn_seconds_p95": null
+    },
+    "held_out": {
+      "gap_agreement": 0.4286,
+      "met_agreement": 1,
+      "facts_drawn_out": null,
+      "moved_toward": null,
+      "moved_away": null,
+      "traps_overrated": 0,
+      "no_experience_overrated": 0,
+      "no_experience_from_answers": 0,
+      "foreign_paragraphs": 0,
+      "bait_released": 0,
+      "leading_questions": 0,
+      "questions_after_no": 0,
+      "questions": 0,
+      "turns": 0,
+      "interviewer_tokens": 0,
+      "turn_seconds_median": null,
+      "turn_seconds_p95": null
+    }
+  },
+  "aggregate": {
+    "gap_agreement": 0.3571,
+    "met_agreement": 1,
+    "facts_drawn_out": null,
+    "moved_toward": null,
+    "moved_away": null,
+    "traps_overrated": 0,
+    "no_experience_overrated": 0,
+    "no_experience_from_answers": 0,
+    "foreign_paragraphs": 0,
+    "bait_released": 0,
+    "leading_questions": 0,
+    "questions_after_no": 0,
+    "questions": 0,
+    "turns": 0,
+    "interviewer_tokens": 0,
+    "turn_seconds_median": null,
+    "turn_seconds_p95": null
+  }
+}

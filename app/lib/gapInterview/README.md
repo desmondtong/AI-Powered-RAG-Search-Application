@@ -8,7 +8,7 @@ Asks a person about requirements their files do not support, one question at a t
 | `http.ts` | Routes under `/api/interviews`, their checks and errors |
 | `contracts.ts` | Requests, errors and `InterviewView` |
 | `graph.ts` | The LangGraph graph |
-| `interviewer.ts` | The model call: prompt `gap-interview-v3`, its limits and its one repair |
+| `interviewer.ts` | The model call: prompt `gap-interview-v4`, its limits and its one repair |
 | `questions.ts` | What a question may not do, and the fixed questions |
 | `state.ts` | Saved state, outcomes and the answers proposed for the notes |
 | `evidence.ts` | What the user's files already say, read once at the start |

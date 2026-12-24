@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { JD_FIT_REQUIREMENT_CATEGORIES } from "../jdFit/contracts";
-import { fixedQuestion, questionIssues } from "./questions";
+import { fixedQuestion, questionIssues, withCloseExperience } from "./questions";
 
 const issues = (question: string, known: string[] = ["Experience with Kafka"], otherTerms: string[] = []) => questionIssues(question, { known, otherTerms }).join(" ");
 
@@ -39,6 +39,14 @@ describe("question check", () => {
   it("refuses a question that yes or no answers, and accepts one that leaves room for nothing", () => {
     for (const question of ["Did you also set up any alerts?", "The job asks for Kafka. Have you used it?", "Did that suite run on every change, and if so, how?"]) assert.match(issues(question), /Yes or no/, question);
     assert.equal(issues("What, if anything, have you done about alerts there?"), "");
+  });
+
+  it("makes an opening ask about close experience too", () => {
+    const asks = "The job asks for experience running payroll.";
+    assert.equal(withCloseExperience(`${asks} What, if anything, have you done with that?`), `${asks} What, if anything, have you done with that, or with something close to it?`);
+    assert.equal(withCloseExperience("What, if anything, have you done with those?"), "What, if anything, have you done with those, or with something close to them?");
+    for (const question of [`${asks} What, if anything, have you done with something like that?`, "¿Qué ha hecho con eso?", "What have you done with it, or with anything similar?"]) assert.equal(withCloseExperience(question), question);
+    assert.equal(withCloseExperience("What payroll work have you done?"), null);
   });
 
   it("refuses assuming phrases, two questions and long ones", () => {

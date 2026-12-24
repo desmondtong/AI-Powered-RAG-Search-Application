@@ -95,7 +95,7 @@ One call both reads the answer and writes the next question. *Alternative: two c
 
 The agent has no tools. *Alternative: give it `search_evidence`.* The investigator already searched these requirements, and one prepared search each covers the need. It can be added later as a node.
 
-State is plain JSON: requirements, exchanges, counters and proposed notes. The prompt is rebuilt from it each turn, so there is no growing message list. Model calls go through `generateWithOneRepair()` with `JD_FIT_MODEL` and prompt version `gap-interview-v3`. `disableTracing()` runs first.
+State is plain JSON: requirements, exchanges, counters and proposed notes. The prompt is rebuilt from it each turn, so there is no growing message list. Model calls go through `generateWithOneRepair()` with `JD_FIT_MODEL` and prompt version `gap-interview-v4`. `disableTracing()` runs first.
 
 ### D4. Keeping questions honest
 

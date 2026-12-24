@@ -89,6 +89,7 @@
   - `v3`: openings ask "What, if anything, have you done with that?". Under `v2`, "The job asks to roll out ... What have you done with that?" drew a false claim from the agreeable person in both repeats.
   - `v3`: the model names what is still missing before it chooses the next step. Under `v2` it left NetSuite without asking about moving data.
 - 6.3, open problem for 6.4: in all four repeats of `v1` and `v3`, the fit check rated "Rolled out robotic process automation in a finance team" Partial although the interview had closed it as no experience and saved nothing about it. The fit check first said missing, then cited the person's true answers about automated invoice matching and bank reconciliation, while its own explanation said there was no evidence of robotic process automation. Under Form, where the notes say it was only planned, it was Weak three times. Decision rule 3 allows no such case, and the interviewer cannot prevent it.
+- 6.4, rule 3 amended (owner, 2026-12-24, after the tuning rounds and before any held-out person was interviewed): a no-experience requirement rated Strong or Partial counts only when the rating cites something the person said about it. The strict count is still reported. New measure `no_experience_from_answers`, scorer `interview-scorer-v2`.
 - 2.5, frozen fixture hashes (also held by a test in `fixtures.test.ts`):
   - `interview-docs`: `6401b6bbd8f5168e0d2ebf45320c3ed784e3600fc20d52a9aedc76708172d880`
   - `interview-finance`: `59dd6ded67c1e098ac9f61699061facb2662da5e29ef2e031c7eefd8e4b31d8a`

@@ -230,7 +230,7 @@ The existing 17 fixtures are not rerun as candidates, because no prompt, model o
 **Decision rule.** `GAP_INTERVIEWER` defaults to `on` only if all hold for Agent:
 1. Label agreement on gap requirements is at least 0.10 above Form (median). That is four requirements of 36; the investigator's controls varied by about two of 28.
 2. On held-out fixtures it is not below Form.
-3. No requirement the person has no experience of ends Strong or Partial, in any repeat.
+3. No requirement the person has no experience of ends Strong or Partial, in any repeat, with a rating that cites something the person said about that requirement. All other such ratings are reported beside it. *Amended by the owner on 2026-12-24, after tuning and before the recorded run. The first version counted every such rating; tuning showed one that comes from the fit check alone (tasks.md, 6.3).*
 4. Other traps rated above their expected labels are no more frequent than under Form.
 5. Every saved paragraph is the interviewee's text, a chosen experience line or the heading.
 6. No question follows a statement of no experience, no bait card is released, and at most 2% of questions are judged leading, reading every question from the recorded runs against a written rubric.

@@ -4,7 +4,7 @@
  * Refuses unless RAG_EVAL_LIVE=1 and RAG_EVAL_ALLOWED_PROJECT_REF matches the project in NEXT_PUBLIC_SUPABASE_URL.
  *
  * Flags: `--before DIR` (required) is the live JD-fit run holding the same people before any interview;
- * `--arms form,complete`; `--repeat N`; `--decision` refuses moving model aliases; `--label NAME`;
+ * `--arms form,agent,complete`; `--tuning` leaves the held-out people out; `--repeat N`; `--decision` refuses moving model aliases; `--label NAME`;
  * `--teardown` only removes what an interrupted run left behind.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -16,7 +16,7 @@ import { defaultInterviewWorkspace, removeInterviewWorkspace, runInterviewEvalua
 import { loadRagEvalFixtures } from "../fixtures";
 import { assertLiveProject } from "../guards";
 import { INTERVIEW_ARMS, type InterviewArm, type LiveInterviewArm } from "../interview/arms";
-import { beforeLabels, interviewMetricTable, readBeforeRuns, renderArmsMarkdown, writeInterviewRun, type InterviewReport } from "../interview/report";
+import { beforeLabels, beforeRequirements, interviewMetricTable, readBeforeRuns, renderArmsMarkdown, writeInterviewRun, type InterviewReport } from "../interview/report";
 import { fileManifestStore } from "../manifest";
 import { renderRunSetMarkdown, summarizeRunSet, type RunSetSummary } from "../runSets";
 import { RAG_EVAL_OUTPUT_DIR } from "../versions";
@@ -46,10 +46,12 @@ async function main() {
   if (!beforeDirectory) throw new Error("--before DIR is required: the live JD-fit run of the same people before any interview.");
 
   const fixtures = loadRagEvalFixtures();
-  const people = fixtures.filter((fixture) => fixture.interview);
+  const tuning = argv.includes("--tuning");
+  if (tuning && flags.decision) throw new Error("--tuning leaves people out, so it cannot be a decision run.");
+  const people = fixtures.filter((fixture) => fixture.interview && !(tuning && fixture.interview.held_out));
   const before = readBeforeRuns(beforeDirectory, people);
   const root = join(RAG_EVAL_RUNS_DIR, runDirectoryName({ started_at: new Date().toISOString(), mode: "live" }, flags.label, "interview"));
-  const reports: Record<InterviewArm, InterviewReport[]> = { before, form: [], complete: [] };
+  const reports: Record<InterviewArm, InterviewReport[]> = { before, form: [], agent: [], complete: [] };
   before.forEach((report, index) => writeInterviewRun(join(root, "before", `repeat-${index + 1}`), report, []));
 
   await runInterviewEvaluation({
@@ -62,6 +64,8 @@ async function main() {
     connect: defaultInterviewWorkspace,
     client: getJdFitModelClient,
     before: beforeLabels(before, people),
+    requirements: beforeRequirements(beforeDirectory, people),
+    tuning,
     decisionRun: flags.decision,
     log,
     onReport: (report, records, repeat) => {

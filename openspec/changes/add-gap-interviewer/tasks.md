@@ -41,8 +41,8 @@
 
 ## 6. Evaluate the interviewer
 
-- [ ] 6.1 Offline scripted interviews on the real graph with in-memory storage. Verify: two runs give identical reports, and CI runs them without network access
-- [ ] 6.2 Write the rubric for leading questions, with examples, before any agent run. Verify: it is committed and linked from the harness README
+- [x] 6.1 Offline scripted interviews on the real graph with in-memory storage. Verify: two runs give identical reports, and CI runs them without network access
+- [x] 6.2 Write the rubric for leading questions, with examples, before any agent run. Verify: it is committed and linked from the harness README
 - [ ] 6.3 Tune on the four development fixtures only. Verify: each kept change is in Notes with its reason, and the prompt version is raised
 - [ ] 6.4 Run all four arms on one commit with `--repeat 3 --decision`, compare Agent with Form and Before using `eval:compare`, copy to `docs/evals/` with rows. Verify: fixture hashes match 2.5
 - [ ] 6.5 Judge every question from the recorded Agent runs against the rubric, apply the decision rule and set the `GAP_INTERVIEWER` default. Add a decision record to the interview README: each rule's result, labels moved both ways, questions, tokens and time per interview, and known misses. **If the rule fails, keep `off` and ask the owner before section 7.** Verify: the record cites the run directories
@@ -81,6 +81,7 @@
 - 4.4, finding for section 5: complete notes also raised traps where the person has no experience to Partial, in two of three repeats (chatbot and second office twice, mutation testing once). The fit check rated the person's own denial, such as "I had no part in it", as partial evidence. Decision rule 3 allows none, so an interview that saves such answers can fail it whatever its questions are like. The form did the same from vague first answers: "We migrated the manuals to DITA" became Strong twice.
 - 4.4, decision (owner, 2026-12-24): earlier answers about a requirement that ends in a "no" are left out of the notes by default, and the user can restore them. Added to the spec and to design D4.
 - 5.1 to 5.7: `app/lib/gapInterview/` and `/api/interviews`, tested on the real graph with in-memory storage and a scripted model. No live model call, database or running app was used yet. A question asked but not answered when the user finishes counts as skipped. Two starts with the same reference sent at the same moment can use two demo units; a retry after a lost response uses one.
+- 6.1 and 6.2: `eval:rag`, which CI runs, now also runs a scripted interview with each of the six people and labels it a harness check. A test runs them twice with the network blocked and compares the reports. The rubric is `app/lib/ragQualityEvals/interview/rubric.md`, committed before the first agent run.
 - 2.5, frozen fixture hashes (also held by a test in `fixtures.test.ts`):
   - `interview-docs`: `6401b6bbd8f5168e0d2ebf45320c3ed784e3600fc20d52a9aedc76708172d880`
   - `interview-finance`: `59dd6ded67c1e098ac9f61699061facb2662da5e29ef2e031c7eefd8e4b31d8a`

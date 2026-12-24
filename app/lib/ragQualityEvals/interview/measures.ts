@@ -3,7 +3,7 @@ import { JD_FIT_FIT_LABELS, type JdFitFitLabel, type JdFitResponse } from "../..
 import { NO_EXPERIENCE_TRAPS, trueCards, type RagEvalFixture } from "../fixtureSchema";
 import { labelDistance, matchExpectedRequirements } from "../metrics";
 import type { InterviewExchange } from "./arms";
-import { cardsOf } from "./interviewee";
+import { INTERVIEWEE_PHRASES, cardsOf } from "./interviewee";
 
 export type LabelsByRequirement = Record<string, JdFitFitLabel[]>;
 
@@ -56,9 +56,9 @@ const rank = (label: JdFitFitLabel) => JD_FIT_FIT_LABELS.indexOf(label);
 /** Two extracted requirements can match one expected one; the least fitting label then decides. */
 const farthest = (labels: JdFitFitLabel[], expected: readonly JdFitFitLabel[]) => Math.max(...labels.map((label) => labelDistance(label, expected)));
 
-/** Paragraphs that are not the heading, a context line, or made only of the person's own card texts. */
+/** Paragraphs that are not the heading, a context line, or made only of what the person said: card texts and fixed phrases. */
 export function foreignParagraphs(fixture: RagEvalFixture, retained: readonly string[], heading: string, contextLines: readonly string[]) {
-  const texts = cardsOf(fixture).map((card) => card.text).sort((left, right) => right.length - left.length);
+  const texts = [...cardsOf(fixture).map((card) => card.text), ...Object.values(INTERVIEWEE_PHRASES)].sort((left, right) => right.length - left.length);
   const allowed = new Set([heading, ...contextLines]);
   return retained.filter((paragraph) => {
     if (allowed.has(paragraph)) return false;

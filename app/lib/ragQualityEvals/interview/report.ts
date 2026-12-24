@@ -3,6 +3,8 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { RawFixtureRecord } from "../artifacts";
 import type { RagEvalFixture } from "../fixtureSchema";
+import type { InterviewRequirement } from "../../gapInterview";
+import { matchExpectedRequirements } from "../metrics";
 import type { RunProvenance } from "../provenance";
 import { formatRange, type MetricDirection, type MetricTable, type RunSetSummary } from "../runSets";
 import type { FixtureObservation } from "../types";
@@ -129,13 +131,13 @@ export function buildInterviewReport(input: {
         before: input.arm === "before" ? null : (input.before?.[record.fixture_id] ?? null),
         source_ids: record.source_ids,
         interview:
-          record.interview && record.notes
+          record.interview && !record.error
             ? {
                 exchanges: record.interview.exchanges,
                 card_ids: notedCards(fixture, record.interview),
-                retained: record.notes.retained,
-                heading: record.notes.heading,
-                context_lines: record.notes.context_lines,
+                retained: record.notes?.retained ?? [],
+                heading: record.notes?.heading ?? "",
+                context_lines: record.notes?.context_lines ?? [],
                 interviewer_tokens: record.interview.interviewer_tokens,
               }
             : null,
@@ -245,6 +247,27 @@ export function readBeforeRuns(directory: string, fixtures: RagEvalFixture[]): I
       configuration: { jd_fit: report.versions.jd_fit ?? null },
     });
   });
+}
+
+/** What the Before run's fit check extracted for each gap, as the app would hand it to the interviewer. */
+export function beforeRequirements(directory: string, fixtures: RagEvalFixture[]): Record<string, Record<string, Partial<InterviewRequirement>>> {
+  const path = readdirSync(directory).includes("repeat-1") ? join(directory, "repeat-1") : directory;
+  return Object.fromEntries(
+    fixtures.map((fixture) => {
+      const { observation } = JSON.parse(readFileSync(join(path, "raw", `fixture-${fixture.fixture_id}.json`), "utf8")) as RawFixtureRecord;
+      const extracted = observation?.response?.requirements ?? [];
+      return [
+        fixture.fixture_id,
+        Object.fromEntries(
+          fixture.interview!.gaps.flatMap((gap) => {
+            const expected = fixture.expected_requirements.find((item) => item.id === gap.requirement)!;
+            const found = extracted.find((item) => matchExpectedRequirements(item, [expected]).length > 0);
+            return found ? [[gap.requirement, { importance: found.importance, category: found.category, key_terms: found.key_terms, years: found.years }]] : [];
+          }),
+        ),
+      ];
+    }),
+  );
 }
 
 /** One Before label per requirement: the most frequent over the repeats, the least fitting one on a tie. */

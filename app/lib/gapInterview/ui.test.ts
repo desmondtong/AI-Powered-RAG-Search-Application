@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { interviewStartRequest, interviewChoices } from "../jdFit/ui";
 import { parseStartRequest, type InterviewView, type NotesPayload } from "./contracts";
-import { confirmedNotes, interviewsToList, noteDrafts, noteGroups, noteProblem, questionProgress, stillUnclear } from "./ui";
+import { confirmedNotes, experienceName, interviewsToList, noteDrafts, noteGroups, noteProblem, questionProgress, stillUnclear } from "./ui";
 
 const view = (overrides: Partial<InterviewView> = {}): InterviewView => ({
   interview_id: "i1",
@@ -57,6 +57,10 @@ describe("Interview pages", () => {
       ["Other", ["q3"]],
       ["None", ["q2"]],
     ]);
+  });
+
+  it("names a job once when its title is its role", () => {
+    assert.equal(experienceName({ experience_id: "X1", title: "Engineer", role: "Engineer", organization: "Northwind" }), "Engineer · Northwind");
   });
 
   it("sends the included notes only, with their job", () => {

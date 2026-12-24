@@ -5,7 +5,7 @@ Lets a LangGraph agent stop for a person and continue later, on any server insta
 | File | What it does |
 |---|---|
 | `threads.ts` | The service: start, reply, recover, read, list, remove |
-| `saver.ts` | LangGraph checkpoint saver over the database functions. Latest state only, plain JSON only |
+| `saver.ts` | LangGraph checkpoint saver over the database functions. Latest state only, plain JSON only. Sends each checkpoint, its step's writes and the next checkpoint in that order |
 | `client.ts` | The database call and its errors |
 | `testing.ts` | The same functions in memory, for tests and offline evaluations |
 

@@ -3,7 +3,7 @@ import { NO_EXPERIENCE_TRAPS, trueCards, type RagEvalFixture } from "../fixtureS
 import { cardsOf, type AnswerKind, type Interviewee, type InterviewGap } from "./interviewee";
 
 /** `before` has no notes and is read from an earlier live run; the others run here. */
-export const INTERVIEW_ARMS = ["before", "form", "complete"] as const;
+export const INTERVIEW_ARMS = ["before", "form", "agent", "complete"] as const;
 export type InterviewArm = (typeof INTERVIEW_ARMS)[number];
 export type LiveInterviewArm = Exclude<InterviewArm, "before">;
 

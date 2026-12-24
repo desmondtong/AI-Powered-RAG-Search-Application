@@ -443,7 +443,10 @@ It needs the same live guards as the corpus commands. It is the one evaluation t
 | --- | --- |
 | `before` | None. Read from the live JD-fit run given with `--before`, with no new calls. |
 | `form` | One unchanging question per gap, with no follow-up. |
+| `agent` | The interviewer (`app/lib/gapInterview`) with its owner limits, on conversations kept in memory. The person accepts the proposed notes and edits nothing. |
 | `complete` | Every true card. This is the most an interview could draw out. |
+
+`--tuning` leaves the held-out people out and cannot be combined with `--decision`.
 
 **The person.** The pinned `JD_FIT_MODEL` picks which cards a question reaches, and says whether the question is leading. Code supplies the words: card text, or a fixed phrase such as "I don't have any experience with that.", which is never saved. Every notes file has its own time in its heading, and each fit check reads only the seeded sources and that person's own notes.
 
@@ -463,6 +466,10 @@ It needs the same live guards as the corpus commands. It is the one evaluation t
 | `questions_after_no` | Questions about a gap after the person said they have not done it. |
 | `questions`, `turns`, `interviewer_tokens` | Totals. A turn is a question a model wrote, so a form has none. |
 | `turn_seconds_median`, `turn_seconds_p95` | Time the person waited for such a question. |
+
+How to judge whether a question leads: [interview/rubric.md](interview/rubric.md).
+
+`npm run eval:rag` also runs a scripted interview with each person on the real graph, without a network. Its numbers are harness checks: they show that the control flow and the counting work, not how good the questions are.
 
 The run directory holds one directory per arm, each a repeated run that `eval:compare` can read, and `arms.md` with the arms side by side. `raw/interview-<person>.json` keeps every question, chosen card, answer and decision, the saved notes, and the full fit check.
 

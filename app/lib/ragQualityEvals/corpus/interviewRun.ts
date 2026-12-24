@@ -16,6 +16,9 @@ import { RagEvalConfigurationError } from "../adapters";
 import { identityKey } from "../anchors";
 import type { RagEvalFixture } from "../fixtureSchema";
 import { assertLiveProject, type RagEvalEnv } from "../guards";
+import { GAP_INTERVIEW_PROMPT_VERSION } from "../../gapInterview/config";
+import type { InterviewRequirement } from "../../gapInterview";
+import { runAgent } from "../interview/agent";
 import { completeNotes, runForm, type InterviewOutcome, type LiveInterviewArm } from "../interview/arms";
 import { createInterviewee } from "../interview/interviewee";
 import type { LabelsByRequirement } from "../interview/measures";
@@ -109,6 +112,10 @@ export interface InterviewEvaluationInput {
   client: () => JdFitModelClient;
   model?: string;
   before?: Record<string, LabelsByRequirement> | null;
+  /** What the Before run extracted for each gap, for the interviewer. */
+  requirements?: Record<string, Record<string, Partial<InterviewRequirement>>>;
+  /** Leaves the held-out people out. They are still seeded, so the corpus stays the same. */
+  tuning?: boolean;
   decisionRun?: boolean;
   git?: GitProvenance;
   retry?: RetryPolicy;
@@ -144,7 +151,7 @@ export async function runInterviewEvaluation(input: InterviewEvaluationInput): P
     const workspace = workspaces.open(manifest.workspace_id);
     const index = await workspace.loadCorpus(manifest, input.fixtures, projectRef);
     checkPinnedModels(liveRunModels(index, model), input.decisionRun ?? false);
-    const people = index.fixtures.filter((corpus) => corpus.fixture.interview);
+    const people = index.fixtures.filter((corpus) => corpus.fixture.interview && !(input.tuning && corpus.fixture.interview.held_out));
     const seeded = index.fixtures.map((corpus) => corpus.source_id);
     // Every notes file gets its own minute, so no two share a heading and so a source.
     const firstMinute = Math.floor(clock() / 60_000) - people.length * input.arms.length * input.repeats;
@@ -158,10 +165,17 @@ export async function runInterviewEvaluation(input: InterviewEvaluationInput): P
         const records = await pool(jobs, CONCURRENCY, async ({ corpus, minute }) => {
           const record: InterviewRawRecord = { fixture_id: corpus.fixture.fixture_id, interview: null, notes: null, source_ids: null, observation: null, error: null };
           try {
-            record.interview =
-              arm === "complete" ? completeNotes(corpus.fixture) : await runForm(corpus.fixture, createInterviewee({ client: recordingModelClient(input.client(), recorder), model, retry }));
-            record.notes = await saveApproveIndex(workspace, index, corpus, record.interview, minute, retry, input.log);
-            const sourceIds = [...seeded, record.notes.source_id];
+            const client = recordingModelClient(input.client(), recorder);
+            const interviewee = createInterviewee({ client, model, retry });
+            if (arm === "complete") record.interview = completeNotes(corpus.fixture);
+            else if (arm === "form") record.interview = await runForm(corpus.fixture, interviewee);
+            else {
+              const { search, readActiveContent } = workspace.dependencies(corpus, seeded);
+              record.interview = await runAgent({ fixture: corpus.fixture, interviewee, client, model, search: search!, readActiveContent: readActiveContent!, requirements: input.requirements?.[corpus.fixture.fixture_id] });
+            }
+            // An interview can end with nothing to save. The fit check then sees the files alone, as in the app.
+            if (record.interview.sections.length > 0) record.notes = await saveApproveIndex(workspace, index, corpus, record.interview, minute, retry, input.log);
+            const sourceIds = [...seeded, ...(record.notes ? [record.notes.source_id] : [])];
             record.source_ids = sourceIds;
             const supplied = workspace.dependencies(corpus, sourceIds);
             const dependencies = {
@@ -185,7 +199,7 @@ export async function runInterviewEvaluation(input: InterviewEvaluationInput): P
           records,
           before: input.before ?? null,
           provenance: { git: input.git ?? readGitProvenance(), decision_run: input.decisionRun ?? false, models: recorder.snapshot() },
-          configuration: { model, requirement_prompt: JD_FIT_REQUIREMENT_PROMPT_VERSION, report_prompt: JD_FIT_REPORT_PROMPT_VERSION, investigator: JD_FIT_INVESTIGATOR_ENABLED },
+          configuration: { model, requirement_prompt: JD_FIT_REQUIREMENT_PROMPT_VERSION, report_prompt: JD_FIT_REPORT_PROMPT_VERSION, investigator: JD_FIT_INVESTIGATOR_ENABLED, ...(arm === "agent" ? { interviewer_prompt: GAP_INTERVIEW_PROMPT_VERSION } : {}) },
         });
         reports.push(report);
         input.onReport?.(report, records, repeat);

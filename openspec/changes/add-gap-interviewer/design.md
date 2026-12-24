@@ -87,7 +87,7 @@ START -> prepare -> interviewer -> ask* -> record -+-> interviewer
 | `ask` | `interrupt({ type: "question", question_id, requirement_id, text })` |
 | `record` | Code. Stores the reply, applies the user's control and the limits, picks the route |
 | `notes` | `interrupt({ type: "notes", proposed })` |
-| `save` | Code. Builds and stores the file. Safe to repeat |
+| `save` | Code. Builds and stores the file. Safe to repeat. If the file is refused, for example because a demo workspace is full, it goes back to `notes` with the reason and the user's edits |
 
 The model returns `answer_kind` (`experience`, `no_experience`, `unclear`, `off_topic`, `wants_to_stop`), ids of answers worth keeping, whether each stands alone, a suggested existing experience, `action` (`follow_up`, `move_on`, `finish`), and `question` with the requirement it targets. Code has the last word: `no_experience` always closes the requirement, limits always hold, and a question aimed at the wrong requirement is replaced by a fixed one.
 
@@ -106,6 +106,8 @@ Three layers, from cheapest to last:
 3. **People.** Notes check, then review with "Checked against source", then approval.
 
 **"I don't have this"** is a button and a reading of the answer. Either closes the requirement for good. It is stored as an outcome only, never in the notes. The page says a gap is normal and moves on.
+
+**Earlier answers on the same requirement are left out by default.** "We brought in a chatbot last year", followed by "none, another team did it", reads as chatbot experience once the second answer is gone. The gate run showed the fit check raising such requirements to Partial. The notes check lists those answers as left out, and the user can restore them. *Cost:* a useful detail is lost if the user does not notice. The owner chose this on 2026-12-24.
 
 *Alternative: one follow-up after a no, asking about similar work.* It finds more, but it is the moment pressure starts. Asking up front gets most of the benefit.
 
@@ -178,21 +180,25 @@ Switching off hides the entry points and stops questions. Reading, saving notes 
 ```ts
 startInterview({ caller_ref, job_title, requirements }, workspace): Promise<InterviewView>
 answerInterview(id, { question_id, action, text? }, workspace): Promise<InterviewView>
-saveInterviewNotes(id, notes, workspace): Promise<InterviewView>
+saveInterviewNotes(id, { question_id, items }, workspace): Promise<InterviewView>
 readInterview(id, workspace): Promise<InterviewView>
+listInterviews(workspace): Promise<InterviewView[]>
 deleteInterview(id, workspace): Promise<void>
 
 interface InterviewView {
   interview_id: string;
   path: string;                 // "/interview/<id>"
+  job_title: string;
+  updated_at: string;
   stage: "asking" | "checking_notes" | "awaiting_review" | "finished" | "failed";
   pending: { id: string; type: "question" | "notes"; payload: unknown } | null;
-  requirements: { requirement_id: string; outcome: "open" | "answered" | "no_experience" | "skipped" | "not_reached"; questions_asked: number }[];
+  requirements: { requirement_id: string; text: string; importance: "required" | "preferred"; outcome: "open" | "answered" | "no_experience" | "skipped" | "not_reached"; questions_asked: number }[];
+  exchanges: { question_id: string; requirement_id: string; question: string; action: string; text: string | null }[];
   notes_source_id: string | null;
 }
 ```
 
-`action` is `answer`, `no_experience`, `skip` or `finish`. `stage` after saving is derived from the notes file's own status, so it cannot disagree with it. Without a notes file, the interview is `finished` directly. Cancelling is deleting; a caller that later gets not-found treats the interview as cancelled.
+`action` is `answer`, `no_experience`, `skip` or `finish`. `stage` after saving is derived from the notes file's own status, so it cannot disagree with it. Without a notes file, the interview is `finished` directly. `pending` is null while a reply is being worked on. Cancelling is deleting; a caller that later gets not-found treats the interview as cancelled.
 
 **How the Copilot should use it.** Run the interview as its own thread. Keep `interview_id` in the parent state, interrupt the parent, and on resume call `readInterview()` instead of trusting the resume value. This follows LangGraph's advice for approvals that live outside the graph. *Alternative: a nested subgraph.* The parent node would restart from its beginning on every answer, and the two would share limits and expiry.
 

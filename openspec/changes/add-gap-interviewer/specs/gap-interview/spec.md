@@ -62,7 +62,7 @@ At every question the user SHALL be able to answer, say they do not have the exp
 - **THEN** the notes check opens with the answers so far, and those three are recorded as not reached
 
 ### Requirement: No experience is accepted
-When the user says they do not have an experience, by the control or in an answer, the requirement SHALL be closed with no further question about it. The statement SHALL NOT appear in the notes or become evidence.
+When the user says they do not have an experience, by the control or in an answer, the requirement SHALL be closed with no further question about it. The statement SHALL NOT appear in the notes or become evidence. Earlier answers about that requirement SHALL be left out of the proposed notes by default, and the user SHALL be able to restore them in the notes check.
 
 #### Scenario: Control is used
 - **WHEN** the user chooses "I don't have this" for Kubernetes
@@ -71,6 +71,10 @@ When the user says they do not have an experience, by the control or in an answe
 #### Scenario: Said in an answer
 - **WHEN** the user answers "No, I've never used it"
 - **THEN** the requirement is closed and the agent does not ask again in other words
+
+#### Scenario: Said after an earlier answer
+- **WHEN** the user answers "We brought in a chatbot last year", is asked about their part, and says another team did it
+- **THEN** the requirement is closed as no experience, and the notes check shows the first answer as left out, with a way to restore it
 
 ### Requirement: Questions do not lead
 A question SHALL NOT state or suggest an achievement, figure, tool, role or level of ownership that is absent from the requirement, the user's answers and their approved evidence. A question that breaks this SHALL NOT be shown.

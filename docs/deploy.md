@@ -205,7 +205,7 @@ A second Cloud Run service, `jd-fit-check-demo`, runs the same image with `PUBLI
 | Plain env | `NEXT_PUBLIC_SUPABASE_URL` | plus `PUBLIC_DEMO=true`, `SUPABASE_PUBLISHABLE_KEY`, `DEMO_DAILY_CAP` | `NEXT_PUBLIC_SUPABASE_URL` |
 | Max instances | 2 | 1 | one task |
 
-Demo limits: 5 live files and 6 stored objects per workspace, 2 MB uploads, and per workspace 10 parses, 10 index runs and 15 fit checks. The whole demo stops calling models after `DEMO_DAILY_CAP` model requests a day (UTC), 300 by default. The per-workspace limits can be changed with `DEMO_PARSE_LIMIT`, `DEMO_INDEX_LIMIT` and `DEMO_FIT_CHECK_LIMIT`.
+Demo limits: 5 live files and 6 stored objects per workspace, 2 MB uploads, and per workspace 10 parses, 10 index runs, 15 fit checks and 3 interviews of 10 questions. The whole demo stops calling models after `DEMO_DAILY_CAP` model requests a day (UTC), 300 by default. The per-workspace limits can be changed with `DEMO_PARSE_LIMIT`, `DEMO_INDEX_LIMIT`, `DEMO_FIT_CHECK_LIMIT` and `DEMO_INTERVIEW_LIMIT`; the database never allows more than 3 interviews' worth of model turns.
 
 ### One-time demo setup
 

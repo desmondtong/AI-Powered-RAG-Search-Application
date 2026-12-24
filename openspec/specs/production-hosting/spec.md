@@ -123,3 +123,7 @@ The hosting project SHALL run the demo cleanup at least once an hour as a schedu
 #### Scenario: Someone else tries to start the job
 - **WHEN** an identity other than the scheduler, or an unauthenticated caller, tries to start the cleanup job
 - **THEN** the platform refuses and nothing is removed
+
+#### Scenario: Expired owner conversations
+- **WHEN** the job runs and an owner conversation has passed its expiry
+- **THEN** the conversation and its saved state are removed, and the owner's sources and evidence are unchanged

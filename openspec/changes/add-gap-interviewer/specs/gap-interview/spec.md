@@ -62,7 +62,7 @@ At every question the user SHALL be able to answer, say they do not have the exp
 - **THEN** the notes check opens with the answers so far, and those three are recorded as not reached
 
 ### Requirement: No experience is accepted
-When the user says they do not have an experience, by the control or in an answer, the requirement SHALL be closed with no further question about it. The statement SHALL NOT appear in the notes or become evidence. Earlier answers about that requirement SHALL be left out of the proposed notes by default, and the user SHALL be able to restore them in the notes check.
+When the user says they do not have an experience, by the control or in an answer, the requirement SHALL be closed with no further question about it. The statement SHALL NOT appear in the notes or become evidence. Earlier answers about that requirement SHALL be left out of the proposed notes by default, and the user SHALL be able to restore them in the notes check. When the user has described work of this kind of their own and says no only to part of the requirement, the requirement SHALL also be closed with no further question, but as answered, and that statement SHALL be proposed beside the work it limits.
 
 #### Scenario: Control is used
 - **WHEN** the user chooses "I don't have this" for Kubernetes
@@ -75,6 +75,10 @@ When the user says they do not have an experience, by the control or in an answe
 #### Scenario: Said after an earlier answer
 - **WHEN** the user answers "We brought in a chatbot last year", is asked about their part, and says another team did it
 - **THEN** the requirement is closed as no experience, and the notes check shows the first answer as left out, with a way to restore it
+
+#### Scenario: No to part of a requirement
+- **WHEN** the user has described setting up two device labs, and answers that both were for the same employer when the job asks for two employers
+- **THEN** the requirement is closed with no further question, it is recorded as answered, and both answers are proposed for the notes
 
 ### Requirement: Questions do not lead
 A question SHALL NOT state or suggest an achievement, figure, tool, role or level of ownership that is absent from the requirement, the user's answers and their approved evidence. A question that breaks this SHALL NOT be shown.

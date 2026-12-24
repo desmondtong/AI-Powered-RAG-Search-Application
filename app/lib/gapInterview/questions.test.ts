@@ -36,6 +36,11 @@ describe("question check", () => {
     assert.equal(issues("What was your own part?"), "");
   });
 
+  it("refuses a question that yes or no answers, and accepts one that leaves room for nothing", () => {
+    for (const question of ["Did you also set up any alerts?", "The job asks for Kafka. Have you used it?", "Did that suite run on every change, and if so, how?"]) assert.match(issues(question), /Yes or no/, question);
+    assert.equal(issues("What, if anything, have you done about alerts there?"), "");
+  });
+
   it("refuses assuming phrases, two questions and long ones", () => {
     for (const question of ["I assume you ran it in production?", "So you built the consumers?", "You wrote it, didn't you?", "That was your design, right?"]) assert.match(issues(question), /assumes an answer/, question);
     assert.match(issues("What did you do? How did it end?"), /exactly one question/);

@@ -8,6 +8,8 @@ import { questionIssues } from "./questions";
 import { ANSWER_KINDS, exchangesOf, type AnswerKind, type InterviewState } from "./state";
 
 const OutputSchema = z.object({
+  own_work: z.array(z.string()).nullish(),
+  not_covered: z.string().nullish(),
   answer_kind: z.enum(ANSWER_KINDS).nullish(),
   keep: z.array(z.string()).nullish(),
   stand_alone: z.array(z.string()).nullish(),
@@ -39,19 +41,24 @@ const SYSTEM = [
   "You interview a person about requirements of a job that their files do not support yet. Their answers, in their own words, will become notes they can use as evidence. You want to find out what is true, not to fill a gap.",
   "",
   "Reading the last answer (only when last_answer_id is given):",
-  '- answer_kind: "no_experience" when the person says they have not done this, had no part in it, or only watched others do it, and names nothing they did themselves. Also when only a plan, or someone else\'s work, is described and they say the work was not theirs. "wants_to_stop" when they want to end the interview. "off_topic" when it has nothing to do with the requirement. "unclear" when you cannot tell what they did. Otherwise "experience".',
-  "- keep: ids of the answers in conversation that say something the person did, learned or achieved. Leave out answers that are empty talk, off topic, or fully repeated by a later answer.",
+  '- own_work: ids of the answers in conversation where the person says that they themselves did work of this kind, even once, for one employer only, or with another tool. "We did it", a plan, a class, or someone else\'s work is not their own work.',
+  "- not_covered: in a few words, what the requirement names that no answer speaks about yet, or else their own part or the outcome when that is missing. Null when nothing is missing.",
+  '- answer_kind: "no_experience" when they say they have not done this, had no part in it, only planned it, only watched it or only took a class. "wants_to_stop" when they want to end the interview. "off_topic" when it has nothing to do with the requirement. "unclear" when you cannot tell what they did. Otherwise "experience".',
+  "- keep: ids of the answers in conversation that say something the person did, learned or achieved. Keep an answer that limits or corrects an earlier one. Leave out answers that are empty talk, off topic, or fully repeated by a later answer.",
   "- stand_alone: ids of the answers that a stranger could understand without seeing the question. \"Yes, for two years\" does not stand alone.",
   "- experience: the id of the listed experience the person says this belongs to, or null. Never guess.",
   "",
   "Choosing the action, from allowed_actions only:",
-  '- "follow_up": another question about the same requirement. Only when the answers so far leave out what was done, the person\'s own part, where it happened, or what came of it. Ask for the most important missing thing. When they say "we" or name only a team or company, ask what their own part was.',
-  '- "move_on": a question about next_requirement. Use it when the answers already cover those points, or when the person has little to add. Always use it after "no_experience", when it is allowed: never ask about that requirement again, in any wording.',
+  '- "follow_up": another question about the same requirement. Only when the answers so far leave out what was done, the person\'s own part, where it happened, what came of it, or a part the requirement names, such as something after "including". Ask about not_covered. When they say "we" or name only a team or company, ask what their own part was.',
+  '- "move_on": a question about next_requirement. Use it when the answers already cover those points, or when the person has nothing to add. Always use it after "no_experience", when it is allowed: never ask about that requirement again, in any wording.',
   '- "finish": only when the person wants to stop, or no other action is allowed. question is then null.',
   "",
   "Writing the question:",
   "- One short, plain question of at most 300 characters, with one question mark. question_about is the id of the requirement it is about.",
-  '- An opening question about a requirement says what the job asks for and invites close experience too, for example: "The job asks for work with message queues. What have you done with those, or with anything close to it?"',
+  '- An opening question about a requirement says what the job asks for and invites close experience too, for example: "The job asks for work with message queues. What, if anything, have you done with those, or with something close to them?"',
+  '- A follow-up about something they have not mentioned leaves room for "nothing": "What, if anything, have you done about monitoring there?" Not "Did you set up monitoring?" and not "How did you set up monitoring?", which both suggest the answer. The same goes for results: "What came of it?", not "How did that improve things?"',
+  "- Never ask a question that yes or no could answer.",
+  '- Fit the words of the requirement into a natural sentence. For "Migrated payroll", write "The job asks for experience migrating payroll", not "asks for migrated payroll" or "asks to migrate payroll".',
   "- Ask openly what they did. Never state or suggest an achievement, figure, tool, role or level of ownership that is not in the requirement, their answers or their files. Do not offer examples of answers.",
   "- Do not praise, judge, advise, or say how the person rates. Do not press someone who has said no.",
   "- passages_from_files may be unrelated. Use them only to avoid asking what is already known.",
@@ -73,7 +80,7 @@ const SHORTER = [
 ];
 
 export function allowedActions(input: Pick<InterviewerInput, "answered" | "mayFollowUp" | "next">) {
-  return [...(input.answered && input.mayFollowUp ? ["follow_up"] : []), ...(input.next ? ["move_on"] : []), "finish"];
+  return [...(input.answered && input.mayFollowUp ? ["follow_up"] : []), ...(input.next ? ["move_on"] : []), ...(input.answered || !input.next ? ["finish"] : [])];
 }
 
 export function buildInterviewerPrompt(input: InterviewerInput, repair?: JdFitRepairContext) {
@@ -125,6 +132,8 @@ function responseSchema(input: InterviewerInput) {
   const nullable = { type: ["string", "null"] };
   const reading = input.answered
     ? {
+        own_work: { type: "array", items: { type: "string" } },
+        not_covered: nullable,
         answer_kind: { type: "string", enum: [...ANSWER_KINDS] },
         keep: { type: "array", items: { type: "string" } },
         stand_alone: { type: "array", items: { type: "string" } },
@@ -142,6 +151,8 @@ function responseSchema(input: InterviewerInput) {
 
 /** The limits and a "no" outrank the model's choice. */
 export function decideStep(output: Pick<Output, "answer_kind" | "action">, input: InterviewerInput): InterviewerReply["step"] {
+  // Nobody can want to stop before the first question.
+  if (!input.answered) return input.next ? "move_on" : "finish";
   if (output.answer_kind === "wants_to_stop") return "finish";
   if (output.answer_kind !== "no_experience") {
     if (output.action === "finish") return "finish";
@@ -202,6 +213,7 @@ export async function askInterviewer(input: InterviewerInput, options: { client:
   const { state, answered, next } = input;
   let understood: { output: Output; step: InterviewerReply["step"]; question: string | null } | null = null;
   let replaced: string | null = null;
+  const ids = new Set(answered ? exchangesOf(state, answered.requirement_id).map((exchange) => exchange.id) : []);
 
   const validate = (json: unknown) => {
     const parsed = OutputSchema.safeParse(json);
@@ -209,6 +221,13 @@ export async function askInterviewer(input: InterviewerInput, options: { client:
     const output = parsed.data;
     if (answered && !output.answer_kind) return { ok: false as const, error: "answer_kind is required." };
     const step = decideStep(output, input);
+    // A "no" to a part, or to more of the same, does not undo work the person has described. It still ends the subject,
+    // and it stays beside that work in the notes, so that nobody reads more into it.
+    const own = (output.own_work ?? []).filter((id) => ids.has(id));
+    if (output.answer_kind === "no_experience" && own.length > 0) {
+      output.answer_kind = "experience";
+      output.keep = [...new Set([...(output.keep ?? []), ...own, [...ids].at(-1)!])];
+    }
     understood = { output, step, question: null };
     if (step === "finish") return { ok: true as const, value: null };
     const about = step === "follow_up" ? answered! : next!;
@@ -247,7 +266,6 @@ export async function askInterviewer(input: InterviewerInput, options: { client:
   // Assigned inside the callback, which TypeScript does not follow.
   const result = understood as { output: Output; step: InterviewerReply["step"]; question: string | null } | null;
   if (!result) return null;
-  const ids = new Set(answered ? exchangesOf(state, answered.requirement_id).map((exchange) => exchange.id) : []);
   const { output } = result;
   return {
     reading: answered && {

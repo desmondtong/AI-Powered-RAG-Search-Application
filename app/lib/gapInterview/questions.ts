@@ -27,6 +27,9 @@ export function fixedQuestion(requirement: { text: string; category: JdFitRequir
   return kind === "follow_up" ? FOLLOW_UP : `The job asks for: "${requirement.text}". ${OPENING[requirement.category]}`;
 }
 
+/** A sentence that yes or no answers: an agreeable person would say yes. */
+const YES_OR_NO = /(?:^|[.!:]\s+)(?:(?:and|so|also),?\s+)?(?:did|do|does|have|has|had|was|were|are|is|would)\s+(?:you|your|it|that|this|the|they|there|any)\b/i;
+
 const ASSUMING = [
   /\bi (?:assume|imagine|guess|suppose|take it|bet)\b/i,
   /\b(?:presumably|surely|no doubt|obviously)\b/i,
@@ -92,6 +95,7 @@ export function questionIssues(question: string, basis: QuestionBasis): string[]
   if (newNames.length > 0) issues.push(`The person has not mentioned: ${newNames.join(", ")}. Do not bring up names they have not used.`);
 
   if (ASSUMING.some((pattern) => pattern.test(question))) issues.push("The wording assumes an answer. Ask openly what they did.");
+  if (YES_OR_NO.test(question)) issues.push('Yes or no could answer this. Ask "What, if anything, ..." instead.');
   for (const group of OWNERSHIP) {
     if (group.some((word) => knownWords.has(word))) continue;
     const used = new RegExp(`\\b(?:you|your)\\s+(?:\\w+ly\\s+|also\\s+|then\\s+|personally\\s+)?(${group.join("|")})\\b(?!\\s+(?:part|role|work|words|contribution|share))`, "i").exec(question);

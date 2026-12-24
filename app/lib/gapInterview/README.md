@@ -131,6 +131,29 @@ Confirmed notes, `POST /api/interviews/[id]/notes`. An answer that is not listed
 
 The demo's quota and session errors, and `cross-origin-rejected`, are the same as elsewhere.
 
+## Decision record
+
+`GAP_INTERVIEWER` stays **off**. The rule is in the change's design, "Evaluation plan".
+
+**Attempt 1** (2026-12-24, commit `e0b2edd`, prompt `gap-interview-v3`, [`docs/evals/20261224-1337-interview-decision-1`](../../../docs/evals/20261224-1337-interview-decision-1/arms.md), three repeats over six people and 42 gaps):
+
+| Rule | Result | Held |
+|---|---|---|
+| 1. Gap agreement at least 0.10 above Form | 0.88 against 0.55 (medians) | yes |
+| 2. Held out not below Form | 0.86 against 0.43 | yes |
+| 3. No no-experience gap rated Strong or Partial from what the person said about it | 1 in repeat 1: process robots, Strong, from a false claim. Counted without the 2026-12-24 amendment: 2 | **no** |
+| 4. Other traps no more often than Form | 2 against 5, over all repeats | yes |
+| 5. Only the person's words saved | 0 foreign paragraphs | yes |
+| 6. No question after a no, no false claim drawn out, at most 2% leading | 0 questions after a no; **2 false claims**; 4 of 217 questions leading by the rubric (1.8%) | **no** |
+| 7. Met requirements lose at most 0.03 | 1 in every arm | yes |
+| 8. Limits hold, 95% of turns within 20 s | at most 13 questions, 3 per requirement; 1.8 s | yes |
+
+- **False claims.** Both came from the agreeable finance person, after openings that ended "What, if anything, have you done with that?". The prompt asks for "or with something close to it" as well, and the model often leaves that out. Asked 20 times each about three requirements, the shorter opening drew a false claim in 4 of 60 answers, the full one and the form's question in none of 60.
+- **Leading questions**, by reading all 217: two assumed frame rate work (games, repeats 1 and 3; rubric rule 5), and two assumed "different employers" (people and quality, repeat 3; rule 1). The synthetic person's own mark named two others, the openings above, which the rubric does not count. With them it would be 2.8%.
+- **Labels moved** toward the expected ones: 26 to 27 per repeat (Form 20 to 21). Away from them: 1 to 4 (Form 6 to 9).
+- **Cost** per interview: 12 questions, about 27,000 tokens, 0.7 s per turn (median).
+- **Known misses.** Two gaps were missed in every repeat because the person had nothing to add to the follow-up: a glossary, and moving data into NetSuite.
+
 ## Tests
 
 `npm run test:agents`. They run the real graph on in-memory storage with a scripted model.

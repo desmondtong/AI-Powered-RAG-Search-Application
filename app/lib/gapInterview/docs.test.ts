@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
+import { EXPERIENCE_GAP_CHECK_PROMPT_VERSION, EXPERIENCE_STRUCTURED_PROMPT_VERSION } from "../experience/structuredGeneration";
+import { JD_FIT_INVESTIGATION_PROMPT_VERSION, JD_FIT_REPORT_PROMPT_VERSION, JD_FIT_REQUIREMENT_PROMPT_VERSION } from "../jdFit/config";
 import { demoQuotaLimits } from "../workspace";
 import * as config from "./config";
 import { parseAnswerRequest, parseNotesRequest, parseStartRequest } from "./contracts";
@@ -37,6 +39,13 @@ describe("interviewer documentation", () => {
     ]) assert.ok(readme.includes(text), text);
     assert.ok(config.GAP_INTERVIEW_SEARCH_MS + config.GAP_INTERVIEW_MODEL_MS < config.GAP_INTERVIEW_TURN_MS);
     assert.ok(config.GAP_INTERVIEW_TURN_MS < config.GAP_INTERVIEW_LEASE_SECONDS * 1_000);
+  });
+
+  it("leaves the other features' prompts at the versions its evaluation ran with", () => {
+    assert.deepEqual(
+      [JD_FIT_REQUIREMENT_PROMPT_VERSION, JD_FIT_REPORT_PROMPT_VERSION, JD_FIT_INVESTIGATION_PROMPT_VERSION, EXPERIENCE_STRUCTURED_PROMPT_VERSION, EXPERIENCE_GAP_CHECK_PROMPT_VERSION],
+      ["jd-fit-requirements-v3", "jd-fit-report-v3", "jd-fit-investigation-v2", "experience-structured-extraction-v5", "experience-gap-check-v1"],
+    );
   });
 
   it("has examples that the routes accept, and every error code", () => {

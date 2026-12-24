@@ -90,6 +90,29 @@ describe("conversations", () => {
     assert.equal((await open(store, hooks).recover(thread.id)).thread.pending?.id, "q1");
   });
 
+  for (const slow of ["save_agent_checkpoint", "save_agent_writes"]) {
+    it(`saves a step's checkpoint, its results and the next checkpoint in that order when ${slow} is slow`, async () => {
+      const store = new FakeThreadStore();
+      store.before = (name) => new Promise((resolve) => setTimeout(resolve, name === slow ? 15 : 0));
+      const threads = open(store);
+      const { thread } = await threads.start(START);
+      assert.deepEqual((await finish(threads, thread.id)).state, FINAL);
+    });
+  }
+
+  it("ends the turn when a checkpoint cannot be saved, and continues at the next request", { timeout: 10_000 }, async () => {
+    const store = new FakeThreadStore();
+    const threads = open(store);
+    let failed = false;
+    store.before = (name) => {
+      if (name !== "save_agent_checkpoint" || failed) return;
+      failed = true;
+      throw new Error("connection lost");
+    };
+    await assert.rejects(threads.start(START), /connection lost/);
+    assert.equal((await threads.start(START)).thread.pending?.id, "q1");
+  });
+
   it("continues in a new process, also after a process was killed before or after the answer was recorded", async () => {
     const directory = mkdtempSync(join(tmpdir(), "agent-threads-"));
     const child = (...args: string[]) => {

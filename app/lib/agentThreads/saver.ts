@@ -37,6 +37,11 @@ export interface WorkspaceCheckpointSaverOptions {
  */
 export class WorkspaceCheckpointSaver extends BaseCheckpointSaver {
   private readonly options: WorkspaceCheckpointSaverOptions;
+  /** Checkpoints known to be in the database, and those a step's writes wait for. */
+  private readonly stored = new Map<string, PromiseWithResolvers<void>>();
+  /** The writes of each checkpoint's step that are on their way. */
+  private readonly writing = new Map<string, Promise<void>[]>();
+  private failure: { error: unknown } | null = null;
 
   constructor(options: WorkspaceCheckpointSaverOptions) {
     super();
@@ -60,12 +65,24 @@ export class WorkspaceCheckpointSaver extends BaseCheckpointSaver {
     return this.options.leaseToken;
   }
 
+  private storedCheckpoint(id: string) {
+    let entry = this.stored.get(id);
+    if (!entry) {
+      entry = Promise.withResolvers<void>();
+      entry.promise.catch(() => undefined);
+      if (this.failure) entry.reject(this.failure.error);
+      this.stored.set(id, entry);
+    }
+    return entry;
+  }
+
   async getTuple(config: RunnableConfig): Promise<CheckpointTuple | undefined> {
     const threadId = this.thread(config);
     const saved = await this.call<SavedState | null>("load_agent_checkpoint", { p_thread_id: threadId });
     const wanted = config.configurable?.checkpoint_id;
     if (!saved || (wanted && wanted !== saved.checkpoint_id)) return undefined;
     this.options.check?.(saved);
+    this.storedCheckpoint(saved.checkpoint_id).resolve();
     return {
       config: { configurable: { thread_id: threadId, checkpoint_ns: "", checkpoint_id: saved.checkpoint_id } },
       checkpoint: saved.checkpoint,
@@ -81,19 +98,39 @@ export class WorkspaceCheckpointSaver extends BaseCheckpointSaver {
     if (tuple) yield tuple;
   }
 
+  /**
+   * LangGraph saves a checkpoint and the writes of its step at the same time, but the database takes writes only for
+   * the checkpoint it holds. So writes wait for their checkpoint, and the next checkpoint waits for those writes.
+   */
   async put(config: RunnableConfig, checkpoint: Checkpoint, metadata: CheckpointMetadata): Promise<RunnableConfig> {
     const threadId = this.thread(config);
-    await this.call("save_agent_checkpoint", {
-      p_thread_id: threadId,
-      p_lease_token: this.lease(),
-      p_checkpoint_id: checkpoint.id,
-      p_checkpoint: toPlainJson(checkpoint, "checkpoint"),
-      p_metadata: toPlainJson(metadata, "metadata"),
-    });
+    try {
+      await Promise.all(this.writing.get(config.configurable?.checkpoint_id) ?? []);
+      await this.call("save_agent_checkpoint", {
+        p_thread_id: threadId,
+        p_lease_token: this.lease(),
+        p_checkpoint_id: checkpoint.id,
+        p_checkpoint: toPlainJson(checkpoint, "checkpoint"),
+        p_metadata: toPlainJson(metadata, "metadata"),
+      });
+    } catch (error) {
+      // LangGraph saves no later checkpoint after a failed one, so nothing may keep waiting for it.
+      this.failure = { error };
+      for (const entry of this.stored.values()) entry.reject(error);
+      throw error;
+    }
+    this.storedCheckpoint(checkpoint.id).resolve();
     return { configurable: { thread_id: threadId, checkpoint_ns: "", checkpoint_id: checkpoint.id } };
   }
 
-  async putWrites(config: RunnableConfig, writes: PendingWrite[], taskId: string, taskPath = ""): Promise<void> {
+  putWrites(config: RunnableConfig, writes: PendingWrite[], taskId: string, taskPath = ""): Promise<void> {
+    const id = String(config.configurable?.checkpoint_id);
+    const saving = this.storedCheckpoint(id).promise.then(() => this.saveWrites(config, writes, taskId, taskPath));
+    this.writing.set(id, [...(this.writing.get(id) ?? []), saving]);
+    return saving;
+  }
+
+  private async saveWrites(config: RunnableConfig, writes: PendingWrite[], taskId: string, taskPath: string): Promise<void> {
     await this.call("save_agent_writes", {
       p_thread_id: this.thread(config),
       p_lease_token: this.lease(),

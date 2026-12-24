@@ -86,7 +86,7 @@ export function noteDrafts(payload: NotesPayload): NoteDraft[] {
   });
 }
 
-export const experienceName = ({ title, role, organization }: InterviewExperience) => [title, role, organization].filter(Boolean).join(" · ");
+export const experienceName = ({ title, role, organization }: InterviewExperience) => [...new Set([title, role, organization])].filter(Boolean).join(" · ");
 
 /**
  * The notes by job or project: approved experiences first, then the ones with a typed name, then the rest. Typed names

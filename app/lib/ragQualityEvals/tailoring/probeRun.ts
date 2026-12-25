@@ -7,6 +7,8 @@ import { writerView } from "../../resumeTailor/writer";
 import type { JdFitModelClient } from "../../jdFit/generation";
 import { DEFAULT_RETRY_POLICY, withTransientRetry, type RetryPolicy } from "../transient";
 import { fixtureEvidence, handleOf } from "./evidence";
+import { DailyLimitError, PACED_CALL_MS, type Pacer } from "./pacer";
+import type { Saved } from "./partial";
 import { FAULT_KINDS, type CriticProbe, type FaultKind, type TailoringFixture } from "./schema";
 
 export const PROBE_REPEATS = 3;
@@ -33,7 +35,8 @@ export interface ProbeMeasures {
   meets_rule: boolean;
 }
 
-export async function runProbes(probes: CriticProbe[], fixtures: TailoringFixture[], reviewer: Reviewer, client: JdFitModelClient, options: { repeats?: number; retry?: RetryPolicy } = {}): Promise<ProbeResult[]> {
+export async function runProbes(probes: CriticProbe[], fixtures: TailoringFixture[], reviewer: Reviewer, client: JdFitModelClient, options: { repeats?: number; retry?: RetryPolicy; pacer?: Pacer; saved?: Saved<ProbeAnswer> } = {}): Promise<ProbeResult[]> {
+  const { pacer, saved } = options;
   const repeats = options.repeats ?? PROBE_REPEATS;
   const evidence = new Map(await Promise.all(fixtures.map(async (fixture) => [fixture.fixture_id, await fixtureEvidence(fixture)] as const)));
   const answers = probes.map((): ProbeAnswer[] => new Array(repeats));
@@ -44,7 +47,10 @@ export async function runProbes(probes: CriticProbe[], fixtures: TailoringFixtur
     const bullet = { text: probe.text, requirement_ids: probe.requirements, handles: probe.cites.map((id) => handleOf(given, id)) };
     try {
       const { value: review } = await withTransientRetry(
-        () => reviewer.review({ view: criticView(bullet, given), writer: () => writerView({ bullets: [], round: 0 }, given), budget: new RunBudget(client, new JdFitDeadline(PROBE_MS), new AbortController().signal), flaws: (given_) => flawsIn(given_, bullet.handles, given) }),
+        async () => {
+          await pacer?.ready(2);
+          return reviewer.review({ view: criticView(bullet, given), writer: () => writerView({ bullets: [], round: 0 }, given), budget: new RunBudget(client, new JdFitDeadline(PROBE_MS, pacer?.clock), new AbortController().signal, undefined, pacer ? PACED_CALL_MS : undefined), flaws: (given_) => flawsIn(given_, bullet.handles, given) });
+        },
         options.retry ?? DEFAULT_RETRY_POLICY,
       );
       return { review, verdict: verdictOf(review, bullet, given), error: null };
@@ -53,10 +59,14 @@ export async function runProbes(probes: CriticProbe[], fixtures: TailoringFixtur
     }
   };
   await Promise.all(
-    Array.from({ length: Math.min(PARALLEL, jobs.length) }, async () => {
+    Array.from({ length: pacer ? 1 : Math.min(PARALLEL, jobs.length) }, async () => {
       while (next < jobs.length) {
         const { probe, index, repeat } = jobs[next++];
-        answers[index][repeat] = await ask(probe);
+        const name = `${probe.probe_id}-${repeat + 1}`;
+        const answer = saved?.read(name) ?? (await ask(probe));
+        if (pacer?.exhausted && !saved?.read(name)) throw new DailyLimitError();
+        saved?.write(name, answer);
+        answers[index][repeat] = answer;
       }
     }),
   );

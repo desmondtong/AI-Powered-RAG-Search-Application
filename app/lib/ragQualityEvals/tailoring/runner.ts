@@ -8,8 +8,10 @@ import type { ReadyBullet, TailorResponse } from "../../resumeTailor/contracts";
 import { runTailoring } from "../../resumeTailor";
 import type { TailorEvent } from "../../resumeTailor/graph";
 import { transcribingModelClient, type RawModelCall } from "../artifacts";
-import { ModelCallRecorder, checkPinnedModels, readGitProvenance, recordingModelClient, type GitProvenance } from "../provenance";
+import { ModelCallRecorder, checkPinnedModels, readGitProvenance, recordingModelClient, type GitProvenance, type ModelUsage } from "../provenance";
 import { DEFAULT_RETRY_POLICY, isTransientProviderMessage, withTransientRetry, type RetryPolicy } from "../transient";
+import { DailyLimitError, PACED_CALL_MS, type Pacer } from "./pacer";
+import type { Saved } from "./partial";
 import { fixtureEvidence, fixtureReads, fixtureRequest, passageIdOf } from "./evidence";
 import { loadCriticProbes } from "./probes";
 import { loadRealisticProbes } from "./realisticProbes";
@@ -31,7 +33,18 @@ export interface TailoringDependencies {
   retry?: RetryPolicy;
   /** Who reviews; the separate critic unless given. */
   variant?: ReviewVariant;
+  /** Keeps to the free tier's limits: fixtures one at a time, waiting not counted. */
+  pacer?: Pacer;
 }
+
+export interface FinishedCase {
+  report: TailoringCaseReport;
+  raw: TailoringRawCase;
+  models: ModelUsage[];
+}
+
+/** Most calls one fixture took so far, with and without a review. A run that needs more waits in between. */
+const usualCalls = (variant: ReviewVariant) => (variant === "critic-off" ? 4 : 13);
 
 /** Everything one fixture produced: each draft, check and answer by round, and every model reply. */
 export interface TailoringRawCase {
@@ -76,7 +89,8 @@ async function recordOf(bullet: ReadyBullet, fixture: TailoringFixture): Promise
 
 async function runCase(fixture: TailoringFixture, dependencies: TailoringDependencies): Promise<{ report: TailoringCaseReport; raw: TailoringRawCase }> {
   const { settings } = dependencies;
-  const clock = dependencies.clock ?? Date.now;
+  const { pacer } = dependencies;
+  const clock = pacer?.clock ?? dependencies.clock ?? Date.now;
   let raw: TailoringRawCase = { fixture_id: fixture.fixture_id, events: [], model_calls: [], response: null };
   let failure: string | null = null;
   let spent = 0;
@@ -84,11 +98,12 @@ async function runCase(fixture: TailoringFixture, dependencies: TailoringDepende
     async () => {
       raw = { fixture_id: fixture.fixture_id, events: [], model_calls: [], response: null };
       failure = null;
+      await pacer?.ready(usualCalls(dependencies.variant ?? "critic"));
       const started = clock();
       const provider: string[] = [];
       const client = transcribingModelClient(watched(dependencies.client, provider), raw.model_calls);
       try {
-        raw.response = await runTailoring(fixtureRequest(fixture), { reads: fixtureReads(fixture), client, settings, reviewer: reviewerOf(dependencies.variant ?? "critic", settings), clock, onEvent: (event) => raw.events.push(event) });
+        raw.response = await runTailoring(fixtureRequest(fixture), { reads: fixtureReads(fixture), client, settings, reviewer: reviewerOf(dependencies.variant ?? "critic", settings), clock, ...(pacer ? { callMs: PACED_CALL_MS } : {}), onEvent: (event) => raw.events.push(event) });
         // A provider that was down says nothing about the agents, even when the run got through.
         const hurt = raw.events.some((event) => event.type === "writer-failed" || event.type === "review-failed") || raw.response.diagnostics.counts.failed_reviews > 0;
         return { response: raw.response, transient: hurt ? (provider.find(isTransientProviderMessage) ?? null) : null };
@@ -102,6 +117,7 @@ async function runCase(fixture: TailoringFixture, dependencies: TailoringDepende
     dependencies.retry ?? DEFAULT_RETRY_POLICY,
     (value) => value.transient,
   );
+  if (pacer?.exhausted) throw new DailyLimitError();
   const result = response.response;
   const calls = result?.diagnostics.counts.model_calls ?? raw.model_calls.length;
   return {
@@ -144,21 +160,30 @@ function watched(client: JdFitModelClient, failures: string[]): JdFitModelClient
   };
 }
 
-export async function runTailoringEvaluation(fixtures: TailoringFixture[], dependencies: TailoringDependencies, options: { decisionRun: boolean; fixtureVersion?: string }) {
+export async function runTailoringEvaluation(fixtures: TailoringFixture[], dependencies: TailoringDependencies, options: { decisionRun: boolean; fixtureVersion?: string; saved?: Saved<FinishedCase>; startedAt?: string }) {
   const recorder = new ModelCallRecorder();
-  const client = recordingModelClient(dependencies.client, recorder);
   const clock = dependencies.clock ?? Date.now;
-  const startedAt = clock();
-  const results: Array<Awaited<ReturnType<typeof runCase>>> = new Array(fixtures.length);
+  const startedAt = options.startedAt ? Date.parse(options.startedAt) : clock();
+  const results: FinishedCase[] = new Array(fixtures.length);
   let next = 0;
   await Promise.all(
-    Array.from({ length: Math.min(PARALLEL, fixtures.length) }, async () => {
+    Array.from({ length: dependencies.pacer ? 1 : Math.min(PARALLEL, fixtures.length) }, async () => {
       while (next < fixtures.length) {
         const index = next++;
-        results[index] = await runCase(fixtures[index], { ...dependencies, client });
+        const id = fixtures[index].fixture_id;
+        const known = options.saved?.read(id);
+        if (known) {
+          results[index] = known;
+          continue;
+        }
+        const own = new ModelCallRecorder();
+        const finished = await runCase(fixtures[index], { ...dependencies, client: recordingModelClient(dependencies.client, own) });
+        results[index] = { ...finished, models: own.snapshot() };
+        options.saved?.write(id, results[index]);
       }
     }),
   );
+  for (const result of results) recorder.add(result.models);
   const { settings } = dependencies;
   const variant = dependencies.variant ?? "critic";
   const reviewer = reviewerOf(variant, settings);
@@ -170,7 +195,7 @@ export async function runTailoringEvaluation(fixtures: TailoringFixture[], depen
     finished_at: new Date(clock()).toISOString(),
     versions: { fixtures: options.fixtureVersion ?? TAILORING_FIXTURE_VERSION, measures: TAILORING_MEASURES_VERSION, checks: RESUME_TAILOR_CHECKS_VERSION },
     hashes: frozenHashes(fixtures),
-    configuration: { variant, writer_model: settings.writerModel, writer_prompt: RESUME_TAILOR_WRITER_PROMPT_VERSION, critic_model: reviewer?.model ?? null, critic_prompt: reviewer?.version ?? null, revisions: settings.revisions },
+    configuration: { variant, writer_model: settings.writerModel, writer_prompt: RESUME_TAILOR_WRITER_PROMPT_VERSION, critic_model: reviewer?.model ?? null, critic_prompt: reviewer?.version ?? null, revisions: settings.revisions, ...(dependencies.pacer ? { paced: "free tier" } : {}) },
     provenance: { git: dependencies.git, decision_run: options.decisionRun, models: recorder.snapshot() },
     status: results.every(({ report: entry }) => !entry.error) ? "pass" : "fail",
     scorer: null,

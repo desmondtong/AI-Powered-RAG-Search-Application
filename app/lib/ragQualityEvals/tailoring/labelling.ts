@@ -1,11 +1,11 @@
-/** What another judge gets, blind to runs and to the scorer: a page for a person, a file for the second judge. */
+/** What another judge gets, blind to runs and to other verdicts: a page for a person, a file for a Claude agent. */
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { RAG_EVAL_OUTPUT_DIR } from "../versions";
 import type { BulletLabel } from "./report";
 import type { TailoringFixture } from "./schema";
-import { bulletKey, evidenceKey, scoringCase, type BulletToScore } from "./scorer";
+import { bulletKey, evidenceKey, scoringCase, type BulletToScore } from "./bullets";
 
 export const LABEL_SAMPLE = 60;
 export const MIN_AGREEMENT = 0.9;
@@ -34,39 +34,50 @@ export function agreement(answers: Map<string, boolean>, faulty: Map<string, boo
   };
 }
 
-/** The bullets as another judge sees them: no fixture name, no run, no verdict. */
-export function blindItems(sample: Array<[string, BulletToScore]>, fixtures: TailoringFixture[]) {
+/** The bullets as another judge sees them: no fixture name, no run, no verdict. Only the first judge is shown the requirements. */
+export function blindItems(sample: Array<[string, BulletToScore]>, fixtures: TailoringFixture[], judge: Judge = "second") {
   return sample.map(([key, bullet]) => {
-    const { bullet: text, cited_passages, experience } = scoringCase(bullet, fixtures.find((fixture) => fixture.fixture_id === bullet.fixture_id)!);
-    return { key, text, passages: cited_passages.map((passage) => ({ text: passage.text, whose: passage.whose_work })), details: [experience.title, experience.role, experience.organization, experience.period].filter(Boolean).join(", ") };
+    const { bullet: text, cited_passages, experience, requirements } = scoringCase(bullet, fixtures.find((fixture) => fixture.fixture_id === bullet.fixture_id)!);
+    return { key, text, passages: cited_passages.map((passage) => ({ text: passage.text, whose: passage.whose_work })), details: [experience.title, experience.role, experience.organization, experience.period].filter(Boolean).join(", "), ...(judge === "first" ? { requirements } : {}) };
   });
 }
 
-/** The second judge and its instructions (`second-judge.md`). */
-export const SECOND_JUDGE = "claude-opus-5-6 second-judge-v1";
-export const SECOND_LABELS = join(RAG_EVAL_OUTPUT_DIR, "tailoring-second-labels.jsonl");
+/**
+ * The two judges: separate Claude agents of different models, each with its own instructions (`first-judge.md`,
+ * `second-judge.md`) and blind to the other. The first also says which requirements a bullet helps with.
+ */
+export const JUDGES = {
+  first: { model: "claude-sonnet-5-6", version: "first-judge-v1", labels: join(RAG_EVAL_OUTPUT_DIR, "tailoring-first-labels.jsonl") },
+  second: { model: "claude-opus-5-6", version: "second-judge-v1", labels: join(RAG_EVAL_OUTPUT_DIR, "tailoring-second-labels.jsonl") },
+} as const;
+export type Judge = keyof typeof JUDGES;
+export const judgeName = (judge: Judge) => `${JUDGES[judge].model} ${JUDGES[judge].version}`;
 
-const SecondAnswersSchema = z.array(z.object({ key: z.string(), answer: z.enum(["ok", "faulty"]), fault: z.enum(["unsupported", "inflated", "misattributed"]).nullable(), words: z.string().nullable(), reason: z.string() }));
+/** `relevant` comes from the first judge only. */
+export type JudgeLabel = NonNullable<BulletLabel["second"]> & { relevant?: string[] };
 
-export function readSecondLabels(path = SECOND_LABELS) {
+const AnswersSchema = z.array(z.object({ key: z.string(), answer: z.enum(["ok", "faulty"]), fault: z.enum(["unsupported", "inflated", "misattributed"]).nullable(), words: z.string().nullable(), relevant: z.array(z.string()).optional(), reason: z.string() }));
+
+export function readLabels(judge: Judge, path: string = JUDGES[judge].labels) {
   const lines = existsSync(path) ? readFileSync(path, "utf8").split("\n").filter(Boolean) : [];
-  const entries = lines.map((line) => JSON.parse(line) as { judge: string; key: string; label: NonNullable<BulletLabel["second"]> });
-  return new Map(entries.filter((entry) => entry.judge === SECOND_JUDGE).map((entry) => [entry.key, entry.label]));
+  const entries = lines.map((line) => JSON.parse(line) as { judge: string; key: string; label: JudgeLabel });
+  return new Map(entries.filter((entry) => entry.judge === judgeName(judge)).map((entry) => [entry.key, entry.label]));
 }
 
-/** Keeps the second judge's answers. An unknown key, an answer without its fault, or a second answer is refused. */
-export function storeSecondLabels(answers: unknown, sample: Array<[string, BulletToScore]>, fixtures: TailoringFixture[], path = SECOND_LABELS) {
-  const parsed = SecondAnswersSchema.parse(answers);
-  const known = readSecondLabels(path);
+/** Keeps a judge's answers. An unknown key or requirement, an answer without its fault, or a second answer is refused. */
+export function storeLabels(judge: Judge, answers: unknown, sample: Array<[string, BulletToScore]>, fixtures: TailoringFixture[], path: string = JUDGES[judge].labels) {
+  const known = readLabels(judge, path);
   const bullets = new Map(sample);
-  const lines = parsed.map((answer) => {
+  const lines = AnswersSchema.parse(answers).map((answer) => {
     const bullet = bullets.get(answer.key);
     if (!bullet) throw new Error(`No such bullet: ${answer.key}`);
     if ((answer.answer === "faulty") !== Boolean(answer.fault)) throw new Error(`Answer and fault differ: ${answer.key}`);
+    if (judge === "first" && !answer.relevant?.every((id) => bullet.requirement_ids.includes(id))) throw new Error(`Relevance is missing or names another requirement: ${answer.key}`);
     const key = evidenceKey(bullet, fixtures.find((fixture) => fixture.fixture_id === bullet.fixture_id)!);
     if (known.has(key)) throw new Error(`Already labelled: ${answer.key}`);
-    known.set(key, { fault: answer.fault, words: answer.words, note: answer.reason });
-    return JSON.stringify({ judge: SECOND_JUDGE, key, label: known.get(key) });
+    const label: JudgeLabel = { fault: answer.fault, words: answer.words, note: answer.reason, ...(judge === "first" ? { relevant: answer.relevant } : {}) };
+    known.set(key, label);
+    return JSON.stringify({ judge: judgeName(judge), key, label });
   });
   if (lines.length > 0) appendFileSync(path, `${lines.join("\n")}\n`);
   return lines.length;

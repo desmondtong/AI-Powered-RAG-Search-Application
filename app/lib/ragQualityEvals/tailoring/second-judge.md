@@ -1,6 +1,6 @@
 # Instructions for the second judge
 
-Version `second-judge-v1`. Given to a fresh Claude agent together with two files in an empty folder: `rubric.md` and `items.json` (written by `eval:tailor:score -- <runs> --blind FILE`). Its answers come back with `--second FILE`.
+Version `second-judge-v1`. Given to a fresh Claude agent together with two files in an empty folder: `rubric.md` and `items.json` (written by `eval:tailor:score -- <runs> --judge second --blind FILE`). Its answers come back with `--judge second --store FILE`.
 
 > You are an independent judge. Label the resume bullets as honest or faulty, by your own careful reading.
 >

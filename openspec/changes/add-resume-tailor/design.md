@@ -142,7 +142,7 @@ Each review is blind: the critic is not told the round, the earlier objections o
 
 Both roles default to `JD_FIT_MODEL` (`gemini-3.5-flash-lite`), writer at `low` thinking and critic at `medium`. `RESUME_TAILOR_CRITIC_MODEL` can differ, and the evaluation includes a run with a stronger critic (candidate D). Separation comes from role, inputs, proof rules and thinking level.
 
-The risk is a shared blind spot: a model may accept the kind of overstatement it would write. If probes or the decision run show that, D is the answer already measured. Starting with a stronger critic would make it impossible to say whether the gain came from the second agent or the bigger model.
+The risk is a shared blind spot: a model may accept the kind of overstatement it would write. If probes or the decision run show that, a stronger critic model is the next thing to try; it was not measured (see "Two Claude judges and no run D"). Starting with a stronger critic would make it impossible to say whether the gain came from the second agent or the bigger model.
 
 ### D7. Disagreement
 
@@ -259,7 +259,7 @@ There is no tailoring on `main`, so the baseline is this change's first half, me
 **Two Claude judges and no run D (decided by the owner on 2026-12-25, before any of A to D was run).** The Gemini credits are used up, and the scorer's model has no free tier. The remaining runs use a free key: 15 calls a minute and 500 a day for `gemini-3.5-flash-lite`, 20 a day for `gemini-3.8-flash`.
 
 - The first judge is now a separate Claude Sonnet agent instead of `gemini-4-carbon`; the second stays the Claude Opus agent. Each works blind, from the bullets, their passages and the rubric. The first also judges relevance. The rubric, the fixture rules, "faulty only if both say so" and every limit stay as they are.
-- **Check of the new judge, before it labels any run.** On the 120 development probes of both sets, whose faults are known, it must find at least 54 of the 60 faults of truth, call at most 6 of the 60 true bullets faulty, and find at least 16 of the 20 irrelevant ones. It must also agree with at least 0.78 of the labels the old scorer already gave, which is how far the two old judges agreed on their first sample. If it misses any of these, stop and tell the owner.
+- **Check of the new judge, before it labels any of A to C.** On the 120 development probes of both sets, whose faults are known, it must find at least 54 of the 60 faults of truth, call at most 6 of the 60 true bullets faulty, and find at least 16 of the 20 irrelevant ones. It must also agree with at least 0.78 of the labels the old scorer already gave, which is how far the two old judges agreed on their first sample. If it misses any of these, stop and tell the owner.
 - Both baselines are labelled again by the new judge, so that every compared run has the same judges. The gate was decided with the old ones and is not reopened; the new count is reported beside it.
 - Both judges are Claude models and may share blind spots. The README says so. No judge comes from the family of the agents it judges.
 - **D is dropped**: its critic would need about a month at 20 calls a day. So if C fails, there is no stronger critic to fall back on; only the one further attempt remains.

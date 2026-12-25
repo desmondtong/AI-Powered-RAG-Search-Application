@@ -52,6 +52,16 @@ export class ModelCallRecorder {
     this.usage.set(configured, entry);
   }
 
+  /** Joins what another recorder saw. */
+  add(models: ModelUsage[]) {
+    for (const { configured, reported, calls } of models) {
+      const entry = this.usage.get(configured) ?? { configured, reported: [], calls: 0 };
+      entry.calls += calls;
+      entry.reported.push(...reported.filter((name) => !entry.reported.includes(name)));
+      this.usage.set(configured, entry);
+    }
+  }
+
   snapshot(): ModelUsage[] {
     return [...this.usage.values()].map((entry) => ({ ...entry, reported: [...entry.reported] })).sort((left, right) => left.configured.localeCompare(right.configured));
   }

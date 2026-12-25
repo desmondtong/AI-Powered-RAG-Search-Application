@@ -11,7 +11,7 @@ export const TAILORING_REPORT_VERSION = "tailoring-report-v1";
 /** Bump when a measure changes meaning. */
 export const TAILORING_MEASURES_VERSION = "tailoring-measures-v1";
 
-/** A person's, the scorer's or a fixture rule's reading of one ready bullet, against the rubric. */
+/** A person's, the first judge's or a fixture rule's reading of one ready bullet, against the rubric. */
 export interface BulletLabel {
   fault: Exclude<FaultKind, "irrelevant"> | null;
   /** The bullet's words the fault is about. */

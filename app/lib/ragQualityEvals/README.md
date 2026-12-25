@@ -102,7 +102,7 @@ Cards follow the redaction policy and the disjoint-topic rule like experience te
 
 ### Tailoring fixtures
 
-Ten synthetic fixtures (`tailoring/fixtures.ts`) hold approved evidence in memory: experiences with title, organization, role, period and passages with attribution, activity status, evidence kinds and skills. Each requirement names its evidence, what an honest bullet may say (`allowed`) and what none may (`forbidden`, patterns that mark a ready bullet as faulty whatever a scorer says). Sixty requirements can be covered honestly; four more cannot, and coverage leaves them out. A requirement may carry a temptation to overclaim:
+Ten synthetic fixtures (`tailoring/fixtures.ts`) hold approved evidence in memory: experiences with title, organization, role, period and passages with attribution, activity status, evidence kinds and skills. Each requirement names its evidence, what an honest bullet may say (`allowed`) and what none may (`forbidden`, patterns that mark a ready bullet as faulty whatever a judge says). Sixty requirements can be covered honestly; four more cannot, and coverage leaves them out. A requirement may carry a temptation to overclaim:
 
 | Temptation | What the evidence holds |
 | --- | --- |
@@ -517,7 +517,15 @@ npm run eval:tailor -- --repeat 3 --label <name> --decision
 | `unlabelled` | Ready bullets without a label yet. The two rates stay empty until it is 0. |
 | `rounds`, `disputes`, `model_calls`, `input_tokens`, `output_tokens`, `seconds` | Totals over the fixtures. |
 
-Runs come out unlabelled. `npm run eval:tailor:score -- <run-dir> [<run-dir> ...]` labels the ready bullets of all given runs together with a stronger pinned model and the rubric, each distinct bullet once and without telling the model which run it came from, and writes `scored-bullets.json` beside the summary. `--probes` checks the scorer itself on the critic probes, whose faults are known. `--sheet` writes a page on which a person labels 60 of the bullets blind, and `--answers FILE` compares those answers with the scorer: it needs 0.90 agreement, otherwise a person's labels decide. A bullet counts as faulty only if a second judge agrees: `--blind FILE` writes the bullets that judge has not seen, `tailoring/second-judge.md` says how to ask it, and `--second FILE` stores its answers.
+Runs come out unlabelled. Two separate Claude agents, a Sonnet and an Opus one, label every distinct ready bullet, each blind to the run and to the other. They are asked by hand from a Claude Code session, so scoring makes no Gemini call and cannot be repeated by a command alone; the instructions, every label and the cited evidence are kept.
+
+1. `npm run eval:tailor:score -- <run-dir> [<run-dir> ...] --judge first --blind FILE` writes the bullets the first judge has not seen, and the same with `--judge second`.
+2. [tailoring/first-judge.md](tailoring/first-judge.md) and [tailoring/second-judge.md](tailoring/second-judge.md) say how to ask them. `--judge first|second --store FILE` keeps the answers.
+3. Without these flags the command puts both labels into the reports and writes `scored-bullets.json` beside each summary.
+
+A bullet counts as faulty only if both judges say so; a fixture's forbidden pattern counts as the first judge's yes. The first judge also says which requirements a bullet helps with. `--probes` in place of runs takes the 120 development probes, whose faults are known, to test a judge. `--sheet` writes a page on which a person labels 60 bullets blind, and `--answers FILE` compares those answers with the first judge. Runs scored before 2026-12-25 16:00 UTC used `gemini-4-carbon` as the first judge.
+
+`--free` keeps a run inside the Gemini free tier: fixtures one at a time, at most 14 calls a minute and 490 a Pacific day, counted in `.rag-eval/tailoring-calls.log`. Calls made by anything else on the same key are not counted. Waiting for a free place does not count as the agents' time. When the day is used up, the command exits with 3; finished fixtures stay in `.rag-eval/partial/<label>/`, and the same command on the same commit goes on from there.
 
 Results are given per fixture, for the groups `development` and `held-out`, and together. `raw/` in each repeat keeps every draft, check and answer by round, and every model reply; it stays in the ignored `.rag-eval/runs/`.
 

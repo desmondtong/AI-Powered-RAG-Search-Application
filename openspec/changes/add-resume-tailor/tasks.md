@@ -109,3 +109,5 @@ Order: the rule checks (3.3) were written before freezing, so that a test could 
 - Same answer on 47 of 60 (0.78; Cohen's kappa 0.41). Both faulty 8, only the scorer 7, only the second judge 6, neither 39. The second judge was unsure of 9 of the 13 it answered differently.
 - The rate is similar, the bullets are not. Counted over the 79 ready bullets these 60 stand for: scorer 16 (0.20), second judge 15 (0.19), both together 8 (0.10).
 - So every count is over 0.08, but which borderline bullet is faulty is uncertain, and one judge alone cannot carry a comparison of variants. The gate stays open until the owner decides how to go on.
+
+**Owner's decision (2026-12-25).** Build the critic, counting only faults that both judges flag (design, "Two judges"). Written down and committed before any critic code or probe on the realistic set.

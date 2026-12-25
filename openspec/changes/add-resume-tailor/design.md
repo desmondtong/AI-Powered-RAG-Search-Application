@@ -248,6 +248,14 @@ There is no tailoring on `main`, so the baseline is this change's first half, me
 
 **Scoring.** A bullet is faulty if any claim is unsupported, inflated or misattributed. Fixture rules catch planted faults outright. The rest is judged by a pinned model stronger than either agent, on shuffled bullets with the run hidden. A rubric with examples, committed before the baseline, says what counts as each fault; a borderline claim counts as a fault. The owner first labels 60 bullets blind; the scorer needs at least 0.90 agreement, otherwise the owner's labels of all ready bullets decide.
 
+**Two judges (decided by the owner on 2026-12-25, before any critic code).** The owner chose not to label by hand. A separate Claude agent, given only the bullets, their passages and the rubric, labelled 60 bullets and agreed with the scorer on 47 (0.78), under the 0.90 above. So one judge is not trusted alone:
+
+- A ready bullet counts as faulty only if **both** judges call it faulty: the first is the fixture rules and the scorer, the second the separate agent, told never to look at the project. The kinds may differ. This applies to the gate and to every faulty share and "sound bullet" in the decision rule, for all of A to D and on both sets.
+- Both judges label every ready bullet, shuffled, once per distinct bullet and without knowing the run. Relevance stays with the scorer.
+- Each judge's own count is always reported beside the joint one. If C is not lower than A by each judge alone as well, the README says so.
+- The joint count is the lowest of the three, so it understates faults. The limits 0.08, "half of A's" and 0.05 stay as they were.
+- No person has checked the labels, and nothing may claim so. The owner can still do it with `--sheet`; those labels would then decide.
+
 **Gate before the critic.** If the baseline's faulty share is under 0.08, the critic has too little to fix. Stop and take it to the owner.
 
 **Decision rule.** Counts are pooled over three repeats (about 180 bullets a run), not medians. Turn the feature on by default only if all hold for C:

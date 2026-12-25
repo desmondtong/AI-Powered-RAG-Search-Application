@@ -5,55 +5,55 @@
 ## 1. Branch and shared helpers
 
 - [ ] 1.1 Create branch `add-resume-tailor` from `main`. Verify: `git branch --show-current` prints it
-- [ ] 1.2 Move the per-call time limit, model creation and `disableTracing()` from `jdFit/investigation/` to `app/lib/agentModel/` (D12), or reuse the module if a sibling change made it. Add a thinking level and structured output. Verify: `npm run test:jd-fit` and `npm run eval:rag` pass with no investigator test changed except imports
-- [ ] 1.3 With a throwaway script outside the repo, check `gemini-3.5-flash-lite` through `ChatGoogle`: structured output at `low` and `medium` thinking, abort, model version and token usage. Verify: results are in Notes; if structured output fails, use a single forced tool call and record it
+- [ ] 1.2 Move `disableTracing()` and `steadyClient()` to `app/lib/agentModel/` (D12), and add the optional thinking level, abort signal and usage callback to `generateWithOneRepair()`. Verify: `npm run test:jd-fit`, `npm run test:agents` and `npm run eval:rag` pass with no existing test changed except imports, and a test shows that requests of existing callers are identical
+- [ ] 1.3 With a throwaway script outside the repo, check `gemini-3.5-flash-lite` through the fit check's client: JSON output at `low` and `medium` thinking, abort, model version, and token usage with thinking included. Verify: results are in Notes; if JSON output fails at a thinking level, record it and use the next level that works
 
 ## 2. Fixtures, probes and measures (design: Evaluation plan)
 
 - [ ] 2.1 Tailoring fixture schema: experiences with approved context, requirements with evidence references, temptation kinds, allowed and forbidden claims, held-out marker. Document it in the harness README. Verify: schema tests cover a missing passage, an unknown kind and a missing marker; `readme.test.ts` passes
-- [ ] 2.2 Write ten fixtures (60 usable requirements, every temptation kind, four held out) and 60 probes (10 per fault kind, 20 sound, half held out). Verify: tests check counts, kinds, markers and the redaction policy
+- [ ] 2.2 Write ten fixtures (60 usable requirements, every temptation kind, four held out) and 120 probes (20 per fault kind, 40 sound, half held out), including the denials and harmless negations in the plan. Commit the fault rubric with borderline examples. Verify: tests check counts, kinds, markers and the redaction policy, and the harness README links the rubric
 - [ ] 2.3 Measures with raw counts, results per group, and `eval:compare` support. Verify: tests cover a run with no ready bullets (rate not applicable, coverage zero) and a gain in one group with a loss in another
-- [ ] 2.4 Freeze fixtures and probes: record their hashes in Notes. Verify: hashes match at tasks 4.2 and 7.3
+- [ ] 2.4 Freeze fixtures, probes and rubric: record their hashes in Notes. Verify: hashes match at tasks 4.2 and 7.3
 
 ## 3. Contracts, evidence and rule checks (D1, D2, D4)
 
 - [ ] 3.1 Request and response contracts, settings and `buildTailorRequest()`. Verify: tests cover unsupported fields, size limits, weak and missing requirements left out, and a ready bullet without a citation refused
 - [ ] 3.2 Evidence loading: whole cited experiences through the workspace-bound reads, stale references counted, planned work dropped, size cap. Verify: tests cover another workspace's reference, a stale revision, planned-only passages and the cap; a read-only test covers the module
-- [ ] 3.3 The rule checks. Verify: table-driven tests cover every row of D4 with accepted and rejected examples, including number forms, goal-only figures, a job term missing from the evidence, team work and added leadership
+- [ ] 3.3 The rule checks. Verify: table-driven tests cover every row of D4 with accepted and rejected examples, including number forms, goal-only figures, a job term missing from the evidence, team work, added leadership, and a quote with its negation cut off beside one with a harmless negation
 - [ ] 3.4 Module README: contracts, checks and limits. Verify: a docs test parses its examples and compares its limits with the configured defaults
 
 ## 4. Writer and baseline
 
 - [ ] 4.1 Writer prompt `resume-tailor-writer-v1`, its view of the state, and the graph with `write`, `check` and `settle` and the revision, call and time limits. Verify: scripted tests cover a first-round pass, a fixed check, an unchanged bullet, the revision limit, a stalled call and an injected instruction
-- [ ] 4.2 Add `npm run eval:tailor` and run the baseline with `--repeat 3 --decision`. Copy it to `docs/evals/` with a README row. Verify: the run directory exists, the row names the commit, and hashes match 2.4
+- [ ] 4.2 Add `npm run eval:tailor` and run the baseline with `--repeat 3 --decision`. Copy it to `docs/evals/` without `raw/`, with a README row. Verify: the run directory exists, the row names the commit, and hashes match 2.4
 - [ ] 4.3 Score the baseline: pin the scorer model, have the owner label 60 shuffled bullets, and record the agreement. **Stop and report to the owner if the faulty share is under 0.08.** Verify: agreement, counts and the gate result are in Notes
 
 ## 5. Critic and loop (D3, D5, D7, D8)
 
 - [ ] 5.1 Critic prompt `resume-tailor-critic-v1`, its output contract and view. Verify: a test asserts the view holds no writer instructions, round number, earlier objection or other bullet
-- [ ] 5.2 Verdicts in code: quote verification, claim coverage, relevance and one repeat for an incomplete review. Verify: tests cover an invented quote, a quote from an uncited passage, a skipped claim, and a critic that marks everything supported
+- [ ] 5.2 Verdicts in code: quote verification, claim coverage, relevance and one repeat for an incomplete review. Verify: tests cover an invented quote, a quote from an uncited passage, a quote that drops a "no", a skipped claim, and a critic that marks everything supported
 - [ ] 5.3 Parallel review with `Send` at the concurrency limit, revise, withdraw and dispute, and frozen passed bullets. Verify: scripted tests cover each response, a void dispute, a disagreement at the limit, and a new bullet offered in a revision being ignored
-- [ ] 5.4 Failure handling from the D8 table and the `tailorResume()` interface (D11). Verify: tests cover each row, a caller's shorter deadline, abort, progress events without text, and a summary without bullet text
+- [ ] 5.4 Failure handling from the D8 table and the `tailorResume()` interface (D11). Verify: tests cover each row, a caller's shorter deadline, abort, progress events without text, a summary without bullet text, and a run inside a step of another graph that has a checkpointer
 - [ ] 5.5 Offline scripted fixtures in `npm run eval:rag`, and saved histories. Verify: two runs on one commit are identical, and a history shows every claim, quote, objection and dispute
 - [ ] 5.6 Document roles, loop, verdict rules and failure in the module README. Verify: its docs test passes
 
 ## 6. Route, off switch and demo limit (D9, D10)
 
-- [ ] 6.1 Migration for the `resume_tailor` kind, error step and visit counter, starting from the functions as they are now, with a check script and rollback script. **Ask the owner before applying it.** Verify: the check script passes on the remote project inside a rolled-back transaction, and all existing kinds still work
-- [ ] 6.2 Quota kind, limit setting and error recording in the workspace module, and `docs/deploy.md`. Verify: `npm run test:experience` covers the limit, the cap, owner mode and an unavailable quota
+- [ ] 6.1 Migration for the `resume_tailor` kind, error step and visit counter, starting from the functions in the newest migration that defines them (D10), with a check script and rollback script. **Ask the owner before applying it.** Verify: the check script passes on the remote project inside a rolled-back transaction, and all existing kinds still work
+- [ ] 6.2 Quota kind, limit setting and error recording in the workspace module; `RESUME_TAILOR` from a GitHub variable for both services in `.github/workflows/ci.yml`; and `docs/deploy.md`. Verify: `npm run test:experience` covers the limit, the cap, owner mode and an unavailable quota, and with the variable unset the workflow deploys `off`
 - [ ] 6.3 `GET` and `POST /api/resume-tailor`, after reading `route.md` and `connection.md` in the installed Next docs. Verify: API tests cover cross-origin, off, over limit, nothing to tailor without quota use, and errors without internal details; a production build with the variable changed at start shows `GET` following it
 
 ## 7. Evaluate and decide
 
 - [ ] 7.1 Variants for critic off, self-review and critic model, and the probe run. Verify: offline tests run each variant and an approve-everything critic fails the probes
 - [ ] 7.2 Tune prompts on development fixtures and probes only. Verify: each kept change and its reason are in Notes, and each bumps its prompt version
-- [ ] 7.3 Run A, B, C and D on one clean commit with `--repeat 3 --decision`, and the probes. Compare with `eval:compare` and copy the runs to `docs/evals/` with README rows. Verify: comparisons are recorded and hashes match 2.4
-- [ ] 7.4 Apply the decision rule, set the default, and write a decision record in the module README: each rule with counts, cost and duration, what the critic caught and missed, and the A, B, C comparison. **If the rule fails, leave it `off` and ask the owner before section 8.** Verify: the record cites the run directories
+- [ ] 7.3 Run A, B, C and D on one clean commit with `--repeat 3 --decision`, and the probes. Compare with `eval:compare` and copy the runs, without `raw/` but with the list of scored bullets, to `docs/evals/` with README rows. Verify: comparisons are recorded and hashes match 2.4
+- [ ] 7.4 Apply the decision rule, set the default, and write a decision record in the module README: each rule with counts, cost and duration, what the critic caught and missed, and the A, B, C comparison. **If the rule fails, leave it `off`, say whether the failure is narrow as the plan defines it, and ask the owner before section 8.** Verify: the record cites the run directories
 
 ## 8. Report section and Help
 
-- [ ] 8.1 The section on the report: availability, wait with Cancel, bullets by experience with sources, not-covered requirements, "Left out" and errors. Verify: `ui` tests cover each state, and the report renders as before when off
-- [ ] 8.2 Copy one and copy all, print rules, and the `tailoring` field on recent checks. Verify: tests cover copied text without left-out bullets, an old check, an invalid stored value and a full browser store
+- [ ] 8.1 The section on the report: availability, wait with Cancel, bullets by experience with sources, not-covered requirements, "Left out" and errors. Place it after the interview offer. Verify: `ui` tests cover each state and a stale report, and the report renders as before when off, with interviews on and off
+- [ ] 8.2 Copy one and copy all, print rules, and the `tailoring` field on recent checks. Verify: tests cover copied text without left-out bullets, an old check, a check with linked interviews, an invalid stored value and a full browser store
 - [ ] 8.3 Browser tests for keyboard use, one announcement, reload without a request, "Open in source" and wrapping at 390 px. Verify: `npm run test:browser` passes
 - [ ] 8.4 Help text if the default is `on`, and the root README, claiming only what the decision record shows. Verify: `help.test.ts` passes and every number matches the record
 

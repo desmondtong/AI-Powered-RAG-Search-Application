@@ -9,13 +9,17 @@ See proposal.md for motivation. What shapes the approach:
 - **Fit check.** `evaluateJobDescription()` takes a body and injected dependencies, runs up to 120 s, and extracts requirements anew each time. Its report is stored only in the browser. Model clients are injectable. `app/lib/jdFit/` is tested to contain no write paths.
 - **Evidence.** Approved evidence becomes searchable only after indexing. Both are user-triggered steps today.
 - **LangGraph** 1.8.1 is installed. The investigator uses it without a checkpointer.
-- **Other agents.** Neither is built. Both sessions shared their planned interfaces on 2026-12-23. D3 lists what is assumed.
+- **Gap Interviewer.** On `main` since 2026-12-24, off by default. In its last recorded run 0.93 of the gaps matched the expected rating after an interview, against 0.60 for a plain form and 0.33 before. It missed its rule on leading questions only. The later fix (`gap-interview-v5`) has not been run live.
+- **Saved conversations.** `app/lib/agentThreads/` came with it: threads with a lease, a turn number, an open question and an expiry, and a saver that works with a visitor's session. D5 and D6 follow its rules.
+- **Resume Tailor.** Proposed, not built. D3 lists what is assumed.
 
 LangGraph facts used here, from the current JS docs (read 2026-12-23):
 
 - An interrupted node restarts from its first line on resume, so work before `interrupt()` must be safe to repeat. The same holds for a parent node that calls a subgraph.
 - A subgraph gets the parent's checkpointer by default and starts fresh on each call.
 - `durability: "sync"` waits for checkpoint writes only when the run returns, not between steps.
+- Tested on the installed version (2026-12-25): a graph called inside a step of a checkpointed graph inherits its saver unless it was compiled with `checkpointer: false`. The shared saver refuses such nested checkpoints. The investigator's graph is compiled without that option, and it hides its own failures by design, so a fit check inside a run would quietly lose its second look.
+- Also tested: a graph stopped by `interruptAfter` leaves no open question, which `agentThreads` treats as an error. A step of its own that calls `interrupt()` works.
 - The docs suggest handoffs when a sub-agent talks to the user directly, and a custom workflow when fixed and agentic steps are mixed.
 
 ## Goals / Non-Goals
@@ -76,10 +80,10 @@ START -> check_fit --no evidence--> summarize -> END
      +-------------------------------------------------------------------------
 ```
 
-One explicit `StateGraph` in `app/lib/copilot/graph.ts`. The supervisor's three tools are the handoffs. Each carries requirement ids where needed and a reason from a fixed list. Code checks the call against the permitted steps, then routes with a `Command`.
+One explicit `StateGraph` in `app/lib/copilot/graph.ts`. The supervisor's three tools are the handoffs. Each carries requirement ids where needed and a reason from a fixed list. Code checks the call against the permitted steps and stores the choice in the state; a conditional edge follows it, as in the interviewer's graph. The diagram leaves out the pause after each step (D6).
 
 - The supervisor sees each requirement's text, importance, category, rating and earlier interview outcome, the permitted steps and what is left of the limits. It gets no evidence text and no rationale.
-- It uses the shared model client that the other two changes plan to move to `app/lib/agentModel/`. Google's docs are reported to say that the current model ignores custom temperature and thinks minimally by default, so the thinking level is tried on development scenarios (task 6.2).
+- It calls the model through the helpers in `app/lib/agentModel/`, which `add-resume-tailor` creates from the existing ones. Google's docs are reported to say that the current model ignores custom temperature and thinks minimally by default, so the thinking level is tried on development scenarios (task 6.2).
 - It writes no free text. The UI words the reason from the fixed list, so a supervisor message can never be an uncited claim about the user or carry injected text.
 - A rejected choice goes back once with the permitted steps. After that, or after a model failure, `rules.ts` chooses.
 
@@ -87,18 +91,18 @@ Reasons: `gaps-worth-asking`, `fit-already-strong`, `gaps-not-closable-by-interv
 
 *Alternatives.* **`@langchain/langgraph-supervisor`** (1.1.3) or `createAgent` with sub-agents as tools: both are built around a shared message history, and our helpers exchange typed reports. Permitted steps, user questions and fallback would need custom code around them. **Plain state machine without LangGraph:** would work, because each request runs one node. LangGraph is chosen for interrupt and resume, one framework across the four agents, and because showing it is a purpose of this project.
 
-### D3. What is assumed of the other two agents
+### D3. The other two agents
 
-The Copilot talks to them only through two small ports in `app/lib/copilot/ports.ts`. Adapters map the ports to what was really built. **Task 1.1 checks every row before any other work.**
+The Copilot talks to them only through two small ports in `app/lib/copilot/ports.ts`, with an adapter for each.
 
 ```ts
 interface InterviewPort {
   /** Same runRef, same interview: safe to repeat. */
-  start(input: { workspace: WorkspaceContext; runRef: string; jobTitle: string; requirements: JdFitRequirement[] }):
+  start(input: { workspace: WorkspaceContext; runRef: string; jobTitle: string; gaps: InterviewRequirement[] }):
     Promise<{ interviewId: string; href: string }>;
   read(input: { workspace: WorkspaceContext; interviewId: string }): Promise<{
-    state: "open" | "done" | "failed" | "deleted";
-    outcomes: { requirementId: string; outcome: "answered" | "no_experience" | "skipped" | "not_reached" }[];
+    state: "open" | "in_review" | "done" | "failed" | "deleted";
+    outcomes: { requirementId: string; outcome: "open" | "answered" | "no_experience" | "skipped" | "not_reached" }[];
     /** The saved notes file, which becomes evidence only after review, approval and indexing. */
     notesSourceId: string | null;
   }>;
@@ -113,16 +117,24 @@ interface TailorPort {
 }
 ```
 
+**Interviewer, checked against the code on 2026-12-25** (`app/lib/gapInterview/index.ts`):
+
+| # | Finding | What the adapter does |
+|---|---|---|
+| A1 | True. `startInterview({ caller_ref, job_title, requirements }, workspace)` runs from server code. Each requirement needs its category, key terms, years and label, and a Strong one is refused | Builds them from the report. Sends at most 5, or fewer if `GAP_INTERVIEW_MAX_REQUIREMENTS` is lower |
+| A2 | True. The same `caller_ref` returns the same interview. Two starts at the same moment can use two demo units | Uses `copilot:<run>:<round>`. The run's lease keeps starts apart |
+| A3 | True. `readInterview` gives a stage, an outcome per requirement and the notes file's id. It may resume a lost turn, which can call the model | `asking` and `checking_notes` are `open`, `awaiting_review` is `in_review`, `finished` is `done`, not found is `deleted`. Read only in a step, never while polling |
+| A4 | True. Notes become an ordinary file that the user reviews, approves and indexes | Nothing |
+| A5 | Exists with other rules than assumed | See D5 and D6 |
+| A8 | True. `startInterview` takes the `interview` quota itself. With `GAP_INTERVIEWER` off it refuses new interviews with `interviews-off` | Does not meter again. Treats "off" as an unavailable step (D9) |
+
+**Resume Tailor, still assumed. Task 1.1 checks these rows:**
+
 | # | Assumption | If it is false |
 |---|---|---|
-| A1 | An interview starts from server code with a job title and chosen requirements (planned: `startInterview`) | Open the interviewer's page with the ids; the adapter finds the interview afterwards |
-| A2 | Starting twice with one reference gives one interview. The planned `startInterview` takes a `check_id` but does not promise this | The adapter looks for an interview with that reference before starting one |
-| A3 | An interview is read by id, with an outcome per requirement and the notes file's id (planned: `readInterview`) | The run waits for the user's "I'm done" instead |
-| A4 | Interview notes become an ordinary file that the user reviews, approves and indexes | Stop and review this design: it would touch the approval rule |
-| A5 | The planned shared module `app/lib/agentThreads/` exists: threads with a lease, turn number, open question and expiry, and a checkpoint saver that works with a visitor's session | Build those parts here (D5) |
-| A6 | Bullets come from one call, with no user input, within 240 s (planned: `tailorResume`, 90 s, at most 30 model calls) | Split into resumable calls, or hand off as for the interview |
-| A7 | Each bullet carries requirement ids and citations in the report's shape, and token usage is returned (planned) | The adapter maps them; bullets that cannot be mapped are dropped |
-| A8 | Each agent meters its own demo quota (planned kinds: `interview`, `resume_tailor`) and has its own off switch | Add metering in the adapter |
+| A6 | Bullets come from one call, with no user input, within 240 s (planned: `tailorResume`, 90 s, at most 30 model calls), and its graph is compiled with `checkpointer: false` | Split into resumable calls, or hand off as for the interview |
+| A7 | Each bullet carries requirement ids and citations in the report's shape, and token usage is returned | The adapter maps them; bullets that cannot be mapped are dropped |
+| A8 | The caller meters its quota (planned kind: `resume_tailor`), and it has its own off switch | Add metering in the adapter |
 
 **The Copilot never relies on the interviewer to say that evidence changed.** It compares the workspace's active indexed revisions with those of the last fit check. This also covers evidence the user adds by hand, and is why the interview can be missing (D9).
 
@@ -137,42 +149,55 @@ The two helpers are joined differently:
 
 ### D5. Saving a run
 
-The run is a thread of the shared `agentThreads` module (A5), with kind `application-copilot`. The module supplies status, lease, turn number, open question, expiry and checkpoints. Three tables are added, each with `workspace_id`, row-level security and `ON DELETE CASCADE`:
+The run is a thread of `agentThreads` with kind `application-copilot`. The module supplies lease, turn number, open question, expiry, format version, checkpoints and the strict check of loaded state. Three tables are added, each with `workspace_id`, row-level security and a cascade from the thread:
 
 | Table | Holds |
 |---|---|
-| `copilot_runs` | One row per thread: title, job description, counters, evidence fingerprint, graph version |
+| `copilot_runs` | One row per thread: job description, evidence fingerprint, when it was cancelled |
 | `copilot_results` | Fit reports, bullets and the summary, one per step, unique on run and step |
 | `copilot_events` | The activity trail, append-only |
 
 Checkpoints hold only position, ids and counts, never reports or job text.
 
+- **Writes go through database functions**, like those of the module: a public function checks the workspace, a private one does the work. Visitors can read their rows but not write the tables directly. Results and events are saved only under the run's lease (`private.assert_agent_lease`), so a late step cannot overwrite a newer one. For this `TurnContext` also hands the lease token to the graph, a small addition to the module.
+- **Creating.** `create_copilot_run` makes the thread and its row in one transaction, once per request id. The job text therefore never enters the graph's input.
 - Results are written before the checkpoint. If the server stops between the two, the repeated step finds its result and does not call a model again.
-- **Checkpoint saver.** `PostgresSaver` needs a direct database connection, which the demo does not have and which would bypass row-level security. The planned shared saver extends `BaseCheckpointSaver` over the workspace's Supabase client. If it does not exist, build it here.
-- **Loaded state is untrusted.** A demo visitor may be able to change their own rows with their session. State is stored as plain JSON, checked against a strict schema when loaded, and never revived into LangChain classes.
-- `graph_version` is stored per run. When a saved version cannot continue, the run becomes read-only.
+- **Starts are counted.** A step writes a "started" event before its first model call, and limits count those. An interrupted step so counts too.
+- **Loaded state is untrusted.** A visitor can call the write functions with their own session. State, results and events are checked against strict schemas when loaded. Only the demo quotas bound spending.
+- **Removal.** The hourly job already deletes expired threads (`prune_agent_threads`), and `delete_workspace` deletes a workspace's threads. The cascade covers the new tables, so neither changes.
 
-*Alternatives.* **Own run, lease and checkpoint tables:** independent of the other change, but a second copy of the same difficult code. **No checkpoints, only result tables:** less to store, but interrupts and resume would be hand-made.
+The module's rules for its graphs apply: no `Send`, no nested checkpoints, no reducers, plain JSON. Helpers with graphs of their own run inside one step and are compiled with `checkpointer: false`. The investigator's graph needs that option added; nothing else about it changes.
+
+*Alternatives.* **Own run, lease and checkpoint tables:** a second copy of the same difficult code. **No checkpoints, only result tables:** less to store, but interrupts and resume would be hand-made.
 
 ### D6. How a run moves forward
 
 ```
 browser                         server
-POST /runs {jdText, requestId}  -> create, return id (no model call)
+POST /runs {jdText, requestId}  -> create, run to the first pause, return id (no model call)
 POST /runs/:id/advance          -> take lease, run ONE step, save, release, return state
    ... repeated by the page while status is "ready"
 POST /runs/:id/answer           -> record the answer to the open question
-GET  /runs/:id  (every 3 s)     -> progress for this and other tabs
+GET  /runs/:id  (every 3 s)     -> progress for this and other tabs; never runs anything
 POST /runs/:id/cancel, DELETE /runs/:id, GET /runs
 ```
 
-- **One step per request.** The graph runs with `interruptAfter` on every node, so each request ends at a saved boundary. The longest step is 240 s, well inside 600 s. It also removes the `sync` gap above, since all writes are finished before the response.
-- **Lease.** `advance` claims the run for 300 s in one conditional update. A second caller gets `run-busy` and only watches. Saving requires the same lease token, so a late step cannot overwrite a newer one. The shared module must allow this lease length.
-- **Tab closed mid-step.** The step usually finishes and is saved. If not, the lease expires and the page shows "Interrupted. Run this step again". Nothing is retried by itself, so nothing is paid for twice unseen.
+- **One step per request.** After each step comes a pause: a node that only calls `interrupt({ id, type: "continue" })`, which is how the module stops between steps. `advance` replies to it, naming its id. The reply must not be `null`, which the database reads as no reply. The longest step is 240 s, well inside 600 s.
+- **Lease.** 300 s, with a turn limit of 270 s. The module allows up to 900 s.
+- **Second tab.** The same `advance` sent twice runs once: the second call gets the current state and watches. An answer to an older question, or a different second answer, gets 409.
+- **Expected failure.** The step catches it, records it and pauses with the question "Try again" (D7).
+- **Lost step.** If the server stops, the thread stays `running` without a live lease, and the page shows "Interrupted. Run this step again". The module resumes such a thread on the next `advance`, so the page sends that only when the user asks. Nothing is retried by itself, so nothing is paid for twice unseen.
 - **Coming back.** The run has its own address, and Fit Check lists unfinished runs from the server.
-- **Status:** `ready`, `working`, `waiting`, `paused` (a step failed), `finished`, `cancelled`. The shared module plans `running`, `waiting`, `done` and `failed`. `ready` and `paused` are then `waiting` with an open question of type `continue` or `retry`, and `cancelled` is `done` with that result.
 
-*Alternatives.* **One long streamed request:** lost on reload, and three fit checks plus bullets can pass 600 s. **Cloud Tasks or a job:** would run with no page open, but a worker has no visitor session, so the demo would need the service-role key. It also contradicts the hosting spec. This can be revisited for the owner service alone. **`after()`:** runs after the response, when Cloud Run has taken the CPU away.
+| Shown | Thread |
+|---|---|
+| `ready` | waiting, `continue` |
+| `waiting` | waiting, a question |
+| `paused` | waiting, `retry`; or running without a live lease |
+| `working` | running with a live lease |
+| `finished`, `cancelled` | finished; cancelled when the run's row says so |
+
+*Alternatives.* **`interruptAfter` on every node:** first planned, but the module cannot resume it (see Context). **One long streamed request:** lost on reload, and three fit checks plus bullets can pass 600 s. **Cloud Tasks or a job:** would run with no page open, but a worker has no visitor session, so the demo would need the service-role key. It also contradicts the hosting spec. This can be revisited for the owner service alone. **`after()`:** runs after the response, when Cloud Run has taken the CPU away.
 
 ### D7. Questions to the user
 
@@ -201,13 +226,16 @@ POST /runs/:id/cancel, DELETE /runs/:id, GET /runs
 | Working time per run, waiting excluded | 15 min | `COPILOT_MAX_WORK_MS` |
 | Tokens per run | 400,000 | `COPILOT_MAX_TOKENS` |
 | Unfinished runs per workspace | 3 | fixed |
+| Saved conversations per workspace, interviews included | 10 unfinished; in the demo 10 of any status | fixed, by `agentThreads` |
 | Kept after last activity | 30 days | fixed |
 
 - **Tokens.** A fit check used about 36,000 tokens at the median and 94,000 on the hardest fixtures (JD-fit decision record). The cap is checked before each step, so one step can overshoot it by its own size. A meter around the injected model clients counts usage.
-- **Demo quota.** A new kind, `copilot`, counts each supervisor choice, 20 per workspace, and toward `DEMO_DAILY_CAP`. Fit checks in a run use the existing `fit_check` quota. Counting choices, not runs, matters because counters in a visitor's own rows are not a safe bound; only `consume_demo_quota` really bounds spending. The migration must extend the lists of kinds as they stand then, including `interview` and `resume_tailor`.
-- **Cancel.** With no step running it is immediate. Otherwise the step checks for it every 5 s: helpers that accept an abort signal are stopped, and a fit check finishes but its result is dropped. An open interview is left as it is, and the user can still finish it. Approved evidence stays.
+- **Demo quota.** A new kind, `copilot`, counts each supervisor choice, 20 per workspace, and toward `DEMO_DAILY_CAP`. Fit checks in a run use the existing `fit_check` quota. Counting choices, not runs, matters because counters in a visitor's own rows are not a safe bound; only `consume_demo_quota` really bounds spending. The migration must extend the lists of kinds as they stand then, including `interview`, `interview_turn` and `resume_tailor`.
+- **The module's own turn count is not used.** In the demo it allows model turns only for admitted interviews. Copilot turns are sent with `usesModel: false`, so they neither use up interview turns nor are refused, and each paid step takes its own quota first.
+- **Conversation limit.** When a new run or interview is refused for it, the message says to delete an old one. Finished runs count in the demo.
+- **Cancel.** `cancel_copilot_run` marks the run. With no live lease it also ends the thread. Otherwise the step checks for the mark every 5 s: helpers that accept an abort signal are stopped, and a fit check finishes but its result is dropped. An open interview is left as it is, and the user can still finish it. Approved evidence stays.
 - **Partial failure.** A failed step pauses the run (D7). Supervisor failure never does, because the rules take over. Reaching a limit ends the run with a partial summary.
-- **Switches.** `COPILOT=on|off` (default `off` until task 8.3) and `COPILOT_ROUTER=agent|rules`. Each deploy resets the environment, so both are set from GitHub variables in the workflow. Fit Check and Help are prerendered; they learn the switch at request time.
+- **Switches.** `COPILOT=on|off` (default `off` until task 8.3) and `COPILOT_ROUTER=agent|rules`. Each deploy resets the environment, so both are set from GitHub variables in `.github/workflows/ci.yml`. `GAP_INTERVIEWER` is not passed there today, so interviews cannot stay on in production; this change adds it, unless that was done before. Fit Check and Help are prerendered; they learn the switch at request time.
 
 ### D9. If only one helper exists
 
@@ -217,6 +245,8 @@ POST /runs/:id/cancel, DELETE /runs/:id, GET /runs
 | Interviewer only | Check, interview, check again, summary | Yes: the agent still chooses which gaps to ask about and when to stop |
 | Tailor only | Check, "Add evidence yourself" pause linking to Experience, check again, bullets | Yes, with a weaker agent role |
 | Neither | Check and a pause | No; do not build |
+
+"Available" means built and switched on. Today that is neither, and with only the Resume Tailor added it is the third row. That is why the owner decides about interviews before this change starts (open question 1).
 
 Ports are optional. A missing one removes its step from the permitted list, so no other code changes. The scenarios for the missing step are left out, and the decision rule's counts are scaled before the runs.
 
@@ -258,19 +288,25 @@ F and R are deterministic and are the baselines; they run before any supervisor 
 5. The fallback rule was used at most once per repeat, so A's result is its own.
 6. No step outside the permitted list, and no limit exceeded, in any repeat.
 
+**Narrow failure.** Exactly one of rules 1 to 3 is missed, by one route. The default stays `rules` and the owner chooses between switching the agent on and a second run. No rule is reworded after a held-out result is seen.
+
 One recorded run of A decides. A second needs the owner's approval, with its fixes and rules written down first. If the rule fails, the default is `rules`, the README does not call the router an agent, and the owner decides.
 
 **Also checked, not part of the rule:** cost per run, and four full journeys on the production build in demo mode, with real helpers and synthetic data.
+
+Committed runs hold reports, summaries and comparisons. `raw/` files stay in the ignored `.rag-eval/runs/`.
 
 **Existing evaluations.** Parse coverage and live JD-fit do not apply (see proposal, Impact). A test shows that a re-check with the same requirements and evidence sends the judge a request identical to a first check.
 
 ## Risks / Trade-offs
 
 - **The agent adds little over rules** → gate, baselines, and a router that can be either.
-- **The other agents differ from D3** → ports and adapters, first task checks, and A4 as a stop point.
+- **Interviews stay off** → the agent's choice shrinks to bullets or stop. Task 1.1 stops for the owner in that case.
+- **The Resume Tailor differs from D3** → port and adapter, and the first task checks.
 - **The run stops when the page closes** → said on the page and in Help; every finished step is kept.
 - **Job descriptions and reports are now stored on the server** → same database and isolation as the experience itself, a note at the start, delete, and 30-day removal.
-- **The shared thread module may not fit one step per request** → checked in task 1.1 and proven in task 1.3 by a resume test in a fresh process.
+- **The shared thread module was built for one short model turn, not 240 s steps** → proven in task 1.3 by a resume test in a fresh process, before anything is built on it.
+- **A nested graph loses its work quietly** → `checkpointer: false`, and a test that runs the real investigator inside a run.
 - **Two sources of truth, tables and checkpoints** → the checkpoint decides the position, tables hold content; a mismatch pauses the run.
 - **Longer waits** → each step shows its name and time, and results appear as they arrive.
 - **Demo cost** → existing quotas, the new one, and the daily cap. `DEMO_DAILY_CAP=0` still stops all model calls.
@@ -285,10 +321,11 @@ One recorded run of A decides. A second needs the owner's approval, with its fix
 
 ## Open Questions
 
-For the owner. Each has a recommendation that the plan already follows, and changing it alters a setting or a text, not the structure.
+For the owner. Each has a recommendation that the plan already follows, and changing it alters a setting or a text, not the structure. The first is the exception: it decides whether to start.
 
-1. **Keep runs for 30 days on the server?** Recommended: yes. It is what makes returning possible.
-2. **Offer the Copilot in the public demo?** Recommended: yes, after the owner service. It is the best thing to show, and quotas bound it.
-3. **Two interview rounds, or one?** Recommended: two. The second is offered only for requirements not asked about before.
-4. **Should bullets need a confirmation on a good fit?** Recommended: no. They change nothing and can be ignored.
-5. **The name "Copilot" on screen?** Recommended: keep it. "Application assistant" is the alternative.
+1. **Switch interviews on before this is built?** Recommended: yes, on the owner service first, with a few real interviews to judge `gap-interview-v5`, then in the demo. If they stay off, wait with the Copilot.
+2. **Keep runs for 30 days on the server?** Recommended: yes. It is what makes returning possible.
+3. **Offer the Copilot in the public demo?** Recommended: yes, after the owner service. It is the best thing to show, and quotas bound it.
+4. **Two interview rounds, or one?** Recommended: two. The second is offered only for requirements not asked about before.
+5. **Should bullets need a confirmation on a good fit?** Recommended: no. They change nothing and can be ignored.
+6. **The name "Copilot" on screen?** Recommended: keep it. "Application assistant" is the alternative.

@@ -21,6 +21,10 @@ While tailoring is available, a report with at least one Strong or Partial requi
 - **WHEN** a report has no Strong or Partial requirement
 - **THEN** the section is not shown
 
+#### Scenario: Report is out of date
+- **WHEN** the report is shown as stale
+- **THEN** bullets cannot be drafted from it until the job description is evaluated again
+
 ### Requirement: Bullets shown with their sources
 Ready bullets SHALL be grouped by experience. Each SHALL show its text, the requirements it answers, and a disclosure with the quoted passages, each with "Open in source". The section SHALL ask the user to read the bullets before using them.
 

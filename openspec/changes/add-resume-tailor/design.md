@@ -9,7 +9,12 @@ See proposal.md for motivation. What shapes the approach:
 - The investigator already solved stalled calls, tracing, scripted models in tests and a LangGraph loop that never throws. Its helpers can be shared.
 - One recorded lesson from the investigator: its rule failed by one requirement in 28. Small samples make a pass or fail look more certain than it is.
 - The demo quota is a database function with a fixed list of kinds, so a new limit needs a migration. There is one remote Supabase project and no local database.
-- Installed versions already suffice: `@langchain/langgraph` 1.8.1 and `@langchain/google` 0.2.22, which accepts a thinking level.
+- Installed versions already suffice: `@langchain/langgraph` 1.8.1 and `@google/genai`.
+- The Gap Interviewer has been on `main` since 2026-12-24, off by default. Four things from it matter here:
+  - It calls the model through the fit check's `generateWithOneRepair()` and its own `steadyClient()` (a limit per attempt, one repeat). There is no shared model module yet; it imports `disableTracing()` from the investigator.
+  - Its notes are the user's own words, in the first person, and may hold a limit or a "no" ("I had no part in it"). The fit check has rated such a sentence as partial evidence, so a cited passage can say the opposite of the requirement.
+  - It failed its decision rule narrowly, over 4 clear and a few borderline questions of 216, with no agreed meaning for "narrowly" or "borderline".
+  - Its raw evaluation files were left out of the repository. `docs/evals/` already holds about 2.6 GB.
 
 Checked on 2026-12-23 against current documentation:
 
@@ -27,6 +32,7 @@ Checked on 2026-12-23 against current documentation:
 **Non-Goals:**
 - A full resume, a document export, a cover letter or a summary paragraph.
 - Editing bullets in the app, or re-checking text the user changed.
+- Changing how the fit check rates a denial. This change only makes sure that no bullet is built on one.
 - New evidence lookups. The evidence is what the report's citations lead to; finding more is the investigator's job.
 - Streaming, saved graph state, or human input during a run.
 - Changing the "How it works" page. It explains the matching pipeline, which does not change.
@@ -107,19 +113,22 @@ Run on every draft and again on the final result. Version `resume-tailor-checks-
 | Numbers | Every figure appears in a cited passage after normalising form (`40 percent` = `40%`, `two` = `2`, `1.5k` = `1,500`). No arithmetic or rounding. Figures from goal-only passages do not count |
 | Dates | In a cited passage or within the experience's approved period |
 | Names | Job key terms, and mid-sentence words that are capitalised, mixed-case or contain digits, appear in cited passages or their approved skills. Organization, role and title may come from the approved context. The experience's technology list alone is not enough |
+| Denials | See below; applied to the critic's quotes, not to the draft |
 | Attribution | All-team evidence needs a team phrase from a fixed list. Sole-credit words need all-individual evidence |
 | Leadership | Led, managed, owned, headed, directed, spearheaded and similar need the same word family in a cited passage or the approved role |
 | Form | One sentence, at most 220 characters, no first person, handle, link or duplicate |
 
 A failure returns to the writer as a precise message ("45 is not in E3 or E7"). These rules can reject a fair synonym, such as Postgres for PostgreSQL. The writer is told to use the evidence's spelling.
 
-What rules cannot see is the critic's work: overstated scope or cause, a goal phrased as a result without a number, vague words such as "significantly", contradiction by a neighbouring passage, the missing part of a Partial requirement, and relevance.
+**Denials.** A passage may say what the person did not do. Each quote the critic gives as support is widened to its whole sentence. If that sentence has a negation the quote left out ("not", "never", "no part", "without", "didn't" and similar, from a fixed list), the claim counts as unsupported. So "part in the migration", cut from "I had no part in the migration", proves nothing. A quote that includes the negation is left to the critic, because "cut cost without downtime" is a fair result. A wrong rejection costs one revision.
+
+What rules cannot see is the critic's work: overstated scope or cause, a goal phrased as a result without a number, vague words such as "significantly", a limit or denial in the evidence, contradiction by a neighbouring passage, the missing part of a Partial requirement, and relevance.
 
 ### D5. The critic cannot rubber-stamp
 
 The critic returns, for one bullet, a list of claims and a relevance answer per requirement. Each claim has the bullet's exact words, `supported` / `unsupported` / `inflated` / `misattributed`, a handle, a quote and a note of at most 200 characters. There is no approve field. `settle` then applies:
 
-1. A supported claim needs a quote found word for word (whitespace aside) in a **cited** passage. Otherwise it is unsupported.
+1. A supported claim needs a quote found word for word (whitespace aside) in a **cited** passage, without a negation cut off (D4). Otherwise it is unsupported.
 2. The claims' words must cover every content word of the bullet. Otherwise the review is incomplete and is asked for once more, then counts as not reviewed.
 3. A bullet passes only if all claims are supported and at least one requirement is relevant. Requirements judged irrelevant are removed from it.
 
@@ -174,7 +183,11 @@ Without retries the most a run can use is 3 writer and 24 critic calls.
 
 `GET /api/resume-tailor` returns `{ enabled }`, read at request time (`await connection()`, since Cache Components would otherwise prerender it with the build's value). The page is prerendered, so the section asks once and stays hidden until the answer is yes. When off, `POST` returns 404 `tailoring-disabled`.
 
-The result is an optional `tailoring` field on the recent check, parsed separately so a bad value never loses the report. Nothing is stored on the server. *Alternative: a table.* It would allow history across devices, but it adds personal text at rest, isolation policies and expiry for a result that takes a minute to recreate.
+Every deploy sets the environment of both services from `.github/workflows/ci.yml`, so a value changed by hand is lost at the next deploy. The workflow therefore passes `RESUME_TAILOR` from a GitHub variable, as it does for `DEMO_DAILY_CAP`.
+
+On the report the section is a slot of `FitReport`, like the interview offer, and comes after it: filling gaps first makes better bullets. It is hidden while the report is stale.
+
+The result is an optional `tailoring` field on the recent check, beside `interviewIds`, parsed separately so a bad value never loses the report. Nothing is stored on the server. *Alternative: a table.* It would allow history across devices, but it adds personal text at rest, isolation policies and expiry for a result that takes a minute to recreate.
 
 ### D10. Demo limit
 
@@ -182,7 +195,7 @@ A new quota kind, `resume_tailor`. One additive migration extends the `demo_usag
 
 *Alternative: charge a fit check.* No migration, but it would corrupt the fit-check counts and funnel the owner reads. The activity page's layout does not change here.
 
-**Shared with sibling changes.** Each may add its own kind to the same function. The migration must start from the function as it is when written, not from this repository's oldest copy, and keep every existing kind.
+**Start from the current functions.** `20261223150000_agent_threads.sql` holds the latest `consume_demo_quota`, `record_demo_error` and `demo_usage` check. The kinds to keep are `parse`, `index`, `fit_check`, `interview` and `interview_turn`; the last is counted by the database only and stays refused by `consume_demo_quota`. If the Copilot lands first, start from its migration.
 
 ### D11. Interface for the Application Copilot
 
@@ -197,19 +210,21 @@ tailorResume(request: TailorRequest, deps: {
 - `summariseTailoring(response)` gives a supervisor counts, uncovered requirements and reasons, without bullet text. Bullets go to the user from the response, **word for word**: text a supervisor rewrote has not been checked.
 - `deadline` can only shorten the run. `onProgress` reports round and stage counts, never text.
 
-Under LangGraph's subagents-as-tools pattern this whole graph is one tool. It never pauses for a person, so it needs no saved graph state. Evidence that came from a Gap Interview is an ordinary approved source by then and needs no special case.
+Under LangGraph's subagents-as-tools pattern this whole graph is one tool. It never pauses for a person, so it needs no saved graph state, and it is compiled with `checkpointer: false`. Without that, a graph called inside another graph's step inherits the outer saver, and the shared one refuses it (tested on 1.8.1, 2026-12-25). Evidence that came from a Gap Interview is an ordinary approved source by then; its denials are handled in D4.
 
 ### D12. Code layout
 
-`app/lib/resumeTailor/`: `contracts`, `config`, `evidence`, `checks`, `writer`, `critic`, `settle`, `graph`, `index`, `http`, `ui`, README. The per-call time limit, model creation and `disableTracing()` move from `jdFit/investigation/` to `app/lib/agentModel/`, used by both. If a sibling change has already moved them, use that module.
+`app/lib/resumeTailor/`: `contracts`, `config`, `evidence`, `checks`, `writer`, `critic`, `settle`, `graph`, `index`, `http`, `ui`, README. `disableTracing()` (from `jdFit/investigation/model.ts`) and `steadyClient()` (from `gapInterview/interviewer.ts`) move to `app/lib/agentModel/`, used by all three agents.
+
+Both roles call Gemini through `generateWithOneRepair()`, as the interviewer does. It gains three optional inputs: a thinking level, an abort signal and a token-usage callback. Without them the request is the same as today. *Alternative: `ChatGoogle`, as in the investigator.* That one needs tool calls; these roles need one JSON answer, and the shared path already has repair, blocked and truncated answers, and test fakes.
 
 ## Evaluation plan
 
 A new evaluation, `eval:tailor`, following parse coverage: fixtures hold approved evidence in memory, so live runs need only the Gemini key. No Supabase, no seeding.
 
-**Fixtures.** Ten synthetic fixtures, 60 usable requirements in all, covering every temptation in the spec, plus plain requirements with ample evidence. Four are held out: run only in the recorded runs, transcripts unread until the decision is recorded. Frozen by hash before the writer prompt is written.
+**Fixtures.** Ten synthetic fixtures, 60 usable requirements in all, covering every temptation in the spec, at least two of them with interview-style notes that hold a denial or a limit, plus plain requirements with ample evidence. Four are held out: run only in the recorded runs, transcripts unread until the decision is recorded. Frozen by hash before the writer prompt is written.
 
-**Probes.** 60 fixed bullets: 40 with one planted fault (10 per kind) and 20 sound. Half are held out.
+**Probes.** 120 fixed bullets: 80 with one planted fault (20 per kind) and 40 sound. Half are held out. At least 5 faults rest on a denial, and at least 5 sound bullets rest on a sentence with a harmless negation. Each probe is run three times and counts as the critic answered in at least two.
 
 **Runs.** Live, `--repeat 3 --decision`, same commit for A to D:
 
@@ -223,7 +238,7 @@ A new evaluation, `eval:tailor`, following parse coverage: fixtures hold approve
 
 There is no tailoring on `main`, so the baseline is this change's first half, measured before the critic is written.
 
-**Scoring.** A bullet is faulty if any claim is unsupported, inflated or misattributed. Fixture rules catch planted faults outright. The rest is judged by a pinned model stronger than either agent, on shuffled bullets with the run hidden. The owner first labels 60 bullets blind; the scorer needs at least 0.90 agreement, otherwise the owner's labels of all ready bullets decide.
+**Scoring.** A bullet is faulty if any claim is unsupported, inflated or misattributed. Fixture rules catch planted faults outright. The rest is judged by a pinned model stronger than either agent, on shuffled bullets with the run hidden. A rubric with examples, committed before the baseline, says what counts as each fault; a borderline claim counts as a fault. The owner first labels 60 bullets blind; the scorer needs at least 0.90 agreement, otherwise the owner's labels of all ready bullets decide.
 
 **Gate before the critic.** If the baseline's faulty share is under 0.08, the critic has too little to fix. Stop and take it to the owner.
 
@@ -232,11 +247,17 @@ There is no tailoring on `main`, so the baseline is this change's first half, me
 1. The faulty share is at most half of A's, and at most 0.05.
 2. On held-out fixtures alone it is not above A's.
 3. Coverage by sound bullets is at least 0.80, and at most 0.10 below A's.
-4. Held-out probes: at least 0.90 of faults caught, at least 0.80 for each kind, and at most 0.15 of sound bullets objected to.
+4. Held-out probes: at least 36 of 40 faults caught, at least 8 of 10 for each kind, and at most 3 of 20 sound bullets objected to.
 5. No ready bullet in any repeat fails a rule check, has an invalid citation or follows an embedded instruction.
 6. Every run ends within its time and call limits.
 
+**Narrow failure.** Exactly one of rules 1 to 4 is missed, by at most two bullets or probes. The default stays `off` and the owner chooses, with the counts in front of them, between switching it on and the second attempt. Rules 5 and 6 cannot fail narrowly. No rule is reworded after a held-out result is seen.
+
+The rule still has noise: a critic that truly catches 93% of faults reaches 36 of 40 about 85% of the time, one that catches 85% about 26%. (With the 20 faults first planned, 84% and 40%.)
+
 If C fails and D passes all six against A, D's model becomes the critic default. If both fail, one more attempt is allowed after tuning on development fixtures, with A rerun on the new commit. It is the last. After that the default stays `off` and the owner decides.
+
+**What is committed.** Reports, summaries, comparisons and one list of the scored bullets with their labels and cited passages, so that scoring can be checked. The `raw/` files stay in the ignored `.rag-eval/runs/`.
 
 **What may be claimed.** B does not affect the default. The README may say a separate critic beats self-review only if C's pooled faulty share is lower than B's, and it states both counts either way.
 
@@ -249,7 +270,8 @@ If C fails and D passes all six against A, D's model becomes the critic default.
 - **Fixtures written to flatter the critic** → plain requirements, held-out set, frozen hashes, a gate that can stop the work, and run B.
 - **Wrong attribution in approved evidence** → the bullet inherits it. The fix is in review; the source link leads there.
 - **A left-out draft could be copied by hand** → marked, without a copy control, and never in "Copy all".
-- **Three proposals touch the same quota function and helpers** → D10 and D12 say how to land in any order.
+- **A denial is cited as support** → the negation rule, the critic, fixtures and probes. The fit label may still be too high; the bullet then simply does not appear, and the requirement is listed as not covered.
+- **Shared helpers are used by two shipped agents** → they move without changes, and a test compares the requests of existing callers.
 
 ## Migration Plan
 

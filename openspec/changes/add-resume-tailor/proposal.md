@@ -35,10 +35,10 @@ Every delta adds requirements and changes no existing one.
 
 ## Impact
 
-- **Code:** new `app/lib/resumeTailor/` and `app/api/resume-tailor/`; a new section used by `app/components/FitReport.tsx`; an optional field in `app/lib/jdFit/recentChecks.ts`; `app/lib/workspace/demoQuota.ts` and `demoErrors.ts`; a new evaluation in `app/lib/ragQualityEvals/`; Help text and READMEs. The model-call helpers inside `app/lib/jdFit/investigation/` move to a shared module with no change in behaviour.
+- **Code:** new `app/lib/resumeTailor/` and `app/api/resume-tailor/`; a new section used by `app/components/FitReport.tsx`; an optional field in `app/lib/jdFit/recentChecks.ts`; `app/lib/workspace/demoQuota.ts` and `demoErrors.ts`; a new evaluation in `app/lib/ragQualityEvals/`; Help text and READMEs. The small model-call helpers of the investigator and the Gap Interviewer move to a shared module, and the fit check's JSON generation gains optional settings that existing callers do not use. The deploy workflow passes the new switch.
 - **API:** new `/api/resume-tailor`. `POST /api/jd-fit` does not change.
-- **Dependencies:** none. LangGraph and the Gemini client are already installed.
+- **Dependencies:** none. LangGraph and the Gemini client are already installed and used.
 - **Database:** one additive migration for the demo limit and visit counter. No bullets are stored on the server.
 - **Cost:** at most 30 model calls per run, started only by the user. The design estimates under 10 US cents for a full run; the evaluation measures it.
-- **Evaluations:** neither existing evaluation applies. Live JD-fit does not, because its prompts, schemas, model, search and labels are untouched. Parse coverage does not, because parsing, chunking and embedding are untouched. This change adds its own evaluation, since it introduces new prompts.
-- **Independence:** works without the Gap Interviewer. The Application Copilot can later call it through the interface in the design.
+- **Evaluations:** neither existing evaluation applies. Live JD-fit does not, because its prompts, schemas, model, search and labels are untouched; a test shows that its model requests stay identical. Parse coverage does not, because parsing, chunking and embedding are untouched. This change adds its own evaluation, since it introduces new prompts.
+- **Independence:** works without the Gap Interviewer, which is on `main` but off by default. Evidence that came from an interview is used like any other, and the design covers what is special about it. The Application Copilot can later call it through the interface in the design.

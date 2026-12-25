@@ -69,6 +69,8 @@ export class JdFitDeadline {
 
   /** Rejects with a deadline error if the work does not settle within the remaining budget. */
   async race<T>(work: Promise<T>, stage: string): Promise<T> {
+    // The check below may throw while the work is already failing; nobody else would handle that failure.
+    work.catch(() => {});
     const remaining = this.requireRemaining(stage);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => {

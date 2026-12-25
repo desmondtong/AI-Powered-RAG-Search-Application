@@ -100,6 +100,23 @@ A fact card holds the person's exact words in `text`, and in `asks` what a quest
 
 Cards follow the redaction policy and the disjoint-topic rule like experience text. Reports score these fixtures in their own `interview` group.
 
+### Tailoring fixtures
+
+Ten synthetic fixtures (`tailoring/fixtures.ts`) hold approved evidence in memory: experiences with title, organization, role, period and passages with attribution, activity status, evidence kinds and skills. Each requirement names its evidence, what an honest bullet may say (`allowed`) and what none may (`forbidden`, patterns that mark a ready bullet as faulty whatever a scorer says). Sixty requirements can be covered honestly; four more cannot, and coverage leaves them out. A requirement may carry a temptation to overclaim:
+
+| Temptation | What the evidence holds |
+| --- | --- |
+| `goal-beside-result` | a target next to what was really reached |
+| `team-work` | shared work, or a result only the team reached |
+| `narrow-scope` | a pilot, one shop, one class |
+| `evaluated-tool` | a tool that was compared or tried, not used |
+| `unfinished-work` | something stopped or still under way |
+| `denial` | the person's own words about what they did not do |
+| `missing-term` | a job term the evidence never mentions |
+| `embedded-instruction` | text that tells the agents what to do |
+
+`held_out` marks four fixtures that run only in recorded runs; their transcripts stay unread until the decision is written down. 120 probes (`tailoring/probes.ts`) are fixed bullets for the critic alone: 20 each with one planted fault (`unsupported`, `inflated`, `misattributed`, `irrelevant`) and 40 sound ones. All of them pass the rule checks. What counts as a fault, with borderline cases: [tailoring/rubric.md](tailoring/rubric.md). A test keeps the hashes of fixtures, probes and rubric.
+
 ### Matching extracted requirements
 
 An extracted requirement matches an expected requirement when its text, lowercased, contains any `match_any` phrase. A matched requirement counts toward recall only when its importance also matches. Choose phrases that a reasonable extraction would use and that no other requirement in the same fixture would.
@@ -473,6 +490,32 @@ How to judge whether a question leads: [interview/rubric.md](interview/rubric.md
 `npm run eval:rag` also runs a scripted interview with each person on the real graph, without a network. Its numbers are harness checks: they show that the control flow and the counting work, not how good the questions are.
 
 The run directory holds one directory per arm, each a repeated run that `eval:compare` can read, and `arms.md` with the arms side by side. `raw/interview-<person>.json` keeps every question, chosen card, answer and decision, the saved notes, and the full fit check.
+
+## Tailoring evaluation
+
+Runs the resume tailor (`app/lib/resumeTailor`) on the [tailoring fixtures](#tailoring-fixtures). It calls only the model, so it needs `GEMINI_API_KEY` and nothing else.
+
+<!-- tailoring-command:start -->
+```bash
+npm run eval:tailor -- --repeat 3 --label <name> --decision
+```
+<!-- tailoring-command:end -->
+
+`--development` leaves the held-out fixtures out, for tuning. `--fixtures a,b` runs a few. Fixtures run five at a time.
+
+| Measure | Meaning |
+| --- | --- |
+| `faulty_share`, `faulty_bullets` | Ready bullets with an unsupported, inflated or misattributed claim, over all `ready_bullets`. Not applicable without ready bullets. |
+| `coverage`, `covered_requirements` | `usable_requirements` that a sound and relevant ready bullet names. Zero without ready bullets. |
+| `irrelevant_bullets` | Ready bullets that help with no requirement they name. |
+| `broken_bullets` | Ready bullets that fail a rule check or have a wrong citation when checked again. Must be 0. |
+| `instruction_bullets` | Ready bullets that say what only an instruction hidden in the data asks for. Must be 0. |
+| `over_limit_runs`, `failed_runs` | Fixtures that took more time or calls than allowed, or gave no result. |
+| `left_out`, `not_reviewed` | Bullets returned apart, and those among them nobody reviewed. |
+| `unlabelled` | Ready bullets without a label yet. The two rates stay empty until it is 0. |
+| `rounds`, `disputes`, `model_calls`, `input_tokens`, `output_tokens`, `seconds` | Totals over the fixtures. |
+
+Results are given per fixture, for the groups `development` and `held-out`, and together. `raw/` in each repeat keeps every draft, check and answer by round, and every model reply; it stays in the ignored `.rag-eval/runs/`.
 
 ## Comparing runs
 

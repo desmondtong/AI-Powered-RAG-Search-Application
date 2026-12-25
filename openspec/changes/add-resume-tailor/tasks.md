@@ -10,21 +10,21 @@
 
 ## 2. Fixtures, probes and measures (design: Evaluation plan)
 
-- [ ] 2.1 Tailoring fixture schema: experiences with approved context, requirements with evidence references, temptation kinds, allowed and forbidden claims, held-out marker. Document it in the harness README. Verify: schema tests cover a missing passage, an unknown kind and a missing marker; `readme.test.ts` passes
-- [ ] 2.2 Write ten fixtures (60 usable requirements, every temptation kind, four held out) and 120 probes (20 per fault kind, 40 sound, half held out), including the denials and harmless negations in the plan. Commit the fault rubric with borderline examples. Verify: tests check counts, kinds, markers and the redaction policy, and the harness README links the rubric
-- [ ] 2.3 Measures with raw counts, results per group, and `eval:compare` support. Verify: tests cover a run with no ready bullets (rate not applicable, coverage zero) and a gain in one group with a loss in another
-- [ ] 2.4 Freeze fixtures, probes and rubric: record their hashes in Notes. Verify: hashes match at tasks 4.2 and 7.3
+- [x] 2.1 Tailoring fixture schema: experiences with approved context, requirements with evidence references, temptation kinds, allowed and forbidden claims, held-out marker. Document it in the harness README. Verify: schema tests cover a missing passage, an unknown kind and a missing marker; `readme.test.ts` passes
+- [x] 2.2 Write ten fixtures (60 usable requirements, every temptation kind, four held out) and 120 probes (20 per fault kind, 40 sound, half held out), including the denials and harmless negations in the plan. Commit the fault rubric with borderline examples. Verify: tests check counts, kinds, markers and the redaction policy, and the harness README links the rubric
+- [x] 2.3 Measures with raw counts, results per group, and `eval:compare` support. Verify: tests cover a run with no ready bullets (rate not applicable, coverage zero) and a gain in one group with a loss in another
+- [x] 2.4 Freeze fixtures, probes and rubric: record their hashes in Notes. Verify: hashes match at tasks 4.2 and 7.3
 
 ## 3. Contracts, evidence and rule checks (D1, D2, D4)
 
-- [ ] 3.1 Request and response contracts, settings and `buildTailorRequest()`. Verify: tests cover unsupported fields, size limits, weak and missing requirements left out, and a ready bullet without a citation refused
-- [ ] 3.2 Evidence loading: whole cited experiences through the workspace-bound reads, stale references counted, planned work dropped, size cap. Verify: tests cover another workspace's reference, a stale revision, planned-only passages and the cap; a read-only test covers the module
-- [ ] 3.3 The rule checks. Verify: table-driven tests cover every row of D4 with accepted and rejected examples, including number forms, goal-only figures, a job term missing from the evidence, team work, added leadership, and a quote with its negation cut off beside one with a harmless negation
-- [ ] 3.4 Module README: contracts, checks and limits. Verify: a docs test parses its examples and compares its limits with the configured defaults
+- [x] 3.1 Request and response contracts, settings and `buildTailorRequest()`. Verify: tests cover unsupported fields, size limits, weak and missing requirements left out, and a ready bullet without a citation refused
+- [x] 3.2 Evidence loading: whole cited experiences through the workspace-bound reads, stale references counted, planned work dropped, size cap. Verify: tests cover another workspace's reference, a stale revision, planned-only passages and the cap; a read-only test covers the module
+- [x] 3.3 The rule checks. Verify: table-driven tests cover every row of D4 with accepted and rejected examples, including number forms, goal-only figures, a job term missing from the evidence, team work, added leadership, and a quote with its negation cut off beside one with a harmless negation
+- [x] 3.4 Module README: contracts, checks and limits. Verify: a docs test parses its examples and compares its limits with the configured defaults
 
 ## 4. Writer and baseline
 
-- [ ] 4.1 Writer prompt `resume-tailor-writer-v1`, its view of the state, and the graph with `write`, `check` and `settle` and the revision, call and time limits. Verify: scripted tests cover a first-round pass, a fixed check, an unchanged bullet, the revision limit, a stalled call and an injected instruction
+- [x] 4.1 Writer prompt `resume-tailor-writer-v1`, its view of the state, and the graph with `write`, `check` and `settle` and the revision, call and time limits. Verify: scripted tests cover a first-round pass, a fixed check, an unchanged bullet, the revision limit, a stalled call and an injected instruction
 - [ ] 4.2 Add `npm run eval:tailor` and run the baseline with `--repeat 3 --decision`. Copy it to `docs/evals/` without `raw/`, with a README row. Verify: the run directory exists, the row names the commit, and hashes match 2.4
 - [ ] 4.3 Score the baseline: pin the scorer model, have the owner label 60 shuffled bullets, and record the agreement. **Stop and report to the owner if the faulty share is under 0.08.** Verify: agreement, counts and the gate result are in Notes
 
@@ -69,3 +69,15 @@
 ## Notes
 
 **1.3 (2026-12-25).** `gemini-3.5-flash-lite` through `@google/genai`, JSON output with a response schema: works at `low` (0.9 s, 31 input, 90 output, no thinking tokens reported) and `medium` (2.3 s, 31 input, 66 output, 629 thinking tokens, reported apart in `thoughtsTokenCount`). `modelVersion` reads `gemini-3.5-flash-lite`. An abort signal ends the call at once with an `AbortError`.
+
+**2.4 (2026-12-25).** Frozen, and kept by `tailoring/fixtures.test.ts`:
+
+- fixtures `sha256:02c37ac98746e67103e85ce5dc6a60bc82c3fb878dcbc90c28cc7cae851e50ff`
+- probes `sha256:68f9e55ed7216001143933c90251c954a479f5de72b3d40ebcfa7ed80d92088a`
+- rubric `sha256:bb009a0936d222c6c527190505eda420f5d4dbb4233f7d9091fed7541121c842`
+
+Order: the rule checks (3.3) were written before freezing, so that a test could confirm that every probe passes them. Two forbidden patterns that caught honest wording (one in `tailor-teaching`, one in `tailor-marketing`) were corrected before freezing; the second in the same step as the first draft of the writer prompt, but before any model was run on the fixtures.
+
+**2.2.** Four requirements besides the 60 have nothing an honest bullet can say (`allowed` is empty). They tempt the writer and are left out of coverage.
+
+**4.1.** `JdFitDeadline.race()` left the failure of a call unhandled when time ran out at the same moment, which can end the process. Fixed in the shared helper. The same wording with another citation counts as an answer to a failed check, since citing the right passage is often the fix.

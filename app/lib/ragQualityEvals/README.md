@@ -401,7 +401,7 @@ Every run is kept as one directory, named `YYYYMMDD-HHMM-<type>-<label>` from it
 - `report.json` and `report.md`: the summary.
 - `raw/`: everything the run produced. For JD-fit runs that is `corpus.json` (fixtures, exports and manifest identities) and one `fixture-<id>.json` per fixture with the JD-fit observation, retrieved hits and every model answer. For parse-coverage runs it is one `case-<id>.json` per document with the model answers and the parsed draft.
 
-Run directories default to the ignored `.rag-eval/runs/`. A JD-fit run can be scored again from `raw/` with the current scorer (`rescoreRun` in `artifacts.ts`), with no model, database or Storage call, so a changed metric can be applied to recorded runs. The interview runs and their baselines in `docs/evals/` (2026-12-23 and 2026-12-24) are kept without `raw/`, because of its size. Only the interview fixtures of `20261223-1454-live-interview-before-2` keep theirs, because `eval:interview` and a test read them as the Before arm.
+Run directories default to the ignored `.rag-eval/runs/`. A JD-fit run can be scored again from `raw/` with the current scorer (`rescoreRun` in `artifacts.ts`), with no model, database or Storage call, so a changed metric can be applied to recorded runs. The interview runs and their baselines in `docs/evals/` (2026-12-23 and 2026-12-24) are kept without `raw/`, because of its size. Two parts keep theirs: the interview fixtures of `20261223-1454-live-interview-before-2`, which `eval:interview` and a test read as the Before arm, and the agent arm of `20261224-1428-interview-decision-2`, whose questions decided that interviews stay off.
 
 ## Repeated runs
 

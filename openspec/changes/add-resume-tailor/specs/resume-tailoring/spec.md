@@ -84,6 +84,21 @@ A bullet whose cited passages are all team work SHALL say so in its wording. A b
 - **WHEN** a passage does not say whose work it was
 - **THEN** a bullet citing it may describe the work but may not say it was done alone
 
+### Requirement: Denials are not support
+Words in which a passage denies, limits or rules out an experience SHALL NOT support a claim that the user has it. Supporting words whose sentence holds a negation that was left out of the quote SHALL count as no support.
+
+#### Scenario: Interview note says no
+- **WHEN** the only passage behind a Partial requirement says "I had no part in the chatbot project"
+- **THEN** no ready bullet claims chatbot work, and the requirement is listed as not covered
+
+#### Scenario: Quote cuts off the negation
+- **WHEN** the critic supports a claim with "ran it in production" from the sentence "I never ran it in production"
+- **THEN** the claim counts as unsupported
+
+#### Scenario: Harmless negation
+- **WHEN** a passage says "moved the database without downtime" and the quote includes "without downtime"
+- **THEN** the claim can be supported
+
 ### Requirement: Independent critic review
 A bullet that passes the rule checks SHALL be reviewed by a critic separate from the writer, with its own instructions. The critic SHALL see the bullet, its requirements, and the cited experience's passages and approved details. It SHALL NOT see the writer's instructions or reasoning, or be told how many rounds remain.
 

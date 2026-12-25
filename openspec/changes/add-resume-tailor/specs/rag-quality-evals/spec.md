@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Tailoring fixtures
-The fixtures SHALL include synthetic experiences and requirements that tempt a writer to overclaim: goals beside results, team work, narrow scope, evaluated but unused tools, unfinished work, job description terms the evidence lacks, and embedded instructions. Each SHALL state what may and may not be claimed, and some SHALL be marked held out.
+The fixtures SHALL include synthetic experiences and requirements that tempt a writer to overclaim: goals beside results, team work, narrow scope, evaluated but unused tools, unfinished work, statements in the user's own words of what they did not do, job description terms the evidence lacks, and embedded instructions. Each SHALL state what may and may not be claimed, and some SHALL be marked held out.
 
 #### Scenario: Fixture set is loaded
 - **WHEN** the tailoring fixtures are validated
@@ -31,7 +31,7 @@ Unsupported claims SHALL be scored by something other than the critic under test
 - **THEN** its results do not decide the default and the person's labels are used
 
 ### Requirement: Critic probes
-Evaluation SHALL test the critic alone on fixed bullets with one planted fault each and on sound bullets, reporting the share of faults caught per kind and the share of sound bullets objected to.
+Evaluation SHALL test the critic alone on fixed bullets with one planted fault each and on sound bullets, reporting the share of faults caught per kind and the share of sound bullets objected to. Probes SHALL include faults that rest on a denial and sound bullets whose evidence holds a harmless negation.
 
 #### Scenario: Critic approves everything
 - **WHEN** a critic raises no objection to any probe

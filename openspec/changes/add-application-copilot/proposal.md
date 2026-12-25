@@ -4,7 +4,7 @@
 
 Fit Check, the Gap Interviewer and the Resume Tailor each do one job, and the user has to know which to use next, when to check again and when to stop. The Application Copilot takes a pasted job description through those steps, asks the user only where their judgment is needed, and skips steps that are not worth their time.
 
-It is built last: it depends on `add-gap-interviewer` and `add-resume-tailor`, neither of which was built when this was written.
+It is built last. The Gap Interviewer is on `main` but off by default, because it narrowly missed its decision rule. The Resume Tailor is still a proposal. Without a working interviewer the Copilot's agent has little left to decide, so the plan is to build it after the Resume Tailor, with interviews switched on at least for the owner.
 
 ## What Changes
 
@@ -33,10 +33,10 @@ It is built last: it depends on `add-gap-interviewer` and `add-resume-tailor`, n
 
 ## Impact
 
-- **Code:** new `app/lib/copilot/`, `app/api/copilot/`, `app/copilot/[id]/`; small changes to `app/lib/jdFit/evaluate.ts`, `JdFitPanel.tsx`, `FitReport.tsx`, Help, the quota module, `scripts/demo-cleanup.mjs` and `app/lib/ragQualityEvals/`.
-- **Database:** one migration with workspace-scoped tables for runs, results and events, and a new demo quota kind. Saved graph state reuses the shared conversation storage that `add-gap-interviewer` plans (an assumption, checked first).
+- **Code:** new `app/lib/copilot/`, `app/api/copilot/`, `app/copilot/[id]/`; small changes to `app/lib/jdFit/evaluate.ts`, `JdFitPanel.tsx`, `FitReport.tsx`, Help, the quota module and `app/lib/ragQualityEvals/`; one compile option in `app/lib/jdFit/investigation/graph.ts`; the lease token passed to graphs in `app/lib/agentThreads/`.
+- **Database:** one migration with workspace-scoped tables for runs, results and events, their functions, a new conversation kind and a new demo quota kind. Saved graph state reuses the shared conversation storage in `app/lib/agentThreads/`.
 - **API:** new `/api/copilot/runs` routes. `POST /api/jd-fit` does not change.
-- **Hosting:** no new service, queue or always-on instance. New settings in the deploy workflow.
+- **Hosting:** no new service, queue or always-on instance. New settings in the deploy workflow, including the existing `GAP_INTERVIEWER`, which it does not pass today.
 - **Dependencies:** none new expected; LangGraph is already installed.
 - **Privacy:** job descriptions and fit reports of Copilot runs are stored in the application's database. Today they stay in the browser.
 - **Evaluations:** the new prompt is measured by the new route evaluation. Parse coverage does not apply, because ingestion is untouched. Live JD-fit does not apply, because no JD-fit prompt, model, setting or response schema changes; a test shows that a re-check sends the judge the same request format. If implementation does change one of those, live JD-fit applies.

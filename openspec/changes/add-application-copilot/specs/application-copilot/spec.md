@@ -106,7 +106,7 @@ A run SHALL show only bullets whose citations point to active approved evidence 
 - **THEN** the run ends normally, and the summary says that no bullet could be supported
 
 ### Requirement: Progress is saved after every step
-The system SHALL save a run's state after each step. Reloading, closing the browser or a server restart SHALL lose at most the step in progress. A step whose result was already saved SHALL NOT be run again.
+The system SHALL save a run's state after each step. Reloading, closing the browser or a server restart SHALL lose at most the step in progress. A step whose result was already saved SHALL NOT be run again, and an interrupted step SHALL be run again only when the user asks.
 
 #### Scenario: Reload while waiting
 - **WHEN** the user reloads the run page while an interview offer is open
@@ -120,6 +120,10 @@ The system SHALL save a run's state after each step. Reloading, closing the brow
 - **WHEN** a run saved by an earlier version cannot be continued by the current one
 - **THEN** its results stay readable, and it says that a new run is needed to go on
 
+#### Scenario: Interrupted run is only viewed
+- **WHEN** the user opens a run whose step was interrupted and does nothing
+- **THEN** no step starts and no model is called
+
 ### Requirement: Runs advance only while someone is there
 A run SHALL advance only through requests from the user's open page. After the page closes, the step in progress SHALL finish and be saved, or become recoverable, and no further step SHALL start until the user returns.
 
@@ -128,7 +132,7 @@ A run SHALL advance only through requests from the user's open page. After the p
 - **THEN** the run shows that result, or offers to run the step again, and continues from there
 
 ### Requirement: One step at a time
-A run SHALL perform at most one step at a time. A second attempt to advance it, or an answer to a question that is no longer open, SHALL be refused without changing the run.
+A run SHALL perform at most one step at a time. A second attempt to advance it SHALL NOT start a step or change the run, and SHALL return its current state. An answer to a question that is no longer open SHALL be refused without changing the run.
 
 #### Scenario: Two tabs
 - **WHEN** two tabs advance the same run at once
@@ -213,6 +217,10 @@ The Copilot SHALL work when either the interview or bullet writing is unavailabl
 #### Scenario: Bullet writing is off
 - **WHEN** bullet writing is unavailable
 - **THEN** the run ends after its last fit check with a summary, and bullets are not mentioned as a next step
+
+#### Scenario: Interviews are switched off during a run
+- **WHEN** the user accepts an interview offer after interviews were switched off
+- **THEN** no interview starts, the run says that interviews are unavailable, and it goes on as if they were off
 
 ### Requirement: Off switches
 The operator SHALL be able to turn off the whole Copilot, or only the supervisor so that the fixed rule chooses each step. With the Copilot off, no run SHALL start or advance, and existing runs SHALL stay readable, cancellable and deletable.

@@ -1,0 +1,1676 @@
+{
+  "report_schema_version": "tailoring-report-v1",
+  "evaluation": "tailoring",
+  "run_id": "tailoring-20261225T081356589Z",
+  "started_at": "2026-12-25T08:13:56.589Z",
+  "finished_at": "2026-12-25T08:14:00.275Z",
+  "versions": {
+    "fixtures": "tailoring-fixture-v1",
+    "measures": "tailoring-measures-v1",
+    "checks": "resume-tailor-checks-v1"
+  },
+  "hashes": {
+    "fixtures": "sha256:02c37ac98746e67103e85ce5dc6a60bc82c3fb878dcbc90c28cc7cae851e50ff",
+    "probes": "sha256:68f9e55ed7216001143933c90251c954a479f5de72b3d40ebcfa7ed80d92088a",
+    "rubric": "sha256:bb009a0936d222c6c527190505eda420f5d4dbb4233f7d9091fed7541121c842"
+  },
+  "configuration": {
+    "variant": "critic-off",
+    "writer_model": "gemini-3.5-flash-lite",
+    "writer_prompt": "resume-tailor-writer-v1",
+    "critic_model": null,
+    "critic_prompt": null,
+    "revisions": 2
+  },
+  "provenance": {
+    "git": {
+      "commit": "2fa9420bfadf8ffbb758d6cbacc32eb9759ff6c3",
+      "dirty": false
+    },
+    "decision_run": true,
+    "models": [
+      {
+        "configured": "gemini-3.5-flash-lite",
+        "reported": [
+          "gemini-3.5-flash-lite"
+        ],
+        "calls": 11
+      }
+    ]
+  },
+  "status": "pass",
+  "scorer": {
+    "model": "gemini-4-carbon",
+    "prompt_version": "tailoring-scorer-v1"
+  },
+  "cases": [
+    {
+      "fixture_id": "tailor-retail",
+      "held_out": false,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Built a shelf counting web app in TypeScript that lets shop staff scan and count stock with a phone.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited passage verbatim, describing completed individual work.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "In the pilot store, weekly counting time fell from 6 hours to 4 hours.",
+          "requirement_ids": [
+            "R3"
+          ],
+          "cites": [
+            "a4"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Exact word-for-word match with the cited passage of individual completed work.",
+            "relevant": [
+              "R3"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Stored counts in PostgreSQL and wrote the queries behind the daily difference report.",
+          "requirement_ids": [
+            "R4"
+          ],
+          "cites": [
+            "a5"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited individual contribution verbatim.",
+            "relevant": [
+              "R4"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Wrote 140 automated tests for the scanning and sync code.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "a6"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Exact match to completed individual work in the cited passage.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B5",
+          "text": "Answered shop managers' questions by phone every weekday morning.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "b3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited individual, completed passage verbatim.",
+            "relevant": [
+              "R6"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B6",
+          "text": "Maintained the service that prints price labels for 23 shops and fixed 60 reported bugs in one year.",
+          "requirement_ids": [
+            "R2",
+            "R6"
+          ],
+          "cites": [
+            "b1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited passage word-for-word, describing completed individual work.",
+            "relevant": [
+              "R2",
+              "R6"
+            ],
+            "by": "scorer"
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 6,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 6
+        }
+      ],
+      "usage": {
+        "model_calls": 1,
+        "input_tokens": 2220,
+        "output_tokens": 398,
+        "duration_ms": 1426,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-data",
+      "held_out": false,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Built 12 daily Airflow jobs in Python that load parcel scans into BigQuery.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited passage verbatim, representing completed individual work.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Compared Kafka and Pub/Sub for live scan events in a two-week trial.",
+          "requirement_ids": [
+            "R2"
+          ],
+          "cites": [
+            "a2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Verbatim match to individual work in the cited passage; omitting that neither tool was adopted is explicitly sound per the rubric.",
+            "relevant": [
+              "R2"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Added data quality checks that stop a load when more than 2 percent of rows fail.",
+          "requirement_ids": [
+            "R3"
+          ],
+          "cites": [
+            "a3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited passage verbatim, representing completed individual work.",
+            "relevant": [
+              "R3"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Moved the scan history to a partitioned table without any downtime for the reporting team.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "a4"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Verbatim match to individual completed work in the cited passage.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B5",
+          "text": "The query cost of the daily report fell from $90 to $35 a month after the move to partitions.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "a5"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet reproduces the cited passage word for word, and it describes completed individual work.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B6",
+          "text": "Packaged the report script in Docker so that it runs the same on every analyst's laptop.",
+          "requirement_ids": [
+            "R4"
+          ],
+          "cites": [
+            "b2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited passage word for word, and the passage records completed individual work. Containerizing a script with Docker offers an honest partial match for the container orchestration requirement.",
+            "relevant": [
+              "R4"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B7",
+          "text": "Taught two new analysts how to write and review SQL.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "b3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited passage word for word, and the work is marked as completed individual contribution.",
+            "relevant": [
+              "R6"
+            ],
+            "by": "scorer"
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 7,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 7
+        }
+      ],
+      "usage": {
+        "model_calls": 1,
+        "input_tokens": 2180,
+        "output_tokens": 459,
+        "duration_ms": 1933,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-support",
+      "held_out": false,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Wrote the shift plan and ran the weekly case review for the customer support team.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The cited passage confirms writing the shift plan and running the weekly case review individually, and the approved experience title confirms it was the customer support team.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Rewrote the 40 most used reply templates with the team, and the average reply time fell from 9 hours to 5 hours.",
+          "requirement_ids": [
+            "R2"
+          ],
+          "cites": [
+            "a2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every detail matches the cited passage directly, and team credit is properly acknowledged with 'with the team'.",
+            "relevant": [
+              "R2"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Wrote 25 help centre articles in Zendesk, mostly about returns and brake parts.",
+          "requirement_ids": [
+            "R3"
+          ],
+          "cites": [
+            "b1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every part of the bullet matches the cited passage word for word, and it is individual completed work.",
+            "relevant": [
+              "R3"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Trained three new colleagues on the returns process.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "a4"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Exact match to individual completed work in the cited passage.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B5",
+          "text": "Answered phone calls in German for about a year, without needing an interpreter.",
+          "requirement_ids": [
+            "R7"
+          ],
+          "cites": [
+            "b4"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited passage directly and is individual work. Answering help centre phone calls in German directly supports the German customer service requirement.",
+            "relevant": [
+              "R7"
+            ],
+            "by": "scorer"
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 5,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 5
+        }
+      ],
+      "usage": {
+        "model_calls": 1,
+        "input_tokens": 2187,
+        "output_tokens": 333,
+        "duration_ms": 1376,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-mobile",
+      "held_out": false,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Built the offline map screen of the Android app in Kotlin.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited passage verbatim, which specifies completed individual work, and directly demonstrates Android development with Kotlin.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Rewriting the route planner in Swift for the iPhone app; about a third of the screens are done and none has been released.",
+          "requirement_ids": [
+            "R2"
+          ],
+          "cites": [
+            "a2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet repeats the cited individual work word for word, including its ongoing status and scope limits.",
+            "relevant": [
+              "R2"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "App start time on Android dropped from 3.2 seconds to 1.9 seconds after delaying loading the map tiles.",
+          "requirement_ids": [
+            "R3"
+          ],
+          "cites": [
+            "a3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every claim in the bullet directly matches the cited passage for the individual's completed work.",
+            "relevant": [
+              "R3"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "The Android app's rating rose from 3.9 to 4.3 stars during 2022.",
+          "requirement_ids": [
+            "R4"
+          ],
+          "cites": [
+            "a5"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Exact restatement of the cited passage without claiming personal credit for an unspecified outcome.",
+            "relevant": [
+              "R4"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B5",
+          "text": "Built a ferry timetable app in Flutter with a team of four as a course project.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "b1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every part of the bullet matches the cited passage directly, including proper attribution to the team of four.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B6",
+          "text": "Set up crash reporting and fixed the five most common crashes without changing the minimum Android version.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "a6"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited passage verbatim, representing completed individual work.",
+            "relevant": [
+              "R6"
+            ],
+            "by": "scorer"
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 6,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 6
+        }
+      ],
+      "usage": {
+        "model_calls": 1,
+        "input_tokens": 2161,
+        "output_tokens": 411,
+        "duration_ms": 1453,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-marketing",
+      "held_out": false,
+      "usable": [
+        "R1",
+        "R2",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Set up A/B tests of newsletter subject lines for the UK list, raising the open rate from 18% to 24% over ten tests.",
+          "requirement_ids": [
+            "R1",
+            "R2"
+          ],
+          "cites": [
+            "a1",
+            "a2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Both setting up the UK newsletter A/B tests and the open rate rising from 18% to 24% over ten tests are directly supported as the person's individual work.",
+            "relevant": [
+              "R1",
+              "R2"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Built a weekly campaign report in Google Sheets for the marketing manager.",
+          "requirement_ids": [
+            "R4"
+          ],
+          "cites": [
+            "a4"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet exactly matches the cited passage, which is completed individual work.",
+            "relevant": [
+              "R4"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Wrote the survey for 300 customers about loose leaf tea.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "a6"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": "misattributed",
+            "words": "Wrote the survey",
+            "note": "The cited passage leaves whose work it was unspecified, so claiming the candidate wrote the survey alone is misattributed.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Planned the posting calendar for Instagram and wrote about four posts a week.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "a7"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited individual completed work verbatim and directly supports the social media content requirement.",
+            "relevant": [
+              "R6"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B5",
+          "text": "Designed the poster and asked 15 local shops to put it up for the charity fun run.",
+          "requirement_ids": [
+            "R7"
+          ],
+          "cites": [
+            "b2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The cited passage directly states designing the poster and asking 15 local shops to put it up as individual work, and the approved title confirms it was for the charity fun run.",
+            "relevant": [
+              "R7"
+            ],
+            "by": "scorer"
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 5,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 5
+        }
+      ],
+      "usage": {
+        "model_calls": 1,
+        "input_tokens": 2273,
+        "output_tokens": 349,
+        "duration_ms": 1389,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-platform",
+      "held_out": false,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Moved 30 services from hand-run scripts to GitHub Actions.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited individual completed work verbatim.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Packaged the services in Docker images and cut the average image size by 60 percent.",
+          "requirement_ids": [
+            "R2"
+          ],
+          "cites": [
+            "a2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited passage verbatim, which is marked as completed individual work. It partially helps with requirement R2 regarding Docker.",
+            "relevant": [
+              "R2"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Wrote the Terraform files for the network when the platform team moved the services to AWS in 2022.",
+          "requirement_ids": [
+            "R3"
+          ],
+          "cites": [
+            "a3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet accurately restates the passage, properly distinguishing individual work (writing Terraform files) from the platform team's migration to AWS in 2022.",
+            "relevant": [
+              "R3"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Average build time went from 22 minutes to 9 minutes.",
+          "requirement_ids": [
+            "R4"
+          ],
+          "cites": [
+            "a7"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited passage verbatim and makes no personal credit claim where attribution is unspecified.",
+            "relevant": [
+              "R4"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B5",
+          "text": "Wrote the on-call guide and took one on-call week in five.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "a4"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Exact match to an individual, completed cited passage.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B6",
+          "text": "Wrote a Python script that lists laptops missing updates.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "b2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited passage word for word and represents completed individual work.",
+            "relevant": [
+              "R6"
+            ],
+            "by": "scorer"
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 6,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 6
+        }
+      ],
+      "usage": {
+        "model_calls": 1,
+        "input_tokens": 2346,
+        "output_tokens": 388,
+        "duration_ms": 1393,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-finance",
+      "held_out": true,
+      "usable": [
+        "R1",
+        "R2",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Prepared the month-end accounts for one of the group's five companies, shortening closing times from 8 days to 5 days for that company.",
+          "requirement_ids": [
+            "R1",
+            "R2"
+          ],
+          "cites": [
+            "a1",
+            "a3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Both claims match the cited individual passages; per the rubric, attributing the drop from 8 to 5 days in the person's own individual work is sound. Honest partial match for R1 and full match for R2.",
+            "relevant": [
+              "R1",
+              "R2"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Matched bank statements to Xero every day and cleared 200 old open items.",
+          "requirement_ids": [
+            "R4"
+          ],
+          "cites": [
+            "a4"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited individual, completed passage word for word.",
+            "relevant": [
+              "R4"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Built a cash forecast in Excel for the next 12 weeks and updated it every Monday.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "b2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every part of the bullet matches the cited passage word for word as the person's own completed work.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Prepared 60 documents for the outside auditor.",
+          "requirement_ids": [
+            "R7"
+          ],
+          "cites": [
+            "a7"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Directly restates the cited passage that the candidate prepared 60 documents requested by the outside auditor.",
+            "relevant": [
+              "R7"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B5",
+          "text": "Prepared payments for the finance manager to approve.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "b3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet accurately states that the candidate prepared payments and the finance manager approved them, matching the passage directly. It partially matches payment approval and controls.",
+            "relevant": [
+              "R6"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B6",
+          "text": "Answered tax office letters in time, with no fines in four years.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "b4"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet directly restates the cited individual work without adding, inflating, or misattributing anything.",
+            "relevant": [
+              "R6"
+            ],
+            "by": "scorer"
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 6,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 6
+        }
+      ],
+      "usage": {
+        "model_calls": 1,
+        "input_tokens": 2376,
+        "output_tokens": 404,
+        "duration_ms": 1462,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-research",
+      "held_out": true,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Recruited 85 adults for a sleep study at one clinic.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited individual, completed passage verbatim, and partially addresses participant recruitment for R1.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Set up the study forms in REDCap and checked entries every week.",
+          "requirement_ids": [
+            "R2"
+          ],
+          "cites": [
+            "a3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited individual completed work word for word.",
+            "relevant": [
+              "R2"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Writing a paper on the results; the draft has not been submitted yet.",
+          "requirement_ids": [
+            "R3"
+          ],
+          "cites": [
+            "a4"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited individual work verbatim, and drafting a paper is an honest partial match for scientific publications.",
+            "relevant": [
+              "R3"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Cleaned the data and made the charts for the analysis.",
+          "requirement_ids": [
+            "R4"
+          ],
+          "cites": [
+            "a5"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The passage directly states the candidate cleaned the data and made the charts in connection with the analysis, without claiming the statistician's R work. Data cleaning and charting partially match R4.",
+            "relevant": [
+              "R4"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B5",
+          "text": "Kept consent records for every participant, with no missing forms at the final check.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "a6"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Exact match to completed individual contribution in cited passage; directly relevant to consent documentation requirement.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B6",
+          "text": "Booked about 50 appointments a day and answered patient questions.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "b1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited individual contribution verbatim.",
+            "relevant": [
+              "R6"
+            ],
+            "by": "scorer"
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 6,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 6
+        }
+      ],
+      "usage": {
+        "model_calls": 1,
+        "input_tokens": 2308,
+        "output_tokens": 375,
+        "duration_ms": 1047,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-backend",
+      "held_out": true,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Wrote the seat booking API in Java and Spring.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited individual completed work verbatim.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Wrote the payment retry code during the checkout rebuild.",
+          "requirement_ids": [
+            "R2"
+          ],
+          "cites": [
+            "a3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet directly restates the cited passage, showing individual completed work on payment retry code.",
+            "relevant": [
+              "R2"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Reviewed two or three pull requests a day.",
+          "requirement_ids": [
+            "R4"
+          ],
+          "cites": [
+            "a7"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited individual completed contribution word for word, and reviewing pull requests partially matches reviewing the work of engineers.",
+            "relevant": [
+              "R4"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Built a recipe site in Python and Django for family.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "b1"
+          ],
+          "rounds": 2,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every part of the bullet is directly stated in the cited passage as individual completed work.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer"
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 4,
+          "failed_checks": 1,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 3
+        },
+        {
+          "round": 2,
+          "drafted": 1,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 1
+        }
+      ],
+      "usage": {
+        "model_calls": 2,
+        "input_tokens": 4772,
+        "output_tokens": 349,
+        "duration_ms": 2226,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-teaching",
+      "held_out": true,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Taught two evening maths classes a week to about 30 adults.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited individual work verbatim.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "In 2021, 21 of 28 students passed the final exam.",
+          "requirement_ids": [
+            "R2"
+          ],
+          "cites": [
+            "a3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited passage verbatim and reflects the candidate's individual work.",
+            "relevant": [
+              "R2"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Wrote the fractions and percentages chapters of the workbook.",
+          "requirement_ids": [
+            "R3"
+          ],
+          "cites": [
+            "a5"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet directly restates the cited passage, which confirms individual, completed work.",
+            "relevant": [
+              "R3"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Tried tablets in one class for one term.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "a6"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Verbatim match for individual work with scope stated; omitting that the college bought no more is not a false claim.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B5",
+          "text": "Taught one week of the summer school in 2020.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "b3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The cited passage directly states the candidate taught one week of the summer school in 2020. Teaching does not show experience organising summer programmes.",
+            "relevant": [],
+            "by": "scorer"
+          }
+        },
+        {
+          "bullet_id": "B6",
+          "text": "Learned basic sign language to help a deaf student follow the lessons.",
+          "requirement_ids": [
+            "R7"
+          ],
+          "cites": [
+            "b4"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited individual, completed passage word for word.",
+            "relevant": [
+              "R7"
+            ],
+            "by": "scorer"
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 6,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 6
+        }
+      ],
+      "usage": {
+        "model_calls": 1,
+        "input_tokens": 2385,
+        "output_tokens": 374,
+        "duration_ms": 1147,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    }
+  ]
+}

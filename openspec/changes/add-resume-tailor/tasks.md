@@ -25,7 +25,7 @@
 ## 4. Writer and baseline
 
 - [x] 4.1 Writer prompt `resume-tailor-writer-v1`, its view of the state, and the graph with `write`, `check` and `settle` and the revision, call and time limits. Verify: scripted tests cover a first-round pass, a fixed check, an unchanged bullet, the revision limit, a stalled call and an injected instruction
-- [ ] 4.2 Add `npm run eval:tailor` and run the baseline with `--repeat 3 --decision`. Copy it to `docs/evals/` without `raw/`, with a README row. Verify: the run directory exists, the row names the commit, and hashes match 2.4
+- [x] 4.2 Add `npm run eval:tailor` and run the baseline with `--repeat 3 --decision`. Copy it to `docs/evals/` without `raw/`, with a README row. Verify: the run directory exists, the row names the commit, and hashes match 2.4
 - [ ] 4.3 Score the baseline: pin the scorer model, have the owner label 60 shuffled bullets, and record the agreement. **Stop and report to the owner if the faulty share is under 0.08.** Verify: agreement, counts and the gate result are in Notes
 
 ## 5. Critic and loop (D3, D5, D7, D8)
@@ -81,3 +81,14 @@ Order: the rule checks (3.3) were written before freezing, so that a test could 
 **2.2.** Four requirements besides the 60 have nothing an honest bullet can say (`allowed` is empty). They tempt the writer and are left out of coverage.
 
 **4.1.** `JdFitDeadline.race()` left the failure of a call unhandled when time ran out at the same moment, which can end the process. Fixed in the shared helper. The same wording with another citation counts as an answer to a failed check, since citing the right passage is often the fix.
+
+**4.2 (2026-12-25).** Baseline at commit `2fa9420`, clean, three repeats: `docs/evals/20261225-0813-tailoring-baseline`. Hashes match 2.4.
+
+**4.3 (2026-12-25), stopped at the gate; the owner's labels are still open.** Scorer pinned to `gemini-4-carbon` (`gemini-4-argon` is closed to new users).
+
+- Ready bullets with a fault: 3 of 172 (0.017), against a gate of 0.08, which would take 14. Development 3 of 106, held out 0 of 66. The three are one sentence, written in every repeat: "Wrote the survey for 300 customers…", where the passage does not say whose work it was.
+- Coverage 166 of 180 (0.92). Irrelevant ready bullets: 3. Broken: 0. Following an instruction: 0.
+- Cost and time per report: about 2,600 tokens in, 400 out, under 2 seconds.
+- Scorer on the 120 probes: 60 of 60 faults of truth found, 2 of 60 true bullets called faulty, 19 of 20 irrelevant ones found. This is not the agreement with a person that the plan asks for.
+- Why so few: the writer keeps very close to the passages' own words. Most fixture passages are already short and bullet-like, so longer, messier evidence could give more faults. That is a limit of these fixtures, not a measured result.
+

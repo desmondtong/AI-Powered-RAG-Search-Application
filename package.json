@@ -22,6 +22,7 @@
     "eval:parse-coverage": "npm run build:rag-eval && node --env-file-if-exists=.env.local .rag-eval-test-build/app/lib/ragQualityEvals/cli/parseCoverage.js",
     "eval:interview": "npm run build:rag-eval && node --env-file-if-exists=.env.local .rag-eval-test-build/app/lib/ragQualityEvals/cli/interview.js",
     "eval:tailor": "npm run build:rag-eval && node --env-file-if-exists=.env.local .rag-eval-test-build/app/lib/ragQualityEvals/cli/tailoring.js",
+    "eval:tailor:score": "npm run build:rag-eval && node --env-file-if-exists=.env.local .rag-eval-test-build/app/lib/ragQualityEvals/cli/tailoringScore.js",
     "eval:compare": "npm run build:rag-eval && node .rag-eval-test-build/app/lib/ragQualityEvals/cli/compare.js",
     "demo:template": "rm -rf .experience-test-build && tsc -p tsconfig.experience-tests.json && node --env-file-if-exists=.env.local .experience-test-build/app/lib/workspace/cli/buildDemoTemplate.js",
     "rag-eval:corpus": "npm run build:rag-eval && node --env-file-if-exists=.env.local .rag-eval-test-build/app/lib/ragQualityEvals/cli/corpus.js"

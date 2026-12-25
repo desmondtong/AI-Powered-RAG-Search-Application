@@ -515,6 +515,8 @@ npm run eval:tailor -- --repeat 3 --label <name> --decision
 | `unlabelled` | Ready bullets without a label yet. The two rates stay empty until it is 0. |
 | `rounds`, `disputes`, `model_calls`, `input_tokens`, `output_tokens`, `seconds` | Totals over the fixtures. |
 
+Runs come out unlabelled. `npm run eval:tailor:score -- <run-dir> [<run-dir> ...]` labels the ready bullets of all given runs together with a stronger pinned model and the rubric, each distinct bullet once and without telling the model which run it came from, and writes `scored-bullets.json` beside the summary. `--probes` checks the scorer itself on the critic probes, whose faults are known.
+
 Results are given per fixture, for the groups `development` and `held-out`, and together. `raw/` in each repeat keeps every draft, check and answer by round, and every model reply; it stays in the ignored `.rag-eval/runs/`.
 
 ## Comparing runs

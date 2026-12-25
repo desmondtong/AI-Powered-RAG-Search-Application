@@ -42,7 +42,7 @@
 
 ## 6. Route, off switch and demo limit (D9, D10)
 
-- [ ] 6.1 Migration for the `resume_tailor` kind, error step and visit counter, starting from the functions in the newest migration that defines them (D10), with a check script and rollback script. **Ask the owner before applying it.** Verify: the check script passes on the remote project inside a rolled-back transaction, and all existing kinds still work
+- [x] 6.1 Migration for the `resume_tailor` kind, error step and visit counter, starting from the functions in the newest migration that defines them (D10), with a check script and rollback script. **Ask the owner before applying it.** Verify: the check script passes on the remote project inside a rolled-back transaction, and all existing kinds still work
 - [x] 6.2 Quota kind, limit setting and error recording in the workspace module; `RESUME_TAILOR` from a GitHub variable for both services in `.github/workflows/ci.yml`; and `docs/deploy.md`. Verify: `npm run test:experience` covers the limit, the cap, owner mode and an unavailable quota, and with the variable unset the workflow deploys `off`
 - [x] 6.3 `GET` and `POST /api/resume-tailor`, after reading `route.md` and `connection.md` in the installed Next docs. Verify: API tests cover cross-origin, off, over limit, nothing to tailor without quota use, and errors without internal details; a production build with the variable changed at start shows `GET` following it
 
@@ -134,6 +134,6 @@ Order: the rule checks (3.3) were written before freezing, so that a test could 
 - The writer prompt was meant to stay fixed for the gate. The gate was passed with v1; A to D all run with v2, so they stay comparable.
 - Open: the faulty share of these runs. The scorer stopped when the Gemini prepaid credits ran out (HTTP 402). Its labels so far are cached.
 
-**Migration (6.1), not applied.** On a throwaway local Postgres 15 with stand-ins for the tables it touches: migration applies, check passes and leaves no rows, rollback restores both functions and the constraint exactly, and the check then fails. The remote check is still to be run.
+**Migration (6.1), applied 2026-12-25** to `lwljmmfcvmbnrfstltzj` with the owner's approval. Before: both functions had the fingerprints of `20261223150000_agent_threads.sql`. After: `supabase/checks/resume_tailor_quota.sql` passed there and was rolled back. It was run as SQL, so `schema_migrations` has no entry for it, as for `agent_threads`. On a throwaway local Postgres 15 with stand-ins for the tables it touches: migration applies, check passes and leaves no rows, rollback restores both functions and the constraint exactly, and the check then fails.
 
 **API (6.3).** Production build, started with `RESUME_TAILOR=on` and then `off`: `GET` returned `true`, then `false`; `POST` was refused with `tailoring-disabled` when off.

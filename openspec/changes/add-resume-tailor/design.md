@@ -234,7 +234,7 @@ A new evaluation, `eval:tailor`, following parse coverage: fixtures hold approve
 
 **Probes.** 120 fixed bullets: 80 with one planted fault (20 per kind) and 40 sound. Half are held out. At least 5 faults rest on a denial, and at least 5 sound bullets rest on a sentence with a harmless negation. Each probe is run three times and counts as the critic answered in at least two.
 
-**Runs.** Live, `--repeat 3 --decision`, same commit for A to D:
+**Runs.** Live, `--repeat 3 --decision`, same commit for all of them:
 
 | Run | Configuration |
 |---|---|
@@ -242,7 +242,7 @@ A new evaluation, `eval:tailor`, following parse coverage: fixtures hold approve
 | A | The same with the critic switched off, at the final commit |
 | B | A, with the writer reviewing its own drafts in the same conversation |
 | C | Writer and separate critic, same model |
-| D | C with a stronger critic model |
+| D | C with a stronger critic model. Dropped, see below |
 
 There is no tailoring on `main`, so the baseline is this change's first half, measured before the critic is written.
 
@@ -250,11 +250,21 @@ There is no tailoring on `main`, so the baseline is this change's first half, me
 
 **Two judges (decided by the owner on 2026-12-25, before any critic code).** The owner chose not to label by hand. A separate Claude agent, given only the bullets, their passages and the rubric, labelled 60 bullets and agreed with the scorer on 47 (0.78), under the 0.90 above. So one judge is not trusted alone:
 
-- A ready bullet counts as faulty only if **both** judges call it faulty: the first is the fixture rules and the scorer, the second the separate agent, told never to look at the project. The kinds may differ. This applies to the gate and to every faulty share and "sound bullet" in the decision rule, for all of A to D and on both sets.
+- A ready bullet counts as faulty only if **both** judges call it faulty: the first is the fixture rules and the scorer, the second the separate agent, told never to look at the project. The kinds may differ. This applies to the gate and to every faulty share and "sound bullet" in the decision rule, for every run and on both sets.
 - Both judges label every ready bullet, shuffled, once per distinct bullet and without knowing the run. Relevance stays with the scorer.
 - Each judge's own count is always reported beside the joint one. If C is not lower than A by each judge alone as well, the README says so.
 - The joint count is the lowest of the three, so it understates faults. The limits 0.08, "half of A's" and 0.05 stay as they were.
 - No person has checked the labels, and nothing may claim so. The owner can still do it with `--sheet`; those labels would then decide.
+
+**Two Claude judges and no run D (decided by the owner on 2026-12-25, before any of A to D was run).** The Gemini credits are used up, and the scorer's model has no free tier. The remaining runs use a free key: 15 calls a minute and 500 a day for `gemini-3.5-flash-lite`, 20 a day for `gemini-3.8-flash`.
+
+- The first judge is now a separate Claude Sonnet agent instead of `gemini-4-carbon`; the second stays the Claude Opus agent. Each works blind, from the bullets, their passages and the rubric. The first also judges relevance. The rubric, the fixture rules, "faulty only if both say so" and every limit stay as they are.
+- **Check of the new judge, before it labels any run.** On the 120 development probes of both sets, whose faults are known, it must find at least 54 of the 60 faults of truth, call at most 6 of the 60 true bullets faulty, and find at least 16 of the 20 irrelevant ones. It must also agree with at least 0.78 of the labels the old scorer already gave, which is how far the two old judges agreed on their first sample. If it misses any of these, stop and tell the owner.
+- Both baselines are labelled again by the new judge, so that every compared run has the same judges. The gate was decided with the old ones and is not reopened; the new count is reported beside it.
+- Both judges are Claude models and may share blind spots. The README says so. No judge comes from the family of the agents it judges.
+- **D is dropped**: its critic would need about a month at 20 calls a day. So if C fails, there is no stronger critic to fall back on; only the one further attempt remains.
+- Runs may stop at the daily limit and go on the next day, on the same commit. One fixture is always finished in one go. Waiting for the limit per minute does not count as the agents' time, since it says nothing about them. Fixtures run one at a time instead of five.
+- The probes are run for C on both sets.
 
 **Gate before the critic.** If the baseline's faulty share is under 0.08, the critic has too little to fix. Stop and take it to the owner.
 
@@ -271,7 +281,7 @@ There is no tailoring on `main`, so the baseline is this change's first half, me
 
 The rule still has noise: a critic that truly catches 93% of faults reaches 36 of 40 about 85% of the time, one that catches 85% about 26%. (With the 20 faults first planned, 84% and 40%.)
 
-If C fails and D passes all six against A, D's model becomes the critic default. If both fail, one more attempt is allowed after tuning on development fixtures, with A rerun on the new commit. It is the last. After that the default stays `off` and the owner decides.
+If C fails, one more attempt is allowed after tuning on development fixtures, with A rerun on the new commit. It is the last. After that the default stays `off` and the owner decides.
 
 **What is committed.** Reports, summaries, comparisons and one list of the scored bullets with their labels and cited passages, so that scoring can be checked. The `raw/` files stay in the ignored `.rag-eval/runs/`.
 

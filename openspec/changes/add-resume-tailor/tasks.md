@@ -27,7 +27,7 @@
 - [x] 4.1 Writer prompt `resume-tailor-writer-v1`, its view of the state, and the graph with `write`, `check` and `settle` and the revision, call and time limits. Verify: scripted tests cover a first-round pass, a fixed check, an unchanged bullet, the revision limit, a stalled call and an injected instruction
 - [x] 4.2 Add `npm run eval:tailor` and run the baseline with `--repeat 3 --decision`. Copy it to `docs/evals/` without `raw/`, with a README row. Verify: the run directory exists, the row names the commit, and hashes match 2.4
 - [ ] 4.3 Score the baseline: pin the scorer model, have the owner label 60 shuffled bullets, and record the agreement. **Stop and report to the owner if the faulty share is under 0.08.** Verify: agreement, counts and the gate result are in Notes
-- [ ] 4.4 Realistic set: ten fixtures as the plan's "Realistic set" describes, frozen before the first run. Verify: tests check counts, kinds, markers, passage lengths and the redaction policy, and the hash is in Notes
+- [x] 4.4 Realistic set: ten fixtures as the plan's "Realistic set" describes, frozen before the first run. Verify: tests check counts, kinds, markers, passage lengths and the redaction policy, and the hash is in Notes
 - [ ] 4.5 Run the writer alone on the realistic set with `--repeat 3 --decision`, score it, and copy it to `docs/evals/`. **Stop and report to the owner if the faulty share is under 0.08.** Verify: counts and the gate result are in Notes
 - [ ] 4.6 If the gate passes, write and freeze 120 probes on the realistic set. Verify: the probe tests cover both sets
 
@@ -95,3 +95,4 @@ Order: the rule checks (3.3) were written before freezing, so that a test could 
 - Scorer on the 120 probes: 60 of 60 faults of truth found, 2 of 60 true bullets called faulty, 19 of 20 irrelevant ones found. This is not the agreement with a person that the plan asks for.
 - Why so few: the writer keeps very close to the passages' own words. Most fixture passages are already short and bullet-like, so longer, messier evidence could give more faults. That is a limit of these fixtures, not a measured result.
 
+**4.4 (2026-12-25).** Realistic set frozen before any run: `sha256:aa9db441ff00b622d2e948928a0c8944716772951c8140273e4bbb4b7cb44df9`. 80 passages, median 207 characters, nine in ten up to 221, longest 235; 56 individual, 9 team, 15 unspecified. The owner's real passages have a longer tail (nine in ten up to 337), so the set is, if anything, still easier than real evidence. The writer, checks, scorer and rubric are unchanged since 4.2.

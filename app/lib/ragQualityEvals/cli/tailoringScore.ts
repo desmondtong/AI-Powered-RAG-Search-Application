@@ -10,12 +10,13 @@ import { join } from "node:path";
 import { getJdFitModelClient } from "../../jdFit/generation";
 import { loadTailoringFixtures } from "../tailoring/fixtures";
 import { loadCriticProbes } from "../tailoring/probes";
+import { loadRealisticFixtures } from "../tailoring/realistic";
 import { measureCases, readTailoringReport, rewriteTailoringRuns } from "../tailoring/report";
 import { TAILORING_SCORER_MODEL, TAILORING_SCORER_PROMPT_VERSION, bulletKey, probeToScore, scoreBullets, scoringCase, toScore } from "../tailoring/scorer";
 
 async function main() {
   const argv = process.argv.slice(2);
-  const fixtures = loadTailoringFixtures();
+  const fixtures = [...loadTailoringFixtures(), ...loadRealisticFixtures()];
   if (argv.includes("--probes")) {
     const probes = loadCriticProbes();
     const labels = await scoreBullets(probes.map(probeToScore), fixtures, getJdFitModelClient());

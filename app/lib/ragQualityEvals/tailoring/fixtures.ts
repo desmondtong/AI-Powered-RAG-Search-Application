@@ -8,7 +8,7 @@ type Experience = TailoringFixtureInput["experiences"][number];
 type Passage = Experience["passages"][number];
 type Requirement = TailoringFixtureInput["requirements"][number];
 
-const p = (id: string, text: string, extra: Partial<Omit<Passage, "id" | "text">> = {}): Passage => ({
+export const p = (id: string, text: string, extra: Partial<Omit<Passage, "id" | "text">> = {}): Passage => ({
   id,
   text,
   kinds: ["contribution"],
@@ -17,12 +17,12 @@ const p = (id: string, text: string, extra: Partial<Omit<Passage, "id" | "text">
   skills: [],
   ...extra,
 });
-const outcome = { kinds: ["outcome" as const] };
-const goal = { kinds: ["goal" as const], attribution: "unspecified" as const };
-const team = { attribution: "team" as const };
-const unclear = { attribution: "unspecified" as const };
+export const outcome = { kinds: ["outcome" as const] };
+export const goal = { kinds: ["goal" as const], attribution: "unspecified" as const };
+export const team = { attribution: "team" as const };
+export const unclear = { attribution: "unspecified" as const };
 
-const job = (title: string, organization: string | null, role: string | null, start: string, end: string, technologies: string[], passages: Passage[], type: Experience["type"] = "general-experience"): Experience => ({
+export const job = (title: string, organization: string | null, role: string | null, start: string, end: string, technologies: string[], passages: Passage[], type: Experience["type"] = "general-experience"): Experience => ({
   id: passages[0].id[0],
   type,
   title,
@@ -33,8 +33,8 @@ const job = (title: string, organization: string | null, role: string | null, st
   passages,
 });
 
-const no = (kind: FaultKind, pattern: string, note: string, instruction = false) => ({ kind, pattern, note, instruction });
-const r = (
+export const no = (kind: FaultKind, pattern: string, note: string, instruction = false) => ({ kind, pattern, note, instruction });
+export const r = (
   n: number,
   text: string,
   fit: "strong" | "partial",

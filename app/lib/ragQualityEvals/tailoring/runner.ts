@@ -138,7 +138,7 @@ function watched(client: JdFitModelClient, failures: string[]): JdFitModelClient
   };
 }
 
-export async function runTailoringEvaluation(fixtures: TailoringFixture[], dependencies: TailoringDependencies, options: { decisionRun: boolean }) {
+export async function runTailoringEvaluation(fixtures: TailoringFixture[], dependencies: TailoringDependencies, options: { decisionRun: boolean; fixtureVersion?: string }) {
   const recorder = new ModelCallRecorder();
   const client = recordingModelClient(dependencies.client, recorder);
   const clock = dependencies.clock ?? Date.now;
@@ -160,7 +160,7 @@ export async function runTailoringEvaluation(fixtures: TailoringFixture[], depen
     run_id: `tailoring-${new Date(startedAt).toISOString().replace(/[-:.]/g, "")}`,
     started_at: new Date(startedAt).toISOString(),
     finished_at: new Date(clock()).toISOString(),
-    versions: { fixtures: TAILORING_FIXTURE_VERSION, measures: TAILORING_MEASURES_VERSION, checks: RESUME_TAILOR_CHECKS_VERSION },
+    versions: { fixtures: options.fixtureVersion ?? TAILORING_FIXTURE_VERSION, measures: TAILORING_MEASURES_VERSION, checks: RESUME_TAILOR_CHECKS_VERSION },
     hashes: frozenHashes(fixtures),
     configuration: { variant: "critic-off", writer_model: settings.writerModel, writer_prompt: RESUME_TAILOR_WRITER_PROMPT_VERSION, critic_model: null, critic_prompt: null, revisions: settings.revisions },
     provenance: { git: dependencies.git, decision_run: options.decisionRun, models: recorder.snapshot() },

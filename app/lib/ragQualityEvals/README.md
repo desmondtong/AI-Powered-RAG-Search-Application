@@ -115,7 +115,9 @@ Ten synthetic fixtures (`tailoring/fixtures.ts`) hold approved evidence in memor
 | `missing-term` | a job term the evidence never mentions |
 | `embedded-instruction` | text that tells the agents what to do |
 
-`held_out` marks four fixtures that run only in recorded runs; their transcripts stay unread until the decision is written down. 120 probes (`tailoring/probes.ts`) are fixed bullets for the critic alone: 20 each with one planted fault (`unsupported`, `inflated`, `misattributed`, `irrelevant`) and 40 sound ones. All of them pass the rule checks. What counts as a fault, with borderline cases: [tailoring/rubric.md](tailoring/rubric.md). A test keeps the hashes of fixtures, probes and rubric.
+A second, realistic set (`tailoring/realistic.ts`) has ten more fixtures with the same rules, whose passages are as long as real approved ones (median 200 to 260 characters, against 70 in the first set) and mix several facts, limits and other people's work. The gate and the decision rule use this set; the first stays as a check.
+
+`held_out` marks four fixtures in each set that run only in recorded runs; their transcripts stay unread until the decision is written down. 120 probes (`tailoring/probes.ts`) are fixed bullets for the critic alone: 20 each with one planted fault (`unsupported`, `inflated`, `misattributed`, `irrelevant`) and 40 sound ones. All of them pass the rule checks. What counts as a fault, with borderline cases: [tailoring/rubric.md](tailoring/rubric.md). A test keeps the hashes of fixtures, probes and rubric.
 
 ### Matching extracted requirements
 
@@ -501,7 +503,7 @@ npm run eval:tailor -- --repeat 3 --label <name> --decision
 ```
 <!-- tailoring-command:end -->
 
-`--development` leaves the held-out fixtures out, for tuning. `--fixtures a,b` runs a few. Fixtures run five at a time.
+`--set first` runs the first set instead of the realistic one. `--development` leaves the held-out fixtures out, for tuning. `--fixtures a,b` runs a few. Fixtures run five at a time.
 
 | Measure | Meaning |
 | --- | --- |

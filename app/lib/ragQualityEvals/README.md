@@ -503,7 +503,7 @@ npm run eval:tailor -- --repeat 3 --label <name> --decision
 ```
 <!-- tailoring-command:end -->
 
-`--set first` runs the first set instead of the realistic one. `--development` leaves the held-out fixtures out, for tuning. `--fixtures a,b` runs a few. Fixtures run five at a time.
+`--set first` runs the first set instead of the realistic one. `--variant critic-off` runs without a review, `--variant self-review` has the writer review its own bullets in its own conversation, and the default is the separate critic, with the model in `RESUME_TAILOR_CRITIC_MODEL`. `--probes` tests that reviewer alone on the 120 probes of the set, three times each: it exits with 1 when rule 4 of the plan is not met, and shows texts of development probes only. `--development` leaves the held-out fixtures out, for tuning. `--fixtures a,b` runs a few. Fixtures run five at a time.
 
 | Measure | Meaning |
 | --- | --- |

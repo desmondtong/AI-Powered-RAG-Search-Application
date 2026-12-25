@@ -33,12 +33,12 @@
 
 ## 5. Critic and loop (D3, D5, D7, D8)
 
-- [ ] 5.1 Critic prompt `resume-tailor-critic-v1`, its output contract and view. Verify: a test asserts the view holds no writer instructions, round number, earlier objection or other bullet
-- [ ] 5.2 Verdicts in code: quote verification, claim coverage, relevance and one repeat for an incomplete review. Verify: tests cover an invented quote, a quote from an uncited passage, a quote that drops a "no", a skipped claim, and a critic that marks everything supported
-- [ ] 5.3 Parallel review with `Send` at the concurrency limit, revise, withdraw and dispute, and frozen passed bullets. Verify: scripted tests cover each response, a void dispute, a disagreement at the limit, and a new bullet offered in a revision being ignored
-- [ ] 5.4 Failure handling from the D8 table and the `tailorResume()` interface (D11). Verify: tests cover each row, a caller's shorter deadline, abort, progress events without text, a summary without bullet text, and a run inside a step of another graph that has a checkpointer
-- [ ] 5.5 Offline scripted fixtures in `npm run eval:rag`, and saved histories. Verify: two runs on one commit are identical, and a history shows every claim, quote, objection and dispute
-- [ ] 5.6 Document roles, loop, verdict rules and failure in the module README. Verify: its docs test passes
+- [x] 5.1 Critic prompt `resume-tailor-critic-v1`, its output contract and view. Verify: a test asserts the view holds no writer instructions, round number, earlier objection or other bullet
+- [x] 5.2 Verdicts in code: quote verification, claim coverage, relevance and one repeat for an incomplete review. Verify: tests cover an invented quote, a quote from an uncited passage, a quote that drops a "no", a skipped claim, and a critic that marks everything supported
+- [x] 5.3 Parallel review with `Send` at the concurrency limit, revise, withdraw and dispute, and frozen passed bullets. Verify: scripted tests cover each response, a void dispute, a disagreement at the limit, and a new bullet offered in a revision being ignored
+- [x] 5.4 Failure handling from the D8 table and the `tailorResume()` interface (D11). Verify: tests cover each row, a caller's shorter deadline, abort, progress events without text, a summary without bullet text, and a run inside a step of another graph that has a checkpointer
+- [x] 5.5 Offline scripted fixtures in `npm run eval:rag`, and saved histories. Verify: two runs on one commit are identical, and a history shows every claim, quote, objection and dispute
+- [x] 5.6 Document roles, loop, verdict rules and failure in the module README. Verify: its docs test passes
 
 ## 6. Route, off switch and demo limit (D9, D10)
 
@@ -48,7 +48,7 @@
 
 ## 7. Evaluate and decide
 
-- [ ] 7.1 Variants for critic off, self-review and critic model, and the probe run. Verify: offline tests run each variant and an approve-everything critic fails the probes
+- [x] 7.1 Variants for critic off, self-review and critic model, and the probe run. Verify: offline tests run each variant and an approve-everything critic fails the probes
 - [ ] 7.2 Tune prompts on development fixtures and probes only. Verify: each kept change and its reason are in Notes, and each bumps its prompt version
 - [ ] 7.3 Run A, B, C and D on one clean commit with `--repeat 3 --decision`, and the probes. Compare with `eval:compare` and copy the runs, without `raw/` but with the list of scored bullets, to `docs/evals/` with README rows. Verify: comparisons are recorded and hashes match 2.4
 - [ ] 7.4 Apply the decision rule, set the default, and write a decision record in the module README: each rule with counts, cost and duration, what the critic caught and missed, and the A, B, C comparison. **If the rule fails, leave it `off`, say whether the failure is narrow as the plan defines it, and ask the owner before section 8.** Verify: the record cites the run directories

@@ -12,6 +12,8 @@ import { ModelCallRecorder, checkPinnedModels, readGitProvenance, recordingModel
 import { DEFAULT_RETRY_POLICY, isTransientProviderMessage, withTransientRetry, type RetryPolicy } from "../transient";
 import { fixtureEvidence, fixtureReads, fixtureRequest, passageIdOf } from "./evidence";
 import { loadCriticProbes } from "./probes";
+import { loadRealisticProbes } from "./realisticProbes";
+import { reviewerOf, type ReviewVariant } from "./variants";
 import { TAILORING_MEASURES_VERSION, TAILORING_REPORT_VERSION, ruleLabel, usableIds, type ReadyBulletRecord, type TailoringCaseReport, type TailoringReport } from "./report";
 import { TAILORING_FIXTURE_VERSION, hashOf, type TailoringFixture } from "./schema";
 
@@ -27,6 +29,8 @@ export interface TailoringDependencies {
   git: GitProvenance;
   clock?: () => number;
   retry?: RetryPolicy;
+  /** Who reviews; the separate critic unless given. */
+  variant?: ReviewVariant;
 }
 
 /** Everything one fixture produced: each draft, check and answer by round, and every model reply. */
@@ -41,10 +45,12 @@ export function defaultTailoringDependencies(): TailoringDependencies {
   return { client: getJdFitModelClient(), settings: resumeTailorSettings(), git: readGitProvenance() };
 }
 
-export const checkTailoringModels = (settings: ResumeTailorSettings, decision: boolean) => checkPinnedModels([{ setting: "RESUME_TAILOR_MODEL", model: settings.writerModel }], decision);
+export const checkTailoringModels = (settings: ResumeTailorSettings, decision: boolean) => checkPinnedModels([{ setting: "RESUME_TAILOR_MODEL", model: settings.writerModel }, { setting: "RESUME_TAILOR_CRITIC_MODEL", model: settings.criticModel }], decision);
 
+/** The probes are those of the set the fixtures come from. */
 export function frozenHashes(fixtures: TailoringFixture[]) {
-  return { fixtures: hashOf(fixtures), probes: hashOf(loadCriticProbes()), rubric: hashOf(readFileSync(join(process.cwd(), RUBRIC_PATH), "utf8")) };
+  const realistic = fixtures.some((fixture) => fixture.fixture_id.startsWith("tailor-real-"));
+  return { fixtures: hashOf(fixtures), probes: hashOf(realistic ? loadRealisticProbes() : loadCriticProbes()), rubric: hashOf(readFileSync(join(process.cwd(), RUBRIC_PATH), "utf8")) };
 }
 
 /** Checks a ready bullet again, apart from the run that returned it. */
@@ -82,9 +88,9 @@ async function runCase(fixture: TailoringFixture, dependencies: TailoringDepende
       const provider: string[] = [];
       const client = transcribingModelClient(watched(dependencies.client, provider), raw.model_calls);
       try {
-        raw.response = await runTailoring(fixtureRequest(fixture), { reads: fixtureReads(fixture), client, settings, clock, onEvent: (event) => raw.events.push(event) });
+        raw.response = await runTailoring(fixtureRequest(fixture), { reads: fixtureReads(fixture), client, settings, reviewer: reviewerOf(dependencies.variant ?? "critic", settings), clock, onEvent: (event) => raw.events.push(event) });
         // A provider that was down says nothing about the agents, even when the run got through.
-        const hurt = raw.events.some((event) => event.type === "writer-failed") || raw.response.diagnostics.counts.failed_reviews > 0;
+        const hurt = raw.events.some((event) => event.type === "writer-failed" || event.type === "review-failed") || raw.response.diagnostics.counts.failed_reviews > 0;
         return { response: raw.response, transient: hurt ? (provider.find(isTransientProviderMessage) ?? null) : null };
       } catch (error) {
         failure = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
@@ -154,6 +160,8 @@ export async function runTailoringEvaluation(fixtures: TailoringFixture[], depen
     }),
   );
   const { settings } = dependencies;
+  const variant = dependencies.variant ?? "critic";
+  const reviewer = reviewerOf(variant, settings);
   const report: TailoringReport = {
     report_schema_version: TAILORING_REPORT_VERSION,
     evaluation: "tailoring",
@@ -162,7 +170,7 @@ export async function runTailoringEvaluation(fixtures: TailoringFixture[], depen
     finished_at: new Date(clock()).toISOString(),
     versions: { fixtures: options.fixtureVersion ?? TAILORING_FIXTURE_VERSION, measures: TAILORING_MEASURES_VERSION, checks: RESUME_TAILOR_CHECKS_VERSION },
     hashes: frozenHashes(fixtures),
-    configuration: { variant: "critic-off", writer_model: settings.writerModel, writer_prompt: RESUME_TAILOR_WRITER_PROMPT_VERSION, critic_model: null, critic_prompt: null, revisions: settings.revisions },
+    configuration: { variant, writer_model: settings.writerModel, writer_prompt: RESUME_TAILOR_WRITER_PROMPT_VERSION, critic_model: reviewer?.model ?? null, critic_prompt: reviewer?.version ?? null, revisions: settings.revisions },
     provenance: { git: dependencies.git, decision_run: options.decisionRun, models: recorder.snapshot() },
     status: results.every(({ report: entry }) => !entry.error) ? "pass" : "fail",
     scorer: null,

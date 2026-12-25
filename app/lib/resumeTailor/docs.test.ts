@@ -17,6 +17,7 @@ describe("resume tailor documentation", () => {
     const response = TailorResponseSchema.parse(example("response"));
     assert.equal(response.diagnostics.versions.writer, config.RESUME_TAILOR_WRITER_PROMPT_VERSION);
     assert.equal(response.diagnostics.versions.checks, config.RESUME_TAILOR_CHECKS_VERSION);
+    assert.equal(response.diagnostics.versions.critic, config.RESUME_TAILOR_CRITIC_PROMPT_VERSION);
   });
 
   it("lists every setting with its default, every limit and every check", () => {
@@ -36,6 +37,7 @@ describe("resume tailor documentation", () => {
       `${config.RESUME_TAILOR_CALL_MS / 1_000} s per call`,
       `At most ${config.RESUME_TAILOR_MAX_REQUIREMENTS} requirements and ${config.RESUME_TAILOR_MAX_REQUEST_BYTES / 1_024} KB`,
       `longer than ${config.RESUME_TAILOR_MAX_BULLET_CHARACTERS} characters`,
+      `at most ${config.RESUME_TAILOR_CONCURRENCY} at a time`,
       ...CHECK_NAMES.map((name) => `| \`${name}\` |`),
     ]) assert.ok(readme.includes(text), text);
   });

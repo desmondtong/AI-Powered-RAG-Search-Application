@@ -79,7 +79,7 @@ describe("comparing tailoring runs", () => {
 describe("running the fixtures", () => {
   const settings = resumeTailorSettings({});
   const [fixture] = loadTailoringFixtures();
-  const dependencies = (client: JdFitModelClient) => ({ client, settings, git: { commit: null, dirty: null }, retry: NO_WAIT_RETRY_POLICY });
+  const dependencies = (client: JdFitModelClient) => ({ client, settings, variant: "critic-off" as const, git: { commit: null, dirty: null }, retry: NO_WAIT_RETRY_POLICY });
 
   it("checks ready bullets again, keeps the history, and repeats a run the provider spoiled", async () => {
     let calls = 0;

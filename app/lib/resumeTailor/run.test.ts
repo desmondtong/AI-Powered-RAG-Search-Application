@@ -20,7 +20,7 @@ const settings = resumeTailorSettings({});
 const run = (replies: Parameters<typeof scriptedClient>[0], options: Partial<TailorOptions> = {}, experiences = [JOB]) => {
   const script = scriptedClient(replies);
   const request = testRequest([{ text: "Build pipelines", cites: ["job-1"] }, { text: "Teamwork", cites: ["job-2"] }, { text: "Rust", key_terms: ["Rust"], cites: ["job-3"] }]);
-  return { ...script, result: runTailoring(request, { reads: testReads(experiences), client: script.client, settings, ...options }) };
+  return { ...script, result: runTailoring(request, { reads: testReads(experiences), client: script.client, settings, reviewer: null, ...options }) };
 };
 const failure = (code: string) => (error: unknown) => error instanceof ResumeTailorError && error.code === code;
 

@@ -2,18 +2,55 @@
 
 Drafts resume bullets from the evidence behind a fit report. It is off by default (see [Settings](#settings)).
 
-A bullet is ready to use only if every rule check passes. Bullets that fail are returned apart, each with its reason. Nothing is stored on the server and no approved data changes.
+Two agents work on it: a writer drafts, and a separate critic tries to find what the evidence does not prove. A bullet is ready to use only if every rule check passes and code finds proof for every claim in it. Bullets that fail are returned apart, each with its reason. Nothing is stored on the server and no approved data changes.
 
 ## Run
 
-`runTailoring(request, { reads, ... })` in [index.ts](index.ts) is free of HTTP. The caller supplies reads that are already bound to a workspace, and may add `beforeModelCalls` (the place for a quota), a shorter `deadline`, a `signal` and `onProgress` (counts only).
+`runTailoring(request, { reads, ... })` in [index.ts](index.ts) is free of HTTP. The caller supplies reads that are already bound to a workspace, and may add `beforeModelCalls` (the place for a quota), a shorter `deadline`, a `signal` and `onProgress` (counts only). `tailorResume(request, { workspace, ... })` binds the reads to a workspace; it is what a route or another agent calls. `summariseTailoring(response)` gives another agent counts and reasons without bullet text. Bullets go to the user word for word, since rewritten text has not been checked.
 
 1. **Evidence** ([evidence.ts](evidence.ts)): reads the cited experiences again, whole, from the active approved revisions. The request only says where to look. Planned work is dropped; references that are no longer active are counted. If the approved context cannot be read the run stops, because nobody could then tell whose work it was.
 2. **Write** ([writer.ts](writer.ts)): one model call drafts up to 8 bullets.
 3. **Check** ([checks.ts](checks.ts)): code compares each bullet with its cited passages.
-4. **Settle**: bullets with problems go back to the writer, which may revise or withdraw them. The same words again are no answer, and the bullet is left out.
+4. **Critique** ([critic.ts](critic.ts)): bullets that pass the checks go to the critic, one call per bullet, at most 4 at a time.
+5. **Settle**: code turns each review into a verdict ([verdict.ts](verdict.ts)). Passed bullets are final. Bullets with problems go back to the writer, which must answer each one.
 
-The loop is a LangGraph graph ([graph.ts](graph.ts)) over typed records ([state.ts](state.ts)) without a message history: each call gets a prompt built by `writerView()`. It has no saver, so it can run inside another graph's step.
+```
+START -> write -> check -> critique (one per bullet, in parallel) -> settle -> END
+           ^                                                           |
+           +--------- open bullets, and rounds, calls and time left ---+
+```
+
+The loop is a LangGraph graph ([graph.ts](graph.ts)) over typed records ([state.ts](state.ts)) without a message history: each call gets a prompt built by `writerView()` or `criticView()`. It has no saver, so it can run inside another graph's step.
+
+## Two agents
+
+| | Writer | Critic |
+|---|---|---|
+| Task | say as much as the evidence allows | find what the evidence does not prove |
+| Sees | all requirements and evidence; in a revision, its open bullets and their problems | one bullet, the requirements it names, and that experience's passages and approved details |
+| Never sees | how a review was reached | the writer's instructions, the round, earlier objections, other bullets |
+| Returns | bullets; later revise, withdraw or dispute | claims with quotes, and relevance. It has no way to approve |
+| Thinking | low | medium |
+
+**Verdict rules.** A bullet passes only if:
+
+1. the critic's claims together hold every word that says something. An incomplete review is asked for once more, then the bullet is `not-reviewed`.
+2. every claim is `supported`, with a quote that code finds word for word in a cited passage, its approved skills, or the approved title, organization, role or period. A missing or invented quote, one from an uncited passage, or one that cuts off a "not" makes the claim `unsupported`.
+3. it helps with at least one requirement it names. The others are taken off it.
+
+So a critic that calls everything supported fails by default. It can still quote real words that do not prove the claim; only the evaluation measures that.
+
+**Disagreement.** The writer may revise, withdraw or dispute. A dispute is a cited passage and its exact words, checked by code, with no argument. The critic then reviews the bullet again with those words marked, not knowing why. The same words without a dispute are no answer. At the end the critic wins and the bullet is left out.
+
+**Failure.**
+
+| What fails | Result |
+|---|---|
+| The first draft, twice | error `draft-failed`, may be retried |
+| The writer in a revision | open bullets are left out with the reason they had |
+| One review | that bullet is `not-reviewed` |
+| Every review | error `review-failed`, may be retried |
+| Time or calls run out | passed bullets are returned, the rest left out; `completion` is `partial` |
 
 ## Request
 
@@ -60,8 +97,8 @@ A field that is not listed here, such as a quote or a workspace, is refused. At 
   "stale_reference_count": 0,
   "rounds": [{ "round": 1, "drafted": 1, "failed_checks": 1, "objected": 0, "disputed": 0, "passed": 0 }],
   "diagnostics": {
-    "versions": { "writer": "resume-tailor-writer-v1", "critic": null, "checks": "resume-tailor-checks-v1" },
-    "models": { "writer": "gemini-3.5-flash-lite", "critic": null },
+    "versions": { "writer": "resume-tailor-writer-v1", "critic": "resume-tailor-critic-v1", "checks": "resume-tailor-checks-v1" },
+    "models": { "writer": "gemini-3.5-flash-lite", "critic": "gemini-3.5-flash-lite" },
     "counts": { "model_calls": 3, "usable_requirements": 1, "passages": 4, "failed_reviews": 0 },
     "tokens": { "input": 3000, "output": 400 },
     "duration_ms": 9000
@@ -88,7 +125,7 @@ Version `resume-tailor-checks-v1`. They run on every draft and again on the fina
 
 Known cost: a fair synonym such as Postgres for PostgreSQL is rejected. The writer is told to keep the evidence's spelling.
 
-What rules cannot see: overstated scope or cause, vague praise, and a limit or denial in the evidence.
+What rules cannot see is the critic's work: overstated scope or cause, vague praise, and a limit or denial in the evidence.
 
 `checkQuote()` tells whether words stand in a passage. A quote that leaves out a negation of its sentence proves nothing: "part in the migration", cut from "I had no part in the migration".
 

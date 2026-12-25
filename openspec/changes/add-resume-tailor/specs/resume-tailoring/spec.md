@@ -111,7 +111,7 @@ A bullet that passes the rule checks SHALL be reviewed by a critic separate from
 - **THEN** the critic can object using that passage, but no uncited passage can count as support
 
 ### Requirement: Approval must be proven
-The critic SHALL split a bullet into claims and, for each claim it finds supported, quote the supporting words from a cited passage. The system SHALL verify each quote word for word, SHALL require the claims to cover the whole bullet, and SHALL derive the verdict itself. The critic SHALL have no way to approve a bullet as a whole.
+The critic SHALL split a bullet into claims and, for each claim it finds supported, quote the supporting words from a cited passage or from the experience's approved title, organization, role, period or skills. The system SHALL verify each quote word for word, SHALL require the claims to cover the whole bullet, and SHALL derive the verdict itself. The critic SHALL have no way to approve a bullet as a whole.
 
 #### Scenario: Support without a real quote
 - **WHEN** the critic marks a claim supported with words that are not in a cited passage

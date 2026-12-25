@@ -2,7 +2,9 @@
 import type { ApprovedExperienceSearchResult, ApprovedRevisionContentRow } from "../experience/approvedSearch";
 import type { TailorRequest } from "./contracts";
 import type { JdFitModelClient } from "../jdFit/generation";
+import type { CriticView } from "./critic";
 import type { TailorReads } from "./evidence";
+import type { Review } from "./verdict";
 
 export const TEST_REVISION = "22222222-2222-4222-8222-222222222222";
 const TEST_SOURCE = "11111111-1111-4111-8111-111111111111";
@@ -121,7 +123,44 @@ export function scriptedClient(replies: ScriptedReply[]) {
 
 /** The data part of a prompt. */
 export function viewOf(contents: string): Record<string, unknown> {
-  return JSON.parse(/BEGIN_TAILOR_JSON\n([\s\S]*?)\nEND_TAILOR_JSON/.exec(contents)![1]) as Record<string, unknown>;
+  return JSON.parse(/BEGIN_(TAILOR|REVIEW)_JSON\n([\s\S]*?)\nEND_\1_JSON/.exec(contents)![2]) as Record<string, unknown>;
 }
 
 export const bullet = (text: string, handles: string[], requirement_ids = ["R1"]) => ({ text, evidence_handles: handles, requirement_ids });
+
+/** The critic's reply for a bullet it finds true: one claim, proven by the whole first cited passage. */
+export function approval(view: CriticView): Review {
+  const passage = view.passages.find((item) => item.cited)!;
+  return { claims: [{ words: view.bullet, verdict: "supported", handle: passage.handle, quote: passage.text, note: "Said." }], relevance: view.requirements.map(({ id }) => ({ requirement_id: id, relevant: true, note: "Fits." })) };
+}
+
+/** The same reply with one claim objected to. */
+export const objection = (view: CriticView, words: string, verdict: Exclude<Review["claims"][number]["verdict"], "supported">): Review => {
+  const review = approval(view);
+  return { ...review, claims: [...review.claims, { ...review.claims[0], words, verdict, note: `Not ${words}.` }] };
+};
+
+/** Two scripted agents. The writer replies in order; the critic answers per bullet, since reviews run in parallel. */
+export function scriptedAgents(writer: ScriptedReply[], critic: (view: CriticView, attempt: number) => unknown) {
+  const seen = { writer: [] as Record<string, unknown>[], critic: [] as CriticView[], running: 0, most: 0 };
+  const writing = scriptedClient(writer);
+  const client: JdFitModelClient = {
+    models: {
+      generateContent: async (request) => {
+        if (request.contents.includes("BEGIN_TAILOR_JSON")) {
+          seen.writer.push(viewOf(request.contents));
+          return writing.client.models.generateContent(request);
+        }
+        const view = viewOf(request.contents) as unknown as CriticView;
+        seen.critic.push(view);
+        seen.most = Math.max(seen.most, ++seen.running);
+        await new Promise((resolve) => setTimeout(resolve, 1));
+        seen.running -= 1;
+        const value = critic(view, seen.critic.filter((item) => item.bullet === view.bullet).length);
+        if (value instanceof Error) throw value;
+        return { text: JSON.stringify(value), candidates: [{ finishReason: "STOP" }], usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 10 } };
+      },
+    },
+  };
+  return { client, seen };
+}

@@ -128,7 +128,7 @@ What rules cannot see is the critic's work: overstated scope or cause, a goal ph
 
 The critic returns, for one bullet, a list of claims and a relevance answer per requirement. Each claim has the bullet's exact words, `supported` / `unsupported` / `inflated` / `misattributed`, a handle, a quote and a note of at most 200 characters. There is no approve field. `settle` then applies:
 
-1. A supported claim needs a quote found word for word (whitespace aside) in a **cited** passage, without a negation cut off (D4). Otherwise it is unsupported.
+1. A supported claim needs a quote found word for word (whitespace aside) in a **cited** passage, its approved skills, or the experience's approved title, organization, role or period (D4 allows the same), without a negation cut off (D4). Otherwise it is unsupported.
 2. The claims' words must cover every content word of the bullet. Otherwise the review is incomplete and is asked for once more, then counts as not reviewed.
 3. A bullet passes only if all claims are supported and at least one requirement is relevant. Requirements judged irrelevant are removed from it.
 
@@ -201,7 +201,7 @@ A new quota kind, `resume_tailor`. One additive migration extends the `demo_usag
 
 ```ts
 tailorResume(request: TailorRequest, deps: {
-  workspace; beforeModelCalls?; deadline?; signal?; onProgress?; writer?; critic?;
+  workspace; beforeModelCalls?; deadline?; signal?; onProgress?; client?; reviewer?;
 }): Promise<TailorResponse>
 ```
 

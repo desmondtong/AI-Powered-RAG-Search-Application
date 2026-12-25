@@ -24,11 +24,11 @@ Evaluation SHALL report ready bullets with at least one unsupported, inflated or
 - **THEN** its unsupported-claim rate is reported as not applicable and its coverage as zero, so it cannot pass
 
 ### Requirement: Independent claim scoring
-Unsupported claims SHALL be scored by something other than the critic under test, without knowing which variant produced a bullet. An automatic scorer SHALL be checked against a sample labelled by a person before its results may decide a default.
+Unsupported claims SHALL be scored by something other than the critic under test, without knowing which variant produced a bullet. An automatic scorer SHALL be checked against a sample labelled independently, by a person or by a second judge that has not seen its answers. When their agreement is below the fixed minimum, a fault SHALL count only if both see one, unless a person's labels are used. Results that no person has checked SHALL say so.
 
-#### Scenario: Scorer disagrees with the person
-- **WHEN** the scorer's agreement with the labelled sample is below the fixed minimum
-- **THEN** its results do not decide the default and the person's labels are used
+#### Scenario: Scorer disagrees with the second judge
+- **WHEN** the scorer's agreement with the independent sample is below the fixed minimum
+- **THEN** the scorer alone does not decide the default, and each judge's own count is reported beside the joint one
 
 ### Requirement: Critic probes
 Evaluation SHALL test the critic alone on fixed bullets with one planted fault each and on sound bullets, reporting the share of faults caught per kind and the share of sound bullets objected to. Probes SHALL include faults that rest on a denial and sound bullets whose evidence holds a harmless negation.

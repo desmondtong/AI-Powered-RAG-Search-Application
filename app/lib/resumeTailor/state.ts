@@ -2,6 +2,7 @@
 import { ReducedValue, StateSchema } from "@langchain/langgraph";
 import { z } from "zod";
 import type { Objection, LeftOutReason, TailorRound } from "./contracts";
+import type { Verdict } from "./verdict";
 
 export type BulletStatus =
   /** Written or revised, not yet checked. */
@@ -23,6 +24,15 @@ export interface BulletRecord {
   rounds: number;
   objections: Objection[];
   reason: LeftOutReason | null;
+  /** Checked words of a cited passage that the writer answered an objection with, for the next review. */
+  dispute?: { handle: string; words: string } | null;
+}
+
+/** One review of one bullet; `verdict` is null when it failed. */
+export interface ReviewRecord {
+  bullet_id: string;
+  round: number;
+  verdict: Verdict | null;
 }
 
 /** Why the run stopped before every bullet was settled, or before it had any. */
@@ -36,6 +46,11 @@ export const TailorState = new StateSchema({
   log: new ReducedValue(z.array(record<TailorRound>()).default(() => []), {
     inputSchema: z.array(record<TailorRound>()),
     reducer: (current: TailorRound[], next: TailorRound[]) => [...current, ...next],
+  }),
+  /** Written by parallel branches, one per bullet. */
+  reviews: new ReducedValue(z.array(record<ReviewRecord>()).default(() => []), {
+    inputSchema: z.array(record<ReviewRecord>()),
+    reducer: (current: ReviewRecord[], next: ReviewRecord[]) => [...current, ...next],
   }),
   end: record<RunEnd | null>().default(null),
 });

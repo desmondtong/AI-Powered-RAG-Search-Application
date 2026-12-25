@@ -4,9 +4,9 @@
 
 ## 1. Branch and shared helpers
 
-- [ ] 1.1 Create branch `add-resume-tailor` from `main`. Verify: `git branch --show-current` prints it
-- [ ] 1.2 Move `disableTracing()` and `steadyClient()` to `app/lib/agentModel/` (D12), and add the optional thinking level, abort signal and usage callback to `generateWithOneRepair()`. Verify: `npm run test:jd-fit`, `npm run test:agents` and `npm run eval:rag` pass with no existing test changed except imports, and a test shows that requests of existing callers are identical
-- [ ] 1.3 With a throwaway script outside the repo, check `gemini-3.5-flash-lite` through the fit check's client: JSON output at `low` and `medium` thinking, abort, model version, and token usage with thinking included. Verify: results are in Notes; if JSON output fails at a thinking level, record it and use the next level that works
+- [x] 1.1 Create branch `add-resume-tailor` from `main`. Verify: `git branch --show-current` prints it
+- [x] 1.2 Move `disableTracing()` and `steadyClient()` to `app/lib/agentModel/` (D12), and add the optional thinking level, abort signal and usage callback to `generateWithOneRepair()`. Verify: `npm run test:jd-fit`, `npm run test:agents` and `npm run eval:rag` pass with no existing test changed except imports, and a test shows that requests of existing callers are identical
+- [x] 1.3 With a throwaway script outside the repo, check `gemini-3.5-flash-lite` through the fit check's client: JSON output at `low` and `medium` thinking, abort, model version, and token usage with thinking included. Verify: results are in Notes; if JSON output fails at a thinking level, record it and use the next level that works
 
 ## 2. Fixtures, probes and measures (design: Evaluation plan)
 
@@ -67,3 +67,5 @@
 - Archive the change as the last commit on the branch, then open the pull request.
 
 ## Notes
+
+**1.3 (2026-12-25).** `gemini-3.5-flash-lite` through `@google/genai`, JSON output with a response schema: works at `low` (0.9 s, 31 input, 90 output, no thinking tokens reported) and `medium` (2.3 s, 31 input, 66 output, 629 thinking tokens, reported apart in `thoughtsTokenCount`). `modelVersion` reads `gemini-3.5-flash-lite`. An abort signal ends the call at once with an `AbortError`.

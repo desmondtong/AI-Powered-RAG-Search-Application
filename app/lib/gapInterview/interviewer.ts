@@ -1,5 +1,6 @@
 /** The one model call of a turn: it reads the last answer and writes the next question (design D3 and D4). */
 import { z } from "zod";
+import { steadyClient } from "../agentModel";
 import { JD_FIT_MODEL } from "../jdFit/config";
 import { JdFitDeadline, generateWithOneRepair, inertJson, repairSection, zodIssueText, type JdFitModelClient, type JdFitRepairContext } from "../jdFit/generation";
 import { GAP_INTERVIEW_CALL_MS, GAP_INTERVIEW_MAX_OUTPUT_TOKENS, GAP_INTERVIEW_MODEL_MS, GAP_INTERVIEW_PROMPT_CHARACTERS, GAP_INTERVIEW_PROMPT_VERSION } from "./config";
@@ -175,34 +176,6 @@ function basisOf(input: InterviewerInput, about: InterviewRequirement) {
       ...state.experiences.filter((experience) => cited.has(experience.experience_id)).flatMap(({ title, role, organization }) => [title, role ?? "", organization ?? ""]),
     ],
     otherTerms: state.requirements.filter((requirement) => requirement !== about).flatMap((requirement) => requirement.key_terms),
-  };
-}
-
-/** Limits each attempt and repeats one that failed or stalled, once per turn. */
-export function steadyClient(client: JdFitModelClient, callMs: number): JdFitModelClient {
-  let repeats = 1;
-  const attempt = async (request: Parameters<JdFitModelClient["models"]["generateContent"]>[0]) => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const stalled = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error("The model did not reply in time.")), callMs);
-    });
-    try {
-      return await Promise.race([client.models.generateContent({ ...request, config: { ...request.config, httpOptions: { timeout: callMs } } }), stalled]);
-    } finally {
-      clearTimeout(timer);
-    }
-  };
-  return {
-    models: {
-      generateContent: async (request) => {
-        try {
-          return await attempt(request);
-        } catch (error) {
-          if (repeats-- <= 0) throw error;
-          return attempt(request);
-        }
-      },
-    },
   };
 }
 

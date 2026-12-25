@@ -15,7 +15,8 @@ import { mapWithConcurrency } from "../retrieval";
 import { applySafeDowngrades } from "../validation";
 import { InvestigationEvidence, showPassages, type InvestigationReads } from "./evidence";
 import { buildInvestigationGraph } from "./graph";
-import { disableTracing, type InvestigatorModel } from "./model";
+import { disableTracing } from "../../agentModel";
+import type { InvestigatorModel } from "./model";
 import { openingMessages } from "./prompt";
 import { selectForInvestigation, type InvestigationCandidate } from "./select";
 

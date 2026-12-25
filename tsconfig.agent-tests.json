@@ -17,6 +17,8 @@
   "include": [
     "app/lib/agentThreads/**/*.ts",
     "app/lib/gapInterview/**/*.ts",
+    "app/lib/agentModel/**/*.ts",
+    "app/lib/resumeTailor/**/*.ts",
     "app/api/interviews/**/*.ts"
   ]
 }

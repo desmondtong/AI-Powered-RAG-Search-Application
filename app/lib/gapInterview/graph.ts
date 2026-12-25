@@ -7,11 +7,11 @@
  * `*` pauses for the user and does nothing else, because a resumed node runs again from its start.
  */
 import { Annotation, END, START, StateGraph, interrupt } from "@langchain/langgraph";
+import { disableTracing } from "../agentModel";
 import type { AgentKind, ThreadGraph } from "../agentThreads";
 import { ExperienceApiError } from "../experience/apiRoutes";
 import type { InterviewNotes } from "../experience/interviewNotes";
 import type { JdFitModelClient } from "../jdFit/generation";
-import { disableTracing } from "../jdFit/investigation/model";
 import type { JdFitActiveContentRead, JdFitSearch } from "../jdFit/retrieval";
 import { WorkspaceRequestError } from "../workspace";
 import { GAP_INTERVIEW_FORMAT_VERSION, GAP_INTERVIEW_LEASE_SECONDS, GAP_INTERVIEW_TURN_MS, type GapInterviewLimits } from "./config";

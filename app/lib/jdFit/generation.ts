@@ -9,6 +9,15 @@ export interface JdFitModelResponse {
     blockReason?: string;
     blockReasonMessage?: string;
   };
+  usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number; totalTokenCount?: number };
+  modelVersion?: string;
+}
+
+/** Tokens of one model reply. Output includes thinking, which is billed as output. */
+export interface JdFitTokenUsage {
+  input: number;
+  output: number;
+  modelVersion: string | null;
 }
 
 export interface JdFitModelClient {
@@ -86,6 +95,10 @@ export interface JdFitJsonGenerationInput {
   maxOutputTokens: number;
   deadline: JdFitDeadline;
   stage: string;
+  /** The three below are left out of the request when they are not given. */
+  thinkingLevel?: "low" | "medium" | "high";
+  signal?: AbortSignal;
+  onUsage?: (usage: JdFitTokenUsage) => void;
 }
 
 export interface JdFitJsonGenerationResult {
@@ -136,10 +149,18 @@ export async function generateJdFitJson(input: JdFitJsonGenerationInput): Promis
         responseSchema: input.responseSchema,
         httpOptions: { timeout: timeoutMs },
         systemInstruction: input.systemInstruction,
+        ...(input.thinkingLevel ? { thinkingConfig: { thinkingLevel: input.thinkingLevel.toUpperCase() } } : {}),
+        ...(input.signal ? { abortSignal: input.signal } : {}),
       },
     }),
     input.stage,
   );
+  const usage = response.usageMetadata;
+  input.onUsage?.({
+    input: usage?.promptTokenCount ?? 0,
+    output: (usage?.candidatesTokenCount ?? 0) + (usage?.thoughtsTokenCount ?? 0),
+    modelVersion: response.modelVersion ?? null,
+  });
 
   const finishReason = assertCompleted(response, input.stage);
   const rawText = response.text?.trim();

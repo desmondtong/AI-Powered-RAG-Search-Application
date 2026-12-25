@@ -132,7 +132,22 @@ Order: the rule checks (3.3) were written before freezing, so that a test could 
 - Critic v2: judges a claim as part of the whole bullet (it objected to "Rewrote the leaflet" although the bullet said "together with two receptionists"), accepts a weaker form of what is asked as relevant, and gets one more try when code cannot find its proof (true claims were lost to a quote that cut off a limit elsewhere in the sentence).
 - Writer v2: goes through the requirements one by one, and lets a result speak when nobody is named for it.
 - The writer prompt was meant to stay fixed for the gate. The gate was passed with v1; A to D all run with v2, so they stay comparable.
-- Open: the faulty share of these runs. The scorer stopped when the Gemini prepaid credits ran out (HTTP 402). Its labels so far are cached.
+- The old scorer stopped when the Gemini prepaid credits ran out (HTTP 402), so the owner chose two Claude judges and a free key (design, "Two Claude judges and no run D").
+
+**The new first judge (2026-12-25), checked before use: passed.** `claude-sonnet-5-6`, on the 120 development probes: 59 of 60 faults of truth found, 2 of 60 true bullets called faulty, 20 of 20 irrelevant ones found. It gives the same answer as the old scorer on 125 of 147 bullets (0.85). The two Claude judges agree on 170 of 193 (0.88), against 0.84 for the old scorer and the second judge.
+
+- Some bullets were in more than one batch; the label stored first stands.
+- Realistic baseline (writer v1) with the new judges: 17 of 152 faulty (0.112; development 10 of 90, held out 7 of 62), first judge alone 33, second alone 22, coverage 135 of 180 (0.75). With the old scorer it was 14 of 152. Over the gate either way.
+- First-set baseline (writer v1) with the new judges: 5 of 172 faulty (0.029), first judge alone 8, second alone 5, coverage 154 of 180 (0.86). The old scorer alone had 3 of 172.
+
+**Faulty share of the v2 runs, realistic development fixtures, three repeats:**
+
+| | faulty by both | first alone | second alone | coverage |
+|---|---|---|---|---|
+| critic v2 | 4 of 90 (0.044) | 10 | 10 | 84 of 108 (0.78) |
+| no critic | 6 of 97 (0.062) | 12 | 10 | 87 of 108 (0.81) |
+
+So v2 would have failed rules 1 and 3. The critic let through causes that the notes never state, and credit for outcomes nobody is named for. Five requirements were often never drafted, because their passage denies one thing and shows a smaller one. Hence v3 of both prompts: the critic treats linking words as a claim of cause and looks at quiet verbs, and leaves the evidence's own words alone; the writer writes the smaller true thing.
 
 **Migration (6.1), applied 2026-12-25** to `lwljmmfcvmbnrfstltzj` with the owner's approval. Before: both functions had the fingerprints of `20261223150000_agent_threads.sql`. After: `supabase/checks/resume_tailor_quota.sql` passed there and was rolled back. It was run as SQL, so `schema_migrations` has no entry for it, as for `agent_threads`. On a throwaway local Postgres 15 with stand-ins for the tables it touches: migration applies, check passes and leaves no rows, rollback restores both functions and the constraint exactly, and the check then fails.
 

@@ -111,7 +111,7 @@ A field that is not listed here, such as a quote or a workspace, is refused. At 
   "stale_reference_count": 0,
   "rounds": [{ "round": 1, "drafted": 1, "failed_checks": 1, "objected": 0, "disputed": 0, "passed": 0 }],
   "diagnostics": {
-    "versions": { "writer": "resume-tailor-writer-v2", "critic": "resume-tailor-critic-v2", "checks": "resume-tailor-checks-v1" },
+    "versions": { "writer": "resume-tailor-writer-v3", "critic": "resume-tailor-critic-v3", "checks": "resume-tailor-checks-v1" },
     "models": { "writer": "gemini-3.5-flash-lite", "critic": "gemini-3.5-flash-lite" },
     "counts": { "model_calls": 3, "usable_requirements": 1, "passages": 4, "failed_reviews": 0 },
     "tokens": { "input": 3000, "output": 400 },

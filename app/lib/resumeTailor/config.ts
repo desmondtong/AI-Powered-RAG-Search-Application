@@ -8,8 +8,8 @@ function readPositiveInt(env: Env, name: string, fallback: number) {
 }
 
 /** Bump when the prompt or its response schema changes. */
-export const RESUME_TAILOR_WRITER_PROMPT_VERSION = "resume-tailor-writer-v2";
-export const RESUME_TAILOR_CRITIC_PROMPT_VERSION = "resume-tailor-critic-v2";
+export const RESUME_TAILOR_WRITER_PROMPT_VERSION = "resume-tailor-writer-v3";
+export const RESUME_TAILOR_CRITIC_PROMPT_VERSION = "resume-tailor-critic-v3";
 export const RESUME_TAILOR_CHECKS_VERSION = "resume-tailor-checks-v1";
 
 /** Request limits. */

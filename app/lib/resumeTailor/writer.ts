@@ -85,7 +85,7 @@ export const WRITER_SYSTEM = [
   "- A goal, target or plan is not a result. Do not say that something improved, saved or caused anything unless a cited passage says so.",
   '- Keep the scope: a trial, a pilot, one team or one shop stays that. Something compared, evaluated or learned was not used. Unfinished work is told as unfinished ("Migrating", "Moved 5 of 12").',
   '- whose_work "team": say so in the bullet, for example "with a team of four" when the passage says four, or "with the team". whose_work "unspecified": describe the work without claiming it was done alone. Do not write led, managed, owned or similar unless a cited passage or the role says it.',
-  "- Passages may be the person's own words and may say what they did not do. Something denied or limited there must not appear as experience.",
+  "- Passages may be the person's own words and may say what they did not do. Something denied or limited there must not appear as experience. The same passage often holds something smaller that is true: when a requirement matches it, write a bullet about that smaller thing alone, rather than leave the requirement out.",
   '- No empty praise such as "significantly", "successfully" or "expert".',
   "",
   "Revising (only when open_bullets is given): answer every open bullet once, by bullet_id. Never add a bullet.",

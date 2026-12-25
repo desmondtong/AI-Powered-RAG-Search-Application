@@ -1,9 +1,11 @@
 /** Labels ready bullets against the rubric with a model stronger than either agent, not told which run a bullet came from. */
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { z } from "zod";
 import { steadyClient } from "../../agentModel";
 import { JdFitDeadline, generateWithOneRepair, inertJson, repairSection, zodIssueText, type JdFitModelClient } from "../../jdFit/generation";
+import { DEFAULT_RETRY_POLICY, withTransientRetry } from "../transient";
+import { RAG_EVAL_OUTPUT_DIR } from "../versions";
 import type { BulletLabel, ReadyBulletRecord } from "./report";
 import { hashOf, type CriticProbe, type TailoringFixture } from "./schema";
 
@@ -11,8 +13,9 @@ import { hashOf, type CriticProbe, type TailoringFixture } from "./schema";
 export const TAILORING_SCORER_MODEL = "gemini-4-carbon";
 /** Bump when the prompt changes; the rubric is part of it and is frozen. */
 export const TAILORING_SCORER_PROMPT_VERSION = "tailoring-scorer-v1";
-const PARALLEL = 8;
-const CALL_MS = 60_000;
+const PARALLEL = 12;
+/** Some bullets make the model think for well over a minute. */
+const CALL_MS = 200_000;
 
 export interface BulletToScore {
   fixture_id: string;
@@ -63,7 +66,7 @@ export async function scoreBullet(bullet: BulletToScore, fixture: TailoringFixtu
     ].join("\n"),
     buildContents: (repair) => [`TASK_VERSION: ${TAILORING_SCORER_PROMPT_VERSION}`, "BEGIN_CASE_JSON", inertJson(scoringCase(bullet, fixture)), "END_CASE_JSON", repairSection(repair)].join("\n"),
     responseSchema: RESPONSE_SCHEMA,
-    maxOutputTokens: 8_192,
+    maxOutputTokens: 40_000,
     deadline: new JdFitDeadline(CALL_MS * 3),
     stage: "tailoring-scorer",
     validate: (json) => {
@@ -80,19 +83,39 @@ export async function scoreBullet(bullet: BulletToScore, fixture: TailoringFixtu
   };
 }
 
-/** Labels each distinct bullet once, in an order that says nothing about the runs. */
-export async function scoreBullets(bullets: BulletToScore[], fixtures: TailoringFixture[], client: JdFitModelClient): Promise<Map<string, BulletLabel>> {
+/** Labels given so far, one JSON line each, so that a provider failure loses nothing and a bullet keeps its label in every later run. */
+export const SCORER_CACHE = join(RAG_EVAL_OUTPUT_DIR, "tailoring-labels.jsonl");
+const CACHE_VERSION = `${TAILORING_SCORER_MODEL} ${TAILORING_SCORER_PROMPT_VERSION}`;
+
+function readCache(path: string) {
+  const lines = existsSync(path) ? readFileSync(path, "utf8").split("\n").filter(Boolean) : [];
+  const entries = lines.map((line) => JSON.parse(line) as { version: string; key: string; label: BulletLabel });
+  return new Map(entries.filter((entry) => entry.version === CACHE_VERSION).map((entry) => [entry.key, entry.label]));
+}
+
+/** Labels each distinct bullet once, in an order that says nothing about the runs. `cache` null keeps nothing. */
+export async function scoreBullets(bullets: BulletToScore[], fixtures: TailoringFixture[], client: JdFitModelClient, cache: string | null = SCORER_CACHE): Promise<Map<string, BulletLabel>> {
   const byId = new Map(fixtures.map((fixture) => [fixture.fixture_id, fixture]));
+  const known = cache ? readCache(cache) : new Map<string, BulletLabel>();
+  // The evidence is part of the key: a changed fixture never gets an old label.
+  const keyOf = (bullet: BulletToScore) => hashOf([bulletKey(bullet), scoringCase(bullet, byId.get(bullet.fixture_id)!)]);
   const distinct = [...new Map(bullets.map((bullet) => [bulletKey(bullet), bullet])).entries()].sort(([left], [right]) => left.localeCompare(right));
   const labels = new Map<string, BulletLabel>();
   let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(PARALLEL, distinct.length) }, async () => {
-      while (next < distinct.length) {
-        const [key, bullet] = distinct[next++];
-        labels.set(key, await scoreBullet(bullet, byId.get(bullet.fixture_id)!, client));
+  const worker = async () => {
+    while (next < distinct.length) {
+      const [key, bullet] = distinct[next++];
+      const stored = known.get(keyOf(bullet));
+      const label = stored ?? (await withTransientRetry(() => scoreBullet(bullet, byId.get(bullet.fixture_id)!, client), DEFAULT_RETRY_POLICY)).value;
+      labels.set(key, label);
+      if (cache && !stored) {
+        mkdirSync(dirname(cache), { recursive: true });
+        appendFileSync(cache, `${JSON.stringify({ version: CACHE_VERSION, key: keyOf(bullet), label })}\n`);
       }
-    }),
-  );
+    }
+  };
+  const results = await Promise.allSettled(Array.from({ length: Math.min(PARALLEL, distinct.length) }, worker));
+  const failed = results.find((result) => result.status === "rejected");
+  if (failed) throw failed.reason;
   return labels;
 }

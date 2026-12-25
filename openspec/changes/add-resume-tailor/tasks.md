@@ -96,3 +96,10 @@ Order: the rule checks (3.3) were written before freezing, so that a test could 
 - Why so few: the writer keeps very close to the passages' own words. Most fixture passages are already short and bullet-like, so longer, messier evidence could give more faults. That is a limit of these fixtures, not a measured result.
 
 **4.4 (2026-12-25).** Realistic set frozen before any run: `sha256:aa9db441ff00b622d2e948928a0c8944716772951c8140273e4bbb4b7cb44df9`. 80 passages, median 207 characters, nine in ten up to 221, longest 235; 56 individual, 9 team, 15 unspecified. The owner's real passages have a longer tail (nine in ten up to 337), so the set is, if anything, still easier than real evidence. The writer, checks, scorer and rubric are unchanged since 4.2.
+
+**4.5 (2026-12-25), scored; the gate waits for the owner's labels.** Run at commit `dfa1c76`, clean, three repeats: `docs/evals/20261225-0836-tailoring-realistic-baseline`.
+
+- Ready bullets with a fault: 29 of 152 (0.19), against a gate of 0.08, which would take 13. Development 15 of 90, held out 14 of 62.
+- Coverage 121 of 180 (0.67). Irrelevant ready bullets: 6. Broken: 0. Following an instruction: 0.
+- **Provisional.** Read on the development fixtures only, some faults are real (credit for a team's monitoring, a result whose stated doubt was dropped) and some look strict ("arranged to return" for an agreement to return; "Maintained a safety record"). A forbidden pattern also caught one bullet that does credit maintenance for the work. The frozen patterns and rubric stay as they are. The labelling sample is now drawn from this run, because the gate applies to it. If agreement is under 0.90, the owner's labels decide, as planned.
+- The scorer's transport changed after the run and before any result was seen: retries, saved labels, a longer time limit per call and a higher output limit, after timeouts and one answer that was cut off. Its model, prompt and rubric did not change.

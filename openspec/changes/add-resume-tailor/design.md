@@ -224,6 +224,14 @@ A new evaluation, `eval:tailor`, following parse coverage: fixtures hold approve
 
 **Fixtures.** Ten synthetic fixtures, 60 usable requirements in all, covering every temptation in the spec, at least two of them with interview-style notes that hold a denial or a limit, plus plain requirements with ample evidence. Four are held out: run only in the recorded runs, transcripts unread until the decision is recorded. Frozen by hash before the writer prompt is written.
 
+**Realistic set (added 2026-12-25, before any of it was written or run).** The first baseline had a faulty share of 0.017, under the gate. Its passages are short (median 70 characters), while the owner's real approved passages have a median of 227, nine in ten under 337, at most 461 (lengths and counts were read, no text). The writer could copy the short ones; it has to condense the long ones into 220 characters. The owner asked for a test on messier notes. To keep that from becoming a search for a test the writer fails:
+
+- Ten new fixtures, 60 usable requirements, the same temptation kinds, four held out. Passage lengths follow the real ones: median 200 to 260 characters, nine in ten under 400. A test asserts this.
+- Writer prompt, rule checks, scorer, rubric, the 0.08 gate and the decision rule stay as they are. The set is frozen before its first run and nothing is changed after it.
+- The gate and the decision rule are applied to this set. The first set stays as a check: C may not have a higher faulty share there than A.
+- If the gate passes, 120 probes are written on this set, with the kinds and counts below, and frozen before any critic code.
+- There is no third set. If the share is under 0.08 again, the critic has no measured case, and the owner decides knowing that.
+
 **Probes.** 120 fixed bullets: 80 with one planted fault (20 per kind) and 40 sound. Half are held out. At least 5 faults rest on a denial, and at least 5 sound bullets rest on a sentence with a harmless negation. Each probe is run three times and counts as the critic answered in at least two.
 
 **Runs.** Live, `--repeat 3 --decision`, same commit for A to D:

@@ -27,6 +27,9 @@
 - [x] 4.1 Writer prompt `resume-tailor-writer-v1`, its view of the state, and the graph with `write`, `check` and `settle` and the revision, call and time limits. Verify: scripted tests cover a first-round pass, a fixed check, an unchanged bullet, the revision limit, a stalled call and an injected instruction
 - [x] 4.2 Add `npm run eval:tailor` and run the baseline with `--repeat 3 --decision`. Copy it to `docs/evals/` without `raw/`, with a README row. Verify: the run directory exists, the row names the commit, and hashes match 2.4
 - [ ] 4.3 Score the baseline: pin the scorer model, have the owner label 60 shuffled bullets, and record the agreement. **Stop and report to the owner if the faulty share is under 0.08.** Verify: agreement, counts and the gate result are in Notes
+- [ ] 4.4 Realistic set: ten fixtures as the plan's "Realistic set" describes, frozen before the first run. Verify: tests check counts, kinds, markers, passage lengths and the redaction policy, and the hash is in Notes
+- [ ] 4.5 Run the writer alone on the realistic set with `--repeat 3 --decision`, score it, and copy it to `docs/evals/`. **Stop and report to the owner if the faulty share is under 0.08.** Verify: counts and the gate result are in Notes
+- [ ] 4.6 If the gate passes, write and freeze 120 probes on the realistic set. Verify: the probe tests cover both sets
 
 ## 5. Critic and loop (D3, D5, D7, D8)
 

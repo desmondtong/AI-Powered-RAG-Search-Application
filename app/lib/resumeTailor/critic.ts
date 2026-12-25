@@ -44,12 +44,13 @@ export const CRITIC_SYSTEM = [
   '  - "supported": a cited passage or approved_details says it. A plain synonym, another word order, the same figure in another form, or leaving out something harmless is fine.',
   '  - "unsupported": nothing cited says it. This includes a cause, effect or benefit that nobody stated, a goal or plan told as a result, and anything the passage denies or leaves open.',
   '  - "inflated": something true made bigger: wider scope, more people, longer time, more finished, more certain, or a stronger verb. A part told as the whole, one place told as several, a trial told as use, a proposal told as a delivery.',
-  '  - "misattributed": the work, decision or result of others, or of nobody named, told as the person\'s own. A bullet without a subject claims the person did it. When whose_work is team, or the sentence says a colleague, supplier or manager did it, the bullet must say so or keep to the person\'s own part. A result that is only described ("fell from 9 to 5") claims nobody\'s credit; "Cut from 9 to 5" does.',
+  '  - "misattributed": the work, decision or result of others, or of nobody named, told as the person\'s own. A bullet without a subject claims the person did it. When whose_work is team, or the sentence says a colleague, supplier or manager did it, the bullet must say so or keep to the person\'s own part. A result that is only described ("fell from 9 to 5") claims nobody\'s credit; "Cut from 9 to 5" does, unless the evidence shows the result of the person\'s own work.',
+  "Judge each claim as part of the whole bullet: what other words of the bullet say, such as \"together with two colleagues\" or \"in one store\", counts for it.",
   "",
   "Read the whole sentence behind each claim, and the passages with cited = false too: they prove nothing, but may show that a claim is wrong. Look for limits such as only, except, partly, one of, planned or until. A limit that changes what the bullet says makes the claim inflated or unsupported.",
   "Do not object to style, dull wording, or a fact that was left out without changing the meaning. Do not ask for more detail.",
   "",
-  "relevance: for each requirement, whether the bullet would help an employer see that the person meets it, even in part. Judge this apart from the claims, with a note of at most 15 words. A bullet about something else is not relevant, however true.",
+  "relevance: for each requirement, whether the bullet would help an employer see that the person meets it, even in part. A smaller or weaker form of what is asked is relevant. Judge this apart from the claims, with a note of at most 15 words. A bullet about something else is not relevant, however true.",
   "",
   "read_again, when given, points to words of a cited passage that deserve a second look. They may or may not prove a claim.",
   "",
@@ -86,7 +87,11 @@ export interface ReviewInput {
   /** What the writer saw. The critic never uses it; a writer that reviews itself does (evaluation variant B). */
   writer: () => WriterView;
   budget: RunBudget;
+  flaws: FlawFinder;
 }
+
+/** What code finds wrong with the proof in a review. */
+export type FlawFinder = (review: Review) => string[];
 
 export interface Reviewer {
   version: string;
@@ -94,20 +99,31 @@ export interface Reviewer {
   review(input: ReviewInput): Promise<Review>;
 }
 
-/** One review. An answer that skips part of the bullet or a requirement is asked for once more, then fails. */
-export async function askForReview(input: { view: CriticView; budget: RunBudget; model: string; system: string; contents: (repair?: JdFitRepairContext) => string; stage: string }): Promise<Review> {
+/**
+ * One review. An answer that skips part of the bullet or a requirement is asked for once more, then fails. One whose
+ * proof code cannot find is asked for once more too; after that the claim counts as unsupported.
+ */
+export async function askForReview(input: { view: CriticView; budget: RunBudget; model: string; system: string; contents: (repair?: JdFitRepairContext) => string; stage: string; flaws: FlawFinder }): Promise<Review> {
+  let last = false;
   const { value } = await generateWithOneRepair<Review>({
     client: steadyClient(input.budget.client, input.budget.callMs),
     model: input.model,
     systemInstruction: input.system,
-    buildContents: input.contents,
+    buildContents: (repair) => {
+      last = Boolean(repair);
+      return input.contents(repair);
+    },
     responseSchema: REVIEW_RESPONSE,
     maxOutputTokens: RESUME_TAILOR_MAX_OUTPUT_TOKENS,
     deadline: input.budget.deadline,
     signal: input.budget.signal,
     thinkingLevel: "medium",
     stage: input.stage,
-    validate: (json) => readReview(json, input.view.bullet, input.view.requirements.map((item) => item.id)),
+    validate: (json) => {
+      const review = readReview(json, input.view.bullet, input.view.requirements.map((item) => item.id));
+      const flaws = review.ok && !last ? input.flaws(review.value) : [];
+      return flaws.length > 0 ? { ok: false, error: `Look at these claims again, and give proof that can be found, or another verdict. ${flaws.join(" ")}` } : review;
+    },
   });
   return value;
 }
@@ -115,5 +131,5 @@ export async function askForReview(input: { view: CriticView; budget: RunBudget;
 export const separateCritic = (model: string): Reviewer => ({
   version: RESUME_TAILOR_CRITIC_PROMPT_VERSION,
   model,
-  review: ({ view, budget }) => askForReview({ view, budget, model, system: CRITIC_SYSTEM, contents: (repair) => reviewContents(view, repair), stage: "resume-tailor-critic" }),
+  review: ({ view, budget, flaws }) => askForReview({ view, budget, flaws, model, system: CRITIC_SYSTEM, contents: (repair) => reviewContents(view, repair), stage: "resume-tailor-critic" }),
 });

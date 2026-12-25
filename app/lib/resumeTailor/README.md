@@ -35,7 +35,7 @@ The loop is a LangGraph graph ([graph.ts](graph.ts)) over typed records ([state.
 **Verdict rules.** A bullet passes only if:
 
 1. the critic's claims together hold every word that says something. An incomplete review is asked for once more, then the bullet is `not-reviewed`.
-2. every claim is `supported`, with a quote that code finds word for word in a cited passage, its approved skills, or the approved title, organization, role or period. A missing or invented quote, one from an uncited passage, or one that cuts off a "not" makes the claim `unsupported`.
+2. every claim is `supported`, with a quote that code finds word for word in a cited passage, its approved skills, or the approved title, organization, role or period. A missing or invented quote, one from an uncited passage, or one that cuts off a "not" is sent back once; if the proof still does not hold, the claim is `unsupported`.
 3. it helps with at least one requirement it names. The others are taken off it.
 
 So a critic that calls everything supported fails by default. It can still quote real words that do not prove the claim; only the evaluation measures that.
@@ -51,6 +51,20 @@ So a critic that calls everything supported fails by default. It can still quote
 | One review | that bullet is `not-reviewed` |
 | Every review | error `review-failed`, may be retried |
 | Time or calls run out | passed bullets are returned, the rest left out; `completion` is `partial` |
+
+## API
+
+- `GET /api/resume-tailor` returns `{ "enabled": true | false }`, read on each request.
+- `POST /api/resume-tailor` takes the request below. In the demo it uses one of the workspace's runs, just before the first model call, so "nothing to tailor" is free.
+
+| Status | Codes |
+|---|---|
+| 400 | `invalid-request`, `unsupported-request-field` |
+| 403 | `cross-origin-rejected` |
+| 404 | `tailoring-disabled` |
+| 413 | `request-too-large` |
+| 429 | `demo-quota-reached`, `demo-capacity-reached` |
+| 5xx | `evidence-unavailable`, `draft-failed`, `review-failed`, `tailoring-failed`: may be retried |
 
 ## Request
 
@@ -97,7 +111,7 @@ A field that is not listed here, such as a quote or a workspace, is refused. At 
   "stale_reference_count": 0,
   "rounds": [{ "round": 1, "drafted": 1, "failed_checks": 1, "objected": 0, "disputed": 0, "passed": 0 }],
   "diagnostics": {
-    "versions": { "writer": "resume-tailor-writer-v1", "critic": "resume-tailor-critic-v1", "checks": "resume-tailor-checks-v1" },
+    "versions": { "writer": "resume-tailor-writer-v2", "critic": "resume-tailor-critic-v2", "checks": "resume-tailor-checks-v1" },
     "models": { "writer": "gemini-3.5-flash-lite", "critic": "gemini-3.5-flash-lite" },
     "counts": { "model_calls": 3, "usable_requirements": 1, "passages": 4, "failed_reviews": 0 },
     "tokens": { "input": 3000, "output": 400 },
@@ -134,6 +148,7 @@ What rules cannot see is the critic's work: overstated scope or cause, vague pra
 | Setting | Meaning | Default |
 |---|---|---|
 | `RESUME_TAILOR` | `on` or `off` | off |
+| `DEMO_RESUME_TAILOR_LIMIT` | runs per demo workspace | 3 |
 | `RESUME_TAILOR_MODEL` | writer model | `JD_FIT_MODEL` |
 | `RESUME_TAILOR_CRITIC_MODEL` | critic model | the writer's model |
 | `RESUME_TAILOR_REVISIONS` | rounds after the first draft, 0 to 5 | 2 |

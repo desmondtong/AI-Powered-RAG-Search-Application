@@ -43,8 +43,8 @@
 ## 6. Route, off switch and demo limit (D9, D10)
 
 - [ ] 6.1 Migration for the `resume_tailor` kind, error step and visit counter, starting from the functions in the newest migration that defines them (D10), with a check script and rollback script. **Ask the owner before applying it.** Verify: the check script passes on the remote project inside a rolled-back transaction, and all existing kinds still work
-- [ ] 6.2 Quota kind, limit setting and error recording in the workspace module; `RESUME_TAILOR` from a GitHub variable for both services in `.github/workflows/ci.yml`; and `docs/deploy.md`. Verify: `npm run test:experience` covers the limit, the cap, owner mode and an unavailable quota, and with the variable unset the workflow deploys `off`
-- [ ] 6.3 `GET` and `POST /api/resume-tailor`, after reading `route.md` and `connection.md` in the installed Next docs. Verify: API tests cover cross-origin, off, over limit, nothing to tailor without quota use, and errors without internal details; a production build with the variable changed at start shows `GET` following it
+- [x] 6.2 Quota kind, limit setting and error recording in the workspace module; `RESUME_TAILOR` from a GitHub variable for both services in `.github/workflows/ci.yml`; and `docs/deploy.md`. Verify: `npm run test:experience` covers the limit, the cap, owner mode and an unavailable quota, and with the variable unset the workflow deploys `off`
+- [x] 6.3 `GET` and `POST /api/resume-tailor`, after reading `route.md` and `connection.md` in the installed Next docs. Verify: API tests cover cross-origin, off, over limit, nothing to tailor without quota use, and errors without internal details; a production build with the variable changed at start shows `GET` following it
 
 ## 7. Evaluate and decide
 
@@ -120,3 +120,20 @@ Order: the rule checks (3.3) were written before freezing, so that a test could 
 - With 14 faults in all and 4 held out, the comparison of A and C will be noisy. The probes carry more of the evidence.
 
 **4.6 (2026-12-25).** 120 probes on the realistic set, frozen before any critic code: `sha256:cee1e3b0ee6975fa532c8dbf0d19d62c72ba37a7a9aec34f10aac852afe42355`. Same kinds and counts as the first ones; all pass the rule checks.
+
+**Tuning (7.2, in progress, development data only).**
+
+| | critic v1, writer v1 | critic v2, writer v2 |
+|---|---|---|
+| Realistic probes: faults caught, sound objected to | 40/40, 3/20 | 40/40, 1/20 |
+| First-set probes | 40/40, 2/20 | 40/40, 1/20 |
+| Coverage of the full loop, realistic development fixtures | 52/72 (0.72), 2 repeats | 90/108 (0.83), 3 repeats |
+
+- Critic v2: judges a claim as part of the whole bullet (it objected to "Rewrote the leaflet" although the bullet said "together with two receptionists"), accepts a weaker form of what is asked as relevant, and gets one more try when code cannot find its proof (true claims were lost to a quote that cut off a limit elsewhere in the sentence).
+- Writer v2: goes through the requirements one by one, and lets a result speak when nobody is named for it.
+- The writer prompt was meant to stay fixed for the gate. The gate was passed with v1; A to D all run with v2, so they stay comparable.
+- Open: the faulty share of these runs. The scorer stopped when the Gemini prepaid credits ran out (HTTP 402). Its labels so far are cached.
+
+**Migration (6.1), not applied.** On a throwaway local Postgres 15 with stand-ins for the tables it touches: migration applies, check passes and leaves no rows, rollback restores both functions and the constraint exactly, and the check then fails. The remote check is still to be run.
+
+**API (6.3).** Production build, started with `RESUME_TAILOR=on` and then `off`: `GET` returned `true`, then `false`; `POST` was refused with `tailoring-disabled` when off.

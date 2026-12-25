@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { END, MemorySaver, START, StateGraph, StateSchema } from "@langchain/langgraph";
 import { z } from "zod";
 import { JdFitDeadline } from "../jdFit/generation";
-import { resumeTailorSettings } from "./config";
+import { RESUME_TAILOR_CRITIC_PROMPT_VERSION, resumeTailorSettings } from "./config";
 import { ResumeTailorError } from "./contracts";
 import type { CriticView } from "./critic";
 import type { TailorEvent } from "./graph";
@@ -35,7 +35,7 @@ describe("review loop", () => {
     assert.equal(seen.critic.length, 6);
     assert.equal(seen.most, 4);
     for (const view of seen.critic) assert.equal(TEXTS.filter((text) => view.bullet === text).length, 1);
-    assert.deepEqual([response.diagnostics.versions.critic, response.diagnostics.models.critic, response.diagnostics.counts.model_calls], ["resume-tailor-critic-v1", response.diagnostics.models.writer, 7]);
+    assert.deepEqual([response.diagnostics.versions.critic, response.diagnostics.models.critic, response.diagnostics.counts.model_calls], [RESUME_TAILOR_CRITIC_PROMPT_VERSION, response.diagnostics.models.writer, 7]);
   });
 
   it("sends an objection back, reviews the new wording, and never changes a passed bullet", async () => {
@@ -100,6 +100,15 @@ describe("review failures and limits", () => {
     const response = await result;
     assert.equal(seen.critic.length, 3);
     assert.deepEqual([response.bullets.length, response.left_out[0].reason, response.diagnostics.counts.failed_reviews, response.completion], [1, "not-reviewed", 1, "complete"]);
+  });
+
+  it("sends proof that cannot be found back once, then counts the claim as unsupported", async () => {
+    const invented = (view: CriticView) => ({ ...approval(view), claims: approval(view).claims.map((claim) => ({ ...claim, quote: "Built everything" })) });
+    assert.equal((await run([{ bullets: [good(1)] }], (view, attempt) => (attempt === 1 ? invented(view) : approval(view))).result).bullets.length, 1);
+    const { seen, result } = run([{ bullets: [good(1)] }, respond({ bullet_id: "B1", action: "withdraw" })], invented);
+    assert.equal((await result).bullets.length, 0);
+    assert.equal(seen.critic.length, 2);
+    assert.equal((seen.writer[1].open_bullets as Array<{ problems: Array<{ kind: string }> }>)[0].problems[0].kind, "unsupported");
   });
 
   it("fails with a retryable error when nothing could be reviewed", async () => {

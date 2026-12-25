@@ -12,7 +12,7 @@ import type { LeftOutReason, Objection } from "./contracts";
 import { criticView, type Reviewer } from "./critic";
 import type { TailorEvidence } from "./evidence";
 import { TailorState, type BulletRecord, type State, type Update } from "./state";
-import { verdictOf, type Review, type Verdict } from "./verdict";
+import { flawsIn, verdictOf, type Review, type Verdict } from "./verdict";
 import { draftBullets, reviseBullets, writerView, type WriterResponse } from "./writer";
 
 /** What happened, in order, with texts: for evaluation runs and tests only, never for logs or responses. */
@@ -132,7 +132,7 @@ export function buildTailorGraph(input: TailorGraphInput) {
   const critique = async ({ bullets: [bullet], round }: Pick<State, "bullets" | "round">): Promise<Update> => {
     const { bullet_id } = bullet;
     try {
-      const review = await input.reviewer!.review({ view: criticView(bullet, evidence), writer: () => writerView({ bullets: [], round: 0 }, evidence), budget });
+      const review = await input.reviewer!.review({ view: criticView(bullet, evidence), writer: () => writerView({ bullets: [], round: 0 }, evidence), budget, flaws: (given) => flawsIn(given, bullet.handles, evidence) });
       const verdict = verdictOf(review, bullet, evidence);
       onEvent?.({ type: "review", round, bullet_id, text: bullet.text, dispute: bullet.dispute, ...review, ...verdict });
       return { reviews: [{ bullet_id, round, verdict }] };

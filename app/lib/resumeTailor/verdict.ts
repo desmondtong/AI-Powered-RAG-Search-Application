@@ -61,6 +61,8 @@ export interface Verdict {
 
 const note = (value: string) => value.trim().slice(0, NOTE_CHARACTERS);
 
+const CUT = "The passage limits or denies this in the same sentence.";
+
 /** Why a claim marked as supported is not, or null when its quote proves it. */
 function flawOf(claim: Review["claims"][number], handles: string[], evidence: TailorEvidence): string | null {
   const quote = claim.quote?.trim();
@@ -76,7 +78,16 @@ function flawOf(claim: Review["claims"][number], handles: string[], evidence: Ta
   if (passage.skills.some((skill) => skill.toLowerCase() === quote.toLowerCase())) return null;
   const found = checkQuote(quote, passage.text);
   if (found === "ok") return null;
-  return found === "negation-cut" ? "The passage limits or denies this in the same sentence." : "The words given as proof are not in the cited passage.";
+  return found === "negation-cut" ? CUT : "The words given as proof are not in the cited passage.";
+}
+
+/** Claims called supported whose proof does not hold, as messages for the critic. */
+export function flawsIn(review: Review, handles: string[], evidence: TailorEvidence): string[] {
+  return review.claims.flatMap((claim) => {
+    const flaw = claim.verdict === "supported" ? flawOf(claim, handles, evidence) : null;
+    if (!flaw) return [];
+    return [`"${claim.words}": ${flaw}${flaw === CUT ? " Quote the whole sentence, including the words that limit it, then judge the claim." : ""}`];
+  });
 }
 
 export function verdictOf(review: Review, bullet: { text: string; handles: string[] }, evidence: TailorEvidence): Verdict {

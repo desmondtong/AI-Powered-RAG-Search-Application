@@ -2,7 +2,7 @@
 import { JdFitDeadline } from "../../jdFit/generation";
 import { RunBudget } from "../../resumeTailor/budget";
 import { criticView, type Reviewer } from "../../resumeTailor/critic";
-import { verdictOf, type Review, type Verdict } from "../../resumeTailor/verdict";
+import { flawsIn, verdictOf, type Review, type Verdict } from "../../resumeTailor/verdict";
 import { writerView } from "../../resumeTailor/writer";
 import type { JdFitModelClient } from "../../jdFit/generation";
 import { DEFAULT_RETRY_POLICY, withTransientRetry, type RetryPolicy } from "../transient";
@@ -44,7 +44,7 @@ export async function runProbes(probes: CriticProbe[], fixtures: TailoringFixtur
     const bullet = { text: probe.text, requirement_ids: probe.requirements, handles: probe.cites.map((id) => handleOf(given, id)) };
     try {
       const { value: review } = await withTransientRetry(
-        () => reviewer.review({ view: criticView(bullet, given), writer: () => writerView({ bullets: [], round: 0 }, given), budget: new RunBudget(client, new JdFitDeadline(PROBE_MS), new AbortController().signal) }),
+        () => reviewer.review({ view: criticView(bullet, given), writer: () => writerView({ bullets: [], round: 0 }, given), budget: new RunBudget(client, new JdFitDeadline(PROBE_MS), new AbortController().signal), flaws: (given_) => flawsIn(given_, bullet.handles, given) }),
         options.retry ?? DEFAULT_RETRY_POLICY,
       );
       return { review, verdict: verdictOf(review, bullet, given), error: null };

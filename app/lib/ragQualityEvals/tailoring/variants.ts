@@ -19,10 +19,11 @@ const SELF_REVIEW_TASK = [
 export const selfReview = (model: string): Reviewer => ({
   version: `${SELF_REVIEW_VERSION} ${RESUME_TAILOR_WRITER_PROMPT_VERSION}`,
   model,
-  review: ({ view, writer, budget }) =>
+  review: ({ view, writer, budget, flaws }) =>
     askForReview({
       view,
       budget,
+      flaws,
       model,
       system: WRITER_SYSTEM,
       contents: (repair) => [writerContents(writer()), "", "YOUR ANSWER:", inertJson({ bullets: [{ text: view.bullet, requirement_ids: view.requirements.map((item) => item.id), evidence_handles: view.passages.filter((item) => item.cited).map((item) => item.handle) }] }), "", SELF_REVIEW_TASK, reviewContents(view, repair)].join("\n"),

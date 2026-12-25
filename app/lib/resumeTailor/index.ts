@@ -117,8 +117,8 @@ function divide(records: BulletRecord[], evidence: TailorEvidence, now: Date) {
  * What a route or another agent calls. The caller supplies the workspace and the quota. Bullets go to the user word
  * for word: text that somebody rewrote has not been checked.
  */
-export function tailorResume(request: TailorRequest, { workspace, ...options }: Omit<TailorOptions, "reads"> & { workspace: WorkspaceContext }): Promise<TailorResponse> {
-  return runTailoring(request, { ...options, reads: { readPassages: approvedExperiencePassageRead(workspace), labelLookup: approvedRevisionLabelLookup(workspace) } });
+export function tailorResume(request: TailorRequest, { workspace, ...options }: Partial<TailorOptions> & { workspace: WorkspaceContext }): Promise<TailorResponse> {
+  return runTailoring(request, { ...options, reads: options.reads ?? { readPassages: approvedExperiencePassageRead(workspace), labelLookup: approvedRevisionLabelLookup(workspace) } });
 }
 
 /** Counts and reasons for a supervising agent, without bullet text. */

@@ -14,7 +14,7 @@ See proposal.md for motivation. What shapes the approach:
   - It calls the model through the fit check's `generateWithOneRepair()` and its own `steadyClient()` (a limit per attempt, one repeat). There is no shared model module yet; it imports `disableTracing()` from the investigator.
   - Its notes are the user's own words, in the first person, and may hold a limit or a "no" ("I had no part in it"). The fit check has rated such a sentence as partial evidence, so a cited passage can say the opposite of the requirement.
   - It failed its decision rule narrowly, over 4 clear and a few borderline questions of 216, with no agreed meaning for "narrowly" or "borderline".
-  - Its raw evaluation files were left out of the repository. `docs/evals/` already holds about 2.6 GB.
+  - Most of its raw evaluation files were left out of the repository for size. Only the agent transcripts behind its final decision were kept. `docs/evals/` already holds about 2.7 GB.
 
 Checked on 2026-12-23 against current documentation:
 

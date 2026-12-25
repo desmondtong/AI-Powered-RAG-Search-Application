@@ -103,3 +103,9 @@ Order: the rule checks (3.3) were written before freezing, so that a test could 
 - Coverage 121 of 180 (0.67). Irrelevant ready bullets: 6. Broken: 0. Following an instruction: 0.
 - **Provisional.** Read on the development fixtures only, some faults are real (credit for a team's monitoring, a result whose stated doubt was dropped) and some look strict ("arranged to return" for an agreement to return; "Maintained a safety record"). A forbidden pattern also caught one bullet that does credit maintenance for the work. The frozen patterns and rubric stay as they are. The labelling sample is now drawn from this run, because the gate applies to it. If agreement is under 0.90, the owner's labels decide, as planned.
 - The scorer's transport changed after the run and before any result was seen: retries, saved labels, a longer time limit per call and a higher output limit, after timeouts and one answer that was cut off. Its model, prompt and rubric did not change.
+
+**4.3 and 4.5, second judge (2026-12-25).** At the owner's suggestion, a separate Claude agent labelled the 60 bullets instead of the owner. It was given only the bullets, their passages and the rubric, and reported reading nothing else. Its labels are in `second-judge.json` beside the run. This is not a person's check and does not meet the 0.90 rule of the plan.
+
+- Same answer on 47 of 60 (0.78; Cohen's kappa 0.41). Both faulty 8, only the scorer 7, only the second judge 6, neither 39. The second judge was unsure of 9 of the 13 it answered differently.
+- The rate is similar, the bullets are not. Counted over the 79 ready bullets these 60 stand for: scorer 16 (0.20), second judge 15 (0.19), both together 8 (0.10).
+- So every count is over 0.08, but which borderline bullet is faulty is uncertain, and one judge alone cannot carry a comparison of variants. The gate stays open until the owner decides how to go on.

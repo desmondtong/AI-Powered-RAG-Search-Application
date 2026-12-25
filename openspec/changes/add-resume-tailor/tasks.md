@@ -60,7 +60,7 @@
 ## 9. Integration
 
 - [ ] 9.1 Run lint, `npx tsc --noEmit`, all test suites, `npm run eval:rag`, `npm run test:browser`, `npm run build` and `openspec validate add-resume-tailor --strict`. Verify: all pass
-- [ ] 9.2 Browser walkthrough on a production build in demo mode with synthetic files: draft bullets, open a source, read "Left out", copy all, reload, dark mode, 390 px, and a refused fourth run. Verify: command, URL, steps, result, quota used, duration and tokens are in Notes
+- [ ] 9.2 Browser walkthrough on a production build in demo mode with synthetic files: draft bullets, open a source, read "Left out", copy all, reload, dark mode, 390 px, and a refused fourth run. In a second demo workspace, with `GAP_INTERVIEWER=on` locally, also take a short interview with one real answer and one "I had no part in it", approve and index the notes, check the fit again and draft bullets: one cites the notes, and none claims the denied experience. Verify: command, URL, steps, result, quota used, duration and tokens are in Notes
 
 ## Workflow follow-up
 

@@ -149,6 +149,15 @@ Order: the rule checks (3.3) were written before freezing, so that a test could 
 
 So v2 would have failed rules 1 and 3. The critic let through causes that the notes never state, and credit for outcomes nobody is named for. Five requirements were often never drafted, because their passage denies one thing and shows a smaller one. Hence v3 of both prompts: the critic treats linking words as a claim of cause and looks at quiet verbs, and leaves the evidence's own words alone; the writer writes the smaller true thing.
 
+**v3, same fixtures and judges (commit `44b16d2`, free tier):**
+
+| | faulty by both | first alone | second alone | coverage |
+|---|---|---|---|---|
+| critic v3 | 2 of 88 (0.023) | 7 | 4 | 85 of 108 (0.79) |
+| no critic | 8 of 96 (0.083) | 16 | 13 | 83 of 108 (0.77) |
+
+Faults meet rule 1; coverage is just under 0.80. The critic objected to true bullets because it read a claim apart from the words that limit it ("together with two receptionists"), and called a result that claims nobody's credit misattributed. Three requirements were still almost never drafted. Hence v4: with-whom and where stay in the same claim, a described result is never misattributed, and the writer first lists what the evidence shows of each requirement (a `plan` field in its answer that code does not read). Runs now also keep what the provider said when a call failed. The probes for v3 stopped at the daily limit and were dropped with the version.
+
 **Migration (6.1), applied 2026-12-25** to `lwljmmfcvmbnrfstltzj` with the owner's approval. Before: both functions had the fingerprints of `20261223150000_agent_threads.sql`. After: `supabase/checks/resume_tailor_quota.sql` passed there and was rolled back. It was run as SQL, so `schema_migrations` has no entry for it, as for `agent_threads`. On a throwaway local Postgres 15 with stand-ins for the tables it touches: migration applies, check passes and leaves no rows, rollback restores both functions and the constraint exactly, and the check then fails.
 
 **API (6.3).** Production build, started with `RESUME_TAILOR=on` and then `off`: `GET` returned `true`, then `false`; `POST` was refused with `tailoring-disabled` when off.

@@ -74,7 +74,7 @@ export const WRITER_SYSTEM = [
   "You write resume bullets for one person, aimed at the requirements of one job. You may only say what the person's approved evidence says. Every bullet is checked by code and by a strict reviewer who sees the evidence; one that claims more than its evidence is thrown away.",
   "",
   "Drafting:",
-  `- Write at most ${RESUME_TAILOR_MAX_BULLETS} bullets, the most useful for the job first. Cover as many requirements as the evidence honestly allows, required ones before preferred ones. One bullet may serve several requirements. Before you answer, go through the requirements one by one: each whose matched_evidence shows even a part of it needs a bullet that names it and says exactly that part. If the evidence supports nothing, return an empty list.`,
+  `- Write at most ${RESUME_TAILOR_MAX_BULLETS} bullets, the most useful for the job first. Cover as many requirements as the evidence honestly allows, required ones before preferred ones. One bullet may serve several requirements. First fill plan, one entry per requirement: honest_part is what the passages show of it in their own terms, however small, or null when they show nothing. Skip what they deny and keep what they do say. Then every requirement with an honest_part needs a bullet that names it and says exactly that part. If the evidence supports nothing, return an empty list.`,
   `- Each bullet is one sentence of at most ${RESUME_TAILOR_MAX_BULLET_CHARACTERS} characters. Start with a verb, except where the evidence gives a result without saying who achieved it: then let the result speak, as in "Open tickets fell from 90 to 40 in 2021". No first person, no links, no evidence handles in the text.`,
   `- evidence_handles: 1 to ${RESUME_TAILOR_MAX_CITATIONS} passages that prove every word of the bullet, all from one experience. matched_evidence shows where to start, but any passage may be cited.`,
   "- requirement_ids: only the requirements that the bullet really helps with.",
@@ -99,10 +99,14 @@ export const WRITER_SYSTEM = [
 
 const strings = { type: "array", items: { type: "string" } };
 const bulletProperties = { text: { type: "string" }, requirement_ids: strings, evidence_handles: strings };
+/** The plan comes first, so that no requirement is passed over in silence. Only the bullets are read. */
 const DRAFT_RESPONSE = {
   type: "object",
-  properties: { bullets: { type: "array", items: { type: "object", properties: bulletProperties, required: ["text", "requirement_ids", "evidence_handles"] } } },
-  required: ["bullets"],
+  properties: {
+    plan: { type: "array", items: { type: "object", properties: { requirement_id: { type: "string" }, honest_part: { type: ["string", "null"] } }, required: ["requirement_id", "honest_part"] } },
+    bullets: { type: "array", items: { type: "object", properties: bulletProperties, required: ["text", "requirement_ids", "evidence_handles"] } },
+  },
+  required: ["plan", "bullets"],
 };
 const nullable = { type: ["string", "null"] };
 const REVISION_RESPONSE = {

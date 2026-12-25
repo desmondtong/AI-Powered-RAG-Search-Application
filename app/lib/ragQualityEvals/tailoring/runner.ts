@@ -52,6 +52,8 @@ export interface TailoringRawCase {
   events: TailorEvent[];
   model_calls: RawModelCall[];
   response: TailorResponse | null;
+  /** What the provider said when calls failed, over all attempts. */
+  provider_failures: string[];
 }
 
 export function defaultTailoringDependencies(): TailoringDependencies {
@@ -91,12 +93,13 @@ async function runCase(fixture: TailoringFixture, dependencies: TailoringDepende
   const { settings } = dependencies;
   const { pacer } = dependencies;
   const clock = pacer?.clock ?? dependencies.clock ?? Date.now;
-  let raw: TailoringRawCase = { fixture_id: fixture.fixture_id, events: [], model_calls: [], response: null };
+  let raw: TailoringRawCase = { fixture_id: fixture.fixture_id, events: [], model_calls: [], response: null, provider_failures: [] };
+  const failures = raw.provider_failures;
   let failure: string | null = null;
   let spent = 0;
   const { value: response, attempts } = await withTransientRetry(
     async () => {
-      raw = { fixture_id: fixture.fixture_id, events: [], model_calls: [], response: null };
+      raw = { fixture_id: fixture.fixture_id, events: [], model_calls: [], response: null, provider_failures: failures };
       failure = null;
       await pacer?.ready(usualCalls(dependencies.variant ?? "critic"));
       const started = clock();
@@ -112,6 +115,7 @@ async function runCase(fixture: TailoringFixture, dependencies: TailoringDepende
         return { response: null, transient: provider.find(isTransientProviderMessage) ?? null };
       } finally {
         spent = clock() - started;
+        failures.push(...provider.map((message) => message.slice(0, 300)));
       }
     },
     dependencies.retry ?? DEFAULT_RETRY_POLICY,

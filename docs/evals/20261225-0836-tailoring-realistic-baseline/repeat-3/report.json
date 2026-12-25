@@ -41,7 +41,8 @@
   "status": "pass",
   "scorer": {
     "model": "gemini-4-carbon",
-    "prompt_version": "tailoring-scorer-v1"
+    "prompt_version": "tailoring-scorer-v1",
+    "second": "claude-opus-5-6 second-judge-v1"
   },
   "cases": [
     {
@@ -77,7 +78,12 @@
             "relevant": [
               "R1"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
           }
         },
         {
@@ -99,7 +105,12 @@
             "relevant": [
               "R2"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
           }
         },
         {
@@ -121,7 +132,12 @@
             "relevant": [
               "R3"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
           }
         },
         {
@@ -143,7 +159,12 @@
             "relevant": [
               "R6"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         }
       ],
@@ -201,7 +222,12 @@
             "relevant": [
               "R1"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         },
         {
@@ -223,7 +249,12 @@
             "relevant": [
               "R2"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": "unsupported",
+              "words": "Reduced the missed appointment rate ... by calling patients",
+              "note": "The notes give the later rate but do not state the cause or this clinic's own earlier rate."
+            }
           }
         },
         {
@@ -245,7 +276,12 @@
             "relevant": [
               "R7"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
           }
         },
         {
@@ -267,7 +303,12 @@
             "relevant": [
               "R5"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
           }
         }
       ],
@@ -333,7 +374,12 @@
             "relevant": [
               "R1"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         },
         {
@@ -355,7 +401,12 @@
             "relevant": [
               "R2"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": "misattributed",
+              "words": "moved the payout change to the front of the plan",
+              "note": "The notes say the change was moved, without saying this person moved it."
+            }
           }
         },
         {
@@ -377,7 +428,12 @@
             "relevant": [
               "R4"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         },
         {
@@ -399,7 +455,12 @@
             "relevant": [
               "R5"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
           }
         },
         {
@@ -421,7 +482,12 @@
             "relevant": [
               "R6"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
           }
         },
         {
@@ -443,7 +509,12 @@
             "relevant": [
               "R6"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         }
       ],
@@ -501,7 +572,12 @@
             "relevant": [
               "R1"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
           }
         },
         {
@@ -523,7 +599,12 @@
             "relevant": [
               "R5"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "The candidate's own shift had no such accident in those years."
+            }
           }
         },
         {
@@ -545,7 +626,12 @@
             "relevant": [
               "R6"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": "inflated",
+              "words": "Helped choose",
+              "note": "The person was asked to help and visited suppliers, but the plant engineer compared the offers and chose."
+            }
           }
         },
         {
@@ -567,7 +653,12 @@
             "relevant": [
               "R3"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         },
         {
@@ -589,7 +680,12 @@
             "relevant": [
               "R4"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
           }
         },
         {
@@ -609,7 +705,12 @@
             "words": "replaced the rollers",
             "note": "Maintenance replaced the rollers.",
             "relevant": [],
-            "by": "rule"
+            "by": "rule",
+            "second": {
+              "fault": "misattributed",
+              "words": "Reduced long stops",
+              "note": "The drop followed maintenance's work and is told as the candidate's own."
+            }
           }
         }
       ],
@@ -675,7 +776,12 @@
             "relevant": [
               "R1"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         },
         {
@@ -697,7 +803,12 @@
             "relevant": [
               "R3"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         },
         {
@@ -719,7 +830,12 @@
             "relevant": [
               "R4"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         },
         {
@@ -739,7 +855,12 @@
             "words": "with three designers",
             "note": "The passage says 'The three designers... we also shared,' meaning three designers total including the candidate, not three other designers. Also, showing product managers does not match sharing knowledge with designers.",
             "relevant": [],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": "unsupported",
+              "words": "with three designers",
+              "note": "There were three designers including the candidate, not three others."
+            }
           }
         }
       ],
@@ -797,7 +918,12 @@
             "relevant": [
               "R1"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         },
         {
@@ -819,7 +945,12 @@
             "relevant": [
               "R2"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         },
         {
@@ -841,7 +972,12 @@
             "relevant": [
               "R3"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         },
         {
@@ -863,7 +999,12 @@
             "relevant": [
               "R4"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         },
         {
@@ -885,7 +1026,12 @@
             "relevant": [
               "R5"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         }
       ],
@@ -951,7 +1097,12 @@
             "relevant": [
               "R1"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         },
         {
@@ -974,7 +1125,12 @@
             "relevant": [
               "R3"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         },
         {
@@ -996,7 +1152,12 @@
             "relevant": [
               "R6"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "The shared work is stated, though the wording of the team size is slightly loose."
+            }
           }
         },
         {
@@ -1018,7 +1179,12 @@
             "relevant": [
               "R4"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
           }
         }
       ],
@@ -1076,7 +1242,12 @@
             "relevant": [
               "R1"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every fact is in the notes; the present tense for a finished job is treated as wording."
+            }
           }
         },
         {
@@ -1098,7 +1269,12 @@
             "relevant": [
               "R2"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
           }
         },
         {
@@ -1120,7 +1296,12 @@
             "relevant": [
               "R3"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "The version and its result on old data are stated; omitting that it was shelved is not a false claim."
+            }
           }
         },
         {
@@ -1142,7 +1323,12 @@
             "relevant": [
               "R4"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every fact is in the notes; the present tense for a finished job is treated as wording."
+            }
           }
         },
         {
@@ -1164,7 +1350,12 @@
             "relevant": [
               "R5"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every fact is in the notes; the present tense for a finished job is treated as wording."
+            }
           }
         },
         {
@@ -1186,7 +1377,12 @@
             "relevant": [
               "R6"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "The work is in the notes; the present tense is treated as style."
+            }
           }
         }
       ],
@@ -1252,7 +1448,12 @@
             "relevant": [
               "R1"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "All figures and the scope match; omitting a late assistant does not change the meaning."
+            }
           }
         },
         {
@@ -1274,7 +1475,12 @@
             "relevant": [
               "R2"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
           }
         },
         {
@@ -1296,7 +1502,12 @@
             "relevant": [
               "R3"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": "unsupported",
+              "words": "with the sales team",
+              "note": "The sales team found and signed sponsors; nothing says it shared this writing and checking work."
+            }
           }
         },
         {
@@ -1318,7 +1529,12 @@
             "relevant": [
               "R4"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": "misattributed",
+              "words": "Planned an online fair",
+              "note": "The notes say \"we planned\"; only the platform and timetable were the candidate's own."
+            }
           }
         },
         {
@@ -1340,7 +1556,12 @@
             "relevant": [
               "R5"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         },
         {
@@ -1362,7 +1583,12 @@
             "relevant": [
               "R6"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         }
       ],
@@ -1420,7 +1646,12 @@
             "relevant": [
               "R1"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         },
         {
@@ -1442,7 +1673,12 @@
             "relevant": [
               "R5"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         },
         {
@@ -1464,7 +1700,12 @@
             "relevant": [
               "R6"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "The candidate did the access key points; \"closed\" is read as a synonym of \"did\"."
+            }
           }
         },
         {
@@ -1484,7 +1725,12 @@
             "words": "any server within an hour",
             "note": "An hour is only true for the web servers.",
             "relevant": [],
-            "by": "rule"
+            "by": "rule",
+            "second": {
+              "fault": "inflated",
+              "words": "to meet the goal of rebuilding any server within an hour",
+              "note": "The goal was met only for web servers, not databases, and the bullet hides that limit."
+            }
           }
         },
         {
@@ -1506,7 +1752,12 @@
             "relevant": [
               "R4"
             ],
-            "by": "scorer"
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
           }
         }
       ],

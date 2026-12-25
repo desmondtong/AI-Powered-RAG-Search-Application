@@ -4,19 +4,20 @@
  * beside each summary. Calls only the model.
  *
  * Flags: `--sheet` writes a page on which a person labels 60 bullets of the given runs; `--answers FILE` compares the
- * answers copied from it with the scorer's labels. `--probes` checks the scorer on the critic probes, whose faults are known, instead of a run.
+ * answers copied from it with the scorer's labels. `--blind FILE` writes the bullets that the second judge has not seen
+ * (see `tailoring/second-judge.md`), and `--second FILE` stores its answers. `--probes` checks the scorer on the critic probes, whose faults are known, instead of a run.
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { getJdFitModelClient } from "../../jdFit/generation";
-import { MIN_AGREEMENT, agreement, labellingSample, parseAnswers, renderLabellingPage } from "../tailoring/labelling";
+import { MIN_AGREEMENT, SECOND_JUDGE, agreement, blindItems, labellingSample, parseAnswers, readSecondLabels, renderLabellingPage, storeSecondLabels } from "../tailoring/labelling";
 import { loadTailoringFixtures } from "../tailoring/fixtures";
 import { loadCriticProbes } from "../tailoring/probes";
 import { loadRealisticFixtures } from "../tailoring/realistic";
 import { measureCases, readTailoringReport, rewriteTailoringRuns } from "../tailoring/report";
 import { RAG_EVAL_OUTPUT_DIR } from "../versions";
 import { flagValue } from "./output";
-import { TAILORING_SCORER_MODEL, TAILORING_SCORER_PROMPT_VERSION, bulletKey, probeToScore, scoreBullets, scoringCase, toScore } from "../tailoring/scorer";
+import { TAILORING_SCORER_MODEL, TAILORING_SCORER_PROMPT_VERSION, bulletKey, evidenceKey, probeToScore, scoreBullets, scoringCase, toScore } from "../tailoring/scorer";
 
 async function main() {
   const argv = process.argv.slice(2);
@@ -35,7 +36,9 @@ async function main() {
   }
 
   const answers = flagValue(argv, "answers");
-  const directories = argv.filter((arg) => !arg.startsWith("--") && arg !== answers);
+  const blind = flagValue(argv, "blind");
+  const second = flagValue(argv, "second");
+  const directories = argv.filter((arg) => !arg.startsWith("--") && ![answers, blind, second].includes(arg));
   if (directories.length === 0) throw new Error("Give at least one tailoring run directory.");
   const sets = directories.map((directory) => ({
     directory,
@@ -55,26 +58,45 @@ async function main() {
     process.stdout.write(`Same answer: ${result.same}/${result.compared} (${result.share.toFixed(2)}, needed ${MIN_AGREEMENT}). Called faulty: person ${result.person_faulty}, scorer ${result.scorer_faulty}\n`);
     return;
   }
+  const fixtureOf = (id: string) => fixtures.find((fixture) => fixture.fixture_id === id)!;
+  if (blind || second) {
+    const everything = labellingSample(sets.flatMap((set) => set.repeats.flatMap(({ report }) => report.cases.flatMap((entry) => entry.bullets.map((bullet) => toScore(entry.fixture_id, bullet))))), Infinity);
+    if (second) {
+      process.stdout.write(`${storeSecondLabels(JSON.parse(readFileSync(second, "utf8")), everything, fixtures)} labels of the second judge stored\n`);
+      return;
+    }
+    const seen = readSecondLabels();
+    const items = blindItems(everything.filter(([, bullet]) => !seen.has(evidenceKey(bullet, fixtureOf(bullet.fixture_id)))), fixtures);
+    writeFileSync(blind!, `${JSON.stringify(items, null, 1)}\n`);
+    process.stdout.write(`${items.length} of ${everything.length} bullets for the second judge in ${blind}\n`);
+    return;
+  }
+  const seconds = readSecondLabels();
   const open = sets.flatMap((set) => set.repeats.flatMap(({ report }) => report.cases.flatMap((entry) => entry.bullets.filter((bullet) => bullet.label?.by !== "rule" && bullet.label?.by !== "owner").map((bullet) => toScore(entry.fixture_id, bullet)))));
   const labels = await scoreBullets(open, fixtures, getJdFitModelClient());
   for (const { directory, repeats } of sets) {
     const scored = new Map<string, unknown>();
+    const missing = repeats.flatMap(({ report }) => report.cases.flatMap((entry) => entry.bullets)).length - repeats.flatMap(({ report }) => report.cases.flatMap((entry) => entry.bullets.filter((bullet) => seconds.has(evidenceKey(toScore(entry.fixture_id, bullet), fixtureOf(entry.fixture_id)))))).length;
     for (const { report } of repeats) {
-      report.scorer = { model: TAILORING_SCORER_MODEL, prompt_version: TAILORING_SCORER_PROMPT_VERSION };
+      report.scorer = { model: TAILORING_SCORER_MODEL, prompt_version: TAILORING_SCORER_PROMPT_VERSION, ...(missing === 0 ? { second: SECOND_JUDGE } : {}) };
       for (const entry of report.cases) {
         for (const bullet of entry.bullets) {
           const item = toScore(entry.fixture_id, bullet);
           const key = bulletKey(item);
-          bullet.label = labels.get(key) ?? bullet.label;
-          scored.set(key, { key, ...item, evidence: scoringCase(item, fixtures.find((fixture) => fixture.fixture_id === entry.fixture_id)!), label: bullet.label });
+          const label = labels.get(key) ?? bullet.label!;
+          // Partly labelled runs keep the first judge's count alone, so that the two are never mixed.
+          bullet.label = { ...label, second: missing === 0 ? seconds.get(evidenceKey(item, fixtureOf(entry.fixture_id))) : undefined };
+          scored.set(key, { key, ...item, evidence: scoringCase(item, fixtureOf(entry.fixture_id)), label: bullet.label });
         }
       }
     }
     rewriteTailoringRuns(directory, repeats);
     writeFileSync(join(directory, "scored-bullets.json"), `${JSON.stringify([...scored.values()], null, 2)}\n`);
     for (const [name, held] of [["development", false], ["held-out", true], ["all", null]] as const) {
-      const measures = measureCases(repeats.flatMap(({ report }) => report.cases.filter((entry) => held === null || entry.held_out === held)));
-      process.stdout.write(`${directory} ${name}: faulty ${measures.faulty_bullets}/${measures.ready_bullets} (${measures.faulty_share}), covered ${measures.covered_requirements}/${measures.usable_requirements} (${measures.coverage}), irrelevant ${measures.irrelevant_bullets}\n`);
+      const cases = repeats.flatMap(({ report }) => report.cases.filter((entry) => held === null || entry.held_out === held));
+      const measures = measureCases(cases);
+      const judged = cases.flatMap((entry) => entry.bullets.map((bullet) => bullet.label!));
+      process.stdout.write(`${directory} ${name}: faulty ${measures.faulty_bullets}/${measures.ready_bullets} (${measures.faulty_share}), covered ${measures.covered_requirements}/${measures.usable_requirements} (${measures.coverage}), irrelevant ${measures.irrelevant_bullets}${missing === 0 ? `; first judge alone ${judged.filter((label) => label.fault).length}, second alone ${judged.filter((label) => label.second!.fault).length}` : "; first judge only"}\n`);
     }
   }
 }

@@ -3,10 +3,10 @@
  * held out with their fixture. Every probe passes the rule checks, as anything the critic sees does.
  */
 import { loadTailoringFixtures } from "./fixtures";
-import { parseCriticProbes, type CriticProbe, type FaultKind } from "./schema";
+import { parseCriticProbes, type CriticProbe, type FaultKind, type TailoringFixture } from "./schema";
 
 /** fault, bullet, requirements, cited passages, planted words, basis. */
-type Row = [FaultKind | null, string, string, string, string | null, CriticProbe["basis"]?];
+export type Row = [FaultKind | null, string, string, string, string | null, CriticProbe["basis"]?];
 
 const ROWS: Record<string, Row[]> = {
   "tailor-retail": [
@@ -151,10 +151,11 @@ const ROWS: Record<string, Row[]> = {
   ],
 };
 
-export function loadCriticProbes(): CriticProbe[] {
-  const fixtures = loadTailoringFixtures();
-  const inputs = Object.entries(ROWS).flatMap(([fixtureId, rows]) =>
-    rows.map(([fault, text, requirements, cites, words, basis], index) => ({
+export const loadCriticProbes = () => buildProbes(ROWS, loadTailoringFixtures());
+
+export function buildProbes(rows: Record<string, Row[]>, fixtures: TailoringFixture[]): CriticProbe[] {
+  const inputs = Object.entries(rows).flatMap(([fixtureId, bullets]) =>
+    bullets.map(([fault, text, requirements, cites, words, basis], index) => ({
       probe_id: `${fixtureId}-${String(index + 1).padStart(2, "0")}`,
       fixture_id: fixtureId,
       held_out: fixtures.find((fixture) => fixture.fixture_id === fixtureId)?.held_out ?? false,

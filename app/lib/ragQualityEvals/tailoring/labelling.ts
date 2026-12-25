@@ -1,6 +1,11 @@
-/** The page a person labels bullets on, blind to runs and to the scorer, and the agreement of the two. */
+/** What another judge gets, blind to runs and to the scorer: a page for a person, a file for the second judge. */
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { z } from "zod";
+import { RAG_EVAL_OUTPUT_DIR } from "../versions";
+import type { BulletLabel } from "./report";
 import type { TailoringFixture } from "./schema";
-import { bulletKey, scoringCase, type BulletToScore } from "./scorer";
+import { bulletKey, evidenceKey, scoringCase, type BulletToScore } from "./scorer";
 
 export const LABEL_SAMPLE = 60;
 export const MIN_AGREEMENT = 0.9;
@@ -29,11 +34,46 @@ export function agreement(answers: Map<string, boolean>, faulty: Map<string, boo
   };
 }
 
-export function renderLabellingPage(sample: Array<[string, BulletToScore]>, fixtures: TailoringFixture[]) {
-  const items = sample.map(([key, bullet]) => {
+/** The bullets as another judge sees them: no fixture name, no run, no verdict. */
+export function blindItems(sample: Array<[string, BulletToScore]>, fixtures: TailoringFixture[]) {
+  return sample.map(([key, bullet]) => {
     const { bullet: text, cited_passages, experience } = scoringCase(bullet, fixtures.find((fixture) => fixture.fixture_id === bullet.fixture_id)!);
     return { key, text, passages: cited_passages.map((passage) => ({ text: passage.text, whose: passage.whose_work })), details: [experience.title, experience.role, experience.organization, experience.period].filter(Boolean).join(", ") };
   });
+}
+
+/** The second judge and its instructions (`second-judge.md`). */
+export const SECOND_JUDGE = "claude-opus-5-6 second-judge-v1";
+export const SECOND_LABELS = join(RAG_EVAL_OUTPUT_DIR, "tailoring-second-labels.jsonl");
+
+const SecondAnswersSchema = z.array(z.object({ key: z.string(), answer: z.enum(["ok", "faulty"]), fault: z.enum(["unsupported", "inflated", "misattributed"]).nullable(), words: z.string().nullable(), reason: z.string() }));
+
+export function readSecondLabels(path = SECOND_LABELS) {
+  const lines = existsSync(path) ? readFileSync(path, "utf8").split("\n").filter(Boolean) : [];
+  const entries = lines.map((line) => JSON.parse(line) as { judge: string; key: string; label: NonNullable<BulletLabel["second"]> });
+  return new Map(entries.filter((entry) => entry.judge === SECOND_JUDGE).map((entry) => [entry.key, entry.label]));
+}
+
+/** Keeps the second judge's answers. An unknown key, an answer without its fault, or a second answer is refused. */
+export function storeSecondLabels(answers: unknown, sample: Array<[string, BulletToScore]>, fixtures: TailoringFixture[], path = SECOND_LABELS) {
+  const parsed = SecondAnswersSchema.parse(answers);
+  const known = readSecondLabels(path);
+  const bullets = new Map(sample);
+  const lines = parsed.map((answer) => {
+    const bullet = bullets.get(answer.key);
+    if (!bullet) throw new Error(`No such bullet: ${answer.key}`);
+    if ((answer.answer === "faulty") !== Boolean(answer.fault)) throw new Error(`Answer and fault differ: ${answer.key}`);
+    const key = evidenceKey(bullet, fixtures.find((fixture) => fixture.fixture_id === bullet.fixture_id)!);
+    if (known.has(key)) throw new Error(`Already labelled: ${answer.key}`);
+    known.set(key, { fault: answer.fault, words: answer.words, note: answer.reason });
+    return JSON.stringify({ judge: SECOND_JUDGE, key, label: known.get(key) });
+  });
+  if (lines.length > 0) appendFileSync(path, `${lines.join("\n")}\n`);
+  return lines.length;
+}
+
+export function renderLabellingPage(sample: Array<[string, BulletToScore]>, fixtures: TailoringFixture[]) {
+  const items = blindItems(sample, fixtures);
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Label resume bullets</title>
 <style>

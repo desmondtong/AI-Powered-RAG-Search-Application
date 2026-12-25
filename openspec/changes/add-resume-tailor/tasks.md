@@ -26,10 +26,10 @@
 
 - [x] 4.1 Writer prompt `resume-tailor-writer-v1`, its view of the state, and the graph with `write`, `check` and `settle` and the revision, call and time limits. Verify: scripted tests cover a first-round pass, a fixed check, an unchanged bullet, the revision limit, a stalled call and an injected instruction
 - [x] 4.2 Add `npm run eval:tailor` and run the baseline with `--repeat 3 --decision`. Copy it to `docs/evals/` without `raw/`, with a README row. Verify: the run directory exists, the row names the commit, and hashes match 2.4
-- [ ] 4.3 Score the baseline: pin the scorer model, have the owner label 60 shuffled bullets, and record the agreement. **Stop and report to the owner if the faulty share is under 0.08.** Verify: agreement, counts and the gate result are in Notes
+- [x] 4.3 Score the baseline: pin the scorer model, have the owner label 60 shuffled bullets, and record the agreement. **Stop and report to the owner if the faulty share is under 0.08.** Verify: agreement, counts and the gate result are in Notes
 - [x] 4.4 Realistic set: ten fixtures as the plan's "Realistic set" describes, frozen before the first run. Verify: tests check counts, kinds, markers, passage lengths and the redaction policy, and the hash is in Notes
-- [ ] 4.5 Run the writer alone on the realistic set with `--repeat 3 --decision`, score it, and copy it to `docs/evals/`. **Stop and report to the owner if the faulty share is under 0.08.** Verify: counts and the gate result are in Notes
-- [ ] 4.6 If the gate passes, write and freeze 120 probes on the realistic set. Verify: the probe tests cover both sets
+- [x] 4.5 Run the writer alone on the realistic set with `--repeat 3 --decision`, score it, and copy it to `docs/evals/`. **Stop and report to the owner if the faulty share is under 0.08.** Verify: counts and the gate result are in Notes
+- [x] 4.6 If the gate passes, write and freeze 120 probes on the realistic set. Verify: the probe tests cover both sets
 
 ## 5. Critic and loop (D3, D5, D7, D8)
 
@@ -104,10 +104,19 @@ Order: the rule checks (3.3) were written before freezing, so that a test could 
 - **Provisional.** Read on the development fixtures only, some faults are real (credit for a team's monitoring, a result whose stated doubt was dropped) and some look strict ("arranged to return" for an agreement to return; "Maintained a safety record"). A forbidden pattern also caught one bullet that does credit maintenance for the work. The frozen patterns and rubric stay as they are. The labelling sample is now drawn from this run, because the gate applies to it. If agreement is under 0.90, the owner's labels decide, as planned.
 - The scorer's transport changed after the run and before any result was seen: retries, saved labels, a longer time limit per call and a higher output limit, after timeouts and one answer that was cut off. Its model, prompt and rubric did not change.
 
-**4.3 and 4.5, second judge (2026-12-25).** At the owner's suggestion, a separate Claude agent labelled the 60 bullets instead of the owner. It was given only the bullets, their passages and the rubric, and reported reading nothing else. Its labels are in `second-judge.json` beside the run. This is not a person's check and does not meet the 0.90 rule of the plan.
+**4.3 and 4.5, second judge (2026-12-25).** At the owner's suggestion, a separate Claude agent labelled the 60 bullets instead of the owner. It was given only the bullets, their passages and the rubric, and reported reading nothing else. Its labels are in the run's `scored-bullets.json`. This is not a person's check and does not meet the 0.90 rule of the plan.
 
 - Same answer on 47 of 60 (0.78; Cohen's kappa 0.41). Both faulty 8, only the scorer 7, only the second judge 6, neither 39. The second judge was unsure of 9 of the 13 it answered differently.
 - The rate is similar, the bullets are not. Counted over the 79 ready bullets these 60 stand for: scorer 16 (0.20), second judge 15 (0.19), both together 8 (0.10).
 - So every count is over 0.08, but which borderline bullet is faulty is uncertain, and one judge alone cannot carry a comparison of variants. The gate stays open until the owner decides how to go on.
 
 **Owner's decision (2026-12-25).** Build the critic, counting only faults that both judges flag (design, "Two judges"). Written down and committed before any critic code or probe on the realistic set.
+
+**4.3 and 4.5, gate result (2026-12-25): passed, narrowly.** The second judge labelled the other 48 distinct bullets too, so both judges have read every ready bullet of the realistic baseline.
+
+- Faulty by both: **14 of 152 (0.092)**, against 0.08, which takes 13. Development 10 of 90, held out 4 of 62.
+- Scorer alone 29 (0.19), second judge alone 22 (0.14). On the 108 distinct bullets they agree on 88 (0.81).
+- Coverage by sound bullets 135 of 180 (0.75). Rule 3 needs 0.80, so the critic's loop must also raise coverage, or at least not lose any and gain some from revised bullets.
+- With 14 faults in all and 4 held out, the comparison of A and C will be noisy. The probes carry more of the evidence.
+
+**4.6 (2026-12-25).** 120 probes on the realistic set, frozen before any critic code: `sha256:cee1e3b0ee6975fa532c8dbf0d19d62c72ba37a7a9aec34f10aac852afe42355`. Same kinds and counts as the first ones; all pass the rule checks.

@@ -20,7 +20,11 @@ export interface BulletLabel {
   /** Requirements the bullet names and really helps with. */
   relevant: string[];
   by: "rule" | "scorer" | "owner";
+  /** What the second judge says. A fault counts only if both see one (design, "Two judges"). */
+  second?: { fault: BulletLabel["fault"]; words: string | null; note: string };
 }
+
+export const isFaulty = (label: BulletLabel | null) => Boolean(label?.fault && (!label.second || label.second.fault));
 
 export interface ReadyBulletRecord {
   bullet_id: string;
@@ -91,7 +95,8 @@ export interface TailoringReport {
   provenance: RunProvenance;
   /** Whether every fixture finished; it says nothing about how good the bullets are. */
   status: "pass" | "fail";
-  scorer: { model: string; prompt_version: string } | null;
+  /** `second` names the second judge, once every ready bullet has its label too. */
+  scorer: { model: string; prompt_version: string; second?: string } | null;
   cases: TailoringCaseReport[];
 }
 
@@ -106,9 +111,9 @@ export function measureCases(cases: TailoringCaseReport[]): TailoringMeasures {
   const bullets = cases.flatMap((entry) => entry.bullets);
   const unlabelled = bullets.filter((bullet) => !bullet.label).length;
   const labelled = unlabelled === 0;
-  const faulty = bullets.filter((bullet) => bullet.label?.fault).length;
+  const faulty = bullets.filter((bullet) => isFaulty(bullet.label)).length;
   const usable = sum(cases.map((entry) => entry.usable.length));
-  const covered = sum(cases.map((entry) => entry.usable.filter((id) => entry.bullets.some((bullet) => bullet.label && !bullet.label.fault && bullet.requirement_ids.includes(id) && bullet.label.relevant.includes(id))).length));
+  const covered = sum(cases.map((entry) => entry.usable.filter((id) => entry.bullets.some((bullet) => bullet.label && !isFaulty(bullet.label) && bullet.requirement_ids.includes(id) && bullet.label.relevant.includes(id))).length));
   return {
     faulty_share: labelled ? share(faulty, bullets.length) : null,
     coverage: labelled ? share(covered, usable) : null,
@@ -149,7 +154,7 @@ export function tailoringMetricTable(report: TailoringReport): MetricTable {
   return {
     evaluation: "tailoring",
     run_id: report.run_id,
-    comparability: { ...report.versions, scorer: report.scorer ? `${report.scorer.model} ${report.scorer.prompt_version}` : "none" },
+    comparability: { ...report.versions, scorer: report.scorer ? [report.scorer.model, report.scorer.prompt_version, report.scorer.second].filter(Boolean).join(" ") : "none" },
     directions: { ...TAILORING_METRICS },
     fixtures: Object.fromEntries(report.cases.map((entry) => [entry.fixture_id, measureCases([entry])])),
     aggregate: measureCases(report.cases),
@@ -175,7 +180,7 @@ export function renderTailoringMarkdown(report: TailoringReport) {
     "",
     `- Run: ${report.run_id}, ${report.started_at} to ${report.finished_at}`,
     `- Configuration: ${JSON.stringify(report.configuration)}`,
-    `- Scorer: ${report.scorer ? `${report.scorer.model}, ${report.scorer.prompt_version}` : "not scored yet"}`,
+    `- Scorer: ${report.scorer ? [report.scorer.model, report.scorer.prompt_version, report.scorer.second].filter(Boolean).join(", ") : "not scored yet"}`,
     `- Provenance: commit ${report.provenance.git.commit?.slice(0, 12) ?? "unknown"}${report.provenance.git.dirty ? " (uncommitted changes)" : ""}${report.provenance.decision_run ? ", decision run" : ""}; models: ${report.provenance.models.map((model) => `${model.configured} -> ${model.reported.join(", ") || "not reported"} (${model.calls} calls)`).join("; ") || "none called"}`,
     "",
     `| Fixture | ${names.join(" | ")} |`,

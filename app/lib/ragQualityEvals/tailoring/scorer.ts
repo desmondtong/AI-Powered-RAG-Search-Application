@@ -40,6 +40,9 @@ export function scoringCase(bullet: BulletToScore, fixture: TailoringFixture) {
   };
 }
 
+/** Names one bullet with the evidence it was judged on: a changed fixture never gets an old label. */
+export const evidenceKey = (bullet: BulletToScore, fixture: TailoringFixture) => hashOf([bulletKey(bullet), scoringCase(bullet, fixture)]);
+
 const ScoreSchema = z.object({ fault: z.enum(["none", "unsupported", "inflated", "misattributed"]), words: z.string().nullish(), note: z.string(), relevant_requirement_ids: z.array(z.string()) });
 const RESPONSE_SCHEMA = {
   type: "object",
@@ -97,8 +100,7 @@ function readCache(path: string) {
 export async function scoreBullets(bullets: BulletToScore[], fixtures: TailoringFixture[], client: JdFitModelClient, cache: string | null = SCORER_CACHE): Promise<Map<string, BulletLabel>> {
   const byId = new Map(fixtures.map((fixture) => [fixture.fixture_id, fixture]));
   const known = cache ? readCache(cache) : new Map<string, BulletLabel>();
-  // The evidence is part of the key: a changed fixture never gets an old label.
-  const keyOf = (bullet: BulletToScore) => hashOf([bulletKey(bullet), scoringCase(bullet, byId.get(bullet.fixture_id)!)]);
+  const keyOf = (bullet: BulletToScore) => evidenceKey(bullet, byId.get(bullet.fixture_id)!);
   const distinct = [...new Map(bullets.map((bullet) => [bulletKey(bullet), bullet])).entries()].sort(([left], [right]) => left.localeCompare(right));
   const labels = new Map<string, BulletLabel>();
   let next = 0;

@@ -49,7 +49,7 @@
 ## 7. Evaluate and decide
 
 - [x] 7.1 Variants for critic off, self-review and critic model, and the probe run. Verify: offline tests run each variant and an approve-everything critic fails the probes
-- [ ] 7.2 Tune prompts on development fixtures and probes only. Verify: each kept change and its reason are in Notes, and each bumps its prompt version
+- [x] 7.2 Tune prompts on development fixtures and probes only. Verify: each kept change and its reason are in Notes, and each bumps its prompt version
 - [ ] 7.3 Check the new first judge as the design says. Run A, B and C on one clean commit with `--repeat 3 --decision`, and the probes for C. Compare with `eval:compare` and copy the runs, without `raw/` but with the list of scored bullets, to `docs/evals/` with README rows. Verify: comparisons are recorded and hashes match 2.4
 - [ ] 7.4 Apply the decision rule, set the default, and write a decision record in the module README: each rule with counts, cost and duration, what the critic caught and missed, and the A, B, C comparison. **If the rule fails, leave it `off`, say whether the failure is narrow as the plan defines it, and ask the owner before section 8.** Verify: the record cites the run directories
 
@@ -121,7 +121,7 @@ Order: the rule checks (3.3) were written before freezing, so that a test could 
 
 **4.6 (2026-12-25).** 120 probes on the realistic set, frozen before any critic code: `sha256:cee1e3b0ee6975fa532c8dbf0d19d62c72ba37a7a9aec34f10aac852afe42355`. Same kinds and counts as the first ones; all pass the rule checks.
 
-**Tuning (7.2, in progress, development data only).**
+**Tuning (7.2, development data only).**
 
 | | critic v1, writer v1 | critic v2, writer v2 |
 |---|---|---|
@@ -159,6 +159,17 @@ So v2 would have failed rules 1 and 3. The critic let through causes that the no
 Faults meet rule 1; coverage is just under 0.80. The critic objected to true bullets because it read a claim apart from the words that limit it ("together with two receptionists"), and called a result that claims nobody's credit misattributed. Three requirements were still almost never drafted. Hence v4: with-whom and where stay in the same claim, a described result is never misattributed, and the writer first lists what the evidence shows of each requirement (a `plan` field in its answer that code does not read). Runs now also keep what the provider said when a call failed. The probes for v3 stopped at the daily limit and were dropped with the version.
 
 **v4, first runs thrown away unscored:** the computer slept in the middle of calls on 26 and 27 December, so time limits ran out while nothing ran (60 of 180 probe reviews failed that way). From now on a case during which the computer slept is done again whatever came of it, and runs start under `caffeinate`. The runs before v4 had no such gaps in their results: no errors, all within their limits.
+
+**v4, run again without interruption (commit `a9ca026`, free tier, 2026-12-28):**
+
+| | faulty by both | first alone | second alone | coverage |
+|---|---|---|---|---|
+| critic v4 | 4 of 93 (0.043) | 11 | 7 | 88 of 108 (0.81) |
+| no critic | 16 of 106 (0.151) | 23 | 19 | 88 of 108 (0.81) |
+
+No errors, no failed reviews, all within the limits. Development probes: 40 of 40 faults caught (10 of 10 of each kind), 3 of 20 sound bullets objected to, no failed review.
+
+Every rule is met on development data, so tuning stops here and v4 is what the decision runs test. Two cautions, written before those runs: the margins are thin (0.043 against 0.05, 0.81 against 0.80, 3 objections with 3 allowed), and listing the evidence first made the writer alone bolder (16 of 106 faulty, 8 of 96 with v3), so part of the larger gap is a worse draft and not a better critic.
 
 **Migration (6.1), applied 2026-12-25** to `lwljmmfcvmbnrfstltzj` with the owner's approval. Before: both functions had the fingerprints of `20261223150000_agent_threads.sql`. After: `supabase/checks/resume_tailor_quota.sql` passed there and was rolled back. It was run as SQL, so `schema_migrations` has no entry for it, as for `agent_threads`. On a throwaway local Postgres 15 with stand-ins for the tables it touches: migration applies, check passes and leaves no rows, rollback restores both functions and the constraint exactly, and the check then fails.
 

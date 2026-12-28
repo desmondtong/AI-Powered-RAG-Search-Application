@@ -12,6 +12,9 @@ export const CALLS_PER_DAY = 490;
 const WINDOW_MS = 62_000;
 /** What the agents may wait for one call: its place in the queue and then the call itself. */
 export const PACED_CALL_MS = WINDOW_MS + RESUME_TAILOR_CALL_MS + 13_000;
+/** A heartbeat this late means that the computer slept. */
+const SLEPT_MS = 10_000;
+const STEP_MS = 5_000;
 export const CALL_LEDGER = join(RAG_EVAL_OUTPUT_DIR, "tailoring-calls.log");
 
 export class DailyLimitError extends Error {
@@ -34,9 +37,13 @@ export class Pacer {
   private waiting = 0;
   private waitingSince = 0;
   private waited = 0;
+  private beatAt: number;
+  private sleeps = 0;
 
   constructor(client: JdFitModelClient, private readonly options: { perMinute?: number; perDay?: number; ledger?: string; now?: () => number; sleep?: (ms: number) => Promise<void> } = {}) {
     this.now = options.now ?? Date.now;
+    this.beatAt = this.now();
+    if (!options.now) setInterval(() => this.beat(), 1_000).unref();
     this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
     const ledger = options.ledger ?? CALL_LEDGER;
     this.calls = existsSync(ledger) ? readFileSync(ledger, "utf8").split("\n").filter(Boolean).map(Number) : [];
@@ -65,6 +72,30 @@ export class Pacer {
   /** Time without the waiting: it stands still while any call waits for its place. */
   readonly clock = () => (this.waiting > 0 ? this.waitingSince : this.now()) - this.waited;
 
+  /** Looks whether the computer slept since the last beat. */
+  beat() {
+    const now = this.now();
+    if (now - this.beatAt > SLEPT_MS) this.sleeps += 1;
+    this.beatAt = now;
+    return this.sleeps;
+  }
+
+  /**
+   * Does the work again when the computer slept during it: its time limits ran out while nothing ran, so whatever
+   * came of it, good or bad, is not a result.
+   */
+  async awake<T>(work: () => Promise<T>, onSleep?: () => void): Promise<T> {
+    for (;;) {
+      const before = this.beat();
+      const [outcome] = await Promise.allSettled([work()]);
+      if (this.beat() === before || this.exhausted) {
+        if (outcome.status === "rejected") throw outcome.reason;
+        return outcome.value;
+      }
+      onSleep?.();
+    }
+  }
+
   left() {
     const today = pacificDay.format(this.now());
     return (this.options.perDay ?? CALLS_PER_DAY) - this.calls.filter((time) => pacificDay.format(time) === today).length;
@@ -88,7 +119,9 @@ export class Pacer {
       const recent = this.calls.filter((time) => time > this.now() - WINDOW_MS);
       const over = recent.length + Math.min(calls, this.perMinute) - this.perMinute;
       if (over <= 0) return;
-      await this.sleep(recent[over - 1] + WINDOW_MS - this.now() + 1);
+      // In short steps with a beat after each, so that waiting is not taken for the computer sleeping.
+      await this.sleep(Math.min(STEP_MS, recent[over - 1] + WINDOW_MS - this.now() + 1));
+      this.beat();
     }
   }
 

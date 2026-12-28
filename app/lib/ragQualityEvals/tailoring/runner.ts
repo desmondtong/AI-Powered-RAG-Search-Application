@@ -97,27 +97,28 @@ async function runCase(fixture: TailoringFixture, dependencies: TailoringDepende
   const failures = raw.provider_failures;
   let failure: string | null = null;
   let spent = 0;
+  const attempt = async () => {
+    raw = { fixture_id: fixture.fixture_id, events: [], model_calls: [], response: null, provider_failures: failures };
+    failure = null;
+    await pacer?.ready(usualCalls(dependencies.variant ?? "critic"));
+    const started = clock();
+    const provider: string[] = [];
+    const client = transcribingModelClient(watched(dependencies.client, provider), raw.model_calls);
+    try {
+      raw.response = await runTailoring(fixtureRequest(fixture), { reads: fixtureReads(fixture), client, settings, reviewer: reviewerOf(dependencies.variant ?? "critic", settings), clock, ...(pacer ? { callMs: PACED_CALL_MS } : {}), onEvent: (event) => raw.events.push(event) });
+      // A provider that was down says nothing about the agents, even when the run got through.
+      const hurt = raw.events.some((event) => event.type === "writer-failed" || event.type === "review-failed") || raw.response.diagnostics.counts.failed_reviews > 0;
+      return { response: raw.response, transient: hurt ? (provider.find(isTransientProviderMessage) ?? null) : null };
+    } catch (error) {
+      failure = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+      return { response: null, transient: provider.find(isTransientProviderMessage) ?? null };
+    } finally {
+      spent = clock() - started;
+      failures.push(...provider.map((message) => message.slice(0, 300)));
+    }
+  };
   const { value: response, attempts } = await withTransientRetry(
-    async () => {
-      raw = { fixture_id: fixture.fixture_id, events: [], model_calls: [], response: null, provider_failures: failures };
-      failure = null;
-      await pacer?.ready(usualCalls(dependencies.variant ?? "critic"));
-      const started = clock();
-      const provider: string[] = [];
-      const client = transcribingModelClient(watched(dependencies.client, provider), raw.model_calls);
-      try {
-        raw.response = await runTailoring(fixtureRequest(fixture), { reads: fixtureReads(fixture), client, settings, reviewer: reviewerOf(dependencies.variant ?? "critic", settings), clock, ...(pacer ? { callMs: PACED_CALL_MS } : {}), onEvent: (event) => raw.events.push(event) });
-        // A provider that was down says nothing about the agents, even when the run got through.
-        const hurt = raw.events.some((event) => event.type === "writer-failed" || event.type === "review-failed") || raw.response.diagnostics.counts.failed_reviews > 0;
-        return { response: raw.response, transient: hurt ? (provider.find(isTransientProviderMessage) ?? null) : null };
-      } catch (error) {
-        failure = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-        return { response: null, transient: provider.find(isTransientProviderMessage) ?? null };
-      } finally {
-        spent = clock() - started;
-        failures.push(...provider.map((message) => message.slice(0, 300)));
-      }
-    },
+    () => (pacer ? pacer.awake(attempt, () => failures.push("The computer slept; done again.")) : attempt()),
     dependencies.retry ?? DEFAULT_RETRY_POLICY,
     (value) => value.transient,
   );

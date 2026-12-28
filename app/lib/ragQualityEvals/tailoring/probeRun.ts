@@ -49,7 +49,8 @@ export async function runProbes(probes: CriticProbe[], fixtures: TailoringFixtur
       const { value: review } = await withTransientRetry(
         async () => {
           await pacer?.ready(2);
-          return reviewer.review({ view: criticView(bullet, given), writer: () => writerView({ bullets: [], round: 0 }, given), budget: new RunBudget(client, new JdFitDeadline(PROBE_MS, pacer?.clock), new AbortController().signal, undefined, pacer ? PACED_CALL_MS : undefined), flaws: (given_) => flawsIn(given_, bullet.handles, given) });
+          const review = () => reviewer.review({ view: criticView(bullet, given), writer: () => writerView({ bullets: [], round: 0 }, given), budget: new RunBudget(client, new JdFitDeadline(PROBE_MS, pacer?.clock), new AbortController().signal, undefined, pacer ? PACED_CALL_MS : undefined), flaws: (given_) => flawsIn(given_, bullet.handles, given) });
+          return pacer ? pacer.awake(review) : review();
         },
         options.retry ?? DEFAULT_RETRY_POLICY,
       );

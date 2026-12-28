@@ -54,6 +54,22 @@ describe("free-tier pacer", () => {
     await assert.rejects(pacer.ready(1), DailyLimitError);
   });
 
+  it("does work again when the computer slept during it, whether it failed or not", async () => {
+    const time = simulated();
+    const pacer = time.make();
+    let runs = 0;
+    let told = 0;
+    const work = async () => {
+      runs += 1;
+      if (runs <= 2) time.advance(900_000);
+      if (runs === 1) throw new Error("out of time");
+      return runs;
+    };
+    assert.equal(await pacer.awake(work, () => (told += 1)), 3);
+    assert.equal(told, 2);
+    await assert.rejects(pacer.awake(async () => Promise.reject(new Error("real"))), /real/);
+  });
+
   it("goes on the next day with the finished fixtures and keeps nothing of the one that was cut off", async () => {
     const time = simulated(5);
     const fixtures = loadTailoringFixtures().slice(0, 3);

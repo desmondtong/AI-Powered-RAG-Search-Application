@@ -55,15 +55,15 @@
 
 ## 8. Report section and Help
 
-- [ ] 8.1 The section on the report: availability, wait with Cancel, bullets by experience with sources, not-covered requirements, "Left out" and errors. Place it after the interview offer. Verify: `ui` tests cover each state and a stale report, and the report renders as before when off, with interviews on and off
-- [ ] 8.2 Copy one and copy all, print rules, and the `tailoring` field on recent checks. Verify: tests cover copied text without left-out bullets, an old check, a check with linked interviews, an invalid stored value and a full browser store
-- [ ] 8.3 Browser tests for keyboard use, one announcement, reload without a request, "Open in source" and wrapping at 390 px. Verify: `npm run test:browser` passes
-- [ ] 8.4 Help text if the default is `on`, and the root README, claiming only what the decision record shows. Verify: `help.test.ts` passes and every number matches the record
+- [x] 8.1 The section on the report: availability, wait with Cancel, bullets by experience with sources, not-covered requirements, "Left out" and errors. Place it after the interview offer. Verify: `ui` tests cover each state and a stale report, and the report renders as before when off, with interviews on and off
+- [x] 8.2 Copy one and copy all, print rules, and the `tailoring` field on recent checks. Verify: tests cover copied text without left-out bullets, an old check, a check with linked interviews, an invalid stored value and a full browser store
+- [x] 8.3 Browser tests for keyboard use, one announcement, reload without a request, "Open in source" and wrapping at 390 px. Verify: `npm run test:browser` passes
+- [x] 8.4 Help text if the default is `on`, and the root README, claiming only what the decision record shows. Verify: `help.test.ts` passes and every number matches the record
 
 ## 9. Integration
 
-- [ ] 9.1 Run lint, `npx tsc --noEmit`, all test suites, `npm run eval:rag`, `npm run test:browser`, `npm run build` and `openspec validate add-resume-tailor --strict`. Verify: all pass
-- [ ] 9.2 Browser walkthrough on a production build in demo mode with synthetic files: draft bullets, open a source, read "Left out", copy all, reload, dark mode, 390 px, and a refused fourth run. In a second demo workspace, with `GAP_INTERVIEWER=on` locally, also take a short interview with one real answer and one "I had no part in it", approve and index the notes, check the fit again and draft bullets: one cites the notes, and none claims the denied experience. Verify: command, URL, steps, result, quota used, duration and tokens are in Notes
+- [x] 9.1 Run lint, `npx tsc --noEmit`, all test suites, `npm run eval:rag`, `npm run test:browser`, `npm run build` and `openspec validate add-resume-tailor --strict`. Verify: all pass
+- [x] 9.2 Browser walkthrough on a production build in demo mode with synthetic files: draft bullets, open a source, read "Left out", copy all, reload, dark mode, 390 px, and a refused fourth run. In a second demo workspace, with `GAP_INTERVIEWER=on` locally, also take a short interview with one real answer and one "I had no part in it", approve and index the notes, check the fit again and draft bullets: one cites the notes, and none claims the denied experience. Verify: command, URL, steps, result, quota used, duration and tokens are in Notes
 
 ## Workflow follow-up
 

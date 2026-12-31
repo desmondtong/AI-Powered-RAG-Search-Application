@@ -266,6 +266,12 @@ There is no tailoring on `main`, so the baseline is this change's first half, me
 - Runs may stop at the daily limit and go on the next day, on the same commit. One fixture is always finished in one go. Waiting for the limit per minute does not count as the agents' time, since it says nothing about them. Fixtures run one at a time instead of five.
 - The probes are run for C on both sets.
 
+**Two runs dropped, and a check by the owner (decided by the owner on 2026-12-28, before any run of B or probe of a decision run, and before any decision run was scored).**
+
+- B on the first set and C's probes on the first set are not run, to save about 680 calls. So B and C are compared on the realistic set only, and any claim about self-review says so. Rule 4 is read on the held-out realistic probes. The rules are unchanged.
+- The owner labels 30 distinct bullets of the realistic decision runs blind: 10 that both judges call faulty, 10 on which they disagree, 10 that both call sound, drawn by the lowest hash of the bullet key. The answers are reported per group, whatever they show, and change no label and no rule.
+- Ranges of uncertainty for the main rates are resampled by fixture, and the failures of C are grouped by the MAST taxonomy. Neither changes a rule.
+
 **Gate before the critic.** If the baseline's faulty share is under 0.08, the critic has too little to fix. Stop and take it to the owner.
 
 **Decision rule.** Counts are pooled over three repeats (about 180 bullets a run), not medians. Turn the feature on by default only if all hold for C:

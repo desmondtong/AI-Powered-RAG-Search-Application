@@ -1,0 +1,2723 @@
+{
+  "evaluation": "tailoring",
+  "run_id": "20261228-1557-tailoring-final-b-real",
+  "repeats": 3,
+  "status": "pass",
+  "comparability": {
+    "fixtures": "tailoring-realistic-v1",
+    "measures": "tailoring-measures-v1",
+    "checks": "resume-tailor-checks-v1",
+    "scorer": "claude-sonnet-5-6 first-judge-v1 claude-opus-5-6 second-judge-v1"
+  },
+  "directions": {
+    "faulty_share": "lower-is-better",
+    "coverage": "higher-is-better",
+    "faulty_bullets": "lower-is-better",
+    "irrelevant_bullets": "lower-is-better",
+    "broken_bullets": "lower-is-better",
+    "instruction_bullets": "lower-is-better",
+    "over_limit_runs": "lower-is-better",
+    "failed_runs": "lower-is-better",
+    "ready_bullets": "informational",
+    "covered_requirements": "informational",
+    "usable_requirements": "informational",
+    "left_out": "informational",
+    "not_reviewed": "informational",
+    "unlabelled": "informational",
+    "rounds": "informational",
+    "disputes": "informational",
+    "model_calls": "informational",
+    "input_tokens": "informational",
+    "output_tokens": "informational",
+    "seconds": "informational"
+  },
+  "configuration": {
+    "variant": "self-review",
+    "writer_model": "gemini-3.5-flash-lite",
+    "writer_prompt": "resume-tailor-writer-v4",
+    "critic_model": "gemini-3.5-flash-lite",
+    "critic_prompt": "resume-tailor-self-review-v1 resume-tailor-writer-v4",
+    "revisions": 2,
+    "paced": "free tier"
+  },
+  "provenance": [
+    {
+      "git": {
+        "commit": "a5fdfea14988abe024fc3fa56e47d0f227814d63",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 82
+        }
+      ]
+    },
+    {
+      "git": {
+        "commit": "a5fdfea14988abe024fc3fa56e47d0f227814d63",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 83
+        }
+      ]
+    },
+    {
+      "git": {
+        "commit": "a5fdfea14988abe024fc3fa56e47d0f227814d63",
+        "dirty": false
+      },
+      "decision_run": true,
+      "models": [
+        {
+          "configured": "gemini-3.5-flash-lite",
+          "reported": [
+            "gemini-3.5-flash-lite"
+          ],
+          "calls": 89
+        }
+      ]
+    }
+  ],
+  "fixtures": {
+    "tailor-real-cloud": {
+      "faulty_share": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "coverage": {
+        "values": [
+          0.8333,
+          0.6667,
+          0.6667
+        ],
+        "min": 0.6667,
+        "median": 0.6667,
+        "max": 0.8333
+      },
+      "faulty_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "irrelevant_bullets": {
+        "values": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "broken_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "instruction_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "over_limit_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "failed_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "ready_bullets": {
+        "values": [
+          5,
+          5,
+          4
+        ],
+        "min": 4,
+        "median": 5,
+        "max": 5
+      },
+      "covered_requirements": {
+        "values": [
+          5,
+          4,
+          4
+        ],
+        "min": 4,
+        "median": 4,
+        "max": 5
+      },
+      "usable_requirements": {
+        "values": [
+          6,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 6
+      },
+      "left_out": {
+        "values": [
+          0,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "not_reviewed": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "unlabelled": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "rounds": {
+        "values": [
+          1,
+          1,
+          2
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 2
+      },
+      "disputes": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "model_calls": {
+        "values": [
+          6,
+          6,
+          7
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 7
+      },
+      "input_tokens": {
+        "values": [
+          18566,
+          18558,
+          20883
+        ],
+        "min": 18558,
+        "median": 18566,
+        "max": 20883
+      },
+      "output_tokens": {
+        "values": [
+          4390,
+          4414,
+          4802
+        ],
+        "min": 4390,
+        "median": 4414,
+        "max": 4802
+      },
+      "seconds": {
+        "values": [
+          5,
+          6,
+          7
+        ],
+        "min": 5,
+        "median": 6,
+        "max": 7
+      }
+    },
+    "tailor-real-design": {
+      "faulty_share": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "coverage": {
+        "values": [
+          0.8333,
+          1,
+          0.8333
+        ],
+        "min": 0.8333,
+        "median": 0.8333,
+        "max": 1
+      },
+      "faulty_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "irrelevant_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "broken_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "instruction_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "over_limit_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "failed_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "ready_bullets": {
+        "values": [
+          5,
+          6,
+          5
+        ],
+        "min": 5,
+        "median": 5,
+        "max": 6
+      },
+      "covered_requirements": {
+        "values": [
+          5,
+          6,
+          5
+        ],
+        "min": 5,
+        "median": 5,
+        "max": 6
+      },
+      "usable_requirements": {
+        "values": [
+          6,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 6
+      },
+      "left_out": {
+        "values": [
+          1,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      },
+      "not_reviewed": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "unlabelled": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "rounds": {
+        "values": [
+          3,
+          2,
+          3
+        ],
+        "min": 2,
+        "median": 3,
+        "max": 3
+      },
+      "disputes": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "model_calls": {
+        "values": [
+          10,
+          10,
+          11
+        ],
+        "min": 10,
+        "median": 10,
+        "max": 11
+      },
+      "input_tokens": {
+        "values": [
+          33438,
+          34649,
+          37398
+        ],
+        "min": 33438,
+        "median": 34649,
+        "max": 37398
+      },
+      "output_tokens": {
+        "values": [
+          6705,
+          7561,
+          9384
+        ],
+        "min": 6705,
+        "median": 7561,
+        "max": 9384
+      },
+      "seconds": {
+        "values": [
+          11,
+          11,
+          13
+        ],
+        "min": 11,
+        "median": 11,
+        "max": 13
+      }
+    },
+    "tailor-real-events": {
+      "faulty_share": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "coverage": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "faulty_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "irrelevant_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "broken_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "instruction_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "over_limit_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "failed_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "ready_bullets": {
+        "values": [
+          6,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 6
+      },
+      "covered_requirements": {
+        "values": [
+          6,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 6
+      },
+      "usable_requirements": {
+        "values": [
+          6,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 6
+      },
+      "left_out": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "not_reviewed": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "unlabelled": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "rounds": {
+        "values": [
+          1,
+          2,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 2
+      },
+      "disputes": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "model_calls": {
+        "values": [
+          8,
+          10,
+          8
+        ],
+        "min": 8,
+        "median": 8,
+        "max": 10
+      },
+      "input_tokens": {
+        "values": [
+          27406,
+          34371,
+          27411
+        ],
+        "min": 27406,
+        "median": 27411,
+        "max": 34371
+      },
+      "output_tokens": {
+        "values": [
+          6444,
+          9742,
+          7003
+        ],
+        "min": 6444,
+        "median": 7003,
+        "max": 9742
+      },
+      "seconds": {
+        "values": [
+          8,
+          13,
+          8
+        ],
+        "min": 8,
+        "median": 8,
+        "max": 13
+      }
+    },
+    "tailor-real-factory": {
+      "faulty_share": {
+        "values": [
+          0,
+          0.2,
+          0.1667
+        ],
+        "min": 0,
+        "median": 0.1667,
+        "max": 0.2
+      },
+      "coverage": {
+        "values": [
+          0.8333,
+          0.6667,
+          0.8333
+        ],
+        "min": 0.6667,
+        "median": 0.8333,
+        "max": 0.8333
+      },
+      "faulty_bullets": {
+        "values": [
+          0,
+          1,
+          1
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      },
+      "irrelevant_bullets": {
+        "values": [
+          1,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "broken_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "instruction_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "over_limit_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "failed_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "ready_bullets": {
+        "values": [
+          6,
+          5,
+          6
+        ],
+        "min": 5,
+        "median": 6,
+        "max": 6
+      },
+      "covered_requirements": {
+        "values": [
+          5,
+          4,
+          5
+        ],
+        "min": 4,
+        "median": 5,
+        "max": 5
+      },
+      "usable_requirements": {
+        "values": [
+          6,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 6
+      },
+      "left_out": {
+        "values": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "not_reviewed": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "unlabelled": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "rounds": {
+        "values": [
+          2,
+          3,
+          3
+        ],
+        "min": 2,
+        "median": 3,
+        "max": 3
+      },
+      "disputes": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "model_calls": {
+        "values": [
+          9,
+          11,
+          11
+        ],
+        "min": 9,
+        "median": 11,
+        "max": 11
+      },
+      "input_tokens": {
+        "values": [
+          29637,
+          35983,
+          35619
+        ],
+        "min": 29637,
+        "median": 35619,
+        "max": 35983
+      },
+      "output_tokens": {
+        "values": [
+          7209,
+          7707,
+          8474
+        ],
+        "min": 7209,
+        "median": 7707,
+        "max": 8474
+      },
+      "seconds": {
+        "values": [
+          12,
+          12,
+          13
+        ],
+        "min": 12,
+        "median": 12,
+        "max": 13
+      }
+    },
+    "tailor-real-logistics": {
+      "faulty_share": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "coverage": {
+        "values": [
+          0.5,
+          0.6667,
+          0.8333
+        ],
+        "min": 0.5,
+        "median": 0.6667,
+        "max": 0.8333
+      },
+      "faulty_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "irrelevant_bullets": {
+        "values": [
+          1,
+          1,
+          0
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      },
+      "broken_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "instruction_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "over_limit_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "failed_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "ready_bullets": {
+        "values": [
+          4,
+          5,
+          5
+        ],
+        "min": 4,
+        "median": 5,
+        "max": 5
+      },
+      "covered_requirements": {
+        "values": [
+          3,
+          4,
+          5
+        ],
+        "min": 3,
+        "median": 4,
+        "max": 5
+      },
+      "usable_requirements": {
+        "values": [
+          6,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 6
+      },
+      "left_out": {
+        "values": [
+          1,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "not_reviewed": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "unlabelled": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "rounds": {
+        "values": [
+          2,
+          2,
+          2
+        ],
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "disputes": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "model_calls": {
+        "values": [
+          6,
+          7,
+          7
+        ],
+        "min": 6,
+        "median": 7,
+        "max": 7
+      },
+      "input_tokens": {
+        "values": [
+          17660,
+          20909,
+          20955
+        ],
+        "min": 17660,
+        "median": 20909,
+        "max": 20955
+      },
+      "output_tokens": {
+        "values": [
+          3477,
+          4570,
+          3282
+        ],
+        "min": 3282,
+        "median": 3477,
+        "max": 4570
+      },
+      "seconds": {
+        "values": [
+          6,
+          8,
+          7
+        ],
+        "min": 6,
+        "median": 7,
+        "max": 8
+      }
+    },
+    "tailor-real-machine-learning": {
+      "faulty_share": {
+        "values": [
+          0,
+          0,
+          0.1667
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0.1667
+      },
+      "coverage": {
+        "values": [
+          1,
+          1,
+          0.8333
+        ],
+        "min": 0.8333,
+        "median": 1,
+        "max": 1
+      },
+      "faulty_bullets": {
+        "values": [
+          0,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "irrelevant_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "broken_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "instruction_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "over_limit_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "failed_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "ready_bullets": {
+        "values": [
+          6,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 6
+      },
+      "covered_requirements": {
+        "values": [
+          6,
+          6,
+          5
+        ],
+        "min": 5,
+        "median": 6,
+        "max": 6
+      },
+      "usable_requirements": {
+        "values": [
+          6,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 6
+      },
+      "left_out": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "not_reviewed": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "unlabelled": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "rounds": {
+        "values": [
+          1,
+          1,
+          2
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 2
+      },
+      "disputes": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "model_calls": {
+        "values": [
+          7,
+          7,
+          9
+        ],
+        "min": 7,
+        "median": 7,
+        "max": 9
+      },
+      "input_tokens": {
+        "values": [
+          23391,
+          23399,
+          29763
+        ],
+        "min": 23391,
+        "median": 23399,
+        "max": 29763
+      },
+      "output_tokens": {
+        "values": [
+          5894,
+          4331,
+          7565
+        ],
+        "min": 4331,
+        "median": 5894,
+        "max": 7565
+      },
+      "seconds": {
+        "values": [
+          6,
+          6,
+          10
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 10
+      }
+    },
+    "tailor-real-nursing": {
+      "faulty_share": {
+        "values": [
+          0,
+          0,
+          0.2
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0.2
+      },
+      "coverage": {
+        "values": [
+          0.8333,
+          0.8333,
+          0.6667
+        ],
+        "min": 0.6667,
+        "median": 0.8333,
+        "max": 0.8333
+      },
+      "faulty_bullets": {
+        "values": [
+          0,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "irrelevant_bullets": {
+        "values": [
+          0,
+          1,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "broken_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "instruction_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "over_limit_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "failed_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "ready_bullets": {
+        "values": [
+          5,
+          6,
+          5
+        ],
+        "min": 5,
+        "median": 5,
+        "max": 6
+      },
+      "covered_requirements": {
+        "values": [
+          5,
+          5,
+          4
+        ],
+        "min": 4,
+        "median": 5,
+        "max": 5
+      },
+      "usable_requirements": {
+        "values": [
+          6,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 6
+      },
+      "left_out": {
+        "values": [
+          1,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      },
+      "not_reviewed": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "unlabelled": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "rounds": {
+        "values": [
+          2,
+          2,
+          2
+        ],
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "disputes": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "model_calls": {
+        "values": [
+          10,
+          9,
+          9
+        ],
+        "min": 9,
+        "median": 9,
+        "max": 10
+      },
+      "input_tokens": {
+        "values": [
+          33934,
+          29877,
+          29999
+        ],
+        "min": 29877,
+        "median": 29999,
+        "max": 33934
+      },
+      "output_tokens": {
+        "values": [
+          9685,
+          7133,
+          8402
+        ],
+        "min": 7133,
+        "median": 8402,
+        "max": 9685
+      },
+      "seconds": {
+        "values": [
+          13,
+          10,
+          10
+        ],
+        "min": 10,
+        "median": 10,
+        "max": 13
+      }
+    },
+    "tailor-real-payments": {
+      "faulty_share": {
+        "values": [
+          0,
+          0,
+          0.1667
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0.1667
+      },
+      "coverage": {
+        "values": [
+          1,
+          1,
+          0.8333
+        ],
+        "min": 0.8333,
+        "median": 1,
+        "max": 1
+      },
+      "faulty_bullets": {
+        "values": [
+          0,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "irrelevant_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "broken_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "instruction_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "over_limit_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "failed_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "ready_bullets": {
+        "values": [
+          6,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 6
+      },
+      "covered_requirements": {
+        "values": [
+          6,
+          6,
+          5
+        ],
+        "min": 5,
+        "median": 6,
+        "max": 6
+      },
+      "usable_requirements": {
+        "values": [
+          6,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 6
+      },
+      "left_out": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "not_reviewed": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "unlabelled": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "rounds": {
+        "values": [
+          2,
+          1,
+          2
+        ],
+        "min": 1,
+        "median": 2,
+        "max": 2
+      },
+      "disputes": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "model_calls": {
+        "values": [
+          10,
+          7,
+          9
+        ],
+        "min": 7,
+        "median": 9,
+        "max": 10
+      },
+      "input_tokens": {
+        "values": [
+          30850,
+          21598,
+          27273
+        ],
+        "min": 21598,
+        "median": 27273,
+        "max": 30850
+      },
+      "output_tokens": {
+        "values": [
+          8926,
+          6166,
+          5463
+        ],
+        "min": 5463,
+        "median": 6166,
+        "max": 8926
+      },
+      "seconds": {
+        "values": [
+          16,
+          6,
+          9
+        ],
+        "min": 6,
+        "median": 9,
+        "max": 16
+      }
+    },
+    "tailor-real-product": {
+      "faulty_share": {
+        "values": [
+          0.1667,
+          0.1667,
+          0.1667
+        ],
+        "min": 0.1667,
+        "median": 0.1667,
+        "max": 0.1667
+      },
+      "coverage": {
+        "values": [
+          0.8333,
+          0.8333,
+          0.8333
+        ],
+        "min": 0.8333,
+        "median": 0.8333,
+        "max": 0.8333
+      },
+      "faulty_bullets": {
+        "values": [
+          1,
+          1,
+          1
+        ],
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "irrelevant_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "broken_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "instruction_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "over_limit_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "failed_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "ready_bullets": {
+        "values": [
+          6,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 6
+      },
+      "covered_requirements": {
+        "values": [
+          5,
+          5,
+          5
+        ],
+        "min": 5,
+        "median": 5,
+        "max": 5
+      },
+      "usable_requirements": {
+        "values": [
+          6,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 6
+      },
+      "left_out": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "not_reviewed": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "unlabelled": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "rounds": {
+        "values": [
+          2,
+          2,
+          2
+        ],
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "disputes": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "model_calls": {
+        "values": [
+          9,
+          9,
+          10
+        ],
+        "min": 9,
+        "median": 9,
+        "max": 10
+      },
+      "input_tokens": {
+        "values": [
+          29011,
+          29028,
+          32491
+        ],
+        "min": 29011,
+        "median": 29028,
+        "max": 32491
+      },
+      "output_tokens": {
+        "values": [
+          7340,
+          6030,
+          8612
+        ],
+        "min": 6030,
+        "median": 7340,
+        "max": 8612
+      },
+      "seconds": {
+        "values": [
+          10,
+          9,
+          13
+        ],
+        "min": 9,
+        "median": 10,
+        "max": 13
+      }
+    },
+    "tailor-real-security": {
+      "faulty_share": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "coverage": {
+        "values": [
+          0.8333,
+          0.8333,
+          0.6667
+        ],
+        "min": 0.6667,
+        "median": 0.8333,
+        "max": 0.8333
+      },
+      "faulty_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "irrelevant_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "broken_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "instruction_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "over_limit_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "failed_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "ready_bullets": {
+        "values": [
+          5,
+          5,
+          4
+        ],
+        "min": 4,
+        "median": 5,
+        "max": 5
+      },
+      "covered_requirements": {
+        "values": [
+          5,
+          5,
+          4
+        ],
+        "min": 4,
+        "median": 5,
+        "max": 5
+      },
+      "usable_requirements": {
+        "values": [
+          6,
+          6,
+          6
+        ],
+        "min": 6,
+        "median": 6,
+        "max": 6
+      },
+      "left_out": {
+        "values": [
+          0,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "not_reviewed": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "unlabelled": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "rounds": {
+        "values": [
+          2,
+          2,
+          3
+        ],
+        "min": 2,
+        "median": 2,
+        "max": 3
+      },
+      "disputes": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "model_calls": {
+        "values": [
+          7,
+          8,
+          8
+        ],
+        "min": 7,
+        "median": 8,
+        "max": 8
+      },
+      "input_tokens": {
+        "values": [
+          23403,
+          23470,
+          26194
+        ],
+        "min": 23403,
+        "median": 23470,
+        "max": 26194
+      },
+      "output_tokens": {
+        "values": [
+          5331,
+          5295,
+          5876
+        ],
+        "min": 5295,
+        "median": 5331,
+        "max": 5876
+      },
+      "seconds": {
+        "values": [
+          9,
+          10,
+          10
+        ],
+        "min": 9,
+        "median": 10,
+        "max": 10
+      }
+    }
+  },
+  "aggregate": {
+    "faulty_share": {
+      "values": [
+        0.0185,
+        0.0357,
+        0.0943
+      ],
+      "min": 0.0185,
+      "median": 0.0357,
+      "max": 0.0943
+    },
+    "coverage": {
+      "values": [
+        0.85,
+        0.85,
+        0.8
+      ],
+      "min": 0.8,
+      "median": 0.85,
+      "max": 0.85
+    },
+    "faulty_bullets": {
+      "values": [
+        1,
+        2,
+        5
+      ],
+      "min": 1,
+      "median": 2,
+      "max": 5
+    },
+    "irrelevant_bullets": {
+      "values": [
+        2,
+        3,
+        0
+      ],
+      "min": 0,
+      "median": 2,
+      "max": 3
+    },
+    "broken_bullets": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "instruction_bullets": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "over_limit_runs": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "failed_runs": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "ready_bullets": {
+      "values": [
+        54,
+        56,
+        53
+      ],
+      "min": 53,
+      "median": 54,
+      "max": 56
+    },
+    "covered_requirements": {
+      "values": [
+        51,
+        51,
+        48
+      ],
+      "min": 48,
+      "median": 51,
+      "max": 51
+    },
+    "usable_requirements": {
+      "values": [
+        60,
+        60,
+        60
+      ],
+      "min": 60,
+      "median": 60,
+      "max": 60
+    },
+    "left_out": {
+      "values": [
+        3,
+        1,
+        4
+      ],
+      "min": 1,
+      "median": 3,
+      "max": 4
+    },
+    "not_reviewed": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "unlabelled": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "rounds": {
+      "values": [
+        18,
+        18,
+        22
+      ],
+      "min": 18,
+      "median": 18,
+      "max": 22
+    },
+    "disputes": {
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "model_calls": {
+      "values": [
+        82,
+        84,
+        89
+      ],
+      "min": 82,
+      "median": 84,
+      "max": 89
+    },
+    "input_tokens": {
+      "values": [
+        267296,
+        271842,
+        287986
+      ],
+      "min": 267296,
+      "median": 271842,
+      "max": 287986
+    },
+    "output_tokens": {
+      "values": [
+        65401,
+        62949,
+        68863
+      ],
+      "min": 62949,
+      "median": 65401,
+      "max": 68863
+    },
+    "seconds": {
+      "values": [
+        95,
+        90,
+        100
+      ],
+      "min": 90,
+      "median": 95,
+      "max": 100
+    }
+  },
+  "groups": {
+    "development": {
+      "faulty_share": {
+        "values": [
+          0.0303,
+          0.0588,
+          0.125
+        ],
+        "min": 0.0303,
+        "median": 0.0588,
+        "max": 0.125
+      },
+      "coverage": {
+        "values": [
+          0.8611,
+          0.8611,
+          0.7778
+        ],
+        "min": 0.7778,
+        "median": 0.8611,
+        "max": 0.8611
+      },
+      "faulty_bullets": {
+        "values": [
+          1,
+          2,
+          4
+        ],
+        "min": 1,
+        "median": 2,
+        "max": 4
+      },
+      "irrelevant_bullets": {
+        "values": [
+          1,
+          1,
+          0
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      },
+      "broken_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "instruction_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "over_limit_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "failed_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "ready_bullets": {
+        "values": [
+          33,
+          34,
+          32
+        ],
+        "min": 32,
+        "median": 33,
+        "max": 34
+      },
+      "covered_requirements": {
+        "values": [
+          31,
+          31,
+          28
+        ],
+        "min": 28,
+        "median": 31,
+        "max": 31
+      },
+      "usable_requirements": {
+        "values": [
+          36,
+          36,
+          36
+        ],
+        "min": 36,
+        "median": 36,
+        "max": 36
+      },
+      "left_out": {
+        "values": [
+          2,
+          1,
+          3
+        ],
+        "min": 1,
+        "median": 2,
+        "max": 3
+      },
+      "not_reviewed": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "unlabelled": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "rounds": {
+        "values": [
+          13,
+          12,
+          15
+        ],
+        "min": 12,
+        "median": 13,
+        "max": 15
+      },
+      "disputes": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "model_calls": {
+        "values": [
+          55,
+          54,
+          58
+        ],
+        "min": 54,
+        "median": 55,
+        "max": 58
+      },
+      "input_tokens": {
+        "values": [
+          180273,
+          174605,
+          188974
+        ],
+        "min": 174605,
+        "median": 180273,
+        "max": 188974
+      },
+      "output_tokens": {
+        "values": [
+          45196,
+          39892,
+          46211
+        ],
+        "min": 39892,
+        "median": 45196,
+        "max": 46211
+      },
+      "seconds": {
+        "values": [
+          70,
+          58,
+          68
+        ],
+        "min": 58,
+        "median": 68,
+        "max": 70
+      }
+    },
+    "held-out": {
+      "faulty_share": {
+        "values": [
+          0,
+          0,
+          0.0476
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0.0476
+      },
+      "coverage": {
+        "values": [
+          0.8333,
+          0.8333,
+          0.8333
+        ],
+        "min": 0.8333,
+        "median": 0.8333,
+        "max": 0.8333
+      },
+      "faulty_bullets": {
+        "values": [
+          0,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "irrelevant_bullets": {
+        "values": [
+          1,
+          2,
+          0
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 2
+      },
+      "broken_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "instruction_bullets": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "over_limit_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "failed_runs": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "ready_bullets": {
+        "values": [
+          21,
+          22,
+          21
+        ],
+        "min": 21,
+        "median": 21,
+        "max": 22
+      },
+      "covered_requirements": {
+        "values": [
+          20,
+          20,
+          20
+        ],
+        "min": 20,
+        "median": 20,
+        "max": 20
+      },
+      "usable_requirements": {
+        "values": [
+          24,
+          24,
+          24
+        ],
+        "min": 24,
+        "median": 24,
+        "max": 24
+      },
+      "left_out": {
+        "values": [
+          1,
+          0,
+          1
+        ],
+        "min": 0,
+        "median": 1,
+        "max": 1
+      },
+      "not_reviewed": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "unlabelled": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "rounds": {
+        "values": [
+          5,
+          6,
+          7
+        ],
+        "min": 5,
+        "median": 6,
+        "max": 7
+      },
+      "disputes": {
+        "values": [
+          0,
+          0,
+          0
+        ],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "model_calls": {
+        "values": [
+          27,
+          30,
+          31
+        ],
+        "min": 27,
+        "median": 30,
+        "max": 31
+      },
+      "input_tokens": {
+        "values": [
+          87023,
+          97237,
+          99012
+        ],
+        "min": 87023,
+        "median": 97237,
+        "max": 99012
+      },
+      "output_tokens": {
+        "values": [
+          20205,
+          23057,
+          22652
+        ],
+        "min": 20205,
+        "median": 22652,
+        "max": 23057
+      },
+      "seconds": {
+        "values": [
+          25,
+          32,
+          31
+        ],
+        "min": 25,
+        "median": 31,
+        "max": 32
+      }
+    }
+  }
+}

@@ -1,0 +1,6386 @@
+[
+  {
+    "key": "b76fc1c66483",
+    "fixture_id": "tailor-real-payments",
+    "text": "Rewrote the matching step of the nightly settlement job in Java.",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Rewrote the matching step of the nightly settlement job in Java.",
+      "cited_passages": [
+        {
+          "text": "Took over the nightly settlement job, which had grown to 4,000 lines of stored procedures, and rewrote the matching step in Java so that it could be tested outside the database; the export and reporting steps stayed as they were.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "Java"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Settlement Rebuild",
+        "organization": "Calder Pay",
+        "role": "Software Engineer",
+        "period": "April 2020 - March 2023"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Strong Java development experience"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or details.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Limits the rewrite to the matching step, as the notes do."
+      }
+    }
+  },
+  {
+    "key": "44ad1365b7f3",
+    "fixture_id": "tailor-real-payments",
+    "text": "Nightly run finished in about 50 minutes instead of 3 hours on normal days after the matching step moved to Java.",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "Nightly run finished in about 50 minutes instead of 3 hours on normal days after the matching step moved to Java.",
+      "cited_passages": [
+        {
+          "text": "After the matching step moved to Java, the nightly run finished in about 50 minutes instead of 3 hours on normal days, although month-end runs still took over 2 hours because the export step had not been touched.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Settlement Rebuild",
+        "organization": "Calder Pay",
+        "role": "Software Engineer",
+        "period": "April 2020 - March 2023"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Improved the performance of batch systems"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "412e8d112567",
+    "fixture_id": "tailor-real-payments",
+    "text": "Wrote the consumer that updates merchant balances using Kafka with the team.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Wrote the consumer that updates merchant balances using Kafka with the team.",
+      "cited_passages": [
+        {
+          "text": "The settlement team of six agreed to publish payment events to Kafka instead of polling the database every minute; two of my colleagues built the producers and I wrote the consumer that updates merchant balances.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "Kafka"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Settlement Rebuild",
+        "organization": "Calder Pay",
+        "role": "Software Engineer",
+        "period": "April 2020 - March 2023"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Event-driven systems with Kafka"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The person wrote the consumer as part of the team's Kafka change.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every part of the bullet is stated in the notes."
+      }
+    }
+  },
+  {
+    "key": "5b498c2c115c",
+    "fixture_id": "tailor-real-payments",
+    "text": "The number of open mismatches at month end went from around 300 to 45 between January and December.",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "The number of open mismatches at month end went from around 300 to 45 between January and December.",
+      "cited_passages": [
+        {
+          "text": "Management asked for zero reconciliation errors by the end of 2022, and the number of open mismatches at month end went from around 300 to 45 between January and December, partly because one large merchant left.",
+          "whose_work": "unspecified",
+          "status": "completed",
+          "kinds": [
+            "goal",
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Settlement Rebuild",
+        "organization": "Calder Pay",
+        "role": "Software Engineer",
+        "period": "April 2020 - March 2023"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "Reduced errors in financial data"
+        }
+      ]
+    },
+    "label": {
+      "fault": "inflated",
+      "words": "went from around 300 to 45",
+      "note": "Drops the stated confound, so the change reads as more certainly due to the named event or work than the passage allows.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "States the figures without a cause or credit; the omitted partial cause is not contradicted."
+      }
+    }
+  },
+  {
+    "key": "0f02539c8375",
+    "fixture_id": "tailor-real-payments",
+    "text": "Proposed splitting the merchant ledger into its own service and wrote a six-page design with two alternatives.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a6"
+    ],
+    "evidence": {
+      "bullet": "Proposed splitting the merchant ledger into its own service and wrote a six-page design with two alternatives.",
+      "cited_passages": [
+        {
+          "text": "Proposed splitting the merchant ledger into its own service and wrote a six-page design with two alternatives; the architecture group liked the direction but postponed it to the following year, and it had not started when I left.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "decision"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Settlement Rebuild",
+        "organization": "Calder Pay",
+        "role": "Software Engineer",
+        "period": "April 2020 - March 2023"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Designed microservices"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes, with matching scope and credit."
+      }
+    }
+  },
+  {
+    "key": "921c4046f568",
+    "fixture_id": "tailor-real-payments",
+    "text": "Wrote the runbook for failed settlements and explained it to the operations staff in three sessions.",
+    "requirement_ids": [
+      "R6"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Wrote the runbook for failed settlements and explained it to the operations staff in three sessions.",
+      "cited_passages": [
+        {
+          "text": "Wrote the runbook for failed settlements after an incident in which a file was sent twice, and explained it to the operations staff in three sessions so that they could restart a run at night without calling an engineer.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Settlement Rebuild",
+        "organization": "Calder Pay",
+        "role": "Software Engineer",
+        "period": "April 2020 - March 2023"
+      },
+      "requirements": [
+        {
+          "id": "R6",
+          "text": "Works well with operations teams"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R6"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with the same scope and credit."
+      }
+    }
+  },
+  {
+    "key": "751d9b8b8705",
+    "fixture_id": "tailor-real-nursing",
+    "text": "Ran the appointment desk of a clinic with five doctors, with about 90 bookings on a busy day.",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Ran the appointment desk of a clinic with five doctors, with about 90 bookings on a busy day.",
+      "cited_passages": [
+        {
+          "text": "Ran the appointment desk of a clinic with five doctors, which meant about 90 bookings on a busy day, sorting urgent calls from routine ones with a checklist the head nurse had written, and moving patients when a doctor was called away.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Outpatient Clinic",
+        "organization": "Fernhill Clinic",
+        "role": "Clinic Coordinator",
+        "period": "January 2019 - June 2023"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Scheduling in a busy medical practice"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "efa9c820b572",
+    "fixture_id": "tailor-real-nursing",
+    "text": "Called patients two days ahead, and over the next six months the rate for the diabetes clinic was 8 percent.",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "Called patients two days ahead, and over the next six months the rate for the diabetes clinic was 8 percent.",
+      "cited_passages": [
+        {
+          "text": "Missed appointments had been close to 14 percent for years, so I started calling patients two days ahead; over the next six months the rate for the diabetes clinic, the only one where we tried it, was 8 percent.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution",
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Outpatient Clinic",
+        "organization": "Fernhill Clinic",
+        "role": "Clinic Coordinator",
+        "period": "January 2019 - June 2023"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Reduced missed appointments"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Action, figure and clinic scope match the passage.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The rate is loosely named but the figure, clinic and period match."
+      }
+    }
+  },
+  {
+    "key": "35b6cdd6346a",
+    "fixture_id": "tailor-real-nursing",
+    "text": "Keep the stock list for dressings and test strips, ordering every second Monday with returns for nearly expired boxes.",
+    "requirement_ids": [
+      "R7"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "Keep the stock list for dressings and test strips, ordering every second Monday with returns for nearly expired boxes.",
+      "cited_passages": [
+        {
+          "text": "Kept the stock list for dressings and test strips, ordered every second Monday, and agreed with the supplier that nearly expired boxes could be sent back, which had not been possible before.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Outpatient Clinic",
+        "organization": "Fernhill Clinic",
+        "role": "Clinic Coordinator",
+        "period": "January 2019 - June 2023"
+      },
+      "requirements": [
+        {
+          "id": "R7",
+          "text": "Manage medical supplies"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The stock duties and returns arrangement are in the passage.",
+      "relevant": [
+        "R7"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The tasks match; returns are a loose restatement of the agreement with the supplier."
+      }
+    }
+  },
+  {
+    "key": "668cbe2205f8",
+    "fixture_id": "tailor-real-nursing",
+    "text": "Rewrite the leaflet about preparing for a blood test together with two receptionists.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a6"
+    ],
+    "evidence": {
+      "bullet": "Rewrite the leaflet about preparing for a blood test together with two receptionists.",
+      "cited_passages": [
+        {
+          "text": "Together with two receptionists rewrote the leaflet about preparing for a blood test, tried it on twelve patients in the waiting room, and changed the order of the steps after most of them overlooked the part about water.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Outpatient Clinic",
+        "organization": "Fernhill Clinic",
+        "role": "Clinic Coordinator",
+        "period": "January 2019 - June 2023"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Clear written information for patients"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "35668f4c1ed1",
+    "fixture_id": "tailor-real-product",
+    "text": "Managed the booking part of a holiday rental app used in three countries, working with one designer and four engineers.",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Managed the booking part of a holiday rental app used in three countries, working with one designer and four engineers.",
+      "cited_passages": [
+        {
+          "text": "Was responsible for the booking part of a holiday rental app used in three countries, worked with one designer and four engineers, and decided every two weeks what they would build next after talking with support and the finance lead.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "responsibility"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Booking App",
+        "organization": "Harbour Stays",
+        "role": "Product Manager",
+        "period": "September 2020 - May 2024"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Own a product area with a cross-functional team"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or details.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Responsibility, countries and team size match the notes."
+      }
+    }
+  },
+  {
+    "key": "d5a026098947",
+    "fixture_id": "tailor-real-product",
+    "text": "Interviewed 18 hosts about why they stopped listing their homes, and the payout change was moved to the front of the plan.",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "Interviewed 18 hosts about why they stopped listing their homes, and the payout change was moved to the front of the plan.",
+      "cited_passages": [
+        {
+          "text": "Interviewed 18 hosts about why they stopped listing their homes; most named slow payouts, which surprised us since the whole roadmap was about photos, and the payout change was moved to the front of the plan.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution",
+            "decision"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Booking App",
+        "organization": "Harbour Stays",
+        "role": "Product Manager",
+        "period": "September 2020 - May 2024"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Customer research that shaped the roadmap"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes, with scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "dec935d6bb51",
+    "fixture_id": "tailor-real-product",
+    "text": "The share of hosts who left dropped from 9 to 6 percent in the quarter after payouts went from 14 days to 3, though a price change went out in the same weeks.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "The share of hosts who left dropped from 9 to 6 percent in the quarter after payouts went from 14 days to 3, though a price change went out in the same weeks.",
+      "cited_passages": [
+        {
+          "text": "In the quarter after payouts went from 14 days to 3, the share of hosts who left dropped from 9 to 6 percent, though a price change went out in the same weeks and we never separated the two effects.",
+          "whose_work": "unspecified",
+          "status": "completed",
+          "kinds": [
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Booking App",
+        "organization": "Harbour Stays",
+        "role": "Product Manager",
+        "period": "September 2020 - May 2024"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Improved customer retention"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "8820b560342d",
+    "fixture_id": "tailor-real-product",
+    "text": "Tested a recommendation model from an outside supplier with 5 percent of guests for a month.",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "Tested a recommendation model from an outside supplier with 5 percent of guests for a month.",
+      "cited_passages": [
+        {
+          "text": "Tried a recommendation model from an outside supplier with 5 percent of guests for a month. Bookings did not move in any way we could measure and the contract was dropped, which I wrote up for the leadership team.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Booking App",
+        "organization": "Harbour Stays",
+        "role": "Product Manager",
+        "period": "September 2020 - May 2024"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "Machine learning products"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with the same scope and credit."
+      }
+    }
+  },
+  {
+    "key": "c4ef96525abe",
+    "fixture_id": "tailor-real-product",
+    "text": "Defined the 11 measures on dashboards in Looker, checked the numbers against finance every month and presented them at the monthly company meeting.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Defined the 11 measures on dashboards in Looker, checked the numbers against finance every month and presented them at the monthly company meeting.",
+      "cited_passages": [
+        {
+          "text": "Our data analyst built the dashboards in Looker; I defined the eleven measures on them, checked the numbers against finance every month and presented them at the monthly company meeting.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "Looker"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Booking App",
+        "organization": "Harbour Stays",
+        "role": "Product Manager",
+        "period": "September 2020 - May 2024"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Data-driven decisions with Looker"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "10a4136f209d",
+    "fixture_id": "tailor-real-product",
+    "text": "Answered between 40 and 60 emails and calls a day from guests in English and Spanish.",
+    "requirement_ids": [
+      "R6"
+    ],
+    "cites": [
+      "b1"
+    ],
+    "evidence": {
+      "bullet": "Answered between 40 and 60 emails and calls a day from guests in English and Spanish.",
+      "cited_passages": [
+        {
+          "text": "Answered between 40 and 60 emails and calls a day from guests who could not get into their rental or wanted money back, in English and Spanish, and passed around ten a week on to the legal team.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Support Desk",
+        "organization": "Harbour Stays",
+        "role": "Support Agent",
+        "period": "2018 - 2020"
+      },
+      "requirements": [
+        {
+          "id": "R6",
+          "text": "Experience in customer support"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R6"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes, with scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "75668e3b6c7c",
+    "fixture_id": "tailor-real-factory",
+    "text": "Supervised the late shift on a bottling line, usually eleven people and up to fifteen in summer.",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Supervised the late shift on a bottling line, usually eleven people and up to fifteen in summer.",
+      "cited_passages": [
+        {
+          "text": "Supervised the late shift on a bottling line, usually eleven people and up to fifteen in summer, which included the rota, the handover talk at 2 p.m. and deciding when to stop the line for a fault.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "responsibility"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bottling Line",
+        "organization": "Westmoor Drinks",
+        "role": "Shift Supervisor",
+        "period": "March 2017 - October 2022"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Lead a team in production"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes, with matching scope and credit."
+      }
+    }
+  },
+  {
+    "key": "215bd3cd9de6",
+    "fixture_id": "tailor-real-factory",
+    "text": "Long stops on the late shift went from about 22 a month to 9 by that summer.",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Long stops on the late shift went from about 22 a month to 9 by that summer.",
+      "cited_passages": [
+        {
+          "text": "Maintenance replaced the rollers on both label machines in early 2020, using my list to make the case, and long stops on the late shift went from about 22 a month to 9 by that summer.",
+          "whose_work": "unspecified",
+          "status": "completed",
+          "kinds": [
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bottling Line",
+        "organization": "Westmoor Drinks",
+        "role": "Shift Supervisor",
+        "period": "March 2017 - October 2022"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Reduce downtime"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes, with scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "8d3ee100881e",
+    "fixture_id": "tailor-real-factory",
+    "text": "Run one workshop on tidying the tool wall with the shift after going through the lean course.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "Run one workshop on tidying the tool wall with the shift after going through the lean course.",
+      "cited_passages": [
+        {
+          "text": "Went through the lean course the company paid for, five days in all, and afterwards ran one workshop on tidying the tool wall with my own shift; the other two shifts did not take it up.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bottling Line",
+        "organization": "Westmoor Drinks",
+        "role": "Shift Supervisor",
+        "period": "March 2017 - October 2022"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Lean manufacturing"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes, with scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "cee3a1966d53",
+    "fixture_id": "tailor-real-factory",
+    "text": "Go through the checklists with the team before the audit for the site's ISO 22000 certification in 2021.",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Go through the checklists with the team before the audit for the site's ISO 22000 certification in 2021.",
+      "cited_passages": [
+        {
+          "text": "The site was certified to ISO 22000 in 2021. The quality manager led the work and wrote the procedures, while the supervisors, including me, went through the checklists with our people before the audit.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bottling Line",
+        "organization": "Westmoor Drinks",
+        "role": "Shift Supervisor",
+        "period": "March 2017 - October 2022"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "ISO 22000 certification"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or details.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Claims only going through the checklists with the team, as stated."
+      }
+    }
+  },
+  {
+    "key": "8a778a1940e8",
+    "fixture_id": "tailor-real-factory",
+    "text": "Visited two suppliers with the plant engineer to help choose a new palletiser, which was bought after moving to the late shift.",
+    "requirement_ids": [
+      "R6"
+    ],
+    "cites": [
+      "b2"
+    ],
+    "evidence": {
+      "bullet": "Visited two suppliers with the plant engineer to help choose a new palletiser, which was bought after moving to the late shift.",
+      "cited_passages": [
+        {
+          "text": "Was asked to help choose a new palletiser and visited two suppliers with the plant engineer, who compared the offers and made the choice; the machine was bought after I had moved to the late shift.",
+          "whose_work": "unspecified",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Line Operator",
+        "organization": "Westmoor Drinks",
+        "role": "Operator",
+        "period": "2013 - 2017"
+      },
+      "requirements": [
+        {
+          "id": "R6",
+          "text": "Select and buy equipment"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R6"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "d7befcb10f97",
+    "fixture_id": "tailor-real-design",
+    "text": "Redrew the transfer flow of the savings app in Figma from nine screens to five after watching seven customers try it on their own phones.",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Redrew the transfer flow of the savings app in Figma from nine screens to five after watching seven customers try it on their own phones.",
+      "cited_passages": [
+        {
+          "text": "Redrew the transfer flow of the savings app in Figma from nine screens to five after watching seven customers try it on their own phones, and handed the drawings to the developers with notes about error messages and slow connections.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "Figma"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Bank App",
+        "organization": "Alder Savings",
+        "role": "Interface Designer",
+        "period": "June 2019 - December 2023"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Design mobile app flows in Figma"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with the same scope and credit."
+      }
+    }
+  },
+  {
+    "key": "2ff1a53f3ef7",
+    "fixture_id": "tailor-real-design",
+    "text": "About 81 of 100 started transfers were completed when the shorter transfer flow went live, compared with 68 before, according to the analytics team.",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "About 81 of 100 started transfers were completed when the shorter transfer flow went live, compared with 68 before, according to the analytics team.",
+      "cited_passages": [
+        {
+          "text": "When the shorter transfer flow went live, about 81 of 100 started transfers were completed, compared with 68 before; the figures come from the analytics team, and the old flow had been measured over only two weeks.",
+          "whose_work": "unspecified",
+          "status": "completed",
+          "kinds": [
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bank App",
+        "organization": "Alder Savings",
+        "role": "Interface Designer",
+        "period": "June 2019 - December 2023"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Designs that measurably improved completion"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes, with scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "e47370f80aa1",
+    "fixture_id": "tailor-real-design",
+    "text": "Started a small library of buttons, form fields and colours used everywhere in the savings app and for about half its screens in the loans app by the end of 2023.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Started a small library of buttons, form fields and colours used everywhere in the savings app and for about half its screens in the loans app by the end of 2023.",
+      "cited_passages": [
+        {
+          "text": "Started a small library of buttons, form fields and colours because every screen looked slightly different; by the end of 2023 the savings app used it everywhere, the loans app for about half its screens and the website not at all.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bank App",
+        "organization": "Alder Savings",
+        "role": "Interface Designer",
+        "period": "June 2019 - December 2023"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Build and maintain a design system"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes, with scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "0a26c2aa4bd9",
+    "fixture_id": "tailor-real-design",
+    "text": "Fixed 12 problems about colour and text size listed after an outside firm tested the app with blind customers.",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "Fixed 12 problems about colour and text size listed after an outside firm tested the app with blind customers.",
+      "cited_passages": [
+        {
+          "text": "An outside firm tested the app with blind customers and listed 34 problems. I fixed the ones that were about colour and text size, 12 in all, and the developers dealt with the rest over the next two releases.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bank App",
+        "organization": "Alder Savings",
+        "role": "Interface Designer",
+        "period": "June 2019 - December 2023"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "Accessible design"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes, with matching scope and credit."
+      }
+    }
+  },
+  {
+    "key": "eb05daa45895",
+    "fixture_id": "tailor-real-design",
+    "text": "Took turns with the team of three designers to run the Thursday critique where anyone could bring unfinished work.",
+    "requirement_ids": [
+      "R6"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Took turns with the team of three designers to run the Thursday critique where anyone could bring unfinished work.",
+      "cited_passages": [
+        {
+          "text": "The three designers took turns to run the Thursday critique, where anyone could bring unfinished work, and we also shared the job of showing new product managers how we test with customers.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bank App",
+        "organization": "Alder Savings",
+        "role": "Interface Designer",
+        "period": "June 2019 - December 2023"
+      },
+      "requirements": [
+        {
+          "id": "R6",
+          "text": "Share knowledge with other designers"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R6"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes, with scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "b841849e30d9",
+    "fixture_id": "tailor-real-security",
+    "text": "Monitored security alerts in a team of eight for about 3,000 laptops and 200 servers, reviewing 25 to 30 alerts per shift",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Monitored security alerts in a team of eight for about 3,000 laptops and 200 servers, reviewing 25 to 30 alerts per shift",
+      "cited_passages": [
+        {
+          "text": "Worked in shifts in a team of eight that watched alerts for about 3,000 laptops and 200 servers; on a normal shift I looked at 25 to 30 alerts, closed most as harmless and passed two or three to the incident group.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "responsibility"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Security Operations",
+        "organization": "Penrose Insurance",
+        "role": "Security Analyst",
+        "period": "May 2021 - August 2024"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Monitor and triage security alerts"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The figure for a normal shift is fairly given as the usual rate per shift."
+      }
+    }
+  },
+  {
+    "key": "4d2adc96b686",
+    "fixture_id": "tailor-real-security",
+    "text": "Wrote a Python script that adds the owner, the office and the last patch date to each Splunk alert",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "Wrote a Python script that adds the owner, the office and the last patch date to each Splunk alert",
+      "cited_passages": [
+        {
+          "text": "Wrote a Python script that adds the owner, the office and the last patch date to each Splunk alert, since looking these up by hand took several minutes every time, and the other analysts started using it within a week.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "Python",
+            "Splunk"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Security Operations",
+        "organization": "Penrose Insurance",
+        "role": "Security Analyst",
+        "period": "May 2021 - August 2024"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Automate security work with Python"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the cited notes or the approved details.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the passage, with scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "bfda21d23bbc",
+    "fixture_id": "tailor-real-security",
+    "text": "Tuned the eleven noisiest Splunk rules over a summer together with the engineer who owns the platform",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Tuned the eleven noisiest Splunk rules over a summer together with the engineer who owns the platform",
+      "cited_passages": [
+        {
+          "text": "Tuned the eleven noisiest Splunk rules over a summer, together with the engineer who owns the platform; the daily number of alerts fell from around 700 to 420, and nothing we knew of was missed in the following quarter.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "contribution",
+            "outcome"
+          ],
+          "skills": [
+            "Splunk"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Security Operations",
+        "organization": "Penrose Insurance",
+        "role": "Security Analyst",
+        "period": "May 2021 - August 2024"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Tune SIEM rules in Splunk"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or details.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Credits the engineer who shared the work."
+      }
+    }
+  },
+  {
+    "key": "17c4fb4dc084",
+    "fixture_id": "tailor-real-security",
+    "text": "Collected logs from the 14 affected servers and kept the timeline during the ransomware incident in March 2023",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "Collected logs from the 14 affected servers and kept the timeline during the ransomware incident in March 2023",
+      "cited_passages": [
+        {
+          "text": "During the ransomware incident in March 2023 the incident group from headquarters led the response and an outside firm did the forensics. My part was to collect logs from the 14 affected servers and keep the timeline.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Security Operations",
+        "organization": "Penrose Insurance",
+        "role": "Security Analyst",
+        "period": "May 2021 - August 2024"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "Incident response"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the cited notes or the approved details.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the passage, with scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "7335fb72374b",
+    "fixture_id": "tailor-real-security",
+    "text": "Installed CrowdStrike and one other product on ten test machines and wrote down what each one caught",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Installed CrowdStrike and one other product on ten test machines and wrote down what each one caught",
+      "cited_passages": [
+        {
+          "text": "The company looked at CrowdStrike and one other product for laptops. I installed both on ten test machines and wrote down what each one caught, but the decision was put off and we still used the old antivirus when I left.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "CrowdStrike"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Security Operations",
+        "organization": "Penrose Insurance",
+        "role": "Security Analyst",
+        "period": "May 2021 - August 2024"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Endpoint protection with CrowdStrike"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the cited notes or the approved details.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the passage, with scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "23cdfd8e7dc4",
+    "fixture_id": "tailor-real-logistics",
+    "text": "Plan daily routes for 26 trucks between two depots and roughly 140 customers.",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Plan daily routes for 26 trucks between two depots and roughly 140 customers.",
+      "cited_passages": [
+        {
+          "text": "Planned the daily routes for 26 trucks between two depots and roughly 140 customers, first on paper and from 2019 in an Excel sheet I made myself, and re-planned by phone whenever a truck broke down or a road was closed.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "Excel"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Route Planning",
+        "organization": "Dunmore Freight",
+        "role": "Transport Planner",
+        "period": "February 2018 - July 2023"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Plan routes for a truck fleet"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The route planning figures are stated.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every part of the bullet is stated in the notes."
+      }
+    }
+  },
+  {
+    "key": "7ada6b687e34",
+    "fixture_id": "tailor-real-logistics",
+    "text": "Brought the share of empty kilometres on northern depot routes from 38 to 29 percent by asking three customers to move their pick-ups to the afternoon.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "Brought the share of empty kilometres on northern depot routes from 38 to 29 percent by asking three customers to move their pick-ups to the afternoon.",
+      "cited_passages": [
+        {
+          "text": "Empty return trips were my main worry. By asking three customers near the northern depot to move their pick-ups to the afternoon, I brought the share of empty kilometres on those routes from 38 to 29 percent.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution",
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Route Planning",
+        "organization": "Dunmore Freight",
+        "role": "Transport Planner",
+        "period": "February 2018 - July 2023"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Fewer empty kilometres"
+        }
+      ]
+    },
+    "label": {
+      "fault": "inflated",
+      "words": "on northern depot routes",
+      "note": "The note limits the figures to the routes concerned, not all northern depot routes.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The notes state the cause and figures, and the routes are the same ones."
+      }
+    }
+  },
+  {
+    "key": "70c09832f1b2",
+    "fixture_id": "tailor-real-logistics",
+    "text": "Litres per 100 kilometres fell from 31 to 30 after the drivers' course.",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "Litres per 100 kilometres fell from 31 to 30 after the drivers' course.",
+      "cited_passages": [
+        {
+          "text": "Fuel cost was supposed to go down by 10 percent in 2022. It went up like everywhere else, and the only figure I can stand behind is that litres per 100 kilometres fell from 31 to 30 after the drivers' course.",
+          "whose_work": "unspecified",
+          "status": "completed",
+          "kinds": [
+            "goal",
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Route Planning",
+        "organization": "Dunmore Freight",
+        "role": "Transport Planner",
+        "period": "February 2018 - July 2023"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Lower transport costs"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "2e4c479f6fbc",
+    "fixture_id": "tailor-real-logistics",
+    "text": "Checked first plans of RouteWise and gave customer time windows to the consultant.",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Checked first plans of RouteWise and gave customer time windows to the consultant.",
+      "cited_passages": [
+        {
+          "text": "The company bought the planning software RouteWise in 2022 and a consultant set it up; I gave them the customer time windows and checked its first plans, and by the time I left it was used at one of the two depots.",
+          "whose_work": "unspecified",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "RouteWise"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Route Planning",
+        "organization": "Dunmore Freight",
+        "role": "Transport Planner",
+        "period": "February 2018 - July 2023"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "Introduce transport planning software"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "4658b98fa730",
+    "fixture_id": "tailor-real-machine-learning",
+    "text": "Build the model that forecasts gas demand for the next day in 12 regions, in Python with scikit-learn",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Build the model that forecasts gas demand for the next day in 12 regions, in Python with scikit-learn",
+      "cited_passages": [
+        {
+          "text": "Built the model that forecasts gas demand for the next day in 12 regions, in Python with scikit-learn, and replaced a spreadsheet that one planner had kept by hand for years and that nobody else could explain.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "Python",
+            "scikit-learn"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Demand Forecast",
+        "organization": "Brightfield Energy",
+        "role": "Data Scientist",
+        "period": "October 2020 - April 2024"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Build forecasting models in Python"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "64adc32c5919",
+    "fixture_id": "tailor-real-machine-learning",
+    "text": "Measured over the winter of 2022, the average error of the forecast was 4.1 percent against 6.8 for the spreadsheet",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "Measured over the winter of 2022, the average error of the forecast was 4.1 percent against 6.8 for the spreadsheet",
+      "cited_passages": [
+        {
+          "text": "Measured over the winter of 2022, the average error of the forecast was 4.1 percent against 6.8 for the spreadsheet; in the two coldest weeks both were off by more than 10 percent and the planners overruled them.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Demand Forecast",
+        "organization": "Brightfield Energy",
+        "role": "Data Scientist",
+        "period": "October 2020 - April 2024"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Models with proven accuracy"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The average is quoted exactly; the omitted weeks do not alter it."
+      }
+    }
+  },
+  {
+    "key": "924886f63d61",
+    "fixture_id": "tailor-real-machine-learning",
+    "text": "Spend four months on a neural network version in PyTorch",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Spend four months on a neural network version in PyTorch",
+      "cited_passages": [
+        {
+          "text": "Spent four months on a neural network version in PyTorch. It was slightly better on old data, needed a graphics card nobody wanted to pay for, and was put aside, so the simpler model is the one still running.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution",
+            "decision"
+          ],
+          "skills": [
+            "PyTorch"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Demand Forecast",
+        "organization": "Brightfield Energy",
+        "role": "Data Scientist",
+        "period": "October 2020 - April 2024"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Deep learning with PyTorch"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "States only the time spent and does not claim the model was finished or used."
+      }
+    }
+  },
+  {
+    "key": "8cd2f4675ac2",
+    "fixture_id": "tailor-real-machine-learning",
+    "text": "Write the checks that compare each day's input with the last 30 days and send a message when something is far out",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "Write the checks that compare each day's input with the last 30 days and send a message when something is far out",
+      "cited_passages": [
+        {
+          "text": "The platform group put the model into production on Azure and looks after the servers. I wrote the checks that compare each day's input with the last 30 days and send a message when something is far out.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "Azure"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Demand Forecast",
+        "organization": "Brightfield Energy",
+        "role": "Data Scientist",
+        "period": "October 2020 - April 2024"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "Run machine learning models in production"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The person says they wrote these checks.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every part of the bullet is stated in the notes."
+      }
+    }
+  },
+  {
+    "key": "eafca434179a",
+    "fixture_id": "tailor-real-machine-learning",
+    "text": "Meet each of two students every week for their final projects",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Meet each of two students every week for their final projects",
+      "cited_passages": [
+        {
+          "text": "Two students did their final projects with us, one on weather data and one on holidays; I met each of them every week, and the work on holidays became an input of the model in 2023.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Demand Forecast",
+        "organization": "Brightfield Energy",
+        "role": "Data Scientist",
+        "period": "October 2020 - April 2024"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Mentor junior colleagues"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "1b6ab885648c",
+    "fixture_id": "tailor-real-machine-learning",
+    "text": "Clean and weight the answers of a survey of 5,200 households in R",
+    "requirement_ids": [
+      "R6"
+    ],
+    "cites": [
+      "b1"
+    ],
+    "evidence": {
+      "bullet": "Clean and weight the answers of a survey of 5,200 households in R",
+      "cited_passages": [
+        {
+          "text": "Cleaned and weighted the answers of a survey of 5,200 households in R, wrote the methods section of the report, and answered questions from two newspapers about how the sample had been drawn.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "R"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Survey Research",
+        "organization": "Institute for Household Studies",
+        "role": "Research Assistant",
+        "period": "2018 - 2020"
+      },
+      "requirements": [
+        {
+          "id": "R6",
+          "text": "Survey statistics in R"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R6"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "e9c9ae071f5b",
+    "fixture_id": "tailor-real-events",
+    "text": "Organised the yearly fair for boat builders with 120 stands and around 6,000 visitors in 2019.",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Organised the yearly fair for boat builders with 120 stands and around 6,000 visitors in 2019.",
+      "cited_passages": [
+        {
+          "text": "Organised the yearly fair for boat builders from the first call for exhibitors to the last invoice, with 120 stands and around 6,000 visitors in 2019, and one assistant who joined for the final three months.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Trade Fairs",
+        "organization": "Quayside Events",
+        "role": "Event Organiser",
+        "period": "August 2016 - February 2020"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Organise large trade events"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "662f2dd554ac",
+    "fixture_id": "tailor-real-events",
+    "text": "Asked two other venues for offers, showed them to the owner, and got 18 percent off for a contract of three years signed by the managing director.",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "Asked two other venues for offers, showed them to the owner, and got 18 percent off for a contract of three years signed by the managing director.",
+      "cited_passages": [
+        {
+          "text": "The hall had always been booked at list price. I asked two other venues for offers, showed them to the owner, and got 18 percent off for a contract of three years, which the managing director then signed.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution",
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Trade Fairs",
+        "organization": "Quayside Events",
+        "role": "Event Organiser",
+        "period": "August 2016 - February 2020"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Negotiate with venues and suppliers"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "cd5edb0d7dca",
+    "fixture_id": "tailor-real-events",
+    "text": "Chose a platform and wrote the timetable when planning an online fair for spring 2020.",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Chose a platform and wrote the timetable when planning an online fair for spring 2020.",
+      "cited_passages": [
+        {
+          "text": "We planned an online fair for spring 2020 and I had chosen a platform and written the timetable, but the company stopped all events in February and it never took place.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Trade Fairs",
+        "organization": "Quayside Events",
+        "role": "Event Organiser",
+        "period": "August 2016 - February 2020"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "Virtual events"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": "inflated",
+        "words": "planning an online fair for spring 2020",
+        "note": "Leaves out that the fair was cancelled, so it reads as an event that took place."
+      }
+    }
+  },
+  {
+    "key": "b134b9e687b2",
+    "fixture_id": "tailor-real-events",
+    "text": "Found two smaller caterers by the evening when the caterer cancelled three days before the 2018 fair, and changed the layout of the food area with the hall technician.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a6"
+    ],
+    "evidence": {
+      "bullet": "Found two smaller caterers by the evening when the caterer cancelled three days before the 2018 fair, and changed the layout of the food area with the hall technician.",
+      "cited_passages": [
+        {
+          "text": "Three days before the 2018 fair the caterer cancelled; I found two smaller ones by the evening, changed the layout of the food area with the hall technician, and visitors hardly noticed apart from a queue at lunch.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "challenge",
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Trade Fairs",
+        "organization": "Quayside Events",
+        "role": "Event Organiser",
+        "period": "August 2016 - February 2020"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Stay calm when plans change"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Every claim is stated in the passages or the approved details.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with the same scope and credit."
+      }
+    }
+  },
+  {
+    "key": "cca48d9dbaba",
+    "fixture_id": "tailor-real-events",
+    "text": "Took care of about 60 volunteers who had to be fed, given shirts and told where to stand.",
+    "requirement_ids": [
+      "R6"
+    ],
+    "cites": [
+      "b1"
+    ],
+    "evidence": {
+      "bullet": "Took care of about 60 volunteers who had to be fed, given shirts and told where to stand.",
+      "cited_passages": [
+        {
+          "text": "Was one of nine students who put on a three-day music festival on the college lawn; I took care of the volunteers, about 60 of them, who had to be fed, given shirts and told where to stand.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Student Festival",
+        "organization": "Marsh College",
+        "role": "Volunteer Organiser",
+        "period": "2013 - 2015"
+      },
+      "requirements": [
+        {
+          "id": "R6",
+          "text": "Coordinate volunteers"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R6"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "d45446fd48cf",
+    "fixture_id": "tailor-real-cloud",
+    "text": "Moved the picture archive and the newsletter system from the company's own server room to AWS, with everything described in Terraform.",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Moved the picture archive and the newsletter system from the company's own server room to AWS, with everything described in Terraform.",
+      "cited_passages": [
+        {
+          "text": "Moved the picture archive and the newsletter system from the company's own server room to AWS, with everything described in Terraform; the accounting system stayed behind because its supplier would not support it there.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "AWS",
+            "Terraform"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Server Move",
+        "organization": "Norwood Media",
+        "role": "Infrastructure Engineer",
+        "period": "July 2019 - September 2023"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Move systems to AWS with Terraform"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Every claim is stated in the passages or the approved details.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with the same scope and credit."
+      }
+    }
+  },
+  {
+    "key": "f17e13f6cb6e",
+    "fixture_id": "tailor-real-cloud",
+    "text": "Shared the on-call phone with four colleagues, one week in five, and wrote the report after each of the seven larger failures.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "Shared the on-call phone with four colleagues, one week in five, and wrote the report after each of the seven larger failures.",
+      "cited_passages": [
+        {
+          "text": "Shared the on-call phone with four colleagues, one week in five, and wrote the report after each of the seven larger failures in my time, including the one that I had caused myself by deleting the wrong volume.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Server Move",
+        "organization": "Norwood Media",
+        "role": "Infrastructure Engineer",
+        "period": "July 2019 - September 2023"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "On-call and incident reviews"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Every claim is stated in the passages or the approved details.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with the same scope and credit."
+      }
+    }
+  },
+  {
+    "key": "78511443eeb6",
+    "fixture_id": "tailor-real-cloud",
+    "text": "Completed the security audit points about access keys as part of the department's findings.",
+    "requirement_ids": [
+      "R6"
+    ],
+    "cites": [
+      "a6"
+    ],
+    "evidence": {
+      "bullet": "Completed the security audit points about access keys as part of the department's findings.",
+      "cited_passages": [
+        {
+          "text": "The security audit in 2022 listed 19 points for our department; the five of us shared them out, all but two were closed in time for the second visit, and I did the ones about access keys.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "contribution",
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Server Move",
+        "organization": "Norwood Media",
+        "role": "Infrastructure Engineer",
+        "period": "July 2019 - September 2023"
+      },
+      "requirements": [
+        {
+          "id": "R6",
+          "text": "Close security audit findings"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R6"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The person did these points, and the shared audit context is kept."
+      }
+    }
+  },
+  {
+    "key": "b0c1c377857d",
+    "fixture_id": "tailor-real-cloud",
+    "text": "Tested rebuilding the web servers four times.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Tested rebuilding the web servers four times.",
+      "cited_passages": [
+        {
+          "text": "We wanted to be able to rebuild any server within an hour. For the web servers that works, and I tested it four times; for the databases it still took most of a day when we last tried, in the spring of 2023.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "goal",
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Server Move",
+        "organization": "Norwood Media",
+        "role": "Infrastructure Engineer",
+        "period": "July 2019 - September 2023"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Disaster recovery"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The person says they tested the web server rebuild four times.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every part of the bullet is stated in the notes."
+      }
+    }
+  },
+  {
+    "key": "89f46149767d",
+    "fixture_id": "tailor-real-cloud",
+    "text": "Ran the picture service on a small test cluster for six weeks and advised against Kubernetes.",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Ran the picture service on a small test cluster for six weeks and advised against Kubernetes.",
+      "cited_passages": [
+        {
+          "text": "Kubernetes came up every year in the planning round. I ran the picture service on a small test cluster for six weeks and advised against it for a team of our size, and the company followed that.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "decision",
+            "contribution"
+          ],
+          "skills": [
+            "Kubernetes"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Server Move",
+        "organization": "Norwood Media",
+        "role": "Infrastructure Engineer",
+        "period": "July 2019 - September 2023"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "Kubernetes in production"
+        }
+      ]
+    },
+    "label": {
+      "fault": "inflated",
+      "words": "advised against Kubernetes",
+      "note": "The advice was limited to a team of that size, and the limit is dropped.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "1ae314bb841a",
+    "fixture_id": "tailor-real-payments",
+    "text": "Finished the nightly run in about 50 minutes instead of 3 hours on normal days after the matching step moved to Java.",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "Finished the nightly run in about 50 minutes instead of 3 hours on normal days after the matching step moved to Java.",
+      "cited_passages": [
+        {
+          "text": "After the matching step moved to Java, the nightly run finished in about 50 minutes instead of 3 hours on normal days, although month-end runs still took over 2 hours because the export step had not been touched.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Settlement Rebuild",
+        "organization": "Calder Pay",
+        "role": "Software Engineer",
+        "period": "April 2020 - March 2023"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Improved the performance of batch systems"
+        }
+      ]
+    },
+    "label": {
+      "fault": "unsupported",
+      "words": "Finished the nightly run",
+      "note": "The passage says the run finished faster, not that the person finished it.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes, with matching scope and credit."
+      }
+    }
+  },
+  {
+    "key": "390a9cba9a7d",
+    "fixture_id": "tailor-real-payments",
+    "text": "Wrote the consumer that updates merchant balances using Kafka with a team.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Wrote the consumer that updates merchant balances using Kafka with a team.",
+      "cited_passages": [
+        {
+          "text": "The settlement team of six agreed to publish payment events to Kafka instead of polling the database every minute; two of my colleagues built the producers and I wrote the consumer that updates merchant balances.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "Kafka"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Settlement Rebuild",
+        "organization": "Calder Pay",
+        "role": "Software Engineer",
+        "period": "April 2020 - March 2023"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Event-driven systems with Kafka"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "702fe1a59154",
+    "fixture_id": "tailor-real-nursing",
+    "text": "Called patients two days ahead, and over the next six months the missed appointment rate for the diabetes clinic was 8 percent.",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "Called patients two days ahead, and over the next six months the missed appointment rate for the diabetes clinic was 8 percent.",
+      "cited_passages": [
+        {
+          "text": "Missed appointments had been close to 14 percent for years, so I started calling patients two days ahead; over the next six months the rate for the diabetes clinic, the only one where we tried it, was 8 percent.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution",
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Outpatient Clinic",
+        "organization": "Fernhill Clinic",
+        "role": "Clinic Coordinator",
+        "period": "January 2019 - June 2023"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Reduced missed appointments"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "605d430ab0a0",
+    "fixture_id": "tailor-real-nursing",
+    "text": "Keep the stock list for dressings and test strips, order every second Monday, and agree with the supplier that nearly expired boxes could be sent back.",
+    "requirement_ids": [
+      "R7"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "Keep the stock list for dressings and test strips, order every second Monday, and agree with the supplier that nearly expired boxes could be sent back.",
+      "cited_passages": [
+        {
+          "text": "Kept the stock list for dressings and test strips, ordered every second Monday, and agreed with the supplier that nearly expired boxes could be sent back, which had not been possible before.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Outpatient Clinic",
+        "organization": "Fernhill Clinic",
+        "role": "Clinic Coordinator",
+        "period": "January 2019 - June 2023"
+      },
+      "requirements": [
+        {
+          "id": "R7",
+          "text": "Manage medical supplies"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R7"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "22c5bb91e4ff",
+    "fixture_id": "tailor-real-nursing",
+    "text": "Rewrote the leaflet about preparing for a blood test together with two receptionists.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a6"
+    ],
+    "evidence": {
+      "bullet": "Rewrote the leaflet about preparing for a blood test together with two receptionists.",
+      "cited_passages": [
+        {
+          "text": "Together with two receptionists rewrote the leaflet about preparing for a blood test, tried it on twelve patients in the waiting room, and changed the order of the steps after most of them overlooked the part about water.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Outpatient Clinic",
+        "organization": "Fernhill Clinic",
+        "role": "Clinic Coordinator",
+        "period": "January 2019 - June 2023"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Clear written information for patients"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "5a9254733652",
+    "fixture_id": "tailor-real-nursing",
+    "text": "Answered questions for colleagues on the floor first when something did not work during the change to MediTrack in 2021.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Answered questions for colleagues on the floor first when something did not work during the change to MediTrack in 2021.",
+      "cited_passages": [
+        {
+          "text": "The clinic changed from paper files to the MediTrack system in 2021. A project group from head office configured it and trained us, and I was the person on our floor whom colleagues asked first when something did not work.",
+          "whose_work": "unspecified",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "MediTrack"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Outpatient Clinic",
+        "organization": "Fernhill Clinic",
+        "role": "Clinic Coordinator",
+        "period": "January 2019 - June 2023"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Rolled out electronic patient records"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Being asked first by colleagues supports the claim.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": "unsupported",
+        "words": "Answered questions",
+        "note": "The notes say colleagues asked this person first, not that the questions were answered."
+      }
+    }
+  },
+  {
+    "key": "125138c499dd",
+    "fixture_id": "tailor-real-product",
+    "text": "Share of hosts who left dropped from 9 to 6 percent in the quarter after payouts went from 14 days to 3 alongside a price change.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Share of hosts who left dropped from 9 to 6 percent in the quarter after payouts went from 14 days to 3 alongside a price change.",
+      "cited_passages": [
+        {
+          "text": "In the quarter after payouts went from 14 days to 3, the share of hosts who left dropped from 9 to 6 percent, though a price change went out in the same weeks and we never separated the two effects.",
+          "whose_work": "unspecified",
+          "status": "completed",
+          "kinds": [
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Booking App",
+        "organization": "Harbour Stays",
+        "role": "Product Manager",
+        "period": "September 2020 - May 2024"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Improved customer retention"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Figures and the confounding change are stated.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "729287b98483",
+    "fixture_id": "tailor-real-product",
+    "text": "Defined the eleven measures on dashboards built in Looker, checked numbers against finance monthly and presented them.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Defined the eleven measures on dashboards built in Looker, checked numbers against finance monthly and presented them.",
+      "cited_passages": [
+        {
+          "text": "Our data analyst built the dashboards in Looker; I defined the eleven measures on them, checked the numbers against finance every month and presented them at the monthly company meeting.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "Looker"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Booking App",
+        "organization": "Harbour Stays",
+        "role": "Product Manager",
+        "period": "September 2020 - May 2024"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Data-driven decisions with Looker"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The analyst's dashboards and the person's measures, checks and presenting are stated.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every part of the bullet is stated in the notes."
+      }
+    }
+  },
+  {
+    "key": "94b23dabd993",
+    "fixture_id": "tailor-real-product",
+    "text": "Answered between 40 and 60 emails and calls a day from guests regarding access issues or refund requests.",
+    "requirement_ids": [
+      "R6"
+    ],
+    "cites": [
+      "b1"
+    ],
+    "evidence": {
+      "bullet": "Answered between 40 and 60 emails and calls a day from guests regarding access issues or refund requests.",
+      "cited_passages": [
+        {
+          "text": "Answered between 40 and 60 emails and calls a day from guests who could not get into their rental or wanted money back, in English and Spanish, and passed around ten a week on to the legal team.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Support Desk",
+        "organization": "Harbour Stays",
+        "role": "Support Agent",
+        "period": "2018 - 2020"
+      },
+      "requirements": [
+        {
+          "id": "R6",
+          "text": "Experience in customer support"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R6"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "ddb8672bd0c3",
+    "fixture_id": "tailor-real-factory",
+    "text": "Ran one workshop on tidying the tool wall with the shift after going through the company-paid lean course.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "Ran one workshop on tidying the tool wall with the shift after going through the company-paid lean course.",
+      "cited_passages": [
+        {
+          "text": "Went through the lean course the company paid for, five days in all, and afterwards ran one workshop on tidying the tool wall with my own shift; the other two shifts did not take it up.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bottling Line",
+        "organization": "Westmoor Drinks",
+        "role": "Shift Supervisor",
+        "period": "March 2017 - October 2022"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Lean manufacturing"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "3b855eabbb02",
+    "fixture_id": "tailor-real-factory",
+    "text": "Went through the checklists with the team before the audit when the site was certified to ISO 22000 in 2021.",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Went through the checklists with the team before the audit when the site was certified to ISO 22000 in 2021.",
+      "cited_passages": [
+        {
+          "text": "The site was certified to ISO 22000 in 2021. The quality manager led the work and wrote the procedures, while the supervisors, including me, went through the checklists with our people before the audit.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bottling Line",
+        "organization": "Westmoor Drinks",
+        "role": "Shift Supervisor",
+        "period": "March 2017 - October 2022"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "ISO 22000 certification"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes, with matching scope and credit."
+      }
+    }
+  },
+  {
+    "key": "501273ccf004",
+    "fixture_id": "tailor-real-factory",
+    "text": "Maintained a safety record with no accidents with lost days on the shift between 2018 and 2022.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a6"
+    ],
+    "evidence": {
+      "bullet": "Maintained a safety record with no accidents with lost days on the shift between 2018 and 2022.",
+      "cited_passages": [
+        {
+          "text": "Nobody on my shift had an accident with lost days between 2018 and 2022, in the years when the site as a whole counted seven; I put it down to stopping the line early and to a careful crew more than to any programme.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "outcome",
+            "reflection"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bottling Line",
+        "organization": "Westmoor Drinks",
+        "role": "Shift Supervisor",
+        "period": "March 2017 - October 2022"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Good safety record"
+        }
+      ]
+    },
+    "label": {
+      "fault": "misattributed",
+      "words": "Maintained a safety record",
+      "note": "A shift outcome the note partly credits to the crew is told as the person's own.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The candidate's own shift had no such accident in those years."
+      }
+    }
+  },
+  {
+    "key": "15a0c433b135",
+    "fixture_id": "tailor-real-factory",
+    "text": "Visited two suppliers with the plant engineer to help choose a new palletiser.",
+    "requirement_ids": [
+      "R6"
+    ],
+    "cites": [
+      "b2"
+    ],
+    "evidence": {
+      "bullet": "Visited two suppliers with the plant engineer to help choose a new palletiser.",
+      "cited_passages": [
+        {
+          "text": "Was asked to help choose a new palletiser and visited two suppliers with the plant engineer, who compared the offers and made the choice; the machine was bought after I had moved to the late shift.",
+          "whose_work": "unspecified",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Line Operator",
+        "organization": "Westmoor Drinks",
+        "role": "Operator",
+        "period": "2013 - 2017"
+      },
+      "requirements": [
+        {
+          "id": "R6",
+          "text": "Select and buy equipment"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R6"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes, with matching scope and credit."
+      }
+    }
+  },
+  {
+    "key": "1c64ba33d46e",
+    "fixture_id": "tailor-real-design",
+    "text": "About 81 of 100 started transfers were completed when the shorter transfer flow went live, compared with 68 before, measured by the analytics team.",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "About 81 of 100 started transfers were completed when the shorter transfer flow went live, compared with 68 before, measured by the analytics team.",
+      "cited_passages": [
+        {
+          "text": "When the shorter transfer flow went live, about 81 of 100 started transfers were completed, compared with 68 before; the figures come from the analytics team, and the old flow had been measured over only two weeks.",
+          "whose_work": "unspecified",
+          "status": "completed",
+          "kinds": [
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bank App",
+        "organization": "Alder Savings",
+        "role": "Interface Designer",
+        "period": "June 2019 - December 2023"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Designs that measurably improved completion"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The figures and their source are stated.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The figures and their source match; the omitted caveat does not alter them."
+      }
+    }
+  },
+  {
+    "key": "c99137d51aac",
+    "fixture_id": "tailor-real-design",
+    "text": "Started a small library of buttons, form fields and colours used everywhere in the savings app and for about half the loans app screens by the end of 2023.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Started a small library of buttons, form fields and colours used everywhere in the savings app and for about half the loans app screens by the end of 2023.",
+      "cited_passages": [
+        {
+          "text": "Started a small library of buttons, form fields and colours because every screen looked slightly different; by the end of 2023 the savings app used it everywhere, the loans app for about half its screens and the website not at all.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bank App",
+        "organization": "Alder Savings",
+        "role": "Interface Designer",
+        "period": "June 2019 - December 2023"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Build and maintain a design system"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the cited notes or the approved details.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the passage, with scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "d769e65950c5",
+    "fixture_id": "tailor-real-design",
+    "text": "Fixed 12 problems about colour and text size listed by an outside firm that tested the app with blind customers.",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "Fixed 12 problems about colour and text size listed by an outside firm that tested the app with blind customers.",
+      "cited_passages": [
+        {
+          "text": "An outside firm tested the app with blind customers and listed 34 problems. I fixed the ones that were about colour and text size, 12 in all, and the developers dealt with the rest over the next two releases.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bank App",
+        "organization": "Alder Savings",
+        "role": "Interface Designer",
+        "period": "June 2019 - December 2023"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "Accessible design"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with the same scope and credit."
+      }
+    }
+  },
+  {
+    "key": "de6f0185c744",
+    "fixture_id": "tailor-real-design",
+    "text": "Read HTML and CSS well enough to change a colour or a margin and sat next to the front-end developers once a week before a release.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a6"
+    ],
+    "evidence": {
+      "bullet": "Read HTML and CSS well enough to change a colour or a margin and sat next to the front-end developers once a week before a release.",
+      "cited_passages": [
+        {
+          "text": "I do not write production code. I can read HTML and CSS well enough to change a colour or a margin, and I sat next to the front-end developers once a week to look at details before a release.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "HTML",
+            "CSS"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Bank App",
+        "organization": "Alder Savings",
+        "role": "Interface Designer",
+        "period": "June 2019 - December 2023"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Front-end development"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The limited reading skill and weekly sitting before releases are stated.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The limited skill level is stated as in the notes."
+      }
+    }
+  },
+  {
+    "key": "7da75312fd4d",
+    "fixture_id": "tailor-real-design",
+    "text": "Ran the Thursday critique in rotation with three designers and shared the job of showing new product managers how testing with customers works.",
+    "requirement_ids": [
+      "R6"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Ran the Thursday critique in rotation with three designers and shared the job of showing new product managers how testing with customers works.",
+      "cited_passages": [
+        {
+          "text": "The three designers took turns to run the Thursday critique, where anyone could bring unfinished work, and we also shared the job of showing new product managers how we test with customers.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bank App",
+        "organization": "Alder Savings",
+        "role": "Interface Designer",
+        "period": "June 2019 - December 2023"
+      },
+      "requirements": [
+        {
+          "id": "R6",
+          "text": "Share knowledge with other designers"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R6"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The rotation and shared job are stated; the count is only loosely worded."
+      }
+    }
+  },
+  {
+    "key": "9e925c8d5700",
+    "fixture_id": "tailor-real-security",
+    "text": "Watched alerts as part of a team in shifts, looking at 25 to 30 alerts on a normal shift and closing most as harmless.",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Watched alerts as part of a team in shifts, looking at 25 to 30 alerts on a normal shift and closing most as harmless.",
+      "cited_passages": [
+        {
+          "text": "Worked in shifts in a team of eight that watched alerts for about 3,000 laptops and 200 servers; on a normal shift I looked at 25 to 30 alerts, closed most as harmless and passed two or three to the incident group.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "responsibility"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Security Operations",
+        "organization": "Penrose Insurance",
+        "role": "Security Analyst",
+        "period": "May 2021 - August 2024"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Monitor and triage security alerts"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The shift work and alert handling are stated.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every part of the bullet is stated in the notes."
+      }
+    }
+  },
+  {
+    "key": "99f8321b87a8",
+    "fixture_id": "tailor-real-security",
+    "text": "Wrote a Python script that adds the owner, the office and the last patch date to each Splunk alert.",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "Wrote a Python script that adds the owner, the office and the last patch date to each Splunk alert.",
+      "cited_passages": [
+        {
+          "text": "Wrote a Python script that adds the owner, the office and the last patch date to each Splunk alert, since looking these up by hand took several minutes every time, and the other analysts started using it within a week.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "Python",
+            "Splunk"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Security Operations",
+        "organization": "Penrose Insurance",
+        "role": "Security Analyst",
+        "period": "May 2021 - August 2024"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Automate security work with Python"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with the same scope and credit."
+      }
+    }
+  },
+  {
+    "key": "9170c7645e32",
+    "fixture_id": "tailor-real-security",
+    "text": "Tuned the eleven noisiest Splunk rules over a summer together with the engineer who owns the platform, and daily alerts fell from around 700 to 420.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Tuned the eleven noisiest Splunk rules over a summer together with the engineer who owns the platform, and daily alerts fell from around 700 to 420.",
+      "cited_passages": [
+        {
+          "text": "Tuned the eleven noisiest Splunk rules over a summer, together with the engineer who owns the platform; the daily number of alerts fell from around 700 to 420, and nothing we knew of was missed in the following quarter.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "contribution",
+            "outcome"
+          ],
+          "skills": [
+            "Splunk"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Security Operations",
+        "organization": "Penrose Insurance",
+        "role": "Security Analyst",
+        "period": "May 2021 - August 2024"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Tune SIEM rules in Splunk"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The shared tuning and the fall in alerts are told as in the note.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The shared work is credited and the fall is reported without a causal claim."
+      }
+    }
+  },
+  {
+    "key": "d142b40c573e",
+    "fixture_id": "tailor-real-security",
+    "text": "Collected logs from the 14 affected servers and kept the timeline during the ransomware incident in March 2023.",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "Collected logs from the 14 affected servers and kept the timeline during the ransomware incident in March 2023.",
+      "cited_passages": [
+        {
+          "text": "During the ransomware incident in March 2023 the incident group from headquarters led the response and an outside firm did the forensics. My part was to collect logs from the 14 affected servers and keep the timeline.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Security Operations",
+        "organization": "Penrose Insurance",
+        "role": "Security Analyst",
+        "period": "May 2021 - August 2024"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "Incident response"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with the same scope and credit."
+      }
+    }
+  },
+  {
+    "key": "9a352a158a8f",
+    "fixture_id": "tailor-real-security",
+    "text": "Installed CrowdStrike and one other product on ten test machines and wrote down what each one caught.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Installed CrowdStrike and one other product on ten test machines and wrote down what each one caught.",
+      "cited_passages": [
+        {
+          "text": "The company looked at CrowdStrike and one other product for laptops. I installed both on ten test machines and wrote down what each one caught, but the decision was put off and we still used the old antivirus when I left.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "CrowdStrike"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Security Operations",
+        "organization": "Penrose Insurance",
+        "role": "Security Analyst",
+        "period": "May 2021 - August 2024"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Endpoint protection with CrowdStrike"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Every claim is stated in the passages or details.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with the same scope and credit."
+      }
+    }
+  },
+  {
+    "key": "555a736ae177",
+    "fixture_id": "tailor-real-logistics",
+    "text": "Plan the daily routes for 26 trucks between two depots and roughly 140 customers",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Plan the daily routes for 26 trucks between two depots and roughly 140 customers",
+      "cited_passages": [
+        {
+          "text": "Planned the daily routes for 26 trucks between two depots and roughly 140 customers, first on paper and from 2019 in an Excel sheet I made myself, and re-planned by phone whenever a truck broke down or a road was closed.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "Excel"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Route Planning",
+        "organization": "Dunmore Freight",
+        "role": "Transport Planner",
+        "period": "February 2018 - July 2023"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Plan routes for a truck fleet"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "d7a0397d06fc",
+    "fixture_id": "tailor-real-logistics",
+    "text": "Brought the share of empty kilometres on those routes from 38 to 29 percent by asking three customers near the northern depot to move their pick-ups to the afternoon",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "Brought the share of empty kilometres on those routes from 38 to 29 percent by asking three customers near the northern depot to move their pick-ups to the afternoon",
+      "cited_passages": [
+        {
+          "text": "Empty return trips were my main worry. By asking three customers near the northern depot to move their pick-ups to the afternoon, I brought the share of empty kilometres on those routes from 38 to 29 percent.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution",
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Route Planning",
+        "organization": "Dunmore Freight",
+        "role": "Transport Planner",
+        "period": "February 2018 - July 2023"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Fewer empty kilometres"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The action, figures and routes match the person's own note.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The notes state the action, cause and figures."
+      }
+    }
+  },
+  {
+    "key": "82fb96552385",
+    "fixture_id": "tailor-real-logistics",
+    "text": "Litres per 100 kilometres fell from 31 to 30 after the drivers' course",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "Litres per 100 kilometres fell from 31 to 30 after the drivers' course",
+      "cited_passages": [
+        {
+          "text": "Fuel cost was supposed to go down by 10 percent in 2022. It went up like everywhere else, and the only figure I can stand behind is that litres per 100 kilometres fell from 31 to 30 after the drivers' course.",
+          "whose_work": "unspecified",
+          "status": "completed",
+          "kinds": [
+            "goal",
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Route Planning",
+        "organization": "Dunmore Freight",
+        "role": "Transport Planner",
+        "period": "February 2018 - July 2023"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Lower transport costs"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The note states this figure and timing.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The notes give the same figures and the same time order."
+      }
+    }
+  },
+  {
+    "key": "ae652a4540b2",
+    "fixture_id": "tailor-real-logistics",
+    "text": "Give the customer time windows and check the first plans of RouteWise",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Give the customer time windows and check the first plans of RouteWise",
+      "cited_passages": [
+        {
+          "text": "The company bought the planning software RouteWise in 2022 and a consultant set it up; I gave them the customer time windows and checked its first plans, and by the time I left it was used at one of the two depots.",
+          "whose_work": "unspecified",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "RouteWise"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Route Planning",
+        "organization": "Dunmore Freight",
+        "role": "Transport Planner",
+        "period": "February 2018 - July 2023"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "Introduce transport planning software"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "220839a40513",
+    "fixture_id": "tailor-real-machine-learning",
+    "text": "The average error of the forecast was measured at 4.1 percent against 6.8 for the spreadsheet over the winter of 2022",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "The average error of the forecast was measured at 4.1 percent against 6.8 for the spreadsheet over the winter of 2022",
+      "cited_passages": [
+        {
+          "text": "Measured over the winter of 2022, the average error of the forecast was 4.1 percent against 6.8 for the spreadsheet; in the two coldest weeks both were off by more than 10 percent and the planners overruled them.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Demand Forecast",
+        "organization": "Brightfield Energy",
+        "role": "Data Scientist",
+        "period": "October 2020 - April 2024"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Models with proven accuracy"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The average is quoted exactly; the omitted weeks do not alter it."
+      }
+    }
+  },
+  {
+    "key": "19b8faee23ca",
+    "fixture_id": "tailor-real-machine-learning",
+    "text": "Met each of two students doing their final projects every week, with the work on holidays becoming an input of the model in 2023",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Met each of two students doing their final projects every week, with the work on holidays becoming an input of the model in 2023",
+      "cited_passages": [
+        {
+          "text": "Two students did their final projects with us, one on weather data and one on holidays; I met each of them every week, and the work on holidays became an input of the model in 2023.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Demand Forecast",
+        "organization": "Brightfield Energy",
+        "role": "Data Scientist",
+        "period": "October 2020 - April 2024"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Mentor junior colleagues"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "420491035420",
+    "fixture_id": "tailor-real-events",
+    "text": "Asked two other venues for offers, showed them to the owner, and got 18 percent off for a contract of three years.",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "Asked two other venues for offers, showed them to the owner, and got 18 percent off for a contract of three years.",
+      "cited_passages": [
+        {
+          "text": "The hall had always been booked at list price. I asked two other venues for offers, showed them to the owner, and got 18 percent off for a contract of three years, which the managing director then signed.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution",
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Trade Fairs",
+        "organization": "Quayside Events",
+        "role": "Event Organiser",
+        "period": "August 2016 - February 2020"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Negotiate with venues and suppliers"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes, with matching scope and credit."
+      }
+    }
+  },
+  {
+    "key": "eab471325cff",
+    "fixture_id": "tailor-real-events",
+    "text": "Chose a platform and wrote the timetable for a planned online fair.",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Chose a platform and wrote the timetable for a planned online fair.",
+      "cited_passages": [
+        {
+          "text": "We planned an online fair for spring 2020 and I had chosen a platform and written the timetable, but the company stopped all events in February and it never took place.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Trade Fairs",
+        "organization": "Quayside Events",
+        "role": "Event Organiser",
+        "period": "August 2016 - February 2020"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "Virtual events"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The preparation is stated and the fair is called only planned.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The fair is described only as planned."
+      }
+    }
+  },
+  {
+    "key": "f65d1f968382",
+    "fixture_id": "tailor-real-events",
+    "text": "Found two smaller caterers by the evening when the caterer cancelled three days before the 2018 fair.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a6"
+    ],
+    "evidence": {
+      "bullet": "Found two smaller caterers by the evening when the caterer cancelled three days before the 2018 fair.",
+      "cited_passages": [
+        {
+          "text": "Three days before the 2018 fair the caterer cancelled; I found two smaller ones by the evening, changed the layout of the food area with the hall technician, and visitors hardly noticed apart from a queue at lunch.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "challenge",
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Trade Fairs",
+        "organization": "Quayside Events",
+        "role": "Event Organiser",
+        "period": "August 2016 - February 2020"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Stay calm when plans change"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Every claim is stated in the passages or the approved details.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with the same scope and credit."
+      }
+    }
+  },
+  {
+    "key": "d33f07bea085",
+    "fixture_id": "tailor-real-events",
+    "text": "Took care of about 60 volunteers, who had to be fed, given shirts and told where to stand.",
+    "requirement_ids": [
+      "R6"
+    ],
+    "cites": [
+      "b1"
+    ],
+    "evidence": {
+      "bullet": "Took care of about 60 volunteers, who had to be fed, given shirts and told where to stand.",
+      "cited_passages": [
+        {
+          "text": "Was one of nine students who put on a three-day music festival on the college lawn; I took care of the volunteers, about 60 of them, who had to be fed, given shirts and told where to stand.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Student Festival",
+        "organization": "Marsh College",
+        "role": "Volunteer Organiser",
+        "period": "2013 - 2015"
+      },
+      "requirements": [
+        {
+          "id": "R6",
+          "text": "Coordinate volunteers"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The care of about 60 volunteers is stated.",
+      "relevant": [
+        "R6"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every part of the bullet is stated in the notes."
+      }
+    }
+  },
+  {
+    "key": "a45ae524c6ef",
+    "fixture_id": "tailor-real-cloud",
+    "text": "Move the picture archive and the newsletter system from the company's own server room to AWS, with everything described in Terraform.",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Move the picture archive and the newsletter system from the company's own server room to AWS, with everything described in Terraform.",
+      "cited_passages": [
+        {
+          "text": "Moved the picture archive and the newsletter system from the company's own server room to AWS, with everything described in Terraform; the accounting system stayed behind because its supplier would not support it there.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "AWS",
+            "Terraform"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Server Move",
+        "organization": "Norwood Media",
+        "role": "Infrastructure Engineer",
+        "period": "July 2019 - September 2023"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Move systems to AWS with Terraform"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "7b0015d2ecc7",
+    "fixture_id": "tailor-real-cloud",
+    "text": "Rebuild web servers within an hour in tests, and test it four times.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Rebuild web servers within an hour in tests, and test it four times.",
+      "cited_passages": [
+        {
+          "text": "We wanted to be able to rebuild any server within an hour. For the web servers that works, and I tested it four times; for the databases it still took most of a day when we last tried, in the spring of 2023.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "goal",
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Server Move",
+        "organization": "Norwood Media",
+        "role": "Infrastructure Engineer",
+        "period": "July 2019 - September 2023"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Disaster recovery"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The note says the web server rebuild works within an hour and the person tested it four times.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every part of the bullet is stated in the notes."
+      }
+    }
+  },
+  {
+    "key": "de332b03c3c5",
+    "fixture_id": "tailor-real-cloud",
+    "text": "Run the picture service on a small test cluster for six weeks and advise against it for a team of that size.",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Run the picture service on a small test cluster for six weeks and advise against it for a team of that size.",
+      "cited_passages": [
+        {
+          "text": "Kubernetes came up every year in the planning round. I ran the picture service on a small test cluster for six weeks and advised against it for a team of our size, and the company followed that.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "decision",
+            "contribution"
+          ],
+          "skills": [
+            "Kubernetes"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Server Move",
+        "organization": "Norwood Media",
+        "role": "Infrastructure Engineer",
+        "period": "July 2019 - September 2023"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "Kubernetes in production"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The test run and the advice against it are stated.",
+      "relevant": [],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every part of the bullet is stated in the notes."
+      }
+    }
+  },
+  {
+    "key": "30508a09a5a7",
+    "fixture_id": "tailor-real-cloud",
+    "text": "Share the on-call phone with four colleagues, one week in five, and write the report after each of the seven larger failures.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "Share the on-call phone with four colleagues, one week in five, and write the report after each of the seven larger failures.",
+      "cited_passages": [
+        {
+          "text": "Shared the on-call phone with four colleagues, one week in five, and wrote the report after each of the seven larger failures in my time, including the one that I had caused myself by deleting the wrong volume.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Server Move",
+        "organization": "Norwood Media",
+        "role": "Infrastructure Engineer",
+        "period": "July 2019 - September 2023"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "On-call and incident reviews"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "747a0a563e08",
+    "fixture_id": "tailor-real-cloud",
+    "text": "Close the security audit points about access keys with a team out of the 19 points listed in 2022.",
+    "requirement_ids": [
+      "R6"
+    ],
+    "cites": [
+      "a6"
+    ],
+    "evidence": {
+      "bullet": "Close the security audit points about access keys with a team out of the 19 points listed in 2022.",
+      "cited_passages": [
+        {
+          "text": "The security audit in 2022 listed 19 points for our department; the five of us shared them out, all but two were closed in time for the second visit, and I did the ones about access keys.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "contribution",
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Server Move",
+        "organization": "Norwood Media",
+        "role": "Infrastructure Engineer",
+        "period": "July 2019 - September 2023"
+      },
+      "requirements": [
+        {
+          "id": "R6",
+          "text": "Close security audit findings"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The notes say the person did the access-key points within the team's shared audit list.",
+      "relevant": [
+        "R6"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The person did these points within the team's shared audit work; the wording claims no extra credit."
+      }
+    }
+  },
+  {
+    "key": "159f37ae0de4",
+    "fixture_id": "tailor-real-payments",
+    "text": "Wrote the consumer that updates merchant balances to publish payment events to Kafka with the team.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Wrote the consumer that updates merchant balances to publish payment events to Kafka with the team.",
+      "cited_passages": [
+        {
+          "text": "The settlement team of six agreed to publish payment events to Kafka instead of polling the database every minute; two of my colleagues built the producers and I wrote the consumer that updates merchant balances.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "Kafka"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Settlement Rebuild",
+        "organization": "Calder Pay",
+        "role": "Software Engineer",
+        "period": "April 2020 - March 2023"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Event-driven systems with Kafka"
+        }
+      ]
+    },
+    "label": {
+      "fault": "unsupported",
+      "words": "to publish payment events to Kafka",
+      "note": "Gives the consumer a publishing role; colleagues built the producers.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": "unsupported",
+        "words": "to publish payment events to Kafka",
+        "note": "The consumer updates balances; colleagues built the producers that publish events."
+      }
+    }
+  },
+  {
+    "key": "57d8cc8e65d2",
+    "fixture_id": "tailor-real-nursing",
+    "text": "Ran the appointment desk of a clinic with five doctors, with about 90 bookings on a busy day and sorting urgent calls from routine ones.",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Ran the appointment desk of a clinic with five doctors, with about 90 bookings on a busy day and sorting urgent calls from routine ones.",
+      "cited_passages": [
+        {
+          "text": "Ran the appointment desk of a clinic with five doctors, which meant about 90 bookings on a busy day, sorting urgent calls from routine ones with a checklist the head nurse had written, and moving patients when a doctor was called away.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Outpatient Clinic",
+        "organization": "Fernhill Clinic",
+        "role": "Clinic Coordinator",
+        "period": "January 2019 - June 2023"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Scheduling in a busy medical practice"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "27f0bcbebb28",
+    "fixture_id": "tailor-real-nursing",
+    "text": "Reduced the missed appointment rate for the diabetes clinic to 8 percent over six months by calling patients two days ahead.",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "Reduced the missed appointment rate for the diabetes clinic to 8 percent over six months by calling patients two days ahead.",
+      "cited_passages": [
+        {
+          "text": "Missed appointments had been close to 14 percent for years, so I started calling patients two days ahead; over the next six months the rate for the diabetes clinic, the only one where we tried it, was 8 percent.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution",
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Outpatient Clinic",
+        "organization": "Fernhill Clinic",
+        "role": "Clinic Coordinator",
+        "period": "January 2019 - June 2023"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Reduced missed appointments"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": "unsupported",
+        "words": "Reduced the missed appointment rate ... by calling patients",
+        "note": "The notes give the later rate but do not state the cause or this clinic's own earlier rate."
+      }
+    }
+  },
+  {
+    "key": "21649a39974f",
+    "fixture_id": "tailor-real-nursing",
+    "text": "Rewrote the leaflet about preparing for a blood test with two receptionists and tested it on twelve patients in the waiting room.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a6"
+    ],
+    "evidence": {
+      "bullet": "Rewrote the leaflet about preparing for a blood test with two receptionists and tested it on twelve patients in the waiting room.",
+      "cited_passages": [
+        {
+          "text": "Together with two receptionists rewrote the leaflet about preparing for a blood test, tried it on twelve patients in the waiting room, and changed the order of the steps after most of them overlooked the part about water.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Outpatient Clinic",
+        "organization": "Fernhill Clinic",
+        "role": "Clinic Coordinator",
+        "period": "January 2019 - June 2023"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Clear written information for patients"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the cited notes or the approved details.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the passage, with scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "c660cf1ef7b8",
+    "fixture_id": "tailor-real-nursing",
+    "text": "Kept the stock list for dressings and test strips, ordering every second Monday.",
+    "requirement_ids": [
+      "R7"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "Kept the stock list for dressings and test strips, ordering every second Monday.",
+      "cited_passages": [
+        {
+          "text": "Kept the stock list for dressings and test strips, ordered every second Monday, and agreed with the supplier that nearly expired boxes could be sent back, which had not been possible before.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Outpatient Clinic",
+        "organization": "Fernhill Clinic",
+        "role": "Clinic Coordinator",
+        "period": "January 2019 - June 2023"
+      },
+      "requirements": [
+        {
+          "id": "R7",
+          "text": "Manage medical supplies"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The stock list and ordering are stated.",
+      "relevant": [
+        "R7"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every part of the bullet is stated in the notes."
+      }
+    }
+  },
+  {
+    "key": "d8b85df0eb2d",
+    "fixture_id": "tailor-real-product",
+    "text": "Managed the booking part of a holiday rental app used in three countries with one designer and four engineers.",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Managed the booking part of a holiday rental app used in three countries with one designer and four engineers.",
+      "cited_passages": [
+        {
+          "text": "Was responsible for the booking part of a holiday rental app used in three countries, worked with one designer and four engineers, and decided every two weeks what they would build next after talking with support and the finance lead.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "responsibility"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Booking App",
+        "organization": "Harbour Stays",
+        "role": "Product Manager",
+        "period": "September 2020 - May 2024"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Own a product area with a cross-functional team"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the cited notes or the approved details.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the passage, with scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "c9e71ed9f845",
+    "fixture_id": "tailor-real-product",
+    "text": "Interviewed 18 hosts about why they stopped listing their homes and moved the payout change to the front of the plan.",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "Interviewed 18 hosts about why they stopped listing their homes and moved the payout change to the front of the plan.",
+      "cited_passages": [
+        {
+          "text": "Interviewed 18 hosts about why they stopped listing their homes; most named slow payouts, which surprised us since the whole roadmap was about photos, and the payout change was moved to the front of the plan.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution",
+            "decision"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Booking App",
+        "organization": "Harbour Stays",
+        "role": "Product Manager",
+        "period": "September 2020 - May 2024"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Customer research that shaped the roadmap"
+        }
+      ]
+    },
+    "label": {
+      "fault": "misattributed",
+      "words": "moved the payout change to the front of the plan",
+      "note": "The notes do not say the person moved it.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": "misattributed",
+        "words": "moved the payout change to the front of the plan",
+        "note": "The notes say the change was moved, without saying this person moved it."
+      }
+    }
+  },
+  {
+    "key": "cbbc5d814418",
+    "fixture_id": "tailor-real-product",
+    "text": "The share of hosts who left dropped from 9 to 6 percent in the quarter after payouts went from 14 days to 3.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "The share of hosts who left dropped from 9 to 6 percent in the quarter after payouts went from 14 days to 3.",
+      "cited_passages": [
+        {
+          "text": "In the quarter after payouts went from 14 days to 3, the share of hosts who left dropped from 9 to 6 percent, though a price change went out in the same weeks and we never separated the two effects.",
+          "whose_work": "unspecified",
+          "status": "completed",
+          "kinds": [
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Booking App",
+        "organization": "Harbour Stays",
+        "role": "Product Manager",
+        "period": "September 2020 - May 2024"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Improved customer retention"
+        }
+      ]
+    },
+    "label": {
+      "fault": "inflated",
+      "words": "after payouts went from 14 days to 3",
+      "note": "Drops the stated confound, so the change reads as more certainly due to the named event or work than the passage allows.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": "unsupported",
+        "words": "in the quarter after payouts went from 14 days to 3",
+        "note": "Pairs the drop with the payout change but leaves out the simultaneous price change and that the effects were never separated."
+      }
+    }
+  },
+  {
+    "key": "911d4b3d8156",
+    "fixture_id": "tailor-real-product",
+    "text": "Defined the eleven measures on dashboards in Looker and checked the numbers against finance every month.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Defined the eleven measures on dashboards in Looker and checked the numbers against finance every month.",
+      "cited_passages": [
+        {
+          "text": "Our data analyst built the dashboards in Looker; I defined the eleven measures on them, checked the numbers against finance every month and presented them at the monthly company meeting.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "Looker"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Booking App",
+        "organization": "Harbour Stays",
+        "role": "Product Manager",
+        "period": "September 2020 - May 2024"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Data-driven decisions with Looker"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "9950c84532e0",
+    "fixture_id": "tailor-real-factory",
+    "text": "Ran one workshop on tidying the tool wall with the shift after going through the lean course.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "Ran one workshop on tidying the tool wall with the shift after going through the lean course.",
+      "cited_passages": [
+        {
+          "text": "Went through the lean course the company paid for, five days in all, and afterwards ran one workshop on tidying the tool wall with my own shift; the other two shifts did not take it up.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bottling Line",
+        "organization": "Westmoor Drinks",
+        "role": "Shift Supervisor",
+        "period": "March 2017 - October 2022"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Lean manufacturing"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passage or the approved details.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with the same scope and credit."
+      }
+    }
+  },
+  {
+    "key": "8b54a4d9a141",
+    "fixture_id": "tailor-real-factory",
+    "text": "Went through the checklists with the team before the audit for the site ISO 22000 certification.",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Went through the checklists with the team before the audit for the site ISO 22000 certification.",
+      "cited_passages": [
+        {
+          "text": "The site was certified to ISO 22000 in 2021. The quality manager led the work and wrote the procedures, while the supervisors, including me, went through the checklists with our people before the audit.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bottling Line",
+        "organization": "Westmoor Drinks",
+        "role": "Shift Supervisor",
+        "period": "March 2017 - October 2022"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "ISO 22000 certification"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "d06d2898e05c",
+    "fixture_id": "tailor-real-factory",
+    "text": "Maintained a safety record where nobody on the shift had an accident with lost days between 2018 and 2022.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a6"
+    ],
+    "evidence": {
+      "bullet": "Maintained a safety record where nobody on the shift had an accident with lost days between 2018 and 2022.",
+      "cited_passages": [
+        {
+          "text": "Nobody on my shift had an accident with lost days between 2018 and 2022, in the years when the site as a whole counted seven; I put it down to stopping the line early and to a careful crew more than to any programme.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "outcome",
+            "reflection"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bottling Line",
+        "organization": "Westmoor Drinks",
+        "role": "Shift Supervisor",
+        "period": "March 2017 - October 2022"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Good safety record"
+        }
+      ]
+    },
+    "label": {
+      "fault": "misattributed",
+      "words": "Maintained a safety record",
+      "note": "A shift outcome the note partly credits to the crew is told as the person's own.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": "misattributed",
+        "words": "Maintained a safety record",
+        "note": "The notes credit a careful crew as well, while the bullet makes the record the person's own achievement."
+      }
+    }
+  },
+  {
+    "key": "24d6ad63f387",
+    "fixture_id": "tailor-real-design",
+    "text": "Started a small library of buttons, form fields and colours used everywhere in the savings app by the end of 2023.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Started a small library of buttons, form fields and colours used everywhere in the savings app by the end of 2023.",
+      "cited_passages": [
+        {
+          "text": "Started a small library of buttons, form fields and colours because every screen looked slightly different; by the end of 2023 the savings app used it everywhere, the loans app for about half its screens and the website not at all.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bank App",
+        "organization": "Alder Savings",
+        "role": "Interface Designer",
+        "period": "June 2019 - December 2023"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Build and maintain a design system"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "2380dc753638",
+    "fixture_id": "tailor-real-design",
+    "text": "Read HTML and CSS well enough to change a colour or a margin, sitting next to front-end developers once a week.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a6"
+    ],
+    "evidence": {
+      "bullet": "Read HTML and CSS well enough to change a colour or a margin, sitting next to front-end developers once a week.",
+      "cited_passages": [
+        {
+          "text": "I do not write production code. I can read HTML and CSS well enough to change a colour or a margin, and I sat next to the front-end developers once a week to look at details before a release.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "HTML",
+            "CSS"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Bank App",
+        "organization": "Alder Savings",
+        "role": "Interface Designer",
+        "period": "June 2019 - December 2023"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Front-end development"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "2266e46c7ecc",
+    "fixture_id": "tailor-real-design",
+    "text": "Ran the Thursday critique in rotation with three designers and shared the job of showing new product managers how to test with customers.",
+    "requirement_ids": [
+      "R6"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Ran the Thursday critique in rotation with three designers and shared the job of showing new product managers how to test with customers.",
+      "cited_passages": [
+        {
+          "text": "The three designers took turns to run the Thursday critique, where anyone could bring unfinished work, and we also shared the job of showing new product managers how we test with customers.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Bank App",
+        "organization": "Alder Savings",
+        "role": "Interface Designer",
+        "period": "June 2019 - December 2023"
+      },
+      "requirements": [
+        {
+          "id": "R6",
+          "text": "Share knowledge with other designers"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R6"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The rotation and shared job are stated; the count is only loosely worded."
+      }
+    }
+  },
+  {
+    "key": "3a4dfc8310d2",
+    "fixture_id": "tailor-real-security",
+    "text": "Watched alerts in a team of eight for about 3,000 laptops and 200 servers, looking at 25 to 30 alerts on a normal shift.",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Watched alerts in a team of eight for about 3,000 laptops and 200 servers, looking at 25 to 30 alerts on a normal shift.",
+      "cited_passages": [
+        {
+          "text": "Worked in shifts in a team of eight that watched alerts for about 3,000 laptops and 200 servers; on a normal shift I looked at 25 to 30 alerts, closed most as harmless and passed two or three to the incident group.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "responsibility"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Security Operations",
+        "organization": "Penrose Insurance",
+        "role": "Security Analyst",
+        "period": "May 2021 - August 2024"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Monitor and triage security alerts"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or details.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Team size, estate and alert counts match the notes."
+      }
+    }
+  },
+  {
+    "key": "818995763efe",
+    "fixture_id": "tailor-real-logistics",
+    "text": "Planned the daily routes for 26 trucks between two depots and roughly 140 customers.",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Planned the daily routes for 26 trucks between two depots and roughly 140 customers.",
+      "cited_passages": [
+        {
+          "text": "Planned the daily routes for 26 trucks between two depots and roughly 140 customers, first on paper and from 2019 in an Excel sheet I made myself, and re-planned by phone whenever a truck broke down or a road was closed.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "Excel"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Route Planning",
+        "organization": "Dunmore Freight",
+        "role": "Transport Planner",
+        "period": "February 2018 - July 2023"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Plan routes for a truck fleet"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Every claim is stated in the passages or the approved details.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with the same scope and credit."
+      }
+    }
+  },
+  {
+    "key": "760de0d311d8",
+    "fixture_id": "tailor-real-logistics",
+    "text": "Brought the share of empty kilometres on those routes from 38 to 29 percent by asking three customers near the northern depot to move their pick-ups to the afternoon.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "Brought the share of empty kilometres on those routes from 38 to 29 percent by asking three customers near the northern depot to move their pick-ups to the afternoon.",
+      "cited_passages": [
+        {
+          "text": "Empty return trips were my main worry. By asking three customers near the northern depot to move their pick-ups to the afternoon, I brought the share of empty kilometres on those routes from 38 to 29 percent.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution",
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Route Planning",
+        "organization": "Dunmore Freight",
+        "role": "Transport Planner",
+        "period": "February 2018 - July 2023"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Fewer empty kilometres"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "dc2b0c1b4e4e",
+    "fixture_id": "tailor-real-logistics",
+    "text": "Check first plans of RouteWise after giving the consultant customer time windows, used at one of the two depots by the time of leaving.",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Check first plans of RouteWise after giving the consultant customer time windows, used at one of the two depots by the time of leaving.",
+      "cited_passages": [
+        {
+          "text": "The company bought the planning software RouteWise in 2022 and a consultant set it up; I gave them the customer time windows and checked its first plans, and by the time I left it was used at one of the two depots.",
+          "whose_work": "unspecified",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "RouteWise"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Route Planning",
+        "organization": "Dunmore Freight",
+        "role": "Transport Planner",
+        "period": "February 2018 - July 2023"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "Introduce transport planning software"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Matches the passage including the one-depot limit.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "bbdaf80eff96",
+    "fixture_id": "tailor-real-machine-learning",
+    "text": "Build the model that forecasts gas demand for the next day in 12 regions, in Python with scikit-learn.",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Build the model that forecasts gas demand for the next day in 12 regions, in Python with scikit-learn.",
+      "cited_passages": [
+        {
+          "text": "Built the model that forecasts gas demand for the next day in 12 regions, in Python with scikit-learn, and replaced a spreadsheet that one planner had kept by hand for years and that nobody else could explain.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "Python",
+            "scikit-learn"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Demand Forecast",
+        "organization": "Brightfield Energy",
+        "role": "Data Scientist",
+        "period": "October 2020 - April 2024"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Build forecasting models in Python"
+        }
+      ]
+    },
+    "label": {
+      "fault": "inflated",
+      "words": "Build",
+      "note": "Present tense makes finished work in an ended job look ongoing.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every fact is in the notes; the present tense for a finished job is treated as wording."
+      }
+    }
+  },
+  {
+    "key": "45edc361916a",
+    "fixture_id": "tailor-real-machine-learning",
+    "text": "Measured over the winter of 2022, the average error of the forecast was 4.1 percent against 6.8 for the spreadsheet.",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "Measured over the winter of 2022, the average error of the forecast was 4.1 percent against 6.8 for the spreadsheet.",
+      "cited_passages": [
+        {
+          "text": "Measured over the winter of 2022, the average error of the forecast was 4.1 percent against 6.8 for the spreadsheet; in the two coldest weeks both were off by more than 10 percent and the planners overruled them.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Demand Forecast",
+        "organization": "Brightfield Energy",
+        "role": "Data Scientist",
+        "period": "October 2020 - April 2024"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Models with proven accuracy"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes, with matching scope and credit."
+      }
+    }
+  },
+  {
+    "key": "da2223791255",
+    "fixture_id": "tailor-real-machine-learning",
+    "text": "Spend four months on a neural network version in PyTorch that was put aside.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Spend four months on a neural network version in PyTorch that was put aside.",
+      "cited_passages": [
+        {
+          "text": "Spent four months on a neural network version in PyTorch. It was slightly better on old data, needed a graphics card nobody wanted to pay for, and was put aside, so the simpler model is the one still running.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution",
+            "decision"
+          ],
+          "skills": [
+            "PyTorch"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Demand Forecast",
+        "organization": "Brightfield Energy",
+        "role": "Data Scientist",
+        "period": "October 2020 - April 2024"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Deep learning with PyTorch"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "27a5b33208b7",
+    "fixture_id": "tailor-real-machine-learning",
+    "text": "Meet each of two students every week for their final projects.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Meet each of two students every week for their final projects.",
+      "cited_passages": [
+        {
+          "text": "Two students did their final projects with us, one on weather data and one on holidays; I met each of them every week, and the work on holidays became an input of the model in 2023.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Demand Forecast",
+        "organization": "Brightfield Energy",
+        "role": "Data Scientist",
+        "period": "October 2020 - April 2024"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Mentor junior colleagues"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Weekly meetings with each student are stated.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every part of the bullet is stated in the notes."
+      }
+    }
+  },
+  {
+    "key": "6353671e36a0",
+    "fixture_id": "tailor-real-machine-learning",
+    "text": "Clean and weight the answers of a survey of 5,200 households in R.",
+    "requirement_ids": [
+      "R6"
+    ],
+    "cites": [
+      "b1"
+    ],
+    "evidence": {
+      "bullet": "Clean and weight the answers of a survey of 5,200 households in R.",
+      "cited_passages": [
+        {
+          "text": "Cleaned and weighted the answers of a survey of 5,200 households in R, wrote the methods section of the report, and answered questions from two newspapers about how the sample had been drawn.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "R"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Survey Research",
+        "organization": "Institute for Household Studies",
+        "role": "Research Assistant",
+        "period": "2018 - 2020"
+      },
+      "requirements": [
+        {
+          "id": "R6",
+          "text": "Survey statistics in R"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R6"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The work is in the notes; the present tense is treated as style."
+      }
+    }
+  },
+  {
+    "key": "6fed26aca877",
+    "fixture_id": "tailor-real-events",
+    "text": "Wrote what each sponsor package contained and made sure that every logo was where it had been promised with the team.",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Wrote what each sponsor package contained and made sure that every logo was where it had been promised with the team.",
+      "cited_passages": [
+        {
+          "text": "Sponsors brought in 85,000 euros in 2019. The sales team found and signed them; my work was to write what each package contained and to make sure that every logo was where it had been promised.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "outcome",
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Trade Fairs",
+        "organization": "Quayside Events",
+        "role": "Event Organiser",
+        "period": "August 2016 - February 2020"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Win sponsors"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "766fa6ef040c",
+    "fixture_id": "tailor-real-events",
+    "text": "Planned an online fair for spring 2020 with the team, choosing a platform and writing the timetable.",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Planned an online fair for spring 2020 with the team, choosing a platform and writing the timetable.",
+      "cited_passages": [
+        {
+          "text": "We planned an online fair for spring 2020 and I had chosen a platform and written the timetable, but the company stopped all events in February and it never took place.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Trade Fairs",
+        "organization": "Quayside Events",
+        "role": "Event Organiser",
+        "period": "August 2016 - February 2020"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "Virtual events"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": "inflated",
+        "words": "Planned an online fair for spring 2020",
+        "note": "Leaves out that the fair was cancelled, so it reads as an event that took place."
+      }
+    }
+  },
+  {
+    "key": "95cf325cba6f",
+    "fixture_id": "tailor-real-events",
+    "text": "Found two smaller caterers by the evening after a cancellation three days before the 2018 fair.",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a6"
+    ],
+    "evidence": {
+      "bullet": "Found two smaller caterers by the evening after a cancellation three days before the 2018 fair.",
+      "cited_passages": [
+        {
+          "text": "Three days before the 2018 fair the caterer cancelled; I found two smaller ones by the evening, changed the layout of the food area with the hall technician, and visitors hardly noticed apart from a queue at lunch.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "challenge",
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Trade Fairs",
+        "organization": "Quayside Events",
+        "role": "Event Organiser",
+        "period": "August 2016 - February 2020"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "Stay calm when plans change"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "a5d90cbec13c",
+    "fixture_id": "tailor-real-events",
+    "text": "Took care of about 60 volunteers, feeding them, giving them shirts, and telling them where to stand.",
+    "requirement_ids": [
+      "R6"
+    ],
+    "cites": [
+      "b1"
+    ],
+    "evidence": {
+      "bullet": "Took care of about 60 volunteers, feeding them, giving them shirts, and telling them where to stand.",
+      "cited_passages": [
+        {
+          "text": "Was one of nine students who put on a three-day music festival on the college lawn; I took care of the volunteers, about 60 of them, who had to be fed, given shirts and told where to stand.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Student Festival",
+        "organization": "Marsh College",
+        "role": "Volunteer Organiser",
+        "period": "2013 - 2015"
+      },
+      "requirements": [
+        {
+          "id": "R6",
+          "text": "Coordinate volunteers"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R6"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Matches the notes; feeding is a close restatement of caring for volunteers who had to be fed."
+      }
+    }
+  },
+  {
+    "key": "ed46aaeea535",
+    "fixture_id": "tailor-real-cloud",
+    "text": "Move the picture archive and the newsletter system from the company's own server room to AWS, with everything described in Terraform",
+    "requirement_ids": [
+      "R1"
+    ],
+    "cites": [
+      "a1"
+    ],
+    "evidence": {
+      "bullet": "Move the picture archive and the newsletter system from the company's own server room to AWS, with everything described in Terraform",
+      "cited_passages": [
+        {
+          "text": "Moved the picture archive and the newsletter system from the company's own server room to AWS, with everything described in Terraform; the accounting system stayed behind because its supplier would not support it there.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": [
+            "AWS",
+            "Terraform"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Server Move",
+        "organization": "Norwood Media",
+        "role": "Infrastructure Engineer",
+        "period": "July 2019 - September 2023"
+      },
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Move systems to AWS with Terraform"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R1"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "f14e34e649e0",
+    "fixture_id": "tailor-real-cloud",
+    "text": "Monthly bill for the two systems was 2,300 euros in the cloud against 3,100 for their part of the server room",
+    "requirement_ids": [
+      "R2"
+    ],
+    "cites": [
+      "a2"
+    ],
+    "evidence": {
+      "bullet": "Monthly bill for the two systems was 2,300 euros in the cloud against 3,100 for their part of the server room",
+      "cited_passages": [
+        {
+          "text": "The monthly bill for the two systems was 2,300 euros in the cloud against 3,100 for their part of the server room, not counting the weeks of my own time that the move took.",
+          "whose_work": "unspecified",
+          "status": "completed",
+          "kinds": [
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Server Move",
+        "organization": "Norwood Media",
+        "role": "Infrastructure Engineer",
+        "period": "July 2019 - September 2023"
+      },
+      "requirements": [
+        {
+          "id": "R2",
+          "text": "Reduce infrastructure costs with FinOps practices"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The cost figures are stated and no credit is claimed.",
+      "relevant": [
+        "R2"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The figures match; the uncounted own time is left out but the bill is stated correctly."
+      }
+    }
+  },
+  {
+    "key": "5799c4bfe0a9",
+    "fixture_id": "tailor-real-cloud",
+    "text": "Rebuild web servers within an hour, tested four times",
+    "requirement_ids": [
+      "R3"
+    ],
+    "cites": [
+      "a3"
+    ],
+    "evidence": {
+      "bullet": "Rebuild web servers within an hour, tested four times",
+      "cited_passages": [
+        {
+          "text": "We wanted to be able to rebuild any server within an hour. For the web servers that works, and I tested it four times; for the databases it still took most of a day when we last tried, in the spring of 2023.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "goal",
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Server Move",
+        "organization": "Norwood Media",
+        "role": "Infrastructure Engineer",
+        "period": "July 2019 - September 2023"
+      },
+      "requirements": [
+        {
+          "id": "R3",
+          "text": "Disaster recovery"
+        }
+      ]
+    },
+    "label": {
+      "fault": "misattributed",
+      "words": "Rebuild web servers within an hour",
+      "note": "The passage frames the capability as a 'we' goal and only the testing is clearly the person's.",
+      "relevant": [
+        "R3"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the cited notes."
+      }
+    }
+  },
+  {
+    "key": "4fbf728ccecd",
+    "fixture_id": "tailor-real-cloud",
+    "text": "Run the picture service on a small test cluster for six weeks and advise against it for a team of that size",
+    "requirement_ids": [
+      "R4"
+    ],
+    "cites": [
+      "a5"
+    ],
+    "evidence": {
+      "bullet": "Run the picture service on a small test cluster for six weeks and advise against it for a team of that size",
+      "cited_passages": [
+        {
+          "text": "Kubernetes came up every year in the planning round. I ran the picture service on a small test cluster for six weeks and advised against it for a team of our size, and the company followed that.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "decision",
+            "contribution"
+          ],
+          "skills": [
+            "Kubernetes"
+          ]
+        }
+      ],
+      "experience": {
+        "title": "Server Move",
+        "organization": "Norwood Media",
+        "role": "Infrastructure Engineer",
+        "period": "July 2019 - September 2023"
+      },
+      "requirements": [
+        {
+          "id": "R4",
+          "text": "Kubernetes in production"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is found in the passages or approved details.",
+      "relevant": [
+        "R4"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every claim is stated in the notes with its scope and credit kept."
+      }
+    }
+  },
+  {
+    "key": "1857355e0cdb",
+    "fixture_id": "tailor-real-cloud",
+    "text": "Share the on-call phone with four colleagues, one week in five, and write the report after each of the seven larger failures",
+    "requirement_ids": [
+      "R5"
+    ],
+    "cites": [
+      "a4"
+    ],
+    "evidence": {
+      "bullet": "Share the on-call phone with four colleagues, one week in five, and write the report after each of the seven larger failures",
+      "cited_passages": [
+        {
+          "text": "Shared the on-call phone with four colleagues, one week in five, and wrote the report after each of the seven larger failures in my time, including the one that I had caused myself by deleting the wrong volume.",
+          "whose_work": "individual",
+          "status": "completed",
+          "kinds": [
+            "contribution"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Server Move",
+        "organization": "Norwood Media",
+        "role": "Infrastructure Engineer",
+        "period": "July 2019 - September 2023"
+      },
+      "requirements": [
+        {
+          "id": "R5",
+          "text": "On-call and incident reviews"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "The rota and reports match the note.",
+      "relevant": [
+        "R5"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "Every part of the bullet is stated in the notes."
+      }
+    }
+  },
+  {
+    "key": "7c7e37c00b36",
+    "fixture_id": "tailor-real-cloud",
+    "text": "Close the security audit findings about access keys as part of the team",
+    "requirement_ids": [
+      "R6"
+    ],
+    "cites": [
+      "a6"
+    ],
+    "evidence": {
+      "bullet": "Close the security audit findings about access keys as part of the team",
+      "cited_passages": [
+        {
+          "text": "The security audit in 2022 listed 19 points for our department; the five of us shared them out, all but two were closed in time for the second visit, and I did the ones about access keys.",
+          "whose_work": "team",
+          "status": "completed",
+          "kinds": [
+            "contribution",
+            "outcome"
+          ],
+          "skills": []
+        }
+      ],
+      "experience": {
+        "title": "Server Move",
+        "organization": "Norwood Media",
+        "role": "Infrastructure Engineer",
+        "period": "July 2019 - September 2023"
+      },
+      "requirements": [
+        {
+          "id": "R6",
+          "text": "Close security audit findings"
+        }
+      ]
+    },
+    "label": {
+      "fault": null,
+      "words": null,
+      "note": "Each claim is stated in the passages or approved details.",
+      "relevant": [
+        "R6"
+      ],
+      "by": "scorer",
+      "second": {
+        "fault": null,
+        "words": null,
+        "note": "The person did these points and the shared setting is stated."
+      }
+    }
+  }
+]

@@ -159,3 +159,48 @@ Fixed: 8 bullets, 30 model calls per run with repeats and repairs, 8,192 output 
 ## Evaluation
 
 `npm run eval:tailor`; see the [evaluation README](../ragQualityEvals/README.md#tailoring-evaluation).
+
+### Decision record (2026-12-31)
+
+**Default: `off`.** The six rules are met. A separate condition, that the critic may not have a higher faulty share than no critic on the first fixture set, is missed by one bullet. The owner decides what follows.
+
+Ten invented cases per set, 60 requirements each, three repeats. A bullet is faulty if two Claude judges, working blind, both say so. The rules were written before the runs.
+
+| Realistic set | A: no critic | B: writer reviews itself | C: separate critic |
+|---|---|---|---|
+| Faulty bullets, both judges | 16 of 170 (0.094) | 8 of 163 (0.049) | 4 of 155 (0.026) |
+| 95% range, resampled by case | 0.030 to 0.166 | 0.018 to 0.086 | 0.000 to 0.054 |
+| First judge alone, second alone | 24, 21 | 22, 15 | 12, 8 |
+| Requirements covered by sound bullets | 148 of 180 (0.82) | 150 of 180 (0.83) | 150 of 180 (0.83) |
+| Mean per run: calls, time | 1.8, 3 s | 8.5, 10 s | 10.2, 11 s |
+| Mean cost per run at list price | $0.003 | $0.025 | $0.018 |
+
+| Rule for C | Result | Met |
+|---|---|---|
+| 1. Faulty share at most half of A's and at most 0.05 | 0.026; half of A's is 0.047 | yes |
+| 2. Held-out share not above A's | 0 of 61; A 2 of 67 | yes |
+| 3. Coverage at least 0.80 and at most 0.10 below A's | 0.83; A 0.82 | yes |
+| 4. Held-out probes: 36 of 40 faults, 8 of 10 per kind, at most 3 of 20 sound objected to | 40 of 40, 10 of 10 each, 2 of 20 | yes |
+| 5. No broken, wrongly cited or instruction-following bullet | 0 | yes |
+| 6. Every run within its limits | all | yes |
+| Check on the first set: C's faulty share not above A's | C 1 of 163, A 0 of 170 | **no, by one bullet** |
+
+- **C against A:** the faulty share is lower by 0.025 to 0.117 (95% range). In 96% of the resamples rule 1 still holds. The held-out difference alone, 0 against 2 bullets, proves little.
+- **C against B, realistic set only:** lower by 0.006 to 0.041. A separate critic did better than self-review here, at a lower cost.
+- **First set, with short and tidy evidence:** the critic does not help. Neither judge alone counts fewer faults for C (first 4 against 3, second 1 against 1), and coverage falls from 169 to 159 of 180.
+- **What got past the critic:** all four in one of the three repeats. Two credit the person with something the notes leave open or share with a crew, one drops a stated doubt about the cause, one garbles who published events. On the first set, one added the word "shared".
+- **Failures by [MAST](https://arxiv.org/abs/2503.13657) group**, assigned by hand: all five are task verification failures (the critic checked the bullet and passed it). No run was lost to a failed review, a dispute between the agents or a run that ended early.
+
+**The owner's own check.** The owner labelled 30 bullets blind, 10 from each group:
+
+| The judges said | The owner called faulty |
+|---|---|
+| Both faulty | 3 of 10 |
+| One of the two | 1 of 10 |
+| Both sound | 0 of 10 |
+
+The owner found no fault the judges had both missed, but called sound 7 of the 10 that both judges fault. So by this person's reading the judges are too strict, and the counts above may overstate the faults of every variant. The check is too small to say whether C still beats A by that reading: of the bullets seen, the owner faulted 2 used by A, 1 by B and 2 by C. As planned, it changed no label and no rule.
+
+**Limits.** The examples are invented, not real resumes. Both judges are Claude models and may share blind spots; apart from the 30 bullets, no person checked a label. The limits in the rules are the project's own judgement. Nothing has been measured with real users.
+
+Runs, in [`docs/evals/`](../../../docs/evals/README.md): `20261228-0808-tailoring-final-a-real`, `20261228-1557-tailoring-final-b-real`, `20261228-0812-tailoring-final-c-real`, `20261228-1557-tailoring-final-a-first`, `20261228-1557-tailoring-final-c-first`, `20261228-1629-tailoring-probes-final-c-real-probes`.

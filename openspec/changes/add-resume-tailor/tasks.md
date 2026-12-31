@@ -50,7 +50,7 @@
 
 - [x] 7.1 Variants for critic off, self-review and critic model, and the probe run. Verify: offline tests run each variant and an approve-everything critic fails the probes
 - [x] 7.2 Tune prompts on development fixtures and probes only. Verify: each kept change and its reason are in Notes, and each bumps its prompt version
-- [ ] 7.3 Check the new first judge as the design says. Run A, B and C on one clean commit with `--repeat 3 --decision`, and the probes for C. Compare with `eval:compare` and copy the runs, without `raw/` but with the list of scored bullets, to `docs/evals/` with README rows. Verify: comparisons are recorded and hashes match 2.4
+- [x] 7.3 Check the new first judge as the design says. Run A, B and C on one clean commit with `--repeat 3 --decision`, and the probes for C. Compare with `eval:compare` and copy the runs, without `raw/` but with the list of scored bullets, to `docs/evals/` with README rows. Verify: comparisons are recorded and hashes match 2.4
 - [ ] 7.4 Apply the decision rule, set the default, and write a decision record in the module README: each rule with counts, cost and duration, what the critic caught and missed, and the A, B, C comparison. **If the rule fails, leave it `off`, say whether the failure is narrow as the plan defines it, and ask the owner before section 8.** Verify: the record cites the run directories
 
 ## 8. Report section and Help
@@ -170,6 +170,14 @@ Faults meet rule 1; coverage is just under 0.80. The critic objected to true bul
 No errors, no failed reviews, all within the limits. Development probes: 40 of 40 faults caught (10 of 10 of each kind), 3 of 20 sound bullets objected to, no failed review.
 
 Every rule is met on development data, so tuning stops here and v4 is what the decision runs test. Two cautions, written before those runs: the margins are thin (0.043 against 0.05, 0.81 against 0.80, 3 objections with 3 allowed), and listing the evidence first made the writer alone bolder (16 of 106 faulty, 8 of 96 with v3), so part of the larger gap is a worse draft and not a better critic.
+
+**Decision runs (7.3), 2026-12-28, all on commit `a5fdfea`, clean, three repeats.** A, B and C on the realistic set, A and C on the first set, and C's probes on the realistic set: 150 cases, no errors, no failed reviews, nothing over its limits. Hashes match 2.4, 4.4 and 4.6 (`tailoring/fixtures.test.ts`, and `hashes` in `probes.json`). Runs and comparisons are in `docs/evals/`.
+
+- B and the probes on the first set were dropped by the owner beforehand (design, "Two runs dropped").
+- A and 22 of 30 cases of C on the realistic set used the free key. The rest used the owner's paid key from the evening of 2026-12-28: same model, commit, prompts and pacing within a run, five runs side by side. The configuration still says "paced: free tier" for all.
+- Both judges labelled every distinct bullet blind before any score was read.
+
+**Result (7.4).** Rules 1 to 6 are met. The separate check on the first set is missed by one bullet: C 1 of 163, A 0 of 170. The full record is in `app/lib/resumeTailor/README.md`. The default stays `off` until the owner decides.
 
 **Migration (6.1), applied 2026-12-25** to `lwljmmfcvmbnrfstltzj` with the owner's approval. Before: both functions had the fingerprints of `20261223150000_agent_threads.sql`. After: `supabase/checks/resume_tailor_quota.sql` passed there and was rolled back. It was run as SQL, so `schema_migrations` has no entry for it, as for `agent_threads`. On a throwaway local Postgres 15 with stand-ins for the tables it touches: migration applies, check passes and leaves no rows, rollback restores both functions and the constraint exactly, and the check then fails.
 

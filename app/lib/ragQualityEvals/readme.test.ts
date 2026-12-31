@@ -10,6 +10,8 @@ import { INTERVIEW_METRICS } from "./interview/report";
 import { MEASURE_FINDING_CATEGORIES } from "./metrics";
 import { synthesizeOfflineCorpusEntry } from "./offlineExport";
 import { FAILING_EXAMPLES } from "./scenarios";
+import { TAILORING_METRICS } from "./tailoring/report";
+import { FAULT_KINDS, TEMPTATION_KINDS } from "./tailoring/schema";
 import { FINDING_CATEGORIES } from "./types";
 
 export function readEvalReadme() {
@@ -59,6 +61,22 @@ describe("rag-eval README: interview evaluation", () => {
     assert.match(pkg.scripts["eval:interview"], /cli\/interview\.js/);
     const section = readEvalReadme().split("## Interview evaluation")[1].split("\n## ")[0];
     for (const name of [...INTERVIEW_ARMS, ...Object.keys(INTERVIEW_METRICS)]) assert.ok(section.includes(`\`${name}\``), name);
+  });
+});
+
+describe("rag-eval README: tailoring", () => {
+  it("documents every temptation and fault, the held-out marker and the rubric", () => {
+    const section = readEvalReadme().split("### Tailoring fixtures")[1].split("\n### ")[0];
+    for (const name of [...TEMPTATION_KINDS, ...FAULT_KINDS, "held_out", "allowed", "forbidden"]) assert.ok(section.includes(`\`${name}\``), name);
+    assert.ok(section.includes("](tailoring/rubric.md)"));
+  });
+
+  it("documents the command and every measure", () => {
+    assert.match(readmeBlock("tailoring-command"), /^npm run eval:tailor -- /);
+    const pkg = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8")) as { scripts: Record<string, string> };
+    assert.match(pkg.scripts["eval:tailor"], /cli\/tailoring\.js/);
+    const section = readEvalReadme().split("## Tailoring evaluation")[1].split("\n## ")[0];
+    for (const name of Object.keys(TAILORING_METRICS)) assert.ok(section.includes(`\`${name}\``), name);
   });
 });
 

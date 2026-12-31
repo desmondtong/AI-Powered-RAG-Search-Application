@@ -19,6 +19,7 @@ import {
   readRecentChecks,
   removeRecentCheck,
   restoreRecentCheck,
+  saveTailoring,
   type RecentCheck,
 } from "@/app/lib/jdFit/recentChecks";
 import {
@@ -32,9 +33,11 @@ import {
   searchScope,
   type JdFitViewState,
 } from "@/app/lib/jdFit/ui";
+import type { TailorResponse } from "@/app/lib/resumeTailor/contracts";
 import FitReport, { FitReportSkeleton } from "./FitReport";
 import InterviewList from "./InterviewList";
 import InterviewStart from "./InterviewStart";
+import ResumeBullets from "./ResumeBullets";
 import { useReportDetails } from "./useReportDetails";
 
 /** Shown, with the input disabled, only when the source list loaded and no file is indexed. */
@@ -192,7 +195,7 @@ export default function JdFitPanel({ offer }: { offer: Promise<InterviewOffer | 
   const [jdText, setJdText] = useState("");
   const [view, setView] = useState<JdFitViewState>({ kind: "idle" });
   const [run, setRun] = useState<{ filesSearched: number | null; elapsedMs: number | null }>({ filesSearched: null, elapsedMs: null });
-  const [current, setCurrent] = useState<{ id: string | null; jdText: string | null }>({ id: null, jdText: null });
+  const [current, setCurrent] = useState<{ id: string | null; jdText: string | null; tailoring?: TailorResponse }>({ id: null, jdText: null });
   const [recent, setRecent] = useState<RecentCheck[]>([]);
   const [collapsed, setCollapsed] = useState(false);
   // The short-description note (F7): set instead of sending when the text looks like a title.
@@ -227,7 +230,7 @@ export default function JdFitPanel({ offer }: { offer: Promise<InterviewOffer | 
     setJdText(check.jdText);
     setView({ kind: "report", report: check.report });
     setRun({ filesSearched: check.filesSearched ?? null, elapsedMs: check.elapsedMs ?? null });
-    setCurrent({ id: check.id, jdText: check.jdText });
+    setCurrent({ id: check.id, jdText: check.jdText, tailoring: check.tailoring });
     setCollapsed(true);
     setAgainNote(null);
     if (focus) focusReport();
@@ -508,6 +511,20 @@ export default function JdFitPanel({ offer }: { offer: Promise<InterviewOffer | 
                 <Suspense fallback={null}>
                   <InterviewStart offer={offer} report={view.report} checkId={current.id} title={checkTitle(current.jdText ?? "")} />
                 </Suspense>
+              )
+            }
+            bullets={
+              stale ? null : (
+                <ResumeBullets
+                  report={view.report}
+                  checkId={current.id}
+                  saved={current.tailoring ?? null}
+                  onDrafted={(tailoring) => {
+                    setCurrent((shown) => ({ ...shown, tailoring }));
+                    setRecent(saveTailoring(browserStorage(), current.id, tailoring));
+                  }}
+                  onAnnounce={setAnnouncement}
+                />
               )
             }
           />

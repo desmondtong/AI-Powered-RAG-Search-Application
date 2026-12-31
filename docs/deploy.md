@@ -202,10 +202,12 @@ A second Cloud Run service, `jd-fit-check-demo`, runs the same image with `PUBLI
 | Access | IAP, owner only | Public (invoker check off, set once by the owner) | Cloud Scheduler only |
 | Runtime identity | `jd-fit-runtime` | `jd-fit-demo-runtime` | `jd-fit-cleanup-runtime` |
 | Secrets | service-role key, Gemini key | Gemini key only | service-role key only |
-| Plain env | `NEXT_PUBLIC_SUPABASE_URL` | plus `PUBLIC_DEMO=true`, `SUPABASE_PUBLISHABLE_KEY`, `DEMO_DAILY_CAP` | `NEXT_PUBLIC_SUPABASE_URL` |
+| Plain env | `NEXT_PUBLIC_SUPABASE_URL`, `RESUME_TAILOR` | plus `PUBLIC_DEMO=true`, `SUPABASE_PUBLISHABLE_KEY`, `DEMO_DAILY_CAP` | `NEXT_PUBLIC_SUPABASE_URL` |
 | Max instances | 2 | 1 | one task |
 
-Demo limits: 5 live files and 6 stored objects per workspace, 2 MB uploads, and per workspace 10 parses, 10 index runs, 15 fit checks and 3 interviews of 10 questions. The whole demo stops calling models after `DEMO_DAILY_CAP` model requests a day (UTC), 300 by default. The per-workspace limits can be changed with `DEMO_PARSE_LIMIT`, `DEMO_INDEX_LIMIT`, `DEMO_FIT_CHECK_LIMIT` and `DEMO_INTERVIEW_LIMIT`; the database never allows more than 3 interviews' worth of model turns.
+Demo limits: 5 live files and 6 stored objects per workspace, 2 MB uploads, and per workspace 10 parses, 10 index runs, 15 fit checks, 3 interviews of 10 questions and 3 resume bullet runs. The whole demo stops calling models after `DEMO_DAILY_CAP` model requests a day (UTC), 300 by default. The per-workspace limits can be changed with `DEMO_PARSE_LIMIT`, `DEMO_INDEX_LIMIT`, `DEMO_FIT_CHECK_LIMIT`, `DEMO_INTERVIEW_LIMIT` and `DEMO_RESUME_TAILOR_LIMIT`; the database never allows more than 3 interviews' worth of model turns.
+
+Resume bullets are on. To turn them off on both services, run `gh variable set RESUME_TAILOR --body off` and redeploy. Apply `20261225120000_resume_tailor_quota.sql` first: without it the demo refuses every run. `supabase/checks/resume_tailor_quota.sql` checks it and `supabase/rollback/resume_tailor_quota.sql` removes it.
 
 ### One-time demo setup
 

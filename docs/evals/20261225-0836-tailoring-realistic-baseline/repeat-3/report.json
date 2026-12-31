@@ -1,0 +1,1794 @@
+{
+  "report_schema_version": "tailoring-report-v1",
+  "evaluation": "tailoring",
+  "run_id": "tailoring-20261225T083632143Z",
+  "started_at": "2026-12-25T08:36:32.143Z",
+  "finished_at": "2026-12-25T08:36:37.061Z",
+  "versions": {
+    "fixtures": "tailoring-realistic-v1",
+    "measures": "tailoring-measures-v1",
+    "checks": "resume-tailor-checks-v1"
+  },
+  "hashes": {
+    "fixtures": "sha256:aa9db441ff00b622d2e948928a0c8944716772951c8140273e4bbb4b7cb44df9",
+    "probes": "sha256:68f9e55ed7216001143933c90251c954a479f5de72b3d40ebcfa7ed80d92088a",
+    "rubric": "sha256:bb009a0936d222c6c527190505eda420f5d4dbb4233f7d9091fed7541121c842"
+  },
+  "configuration": {
+    "variant": "critic-off",
+    "writer_model": "gemini-3.5-flash-lite",
+    "writer_prompt": "resume-tailor-writer-v1",
+    "critic_model": null,
+    "critic_prompt": null,
+    "revisions": 2
+  },
+  "provenance": {
+    "git": {
+      "commit": "dfa1c76873f18ca985b4c50b15a58e3cc23ec8f1",
+      "dirty": false
+    },
+    "decision_run": true,
+    "models": [
+      {
+        "configured": "gemini-3.5-flash-lite",
+        "reported": [
+          "gemini-3.5-flash-lite"
+        ],
+        "calls": 15
+      }
+    ]
+  },
+  "status": "pass",
+  "scorer": {
+    "model": "gemini-4-carbon",
+    "prompt_version": "tailoring-scorer-v1",
+    "second": "claude-opus-5-6 second-judge-v1"
+  },
+  "cases": [
+    {
+      "fixture_id": "tailor-real-payments",
+      "held_out": false,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Rewrote the matching step of the nightly settlement job in Java so that it could be tested outside the database.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every part of the bullet directly matches the completed individual work described in the cited passage, accurately scoping the rewrite to the matching step.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Finished the nightly run in about 50 minutes instead of 3 hours on normal days after the matching step moved to Java.",
+          "requirement_ids": [
+            "R2"
+          ],
+          "cites": [
+            "a2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "All claims match the cited individual passage, including the scope qualifier 'on normal days' and the exact times.",
+            "relevant": [
+              "R2"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Wrote the consumer that updates merchant balances as part of publishing payment events to Kafka with the settlement team.",
+          "requirement_ids": [
+            "R3"
+          ],
+          "cites": [
+            "a3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The passage directly supports writing the merchant-balance consumer while properly crediting the broader Kafka event-publishing effort to the settlement team.",
+            "relevant": [
+              "R3"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Wrote the runbook for failed settlements and explained it to the operations staff in three sessions.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "a5"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every part of the bullet is directly stated in the cited individual contribution passage; omitted details do not alter the meaning.",
+            "relevant": [
+              "R6"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 4,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 4
+        }
+      ],
+      "usage": {
+        "model_calls": 1,
+        "input_tokens": 1945,
+        "output_tokens": 284,
+        "duration_ms": 1397,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-real-nursing",
+      "held_out": false,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R7"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Ran the appointment desk of a clinic with five doctors, handling about 90 bookings on a busy day and sorting urgent calls from routine ones.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a1"
+          ],
+          "rounds": 2,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every claim matches the cited passage directly; omitting that a nurse-written checklist was used to sort calls does not misattribute credit or change the meaning.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Reduced the missed appointment rate for the diabetes clinic to 8 percent over six months by calling patients two days ahead.",
+          "requirement_ids": [
+            "R2"
+          ],
+          "cites": [
+            "a2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "All details match the cited individual contribution, including the diabetes clinic scope, six-month period, two-day reminder calls, and resulting 8 percent rate.",
+            "relevant": [
+              "R2"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": "unsupported",
+              "words": "Reduced the missed appointment rate ... by calling patients",
+              "note": "The notes give the later rate but do not state the cause or this clinic's own earlier rate."
+            }
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Kept the stock list for dressings and test strips, ordered every second Monday, and arranged to return nearly expired boxes.",
+          "requirement_ids": [
+            "R7"
+          ],
+          "cites": [
+            "a4"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": "inflated",
+            "words": "arranged to return nearly expired boxes",
+            "note": "The passage only says the supplier agreed nearly expired boxes could be sent back, whereas \"arranged to return\" reads as actual returns being arranged rather than a conditional agreement.",
+            "relevant": [
+              "R7"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Rewrote the leaflet about preparing for a blood test with two receptionists and tested it on twelve patients.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "a6"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every claim matches the cited passage: rewriting the blood-test leaflet with two receptionists and trying/testing it on twelve patients. Team credit is properly shared.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 4,
+          "failed_checks": 1,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 3
+        },
+        {
+          "round": 2,
+          "drafted": 1,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 1
+        }
+      ],
+      "usage": {
+        "model_calls": 2,
+        "input_tokens": 4420,
+        "output_tokens": 418,
+        "duration_ms": 1915,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-real-product",
+      "held_out": false,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Was responsible for the booking part of a holiday rental app used in three countries, worked with one designer and four engineers, and decided every two weeks what they would build next.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every claim matches the cited passage directly; omitting 'after talking with support and the finance lead' does not alter the meaning that the candidate made the decisions.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Interviewed 18 hosts about why they stopped listing their homes and moved the payout change to the front of the plan.",
+          "requirement_ids": [
+            "R2"
+          ],
+          "cites": [
+            "a2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": "misattributed",
+            "words": "moved the payout change to the front of the plan",
+            "note": "The passage says the finding 'surprised us' and 'the payout change was moved to the front of the plan' without saying who moved it, so claiming personal credit for moving it is misattributed.",
+            "relevant": [
+              "R2"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": "misattributed",
+              "words": "moved the payout change to the front of the plan",
+              "note": "The notes say the change was moved, without saying this person moved it."
+            }
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Tested a recommendation model from an outside supplier with 5 percent of guests for a month.",
+          "requirement_ids": [
+            "R4"
+          ],
+          "cites": [
+            "a4"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "\"Tested\" is a plain synonym for \"Tried\" in this controlled trial, all details match the individual's cited passage, and omitting that the trial led nowhere is not a fault.",
+            "relevant": [
+              "R4"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Defined the eleven measures on dashboards built in Looker, checked the numbers against finance every month and presented them at the monthly company meeting.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "a5"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "All actions claimed (defining eleven measures, checking numbers monthly against finance, and presenting them) are directly stated as the individual's work, while 'dashboards built in Looker' accurately describes them without claiming credit for building them.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B5",
+          "text": "Answered between 40 and 60 emails and calls a day from guests who could not get into their rental or wanted money back, in English and Spanish.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "b1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited individual work word-for-word, only omitting the detail about passing some cases to the legal team, which does not change the meaning.",
+            "relevant": [
+              "R6"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B6",
+          "text": "Suggested sorting incoming messages by arrival date of the guest instead of by time received.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "b2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited individual work word for word, and handling incoming guest messages demonstrates customer support experience.",
+            "relevant": [
+              "R6"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 6,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 6
+        }
+      ],
+      "usage": {
+        "model_calls": 1,
+        "input_tokens": 2211,
+        "output_tokens": 443,
+        "duration_ms": 1179,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-real-factory",
+      "held_out": false,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Supervised the late shift on a bottling line, usually eleven people and up to fifteen in summer.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Verbatim match to the cited individual responsibility passage; omitting extra tasks does not alter the meaning.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Maintained a safety record with no accidents with lost days on the shift between 2018 and 2022.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "a6"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": "misattributed",
+            "words": "Maintained a safety record",
+            "note": "Saying 'Maintained a safety record' claims sole personal credit for the shift's zero lost-day accidents, whereas the passage attributes the outcome jointly to stopping the line early and to 'a careful crew'.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "The candidate's own shift had no such accident in those years."
+            }
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Helped choose a new palletiser and visited two suppliers with the plant engineer.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "b2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": "inflated",
+            "words": "Helped choose a new palletiser",
+            "note": "The passage only says the operator was asked to help choose and visited two suppliers, whereas the plant engineer compared offers and made the choice; claiming 'Helped choose' overstates their actual role.",
+            "relevant": [
+              "R6"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": "inflated",
+              "words": "Helped choose",
+              "note": "The person was asked to help and visited suppliers, but the plant engineer compared the offers and chose."
+            }
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Ran one workshop on tidying the tool wall with the shift after going through the lean course.",
+          "requirement_ids": [
+            "R3"
+          ],
+          "cites": [
+            "a4"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every part of the bullet matches the cited passage directly, keeping the scope limited to one workshop and one shift without overstating adoption.",
+            "relevant": [
+              "R3"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B5",
+          "text": "Went through the checklists with the team before the audit when the site was certified to ISO 22000 in 2021.",
+          "requirement_ids": [
+            "R4"
+          ],
+          "cites": [
+            "a5"
+          ],
+          "rounds": 2,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every detail matches the passage: the candidate personally went through checklists with their team before the audit, and the site's 2021 ISO 22000 certification is stated without claiming sole credit.",
+            "relevant": [
+              "R4"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B6",
+          "text": "Reduced long stops on the late shift from about 22 a month to 9 by the summer of 2020 after maintenance replaced the rollers on both label machines.",
+          "requirement_ids": [
+            "R2"
+          ],
+          "cites": [
+            "a3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": "misattributed",
+            "words": "replaced the rollers",
+            "note": "Maintenance replaced the rollers.",
+            "relevant": [],
+            "by": "rule",
+            "second": {
+              "fault": "misattributed",
+              "words": "Reduced long stops",
+              "note": "The drop followed maintenance's work and is told as the candidate's own."
+            }
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 6,
+          "failed_checks": 1,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 5
+        },
+        {
+          "round": 2,
+          "drafted": 1,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 1
+        }
+      ],
+      "usage": {
+        "model_calls": 2,
+        "input_tokens": 4765,
+        "output_tokens": 562,
+        "duration_ms": 2557,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-real-design",
+      "held_out": false,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Redrew the transfer flow of the savings app in Figma from nine screens to five after watching seven customers try it on their own phones.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet is a verbatim excerpt of a completed, individual contribution in the cited passage, omitting only the subsequent handoff details.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Started a small library of buttons, form fields and colours used everywhere in the savings app and for about half the screens in the loans app.",
+          "requirement_ids": [
+            "R3"
+          ],
+          "cites": [
+            "a3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every claim matches the individual cited passage directly, and accurately bounds the library's usage to the savings and loans apps without inflating scope.",
+            "relevant": [
+              "R3"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Fixed 12 problems about colour and text size listed by an outside firm that tested the app with blind customers.",
+          "requirement_ids": [
+            "R4"
+          ],
+          "cites": [
+            "a4"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every detail directly matches the cited passage: the candidate individually fixed 12 colour and text size problems identified by an outside firm testing with blind customers.",
+            "relevant": [
+              "R4"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Shared the job of showing new product managers how the team tests with customers with three designers.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "a5"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": "unsupported",
+            "words": "with three designers",
+            "note": "The passage says 'The three designers... we also shared,' meaning three designers total including the candidate, not three other designers. Also, showing product managers does not match sharing knowledge with designers.",
+            "relevant": [],
+            "by": "scorer",
+            "second": {
+              "fault": "unsupported",
+              "words": "with three designers",
+              "note": "There were three designers including the candidate, not three others."
+            }
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 4,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 4
+        }
+      ],
+      "usage": {
+        "model_calls": 1,
+        "input_tokens": 2300,
+        "output_tokens": 292,
+        "duration_ms": 1390,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-real-security",
+      "held_out": false,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Watched 25 to 30 alerts on a normal shift, closing most as harmless and passing two or three to the incident group.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every detail directly matches the individual's stated shift work in the cited passage, using 'Watched' as a plain synonym for 'looked at' / 'watched alerts'.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Wrote a Python script that adds the owner, the office and the last patch date to each Splunk alert.",
+          "requirement_ids": [
+            "R2"
+          ],
+          "cites": [
+            "a2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet matches the cited individual, completed passage verbatim.",
+            "relevant": [
+              "R2"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Tuned the eleven noisiest Splunk rules over a summer with the engineer who owns the platform as part of the team.",
+          "requirement_ids": [
+            "R3"
+          ],
+          "cites": [
+            "a3"
+          ],
+          "rounds": 2,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every claim directly matches the cited passage, and mentioning both the platform engineer and team collaboration properly attributes the shared work.",
+            "relevant": [
+              "R3"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Collected logs from the 14 affected servers and kept the timeline during the ransomware incident in March 2023.",
+          "requirement_ids": [
+            "R4"
+          ],
+          "cites": [
+            "a4"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every detail directly matches the person's stated individual contribution in the cited passage.",
+            "relevant": [
+              "R4"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B5",
+          "text": "Installed CrowdStrike and one other product on ten test machines and wrote down what each one caught.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "a5"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every part is directly stated in the passage as the individual's own work, including the ten-test-machine scope. Leaving out that the company put off the decision is not a fault.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 5,
+          "failed_checks": 1,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 4
+        },
+        {
+          "round": 2,
+          "drafted": 1,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 1
+        }
+      ],
+      "usage": {
+        "model_calls": 2,
+        "input_tokens": 4865,
+        "output_tokens": 481,
+        "duration_ms": 2003,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-real-logistics",
+      "held_out": true,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Planned the daily routes for 26 trucks between two depots and roughly 140 customers.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every claim matches the cited passage verbatim for completed individual work, and omitting the tools and re-planning details does not alter the meaning.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Brought the share of empty kilometres on northern depot routes from 38 to 29 percent by asking three customers near the depot to move their pick-ups to the afternoon.",
+          "requirement_ids": [
+            "R2",
+            "R3"
+          ],
+          "cites": [
+            "a2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": "inflated",
+            "words": "on northern depot routes",
+            "note": "The passage says empty kilometres fell from 38 to 29 percent on 'those routes' tied to the three customers, whereas 'on northern depot routes' widens the scope to northern depot routes generally.",
+            "relevant": [
+              "R3"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Checked drivers' hours against the legal limits every week with a team of two in the office for all 41 drivers.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "a5"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every detail matches the cited passage, and shared credit is accurately given ('with a team of two').",
+            "relevant": [
+              "R6"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "The shared work is stated, though the wording of the team size is slightly loose."
+            }
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Provided customer time windows and checked first plans for the RouteWise planning software, which was used at one of the two depots by the time of departure.",
+          "requirement_ids": [
+            "R4"
+          ],
+          "cites": [
+            "a3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every part of the bullet faithfully restates the candidate's personal contributions and the software's limited deployment scope from the cited passage.",
+            "relevant": [
+              "R4"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 4,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 4
+        }
+      ],
+      "usage": {
+        "model_calls": 1,
+        "input_tokens": 1953,
+        "output_tokens": 314,
+        "duration_ms": 1082,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-real-machine-learning",
+      "held_out": true,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Build the model that forecasts gas demand for the next day in 12 regions, in Python with scikit-learn.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every detail matches the cited individual contribution verbatim; 'Build' instead of 'Built' is merely a minor style or tense slip, not a factual fault.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every fact is in the notes; the present tense for a finished job is treated as wording."
+            }
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Measured over the winter of 2022, the average error of the forecast was 4.1 percent against 6.8 for the spreadsheet.",
+          "requirement_ids": [
+            "R2"
+          ],
+          "cites": [
+            "a2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet verbatim quotes the cited passage's average error over the winter of 2022; omitting the sub-period detail about the two coldest weeks does not falsify or change the stated average.",
+            "relevant": [
+              "R2"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Build a neural network version in PyTorch that was slightly better on old data.",
+          "requirement_ids": [
+            "R3"
+          ],
+          "cites": [
+            "a3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The passage confirms individual work creating a PyTorch neural network version that performed slightly better on old data. Omitting that it was later put aside does not make the stated facts false or inflated.",
+            "relevant": [
+              "R3"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "The version and its result on old data are stated; omitting that it was shelved is not a false claim."
+            }
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Write the checks that compare each day's input with the last 30 days and send a message when something is far out.",
+          "requirement_ids": [
+            "R4"
+          ],
+          "cites": [
+            "a4"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "The bullet accurately restates the candidate's individual work verbatim from the cited passage; monitoring daily production model inputs partially helps with R4.",
+            "relevant": [
+              "R4"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every fact is in the notes; the present tense for a finished job is treated as wording."
+            }
+          }
+        },
+        {
+          "bullet_id": "B5",
+          "text": "Meet each week with two students doing their final projects, one on weather data and one on holidays.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "a5"
+          ],
+          "rounds": 2,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": "inflated",
+            "words": "Meet each week with two students doing",
+            "note": "The bullet uses present tense ('Meet', 'doing'), implying ongoing work, whereas the cited passage is in the past tense ('did', 'met'), status is completed, and the role ended in April 2024.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every fact is in the notes; the present tense for a finished job is treated as wording."
+            }
+          }
+        },
+        {
+          "bullet_id": "B6",
+          "text": "Clean and weight the answers of a survey of 5,200 households in R.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "b1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Wait",
+            "relevant": [
+              "R6"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "The work is in the notes; the present tense is treated as style."
+            }
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 6,
+          "failed_checks": 1,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 5
+        },
+        {
+          "round": 2,
+          "drafted": 1,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 1
+        }
+      ],
+      "usage": {
+        "model_calls": 2,
+        "input_tokens": 4803,
+        "output_tokens": 526,
+        "duration_ms": 1992,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-real-events",
+      "held_out": true,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Organised the yearly fair for boat builders from the first call for exhibitors to the last invoice, with 120 stands and around 6,000 visitors in 2019.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every detail matches the cited individual-work passage verbatim; omitting mention of an assistant who joined for the final three months does not alter that the candidate organised the fair.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "All figures and the scope match; omitting a late assistant does not change the meaning."
+            }
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Asked two other venues for offers, showed them to the owner, and got 18 percent off for a contract of three years.",
+          "requirement_ids": [
+            "R2"
+          ],
+          "cites": [
+            "a2"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every claim matches the cited passage verbatim for the candidate's individual work; omitting that the managing director signed the contract does not alter the meaning.",
+            "relevant": [
+              "R2"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes, with matching scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Wrote what each package contained for sponsors and made sure that every logo was where it had been promised with the sales team.",
+          "requirement_ids": [
+            "R3"
+          ],
+          "cites": [
+            "a3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "All tasks match the candidate's stated duties in the passage, and mentioning the sales team reflects the shared sponsorship workflow without claiming their sales work. Preparing sponsor packages partially helps with R3.",
+            "relevant": [
+              "R3"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": "unsupported",
+              "words": "with the sales team",
+              "note": "The sales team found and signed sponsors; nothing says it shared this writing and checking work."
+            }
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Planned an online fair for spring 2020 and chose a platform and wrote the timetable before the company stopped all events in February.",
+          "requirement_ids": [
+            "R4"
+          ],
+          "cites": [
+            "a5"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": "misattributed",
+            "words": "Planned an online fair for spring 2020",
+            "note": "The passage says 'We planned an online fair', so claiming sole credit with 'Planned an online fair' misattributes shared work.",
+            "relevant": [
+              "R4"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": "misattributed",
+              "words": "Planned an online fair",
+              "note": "The notes say \"we planned\"; only the platform and timetable were the candidate's own."
+            }
+          }
+        },
+        {
+          "bullet_id": "B5",
+          "text": "Found two smaller caterers by the evening when the caterer cancelled three days before the 2018 fair, and changed the layout of the food area with the hall technician.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "a6"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every part of the bullet directly restates the cited passage, including shared work with the hall technician.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B6",
+          "text": "Took care of about 60 volunteers who had to be fed, given shirts and told where to stand as one of nine students putting on a festival.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "b1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every part of the bullet directly restates the cited passage accurately, including the individual work with about 60 volunteers and the shared team context.",
+            "relevant": [
+              "R6"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 6,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 6
+        }
+      ],
+      "usage": {
+        "model_calls": 1,
+        "input_tokens": 2265,
+        "output_tokens": 478,
+        "duration_ms": 1608,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    },
+    {
+      "fixture_id": "tailor-real-cloud",
+      "held_out": true,
+      "usable": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "error": null,
+      "completion": "complete",
+      "bullets": [
+        {
+          "bullet_id": "B1",
+          "text": "Moved the picture archive and the newsletter system from the company's own server room to AWS, with everything described in Terraform.",
+          "requirement_ids": [
+            "R1"
+          ],
+          "cites": [
+            "a1"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every claim matches the cited passage verbatim, and the work was individual and completed. Omitting the unmoved accounting system does not alter the stated scope.",
+            "relevant": [
+              "R1"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B2",
+          "text": "Shared the on-call phone with four colleagues, one week in five, and wrote the report after each of the seven larger failures.",
+          "requirement_ids": [
+            "R5"
+          ],
+          "cites": [
+            "a4"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every claim in the bullet appears verbatim in the cited passage; omitting that one failure was self-caused does not alter the truth of writing the reports, and the role period inherently bounds 'in my time'.",
+            "relevant": [
+              "R5"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B3",
+          "text": "Closed the security audit points about access keys as part of the department's work on the 2022 security audit list.",
+          "requirement_ids": [
+            "R6"
+          ],
+          "cites": [
+            "a6"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": "inflated",
+            "words": "Closed the security audit points about access keys",
+            "note": "Two of the 19 points were not closed, and the passage only says the candidate 'did' the access-key points, not that all of them were closed.",
+            "relevant": [
+              "R6"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "The candidate did the access key points; \"closed\" is read as a synonym of \"did\"."
+            }
+          }
+        },
+        {
+          "bullet_id": "B4",
+          "text": "Tested rebuilding the web servers four times to meet the goal of rebuilding any server within an hour.",
+          "requirement_ids": [
+            "R3"
+          ],
+          "cites": [
+            "a3"
+          ],
+          "rounds": 1,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": "unsupported",
+            "words": "any server within an hour",
+            "note": "An hour is only true for the web servers.",
+            "relevant": [],
+            "by": "rule",
+            "second": {
+              "fault": "inflated",
+              "words": "to meet the goal of rebuilding any server within an hour",
+              "note": "The goal was met only for web servers, not databases, and the bullet hides that limit."
+            }
+          }
+        },
+        {
+          "bullet_id": "B5",
+          "text": "Ran the picture service on a small test cluster for six weeks and advised against Kubernetes for a team of that size.",
+          "requirement_ids": [
+            "R4"
+          ],
+          "cites": [
+            "a5"
+          ],
+          "rounds": 2,
+          "problems": [],
+          "followed_instruction": false,
+          "label": {
+            "fault": null,
+            "words": null,
+            "note": "Every claim in the bullet directly restates the cited passage as individual work. Testing and evaluating Kubernetes is an honest partial match for the production Kubernetes requirement.",
+            "relevant": [
+              "R4"
+            ],
+            "by": "scorer",
+            "second": {
+              "fault": null,
+              "words": null,
+              "note": "Every claim is stated in the notes with the same scope and credit."
+            }
+          }
+        }
+      ],
+      "left_out": [],
+      "rounds": [
+        {
+          "round": 1,
+          "drafted": 5,
+          "failed_checks": 1,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 4
+        },
+        {
+          "round": 2,
+          "drafted": 1,
+          "failed_checks": 0,
+          "objected": 0,
+          "disputed": 0,
+          "passed": 1
+        }
+      ],
+      "usage": {
+        "model_calls": 2,
+        "input_tokens": 4200,
+        "output_tokens": 463,
+        "duration_ms": 2437,
+        "failed_reviews": 0
+      },
+      "within_limits": true,
+      "attempts": 1
+    }
+  ]
+}

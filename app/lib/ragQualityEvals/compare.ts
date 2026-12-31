@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { readRunDirectory } from "./artifacts";
 import { interviewMetricTable, type InterviewReport } from "./interview/report";
 import { parseCoverageMetricTable, type ParseCoverageReport } from "./parseCoverage/runner";
+import { tailoringMetricTable, type TailoringReport } from "./tailoring/report";
 import { formatRange, metricRange, ragEvalMetricTable, readRunSet, type MetricDirection, type MetricRange, type MetricTable, type RunSetSummary } from "./runSets";
 
 /** Bump when the regression rule changes. */
@@ -38,6 +39,7 @@ export function metricTableOfRunDirectory(directory: string): MetricTable {
   const report = JSON.parse(readFileSync(join(directory, "report.json"), "utf8")) as { evaluation?: string };
   if (report.evaluation === "parse-coverage") return parseCoverageMetricTable(report as ParseCoverageReport);
   if (report.evaluation === "interview") return interviewMetricTable(report as InterviewReport);
+  if (report.evaluation === "tailoring") return tailoringMetricTable(report as TailoringReport);
   return ragEvalMetricTable(readRunDirectory(directory).report);
 }
 

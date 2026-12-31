@@ -55,7 +55,7 @@ export function requirementAnchorId(requirementId: string) {
   return `requirement-${requirementId}`;
 }
 
-function Citation({ citation, from }: { citation: JdFitCitation; from: { checkId: string; requirementId: string } | null }) {
+export function Citation({ citation, from }: { citation: JdFitCitation; from: { checkId: string; requirementId: string } | null }) {
   return (
     <figure className="rounded-control border border-evidence-border bg-evidence-wash p-3">
       <blockquote className="text-body-md whitespace-pre-wrap text-evidence-text">“{citation.quote}”</blockquote>
@@ -370,6 +370,7 @@ export default function FitReport({
   showDetails = false,
   onAnnounce,
   interview = null,
+  bullets = null,
 }: {
   report: JdFitResponse;
   checkId?: string | null;
@@ -383,6 +384,8 @@ export default function FitReport({
   onAnnounce?: (message: string) => void;
   /** The offer to be interviewed about the gaps, under the summary. */
   interview?: ReactNode;
+  /** Resume bullets from this report, after the interview offer: filling gaps first makes better bullets. */
+  bullets?: ReactNode;
 }) {
   const notice = useNotice();
   const [filter, setFilter] = useState<JdFitFitLabel | null>(null);
@@ -464,6 +467,8 @@ export default function FitReport({
       </section>
 
       {interview}
+
+      {bullets}
 
       {shown.map((group) =>
         group.items.length === 0 ? (

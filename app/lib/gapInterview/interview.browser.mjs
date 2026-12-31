@@ -130,6 +130,7 @@ async function scenario(name, body, { server = interviewServer(), origin = base,
       fitCalls++;
       return route.fulfill({ json: fit });
     }
+    if (at === "GET /api/resume-tailor") return route.fulfill({ json: { enabled: false } });
     if (at === "GET /api/interviews") return route.fulfill({ json: { interviews: server.exists && server.listed !== false ? [server.view()] : [] } });
     if (at === "POST /api/interviews") {
       server.starts.push(sent());

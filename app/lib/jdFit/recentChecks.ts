@@ -1,3 +1,4 @@
+import { TailorResponseSchema, type TailorResponse } from "../resumeTailor/contracts";
 import { JdFitResponseSchema, type JdFitResponse } from "./contracts";
 
 /**
@@ -18,6 +19,8 @@ export interface RecentCheck {
   elapsedMs?: number | null;
   /** Interviews started from this check, so that a finished one can find its job description again. */
   interviewIds?: string[];
+  /** The latest resume bullets drafted from this report. */
+  tailoring?: TailorResponse;
 }
 
 /** The part of `Storage` the store uses, so tests can pass a fake. */
@@ -35,7 +38,11 @@ function parseCheck(value: unknown): RecentCheck | null {
   const entry = value as Record<string, unknown>;
   if (typeof entry.id !== "string" || typeof entry.createdAt !== "string" || typeof entry.title !== "string" || typeof entry.jdText !== "string") return null;
   const report = JdFitResponseSchema.safeParse(entry.report);
-  return report.success ? { ...(value as RecentCheck), report: report.data } : null;
+  if (!report.success) return null;
+  // Read apart from the report, so that bullets that cannot be read never cost the report.
+  const { tailoring: stored, ...check } = value as RecentCheck;
+  const tailoring = TailorResponseSchema.safeParse(stored);
+  return { ...check, report: report.data, ...(tailoring.success ? { tailoring: tailoring.data } : {}) };
 }
 
 export function readRecentChecks(storage: CheckStorage | null | undefined): RecentCheck[] {
@@ -97,6 +104,13 @@ export function linkInterview(storage: CheckStorage | null | undefined, checkId:
     storage,
     checks.map((check) => (check.id === checkId ? { ...check, interviewIds: [...new Set([...interviewIdsOf(check), interviewId])] } : check)),
   );
+}
+
+/** Keeps the latest bullets with their report. A check that is no longer stored is left alone. */
+export function saveTailoring(storage: CheckStorage | null | undefined, checkId: string | null, tailoring: TailorResponse): RecentCheck[] {
+  const checks = readRecentChecks(storage);
+  if (!checks.some((check) => check.id === checkId)) return checks;
+  return writeRecentChecks(storage, checks.map((check) => (check.id === checkId ? { ...check, tailoring } : check)));
 }
 
 export function findCheckOfInterview(storage: CheckStorage | null | undefined, interviewId: string): RecentCheck | null {

@@ -1,6 +1,7 @@
 import type { AIMessage, BaseMessage } from "@langchain/core/messages";
 import type { StructuredToolInterface } from "@langchain/core/tools";
 import { ChatGoogle } from "@langchain/google";
+import { disableTracing } from "../../agentModel";
 
 export interface InvestigatorModelRequest {
   messages: BaseMessage[];
@@ -12,17 +13,6 @@ export interface InvestigatorModelRequest {
 /** One model turn. Injected in tests and offline evaluation. */
 export interface InvestigatorModel {
   invoke(request: InvestigatorModelRequest): Promise<AIMessage>;
-}
-
-const TRACING_VARIABLES = ["LANGSMITH_TRACING_V2", "LANGCHAIN_TRACING_V2", "LANGSMITH_TRACING", "LANGCHAIN_TRACING"] as const;
-
-/**
- * LangChain sends every prompt to LangSmith when one of these is set. Investigation prompts carry the user's
- * experience, so the variables are removed from this process before any graph or model runs. They are deleted, not
- * set to "false": LangChain treats any LANGCHAIN_TRACING value as on.
- */
-export function disableTracing() {
-  for (const name of TRACING_VARIABLES) delete process.env[name];
 }
 
 /** Gemini through LangChain, for the investigator only; the first pass keeps its own client. */

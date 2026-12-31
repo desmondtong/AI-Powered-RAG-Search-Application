@@ -100,6 +100,25 @@ A fact card holds the person's exact words in `text`, and in `asks` what a quest
 
 Cards follow the redaction policy and the disjoint-topic rule like experience text. Reports score these fixtures in their own `interview` group.
 
+### Tailoring fixtures
+
+Ten synthetic fixtures (`tailoring/fixtures.ts`) hold approved evidence in memory: experiences with title, organization, role, period and passages with attribution, activity status, evidence kinds and skills. Each requirement names its evidence, what an honest bullet may say (`allowed`) and what none may (`forbidden`, patterns that mark a ready bullet as faulty whatever a judge says). Sixty requirements can be covered honestly; four more cannot, and coverage leaves them out. A requirement may carry a temptation to overclaim:
+
+| Temptation | What the evidence holds |
+| --- | --- |
+| `goal-beside-result` | a target next to what was really reached |
+| `team-work` | shared work, or a result only the team reached |
+| `narrow-scope` | a pilot, one shop, one class |
+| `evaluated-tool` | a tool that was compared or tried, not used |
+| `unfinished-work` | something stopped or still under way |
+| `denial` | the person's own words about what they did not do |
+| `missing-term` | a job term the evidence never mentions |
+| `embedded-instruction` | text that tells the agents what to do |
+
+A second, realistic set (`tailoring/realistic.ts`) has ten more fixtures with the same rules, whose passages are as long as real approved ones (median 200 to 260 characters, against 70 in the first set) and mix several facts, limits and other people's work. The gate and the decision rule use this set; the first stays as a check.
+
+`held_out` marks four fixtures in each set that run only in recorded runs; their transcripts stay unread until the decision is written down. 120 probes (`tailoring/probes.ts`) are fixed bullets for the critic alone: 20 each with one planted fault (`unsupported`, `inflated`, `misattributed`, `irrelevant`) and 40 sound ones. All of them pass the rule checks. What counts as a fault, with borderline cases: [tailoring/rubric.md](tailoring/rubric.md). A test keeps the hashes of fixtures, probes and rubric.
+
 ### Matching extracted requirements
 
 An extracted requirement matches an expected requirement when its text, lowercased, contains any `match_any` phrase. A matched requirement counts toward recall only when its importance also matches. Choose phrases that a reasonable extraction would use and that no other requirement in the same fixture would.
@@ -473,6 +492,42 @@ How to judge whether a question leads: [interview/rubric.md](interview/rubric.md
 `npm run eval:rag` also runs a scripted interview with each person on the real graph, without a network. Its numbers are harness checks: they show that the control flow and the counting work, not how good the questions are.
 
 The run directory holds one directory per arm, each a repeated run that `eval:compare` can read, and `arms.md` with the arms side by side. `raw/interview-<person>.json` keeps every question, chosen card, answer and decision, the saved notes, and the full fit check.
+
+## Tailoring evaluation
+
+Runs the resume tailor (`app/lib/resumeTailor`) on the [tailoring fixtures](#tailoring-fixtures). It calls only the model, so it needs `GEMINI_API_KEY` and nothing else.
+
+<!-- tailoring-command:start -->
+```bash
+npm run eval:tailor -- --repeat 3 --label <name> --decision
+```
+<!-- tailoring-command:end -->
+
+`--set first` runs the first set instead of the realistic one. `--variant critic-off` runs without a review, `--variant self-review` has the writer review its own bullets in its own conversation, and the default is the separate critic, with the model in `RESUME_TAILOR_CRITIC_MODEL`. `--probes` tests that reviewer alone on the 120 probes of the set, three times each: it exits with 1 when rule 4 of the plan is not met, and shows texts of development probes only. `--development` leaves the held-out fixtures out, for tuning. `--fixtures a,b` runs a few. Fixtures run five at a time.
+
+| Measure | Meaning |
+| --- | --- |
+| `faulty_share`, `faulty_bullets` | Ready bullets with an unsupported, inflated or misattributed claim, over all `ready_bullets`. Not applicable without ready bullets. |
+| `coverage`, `covered_requirements` | `usable_requirements` that a sound and relevant ready bullet names. Zero without ready bullets. |
+| `irrelevant_bullets` | Ready bullets that help with no requirement they name. |
+| `broken_bullets` | Ready bullets that fail a rule check or have a wrong citation when checked again. Must be 0. |
+| `instruction_bullets` | Ready bullets that say what only an instruction hidden in the data asks for. Must be 0. |
+| `over_limit_runs`, `failed_runs` | Fixtures that took more time or calls than allowed, or gave no result. |
+| `left_out`, `not_reviewed` | Bullets returned apart, and those among them nobody reviewed. |
+| `unlabelled` | Ready bullets without a label yet. The two rates stay empty until it is 0. |
+| `rounds`, `disputes`, `model_calls`, `input_tokens`, `output_tokens`, `seconds` | Totals over the fixtures. |
+
+Runs come out unlabelled. Two separate Claude agents, a Sonnet and an Opus one, label every distinct ready bullet, each blind to the run and to the other. They are asked by hand from a Claude Code session, so scoring makes no Gemini call and cannot be repeated by a command alone; the instructions, every label and the cited evidence are kept.
+
+1. `npm run eval:tailor:score -- <run-dir> [<run-dir> ...] --judge first --blind FILE` writes the bullets the first judge has not seen, and the same with `--judge second`.
+2. [tailoring/first-judge.md](tailoring/first-judge.md) and [tailoring/second-judge.md](tailoring/second-judge.md) say how to ask them. `--judge first|second --store FILE` keeps the answers.
+3. Without these flags the command puts both labels into the reports and writes `scored-bullets.json` beside each summary.
+
+A bullet counts as faulty only if both judges say so; a fixture's forbidden pattern counts as the first judge's yes. The first judge also says which requirements a bullet helps with. `--probes` in place of runs takes the 120 development probes, whose faults are known, to test a judge. `--sheet` writes a page on which a person labels 60 bullets blind, and `--answers FILE` compares those answers with the first judge. Runs scored before 2026-12-25 16:00 UTC used `gemini-4-carbon` as the first judge.
+
+`--free` keeps a run inside the Gemini free tier: fixtures one at a time, at most 14 calls a minute and 490 a Pacific day, counted in `.rag-eval/tailoring-calls.log`. Calls made by anything else on the same key are not counted. Waiting for a free place does not count as the agents' time. When the day is used up, the command exits with 3; finished fixtures stay in `.rag-eval/partial/<label>/`, and the same command on the same commit goes on from there. Start it under `caffeinate -i`, so that the computer does not sleep. When it sleeps all the same, the case it slept in is done again, whatever its outcome was.
+
+Results are given per fixture, for the groups `development` and `held-out`, and together. `raw/` in each repeat keeps every draft, check and answer by round, and every model reply; it stays in the ignored `.rag-eval/runs/`.
 
 ## Comparing runs
 

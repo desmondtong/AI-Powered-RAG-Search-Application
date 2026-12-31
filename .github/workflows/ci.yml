@@ -163,6 +163,8 @@ jobs:
       - name: Deploy to Cloud Run
         env:
           SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          # Set the variable to off to stop offering resume bullets. Every deploy sets the env from here.
+          RESUME_TAILOR: ${{ vars.RESUME_TAILOR || 'on' }}
         run: |
           # Access stays private: no --allow-unauthenticated, and IAP (configured once, outside this workflow)
           # admits only the allow-listed account.
@@ -177,7 +179,7 @@ jobs:
             --min-instances 0 \
             --max-instances 2 \
             --set-secrets "SUPABASE_SERVICE_ROLE_KEY=supabase-service-role-key:latest,GEMINI_API_KEY=gemini-api-key:latest" \
-            --set-env-vars "NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_URL}" \
+            --set-env-vars "NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_URL},RESUME_TAILOR=${RESUME_TAILOR}" \
             --labels "commit-sha=${GITHUB_SHA}" \
             --quiet
       - name: Report the serving revision
@@ -194,6 +196,7 @@ jobs:
           # The daily model-request cap for the whole demo; set the variable to 0 to switch the demo's models off.
           # Every deploy sets the env from here, so a cap changed with `gcloud run services update` would not last.
           DEMO_DAILY_CAP: ${{ vars.DEMO_DAILY_CAP || '300' }}
+          RESUME_TAILOR: ${{ vars.RESUME_TAILOR || 'on' }}
         run: |
           # Public on purpose: the owner created the service once with --no-invoker-iam-check (docs/deploy.md), and a
           # deploy keeps that setting. The deployer cannot set it, so a service recreated here would start private.
@@ -210,7 +213,7 @@ jobs:
             --min-instances 0 \
             --max-instances 1 \
             --set-secrets "GEMINI_API_KEY=gemini-api-key:latest" \
-            --set-env-vars "PUBLIC_DEMO=true,NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_URL},SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY},DEMO_DAILY_CAP=${DEMO_DAILY_CAP}" \
+            --set-env-vars "PUBLIC_DEMO=true,NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_URL},SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY},DEMO_DAILY_CAP=${DEMO_DAILY_CAP},RESUME_TAILOR=${RESUME_TAILOR}" \
             --labels "commit-sha=${GITHUB_SHA}" \
             --quiet
           gcloud run services describe jd-fit-check-demo --project "${PROJECT_ID}" --region "${REGION}" \

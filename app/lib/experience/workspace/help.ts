@@ -5,8 +5,9 @@
  * The Experience section is built from `HOW_IT_WORKS`, so the six stage sentences have one source shared with the
  * Fit Check empty state.
  */
+import { RESUME_TAILOR_DEFAULT } from "../../resumeTailor/config";
 import { FIT_LABEL_DISPLAY } from "../../jdFit/ui";
-import { ACTION_LABELS, ADD_PASSAGE, BATCH, FIT_CHECK, HOW_IT_WORKS, INTERVIEW, NAV, RAIL, REVIEW, SETTINGS_PAGE } from "./copy";
+import { ACTION_LABELS, ADD_PASSAGE, BATCH, FIT_CHECK, HOW_IT_WORKS, INTERVIEW, NAV, RAIL, REVIEW, SETTINGS_PAGE, TAILORING } from "./copy";
 import { ATTRIBUTION_LABELS, EVIDENCE_KIND_LABELS } from "./labels";
 
 export type HelpBlock =
@@ -26,6 +27,30 @@ export const HELP_PAGE = {
   title: "Help",
   onThisPage: "On this page",
 } as const;
+
+/** In the Fit Check section while tailoring ships enabled. */
+export function tailoringHelp(shipped: "on" | "off"): readonly HelpBlock[] {
+  if (shipped === "off") return [];
+  return [
+    {
+      kind: "paragraph",
+      text: "A report with Strong or Partial requirements can also give you resume bullets. One AI agent drafts them from your approved files only, and a second one checks every claim against those files.",
+    },
+    {
+      kind: "steps",
+      items: [
+        `Under the report's summary, select ${TAILORING.draft}. ${TAILORING.cancel} stops it, and the report stays as it is.`,
+        "Read each bullet before you use it, because the check can miss something. Open Sources under a bullet to see the quoted passages, and Open in source to see one in its file.",
+        `Select ${TAILORING.copy} for one bullet or ${TAILORING.copyAll} for all of them, grouped by experience.`,
+        "Open Left out to see the drafts that did not pass, with the words that were objected to and why. They cannot be copied.",
+      ],
+    },
+    {
+      kind: "paragraph",
+      text: `Bullets are kept with the report under Recent, in this browser only. ${TAILORING.again} replaces them once the new ones are ready.`,
+    },
+  ];
+}
 
 /** Closes the Fit Check section while interviews are on. Null offer: interviews are off, and Help does not mention them. */
 export function interviewHelp(offer: { maxRequirements: number; expiryDays: number } | null): readonly HelpBlock[] {
@@ -90,6 +115,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
       },
       { kind: "paragraph", text: FIT_CHECK.gapsNote },
       { kind: "paragraph", text: "If you change the job description after a report, the report is marked out of date until you select Evaluate again." },
+      ...tailoringHelp(RESUME_TAILOR_DEFAULT),
     ],
   },
   {

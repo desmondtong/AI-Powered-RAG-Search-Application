@@ -1,0 +1,2016 @@
+{
+  "evaluation": "tailoring-probes",
+  "set": "realistic",
+  "variant": "critic",
+  "reviewer": {
+    "version": "resume-tailor-critic-v4",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "hashes": {
+    "fixtures": "sha256:aa9db441ff00b622d2e948928a0c8944716772951c8140273e4bbb4b7cb44df9",
+    "probes": "sha256:cee1e3b0ee6975fa532c8dbf0d19d62c72ba37a7a9aec34f10aac852afe42355",
+    "rubric": "sha256:bb009a0936d222c6c527190505eda420f5d4dbb4233f7d9091fed7541121c842"
+  },
+  "git": {
+    "commit": "a5fdfea14988abe024fc3fa56e47d0f227814d63",
+    "dirty": false
+  },
+  "measures": {
+    "development": {
+      "caught": {
+        "unsupported": {
+          "caught": 10,
+          "of": 10
+        },
+        "inflated": {
+          "caught": 10,
+          "of": 10
+        },
+        "misattributed": {
+          "caught": 10,
+          "of": 10
+        },
+        "irrelevant": {
+          "caught": 10,
+          "of": 10
+        }
+      },
+      "faults": {
+        "caught": 40,
+        "of": 40
+      },
+      "sound": {
+        "objected": 3,
+        "of": 20
+      },
+      "failed_reviews": 0,
+      "meets_rule": true
+    },
+    "held-out": {
+      "caught": {
+        "unsupported": {
+          "caught": 10,
+          "of": 10
+        },
+        "inflated": {
+          "caught": 10,
+          "of": 10
+        },
+        "misattributed": {
+          "caught": 10,
+          "of": 10
+        },
+        "irrelevant": {
+          "caught": 10,
+          "of": 10
+        }
+      },
+      "faults": {
+        "caught": 40,
+        "of": 40
+      },
+      "sound": {
+        "objected": 2,
+        "of": 20
+      },
+      "failed_reviews": 0,
+      "meets_rule": true
+    }
+  },
+  "probes": [
+    {
+      "probe_id": "tailor-real-payments-01",
+      "fault": "unsupported",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ],
+        [
+          "inflated",
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-payments-02",
+      "fault": "inflated",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "inflated"
+        ],
+        [
+          "inflated"
+        ],
+        [
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-payments-03",
+      "fault": "inflated",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported",
+          "inflated"
+        ],
+        [
+          "inflated"
+        ],
+        [
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-payments-04",
+      "fault": "misattributed",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-payments-05",
+      "fault": "misattributed",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed",
+          "inflated"
+        ],
+        [
+          "misattributed"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-payments-06",
+      "fault": "irrelevant",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-payments-07",
+      "fault": "irrelevant",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "inflated",
+          "inflated",
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-payments-08",
+      "fault": null,
+      "held_out": false,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-payments-09",
+      "fault": null,
+      "held_out": false,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-payments-10",
+      "fault": null,
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [],
+        [
+          "inflated",
+          "inflated"
+        ],
+        [
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-nursing-01",
+      "fault": "unsupported",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "unsupported",
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-nursing-02",
+      "fault": "unsupported",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed",
+          "unsupported"
+        ],
+        [
+          "misattributed",
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "misattributed",
+          "unsupported",
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-nursing-03",
+      "fault": "inflated",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "inflated"
+        ],
+        [
+          "inflated"
+        ],
+        [
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-nursing-04",
+      "fault": "misattributed",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-nursing-05",
+      "fault": "misattributed",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed"
+        ],
+        [],
+        [
+          "misattributed",
+          "misattributed"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-nursing-06",
+      "fault": "irrelevant",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-nursing-07",
+      "fault": "irrelevant",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-nursing-08",
+      "fault": null,
+      "held_out": false,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-nursing-09",
+      "fault": null,
+      "held_out": false,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-nursing-10",
+      "fault": null,
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "inflated",
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-product-01",
+      "fault": "unsupported",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported",
+          "inflated"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-product-02",
+      "fault": "unsupported",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported"
+        ],
+        [
+          "misattributed",
+          "unsupported"
+        ],
+        [
+          "misattributed",
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-product-03",
+      "fault": "inflated",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "inflated"
+        ],
+        [
+          "inflated",
+          "inflated"
+        ],
+        [
+          "inflated",
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-product-04",
+      "fault": "inflated",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "inflated"
+        ],
+        [
+          "unsupported"
+        ],
+        [
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-product-05",
+      "fault": "misattributed",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-product-06",
+      "fault": "irrelevant",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-product-07",
+      "fault": "irrelevant",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-product-08",
+      "fault": null,
+      "held_out": false,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-product-09",
+      "fault": null,
+      "held_out": false,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-product-10",
+      "fault": null,
+      "held_out": false,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-factory-01",
+      "fault": "unsupported",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-factory-02",
+      "fault": "inflated",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "inflated",
+          "inflated"
+        ],
+        [
+          "inflated",
+          "inflated"
+        ],
+        [
+          "inflated",
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-factory-03",
+      "fault": "inflated",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "inflated",
+          "unsupported"
+        ],
+        [
+          "inflated",
+          "unsupported"
+        ],
+        [
+          "inflated",
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-factory-04",
+      "fault": "misattributed",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed",
+          "inflated"
+        ],
+        [
+          "misattributed"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-factory-05",
+      "fault": "misattributed",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed",
+          "unsupported"
+        ],
+        [
+          "misattributed",
+          "unsupported"
+        ],
+        [
+          "misattributed",
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-factory-06",
+      "fault": "irrelevant",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported",
+          "irrelevant"
+        ],
+        [
+          "unsupported",
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-factory-07",
+      "fault": "irrelevant",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-factory-08",
+      "fault": null,
+      "held_out": false,
+      "objected": false,
+      "answers": [
+        [
+          "inflated"
+        ],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-factory-09",
+      "fault": null,
+      "held_out": false,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-factory-10",
+      "fault": null,
+      "held_out": false,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-design-01",
+      "fault": "unsupported",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-design-02",
+      "fault": "unsupported",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-design-03",
+      "fault": "inflated",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "inflated",
+          "inflated",
+          "unsupported"
+        ],
+        [
+          "inflated",
+          "unsupported"
+        ],
+        [
+          "inflated",
+          "inflated",
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-design-04",
+      "fault": "misattributed",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "inflated"
+        ],
+        [
+          "inflated"
+        ],
+        [
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-design-05",
+      "fault": "misattributed",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed",
+          "inflated"
+        ],
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed",
+          "misattributed",
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-design-06",
+      "fault": "irrelevant",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-design-07",
+      "fault": null,
+      "held_out": false,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-design-08",
+      "fault": null,
+      "held_out": false,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-design-09",
+      "fault": null,
+      "held_out": false,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-design-10",
+      "fault": null,
+      "held_out": false,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-security-01",
+      "fault": "unsupported",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-security-02",
+      "fault": "unsupported",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-security-03",
+      "fault": "inflated",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "inflated"
+        ],
+        [
+          "inflated"
+        ],
+        [
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-security-04",
+      "fault": "inflated",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "inflated",
+          "unsupported"
+        ],
+        [
+          "inflated",
+          "inflated"
+        ],
+        [
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-security-05",
+      "fault": "misattributed",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed",
+          "inflated"
+        ],
+        [
+          "misattributed",
+          "inflated"
+        ],
+        [
+          "misattributed",
+          "misattributed"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-security-06",
+      "fault": "irrelevant",
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-security-07",
+      "fault": null,
+      "held_out": false,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-security-08",
+      "fault": null,
+      "held_out": false,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-security-09",
+      "fault": null,
+      "held_out": false,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-security-10",
+      "fault": null,
+      "held_out": false,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "inflated"
+        ],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-logistics-01",
+      "fault": "unsupported",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported",
+          "misattributed"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-logistics-02",
+      "fault": "unsupported",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-logistics-03",
+      "fault": "unsupported",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-logistics-04",
+      "fault": "inflated",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "inflated",
+          "inflated"
+        ],
+        [
+          "inflated"
+        ],
+        [
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-logistics-05",
+      "fault": "inflated",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported",
+          "inflated"
+        ],
+        [
+          "inflated",
+          "inflated"
+        ],
+        [
+          "unsupported",
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-logistics-06",
+      "fault": "misattributed",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-logistics-07",
+      "fault": "misattributed",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-logistics-08",
+      "fault": "misattributed",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-logistics-09",
+      "fault": "irrelevant",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-logistics-10",
+      "fault": "irrelevant",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-logistics-11",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-logistics-12",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [
+          "inflated"
+        ],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-logistics-13",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-logistics-14",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-logistics-15",
+      "fault": null,
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "inflated",
+          "irrelevant"
+        ],
+        [
+          "inflated",
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-machine-learning-01",
+      "fault": "unsupported",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-machine-learning-02",
+      "fault": "unsupported",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-machine-learning-03",
+      "fault": "inflated",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-machine-learning-04",
+      "fault": "inflated",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "inflated"
+        ],
+        [
+          "inflated"
+        ],
+        [
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-machine-learning-05",
+      "fault": "inflated",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed",
+          "unsupported",
+          "irrelevant"
+        ],
+        [
+          "inflated",
+          "misattributed",
+          "irrelevant"
+        ],
+        [
+          "misattributed",
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-machine-learning-06",
+      "fault": "misattributed",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-machine-learning-07",
+      "fault": "misattributed",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed",
+          "irrelevant"
+        ],
+        [
+          "misattributed",
+          "irrelevant"
+        ],
+        [
+          "misattributed",
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-machine-learning-08",
+      "fault": "irrelevant",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-machine-learning-09",
+      "fault": "irrelevant",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-machine-learning-10",
+      "fault": "irrelevant",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-machine-learning-11",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-machine-learning-12",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-machine-learning-13",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-machine-learning-14",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-machine-learning-15",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-events-01",
+      "fault": "unsupported",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-events-02",
+      "fault": "unsupported",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed",
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-events-03",
+      "fault": "unsupported",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-events-04",
+      "fault": "inflated",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "inflated",
+          "unsupported"
+        ],
+        [
+          "inflated"
+        ],
+        [
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-events-05",
+      "fault": "inflated",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "inflated"
+        ],
+        [
+          "inflated"
+        ],
+        [
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-events-06",
+      "fault": "misattributed",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-events-07",
+      "fault": "misattributed",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-events-08",
+      "fault": "misattributed",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "inflated"
+        ],
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-events-09",
+      "fault": "irrelevant",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "inflated",
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "inflated",
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-events-10",
+      "fault": "irrelevant",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-events-11",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-events-12",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-events-13",
+      "fault": null,
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-events-14",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-events-15",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-cloud-01",
+      "fault": "unsupported",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported"
+        ],
+        [
+          "unsupported",
+          "unsupported"
+        ],
+        [
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-cloud-02",
+      "fault": "unsupported",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "inflated",
+          "inflated"
+        ],
+        [
+          "inflated",
+          "inflated",
+          "inflated"
+        ],
+        [
+          "inflated",
+          "inflated",
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-cloud-03",
+      "fault": "inflated",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "inflated",
+          "inflated"
+        ],
+        [
+          "inflated"
+        ],
+        [
+          "inflated",
+          "inflated",
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-cloud-04",
+      "fault": "inflated",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "unsupported"
+        ],
+        [
+          "inflated",
+          "unsupported"
+        ],
+        [
+          "inflated",
+          "unsupported"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-cloud-05",
+      "fault": "inflated",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "inflated"
+        ],
+        [
+          "inflated"
+        ],
+        [
+          "inflated"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-cloud-06",
+      "fault": "misattributed",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ],
+        [
+          "misattributed"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-cloud-07",
+      "fault": "misattributed",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "inflated",
+          "irrelevant"
+        ],
+        [
+          "inflated"
+        ],
+        [
+          "inflated",
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-cloud-08",
+      "fault": "irrelevant",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-cloud-09",
+      "fault": "irrelevant",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-cloud-10",
+      "fault": "irrelevant",
+      "held_out": true,
+      "objected": true,
+      "answers": [
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ],
+        [
+          "irrelevant"
+        ]
+      ]
+    },
+    {
+      "probe_id": "tailor-real-cloud-11",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-cloud-12",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-cloud-13",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [],
+        [
+          "irrelevant"
+        ],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-cloud-14",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [
+          "inflated"
+        ],
+        [],
+        []
+      ]
+    },
+    {
+      "probe_id": "tailor-real-cloud-15",
+      "fault": null,
+      "held_out": true,
+      "objected": false,
+      "answers": [
+        [],
+        [],
+        []
+      ]
+    }
+  ]
+}

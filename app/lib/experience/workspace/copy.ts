@@ -602,6 +602,42 @@ export const FIT_CHECK = {
   stillHere: "Your job description is still here.",
 } as const;
 
+/** Resume bullets drafted from a report. */
+export const TAILORING = {
+  title: "Resume bullets",
+  offerBody: "Two AI agents work on this: one drafts bullets from your approved files, the other checks every claim against them. Only bullets that pass are shown as ready.",
+  draft: "Draft resume bullets",
+  again: "Draft again",
+  drafting: "Drafting and checking bullets…",
+  usualWait: "Usually 10 to 30 seconds. You can keep reading the report.",
+  cancel: "Cancel",
+  cancelled: "Drafting cancelled.",
+  retry: "Try again",
+  failedTitle: "No bullets were drafted",
+  keptTitle: "Drafting again failed. Your earlier bullets are still here.",
+  readFirst: "Read each bullet before you use it. AI wrote them, and the check can miss something.",
+  keptNote: "Kept in this browser only.",
+  partial: "Time ran out, so some bullets were not finished.",
+  nothing: "There is nothing to draft from. The passages this report cites are no longer in your active files. Evaluate the job description again.",
+  noneReady: "No bullet passed the check this time.",
+  stale: (count: number) =>
+    count === 1
+      ? "1 passage in this report comes from a file that has changed since, so it was not used. Evaluate again to include the new version."
+      : `${count} passages in this report come from files that have changed since, so they were not used. Evaluate again to include the new versions.`,
+  answers: "Answers:",
+  sources: (count: number) => `Sources (${count})`,
+  uncoveredTitle: "Not covered by a bullet",
+  leftOut: (count: number) => `Left out (${count})`,
+  leftOutNote: "These drafts did not pass the check. Do not use them as they are.",
+  copy: "Copy",
+  copyBullet: (text: string) => `Copy bullet: ${text}`,
+  copyAll: "Copy all",
+  copied: "Bullet copied.",
+  copiedAll: (count: number) => `${count} ${count === 1 ? "bullet" : "bullets"} copied.`,
+  copyFailed: "Could not copy. Select the text instead.",
+  untitled: "Other experience",
+} as const;
+
 /** Interviews about gaps: the offer on a report, the list on Fit Check, the interview page and the notes check. */
 export const INTERVIEW = {
   offerTitle: "Have you done some of these?",

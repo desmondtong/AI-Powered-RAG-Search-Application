@@ -207,7 +207,7 @@ A second Cloud Run service, `jd-fit-check-demo`, runs the same image with `PUBLI
 
 Demo limits: 5 live files and 6 stored objects per workspace, 2 MB uploads, and per workspace 10 parses, 10 index runs, 15 fit checks, 3 interviews of 10 questions and 3 resume bullet runs. The whole demo stops calling models after `DEMO_DAILY_CAP` model requests a day (UTC), 300 by default. The per-workspace limits can be changed with `DEMO_PARSE_LIMIT`, `DEMO_INDEX_LIMIT`, `DEMO_FIT_CHECK_LIMIT`, `DEMO_INTERVIEW_LIMIT` and `DEMO_RESUME_TAILOR_LIMIT`; the database never allows more than 3 interviews' worth of model turns.
 
-Resume bullets are off until `gh variable set RESUME_TAILOR --body on` and a redeploy, on both services. Apply `20261225120000_resume_tailor_quota.sql` first: without it the demo refuses every run. `supabase/checks/resume_tailor_quota.sql` checks it and `supabase/rollback/resume_tailor_quota.sql` removes it.
+Resume bullets are on. To turn them off on both services, run `gh variable set RESUME_TAILOR --body off` and redeploy. Apply `20261225120000_resume_tailor_quota.sql` first: without it the demo refuses every run. `supabase/checks/resume_tailor_quota.sql` checks it and `supabase/rollback/resume_tailor_quota.sql` removes it.
 
 ### One-time demo setup
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import { OWNER_WORKSPACE_ID, type WorkspaceContext } from "../workspace";
-import { resumeTailorSettings } from "./config";
+import { RESUME_TAILOR_DEFAULT, resumeTailorSettings } from "./config";
 import { TailorResponseSchema } from "./contracts";
 import { resumeTailorRoutes, type ResumeTailorRouteOptions } from "./http";
 import { approval, bullet, scriptedAgents, testReads, testRequest } from "./testing";
@@ -42,9 +42,11 @@ describe("resume tailor routes", () => {
     const routes = resumeTailorRoutes();
     const enabled = async () => ((await (await routes.status(new Request(URL))).json()) as { enabled: boolean }).enabled;
     delete process.env.RESUME_TAILOR;
-    assert.equal(await enabled(), false);
-    process.env.RESUME_TAILOR = "on";
-    assert.equal(await enabled(), true);
+    assert.equal(await enabled(), RESUME_TAILOR_DEFAULT === "on");
+    for (const setting of ["off", "on"]) {
+      process.env.RESUME_TAILOR = setting;
+      assert.equal(await enabled(), setting === "on");
+    }
     assert.deepEqual(await errorOf(await routes.status(new Request(URL, { headers: { "sec-fetch-site": "cross-site" } }))), [403, "cross-origin-rejected"]);
   });
 

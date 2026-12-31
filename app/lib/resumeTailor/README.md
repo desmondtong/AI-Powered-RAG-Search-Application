@@ -147,7 +147,7 @@ What rules cannot see is the critic's work: overstated scope or cause, vague pra
 
 | Setting | Meaning | Default |
 |---|---|---|
-| `RESUME_TAILOR` | `on` or `off` | off |
+| `RESUME_TAILOR` | `on` or `off` | on |
 | `DEMO_RESUME_TAILOR_LIMIT` | runs per demo workspace | 3 |
 | `RESUME_TAILOR_MODEL` | writer model | `JD_FIT_MODEL` |
 | `RESUME_TAILOR_CRITIC_MODEL` | critic model | the writer's model |
@@ -162,7 +162,7 @@ Fixed: 8 bullets, 30 model calls per run with repeats and repairs, 8,192 output 
 
 ### Decision record (2026-12-31)
 
-**Default: `off`.** The six rules are met. A separate condition, that the critic may not have a higher faulty share than no critic on the first fixture set, is missed by one bullet. The owner decides what follows.
+**Default: `on`, by the owner's decision.** The six rules are met. A separate condition, that the critic may not have a higher faulty share than no critic on the first fixture set, was missed by one bullet, so the rule alone did not switch it on. The owner saw these counts, including their own disagreement with the judges below, and chose `on`.
 
 Ten invented cases per set, 60 requirements each, three repeats. A bullet is faulty if two Claude judges, working blind, both say so. The rules were written before the runs.
 

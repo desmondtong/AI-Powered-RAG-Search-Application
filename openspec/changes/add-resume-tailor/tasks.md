@@ -51,7 +51,7 @@
 - [x] 7.1 Variants for critic off, self-review and critic model, and the probe run. Verify: offline tests run each variant and an approve-everything critic fails the probes
 - [x] 7.2 Tune prompts on development fixtures and probes only. Verify: each kept change and its reason are in Notes, and each bumps its prompt version
 - [x] 7.3 Check the new first judge as the design says. Run A, B and C on one clean commit with `--repeat 3 --decision`, and the probes for C. Compare with `eval:compare` and copy the runs, without `raw/` but with the list of scored bullets, to `docs/evals/` with README rows. Verify: comparisons are recorded and hashes match 2.4
-- [ ] 7.4 Apply the decision rule, set the default, and write a decision record in the module README: each rule with counts, cost and duration, what the critic caught and missed, and the A, B, C comparison. **If the rule fails, leave it `off`, say whether the failure is narrow as the plan defines it, and ask the owner before section 8.** Verify: the record cites the run directories
+- [x] 7.4 Apply the decision rule, set the default, and write a decision record in the module README: each rule with counts, cost and duration, what the critic caught and missed, and the A, B, C comparison. **If the rule fails, leave it `off`, say whether the failure is narrow as the plan defines it, and ask the owner before section 8.** Verify: the record cites the run directories
 
 ## 8. Report section and Help
 
@@ -177,7 +177,16 @@ Every rule is met on development data, so tuning stops here and v4 is what the d
 - A and 22 of 30 cases of C on the realistic set used the free key. The rest used the owner's paid key from the evening of 2026-12-28: same model, commit, prompts and pacing within a run, five runs side by side. The configuration still says "paced: free tier" for all.
 - Both judges labelled every distinct bullet blind before any score was read.
 
-**Result (7.4).** Rules 1 to 6 are met. The separate check on the first set is missed by one bullet: C 1 of 163, A 0 of 170. The full record is in `app/lib/resumeTailor/README.md`. The default stays `off` until the owner decides.
+**Result (7.4).** Rules 1 to 6 are met. The separate check on the first set is missed by one bullet: C 1 of 163, A 0 of 170. The full record is in `app/lib/resumeTailor/README.md`. On 2026-12-31 the owner, shown these counts and the result of their own check, chose to build the section and switch the feature on by default.
+
+**Checks (9.1), 2026-12-31.** Unit tests: experience 509, JD fit 200, agents 159, RAG evaluation 201, explainer 63, none failing. Offline evaluation, type check, production build and strict validation pass. All eight browser scripts pass on that build (121 scenarios); they were run side by side against one server pair instead of through `npm run test:browser`, which CI runs. Lint is clean for the repository; `npm run lint` locally also reads build output of another worktree under `.claude/`, which was left out.
+
+**Walkthrough (9.2), 2026-12-31: passed.** `npm run build`, then `PUBLIC_DEMO=true SUPABASE_PUBLISHABLE_KEY=… GAP_INTERVIEWER=on next start -p 3011`, opened at `http://localhost:3011` in Chromium, with the remote project, live Gemini and synthetic files only. `RESUME_TAILOR` was left unset, so the shipped default was used.
+
+- First demo workspace (sample profile): one fit check (7 requirements, 5 usable), then three runs: 5, 6 and 6 bullets; 6, 7 and 9 model calls; 4.4, 24.7 and 10.3 s; 9,668, 11,205 and 15,076 tokens in and 1,602, 1,849 and 3,946 out. In the third the critic objected once and the revision passed. The fourth was refused (429) and the earlier bullets stayed. "Open in source" opened the file at the cited sentence. Copy all matched the screen. A reload sent nothing. Dark mode and 390 px: no sideways scrolling.
+- No run left a bullet out, so "Left out" was read only with synthetic results, in `bullets.browser.mjs`.
+- Second demo workspace: an interview with one real answer (a Kafka consumer) and "I had no part in it" (model deployment). The notes were approved and indexed, and the second fit check rated Kafka Strong. Two bullets (3 calls, 3.1 s, 4,538 tokens in, 609 out): one cites the notes, none claims model deployment.
+- Found and fixed: jobs without a title of their own were all headed "Other experience" and are now named by role and employer; a run stopped by leaving the page stayed on "Drafting…" when the page came back; the demo's limit message said that deleting a file helps, which is only true of files.
 
 **Migration (6.1), applied 2026-12-25** to `lwljmmfcvmbnrfstltzj` with the owner's approval. Before: both functions had the fingerprints of `20261223150000_agent_threads.sql`. After: `supabase/checks/resume_tailor_quota.sql` passed there and was rolled back. It was run as SQL, so `schema_migrations` has no entry for it, as for `agent_threads`. On a throwaway local Postgres 15 with stand-ins for the tables it touches: migration applies, check passes and leaves no rows, rollback restores both functions and the constraint exactly, and the check then fails.
 

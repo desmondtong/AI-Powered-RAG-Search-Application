@@ -18,7 +18,7 @@ export interface TestPassage {
 }
 export interface TestExperience {
   id: string;
-  title?: string;
+  title?: string | null;
   organization?: string | null;
   role?: string | null;
   period?: [string, string] | null;
@@ -58,7 +58,7 @@ export function testReads(experiences: TestExperience[], options: { active?: boo
       experiences: experiences.map((experience) => ({
         logical_id: experience.id,
         type: "general-experience",
-        title: field(experience.title ?? "Checkout Work"),
+        title: field(experience.title === undefined ? "Checkout Work" : experience.title),
         organization: field(experience.organization),
         role: field(experience.role),
         period: experience.period && { start: field(experience.period[0]), end: field(experience.period[1]) },

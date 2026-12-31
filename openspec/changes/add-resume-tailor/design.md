@@ -154,7 +154,7 @@ The writer may `revise`, `withdraw` or `dispute`. A dispute is only a handle and
 
 | Setting | Variable | Default |
 |---|---|---|
-| Enabled | `RESUME_TAILOR` (`on`/`off`) | `off` until the decision rule passes |
+| Enabled | `RESUME_TAILOR` (`on`/`off`) | `on`, chosen by the owner on 2026-12-31 (README, "Decision record") |
 | Writer model | `RESUME_TAILOR_MODEL` | `JD_FIT_MODEL` |
 | Critic model | `RESUME_TAILOR_CRITIC_MODEL` | the writer's model |
 | Revisions | `RESUME_TAILOR_REVISIONS` | 2 |

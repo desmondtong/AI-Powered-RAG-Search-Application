@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { RESUME_TAILOR_DEFAULT } from "../../resumeTailor/config";
 import { HOW_IT_WORKS, STAGE_NAMES } from "./copy";
-import { HELP_SECTIONS, interviewHelp, type HelpBlock } from "./help";
+import { HELP_SECTIONS, interviewHelp, tailoringHelp, type HelpBlock } from "./help";
 
 function sentenceCount(text: string): number {
   const trimmed = text.trim();
@@ -71,6 +72,13 @@ describe("Help content", () => {
     for (const phrase of ["Choose what to talk about", "up to 8", "Start interview", "I don't have this", "Skip", "Finish", "Check your notes", "Only your own words are saved", "Review, approve and index", "does not use your notes before that", "Continue", "Delete", "Google Gemini", "30 days", "Evaluate again"]) {
       assert.ok(text.includes(phrase), phrase);
     }
+  });
+
+  it("explains resume bullets only while they ship enabled", () => {
+    const text = allText(tailoringHelp("on"));
+    for (const phrase of ["Draft resume bullets", "approved files only", "Sources", "Open in source", "Left out", "Copy", "Copy all", "this browser only", "Read each bullet before you use it", "Draft again"]) assert.ok(text.includes(phrase), phrase);
+    assert.deepEqual(tailoringHelp("off"), []);
+    assert.equal(allText(section("fit-check").blocks).includes(text), RESUME_TAILOR_DEFAULT === "on");
   });
 
   it("does not mention interviews while they are off", () => {

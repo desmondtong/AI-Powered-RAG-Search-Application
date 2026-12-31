@@ -36,6 +36,14 @@ describe("writer and rule checks", () => {
     assert.doesNotMatch(JSON.stringify(response.diagnostics), /build|checkout/i);
   });
 
+  it("names an experience without a title by its role and employer", async () => {
+    const titleOf = async (job: Partial<TestExperience>) => (await run([{ bullets: [bullet("Cut build time by 40%.", ["E1"])] }], {}, [{ ...JOB, ...job }]).result).bullets[0].experience_title;
+    assert.equal(await titleOf({}), "Checkout Work");
+    assert.equal(await titleOf({ title: null, role: "Engineer", organization: "Northwind" }), "Engineer, Northwind");
+    assert.equal(await titleOf({ title: null, role: null, organization: "Northwind" }), "Northwind");
+    assert.equal(await titleOf({ title: null, role: null, organization: null }), null);
+  });
+
   it("tells the writer what failed, and shows only the open bullet again", async () => {
     let seen: Record<string, unknown> = {};
     const { requests, result } = run([

@@ -15,6 +15,7 @@ const scripts = [
   "app/lib/experience/review.browser.mjs",
   "app/lib/experience/fitCheck.browser.mjs",
   "app/lib/gapInterview/interview.browser.mjs",
+  "app/lib/resumeTailor/bullets.browser.mjs",
   "app/lib/pipelineExplainer/explainer.browser.mjs",
   "app/lib/experience/demo.browser.mjs",
 ].map((name) => path.join(root, name));
@@ -22,9 +23,9 @@ const port = Number(process.env.EXPERIENCE_PREVIEW_PORT || 3033);
 // The demo checks also need a second server in demo mode (PUBLIC_DEMO=true). Its empty publishable key keeps the proxy
 // from reaching Supabase, so the pages render the demo UI with every API request mocked.
 const demoPort = port + 1;
-const DEMO_SERVER_ENV = { PUBLIC_DEMO: "true", SUPABASE_PUBLISHABLE_KEY: "", GAP_INTERVIEWER: "off" };
-// Interviews are on for the owner server and off for the demo one, so both are checked whatever the default is.
-const OWNER_SERVER_ENV = { GAP_INTERVIEWER: "on" };
+const DEMO_SERVER_ENV = { PUBLIC_DEMO: "true", SUPABASE_PUBLISHABLE_KEY: "", GAP_INTERVIEWER: "off", RESUME_TAILOR: "off" };
+// Interviews and resume bullets are on for the owner server and off for the demo one, so both are checked whatever the default is.
+const OWNER_SERVER_ENV = { GAP_INTERVIEWER: "on", RESUME_TAILOR: "on" };
 const previewUrl = process.env.EXPERIENCE_PREVIEW_URL;
 const READY_TIMEOUT_MS = 60_000;
 

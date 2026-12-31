@@ -48,7 +48,7 @@ export class DemoQuotaError extends WorkspaceRequestError {
       429,
       limit === "global"
         ? "The demo has reached today's capacity. Please try again tomorrow."
-        : `This demo workspace has used all of its ${KIND_LABEL[kind]}. Delete a file or come back after the workspace expires.`,
+        : `This demo workspace has used all of its ${KIND_LABEL[kind]}. ${kind === "sources" ? "Delete a file or come" : "Come"} back after the workspace expires.`,
       { kind },
     );
     this.name = "DemoQuotaError";

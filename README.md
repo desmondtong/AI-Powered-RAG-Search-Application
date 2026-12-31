@@ -29,12 +29,13 @@ You upload your own experience files (DOCX or selectable-text PDF), review the s
 - **Deterministic citation validation.** Strong and Partial ratings without a valid citation are downgraded to Missing after one repair attempt, and the report says so.
 - **An agent double-checks doubtful ratings.** A LangGraph agent re-examines requirements not rated Strong, and Strong ones with linked conditions. It chooses its own lookups (search again, list experiences, read one whole, compute years), can lower a rating as well as raise it, and passes the same citation checks. On 28 test requirements, most of them linking several conditions, label agreement rose from 0.71 to 0.93 (medians of 3 live runs, same code with the agent off and on). It missed the 0.15 gain I had set over every earlier run by one requirement, and I turned it on anyway; the [decision record](app/lib/jdFit/README.md#investigator-decision-add-evidence-investigator-2026-12-23) has both.
 - **An interviewer that writes down what your files leave out (off by default).** A second LangGraph agent asks about the gaps in a report, one question at a time, and saves only the user's own words as a notes file, which then goes through the same review and approval. In a recorded evaluation with six simulated people, 42 gap requirements matched the expected rating 0.93 of the time after the interview, against 0.60 after a plain form and 0.33 before (medians of 3 live runs), with no false claim saved. It narrowly missed one of its rules, because 2% to 5% of its questions hinted at an answer, so it stays off until I switch it on; the [decision record](app/lib/gapInterview/README.md) has the details.
+- **Resume bullets from two agents, a writer and a critic.** One agent drafts bullets from the evidence a report approved. A separate one splits each bullet into claims and must quote the proof for each; code checks the quotes and decides the verdict. Rejected bullets go back to the writer, up to twice, or are left out with the reason. I tested it against single-agent versions with pass rules set in advance, on ten realistic invented cases, three runs each: two AI judges found 4 of 155 bullets faulty with the critic, 8 of 163 when the writer reviewed itself, and 16 of 170 with no critic. It met all six rules but missed a side check on an easier set by one bullet, and when I labelled 30 bullets myself I agreed with only 3 of the 10 that both judges called faulty. I turned it on knowing both; the [decision record](app/lib/resumeTailor/README.md#decision-record-2026-12-31) has the details.
 - **The job description is data, not instructions.** Prompt injection inside a JD ("rate this candidate 100%") has no effect.
 - **Isolated workspaces for a public demo.** Every row carries a workspace id that every function checks, and row-level security confines each anonymous visitor's session to their own workspace, so the demo shares a database with the owner's data without exposing it.
 - **Atomic, resumable re-indexing.** Embeddings are checkpointed, and one transaction swaps the new version in; the previous version stays searchable until then.
 - **Offline RAG-quality eval with 8 metrics gating CI**, plus opt-in live, parse-coverage and whole-library "ceiling" evals. Every pipeline change is measured against a baseline before it ships.
 
-**Tech stack:** Next.js 16 · React 19 · TypeScript · Supabase (Postgres + pgvector HNSW + full-text search, Storage, RLS, anonymous Auth) · Gemini (`gemini-embedding-001` at 1536 dimensions, `gemini-3.5-flash-lite` for generation) · LangGraph + LangChain (evidence investigator) · Playwright · GitHub Actions · Docker · Cloud Run · IAP
+**Tech stack:** Next.js 16 · React 19 · TypeScript · Supabase (Postgres + pgvector HNSW + full-text search, Storage, RLS, anonymous Auth) · Gemini (`gemini-embedding-001` at 1536 dimensions, `gemini-3.5-flash-lite` for generation) · LangGraph + LangChain (evidence investigator, gap interviewer, resume writer and critic) · Playwright · GitHub Actions · Docker · Cloud Run · IAP
 
 ## How it was built
 
@@ -42,13 +43,13 @@ The project is spec-driven with [OpenSpec](https://github.com/Fission-AI/OpenSpe
 
 ## Roadmap
 
-I built this to learn RAG in depth. The evidence investigator is its first agentic step, and the gap interviewer, built but off by default, is the second. Next, I plan to grow it into a multi-agent workflow for the same job-fit use case, keeping the rule that every claim cites approved evidence.
+I built this to learn RAG in depth. The evidence investigator is its first agentic step, the gap interviewer, built but off by default, is the second, and the resume writer and critic are the first multi-agent workflow. Next, I plan an assistant that uses all of them for one job application, keeping the rule that every claim cites approved evidence.
 
 ## Pages
 
 The top bar has three destinations (Fit Check, Experience and Help), a pill counting the indexed files, and an account avatar whose menu sets the appearance and opens Settings.
 
-- **Fit Check** (`/`). Paste a job description and choose "Evaluate fit". The report opens with a computed verdict and a Required/Preferred bar whose legend filters the cards, groups requirements as Strong, Partial, Weak or Not in your files yet, and cites the exact sentence in your file for every claim. "Open in source" opens that sentence on the file's page, and "Back to report" returns to it. "New check" clears the page for another job description, the "Recent (N)" menu reopens the last few checks kept in your browser, and a report can be copied as a plain-text summary or printed.
+- **Fit Check** (`/`). Paste a job description and choose "Evaluate fit". The report opens with a computed verdict and a Required/Preferred bar whose legend filters the cards, groups requirements as Strong, Partial, Weak or Not in your files yet, and cites the exact sentence in your file for every claim. "Open in source" opens that sentence on the file's page, and "Back to report" returns to it. "New check" clears the page for another job description, the "Recent (N)" menu reopens the last few checks kept in your browser, and a report can be copied as a plain-text summary or printed. "Draft resume bullets" writes bullets from the Strong and Partial requirements, grouped by experience, each with its sources and a copy button. Drafts that failed the check are listed under "Left out" with the reason.
 - **Interview** (`/interview/[id]`, only while `GAP_INTERVIEWER=on`). Started from a report by choosing its partial, weak or missing requirements. Each question can be answered, closed with "I don't have this" or skipped, and the interview can be finished at any time and resumed later from Fit Check. "Check your notes" then lets you edit or leave out each answer before "Save notes" creates the notes file and opens it for review.
 - **Experience** (`/experience`). Upload a DOCX or selectable-text PDF in the "Upload experience file" drop zone. Each file then has its own page, `/experience/[id]`, that walks it through six stages: Upload, Extract, Parse, Review, Approve and Index. Indexing starts only when you choose "Index now". After uploading several files at once, "Process all" extracts and parses them in turn, and "Index all approved" indexes every approved file. To update a file you already indexed, such as a newer CV, choose "Upload new version": the file keeps its place, and the indexed version stays searchable until the new one is indexed. The list's "How it works" link opens the stage explanation on the Help page.
 - **How it works** (`/how-it-works`, from Help's "How the matching works" section). An interactive explainer of the whole RAG pipeline. It follows one synthetic sentence from upload to a cited claim across three acts (Ingest, Index, Retrieve and judge), with step-through figures for extraction, quote resolution, chunking, embedding, hybrid search with Reciprocal Rank Fusion, context packing, computed facts and validation. It reads no user data, and a test keeps its numbers equal to the pipeline's configuration.
@@ -226,9 +227,10 @@ Alongside the gated metrics, every run reports stage measures, which show where 
 - `experience_selected`
 - `reached_judge`
 
-Three more tools support decisions:
+Four more tools support decisions:
 - `--ceiling` sends the whole approved library with no search, which bounds what any retrieval can reach.
 - `npm run eval:parse-coverage` measures how many blocks parsing accounts for.
+- `npm run eval:tailor` measures faulty resume bullets with and without the critic, and what the critic catches.
 - `npm run eval:compare` diffs a candidate run against a baseline.
 
 Decision runs are committed under [`docs/evals/`](docs/evals/). The retrieval change shipped at label agreement 0.97 (median of 3), against a ceiling of 1.
@@ -279,6 +281,7 @@ EXPERIENCE_STRUCTURED_GAP_CHECK=off                 # gap check is on unless set
 JD_FIT_MODEL=                                       # Fit Check model (defaults to GEMINI_GENERATION_MODEL)
 JD_FIT_INVESTIGATOR=on                              # off skips the second look and saves about 80% of the tokens
 GAP_INTERVIEWER=off                                 # on offers interviews about the gaps in a report (off by default)
+RESUME_TAILOR=on                                    # off hides resume bullets and refuses requests for them
 ```
 
 Fit Check limits (requirements, batch size, context budget, deadline) can be overridden too; see the [JD-fit README](app/lib/jdFit/README.md#configured-limits).

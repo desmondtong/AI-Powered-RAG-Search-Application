@@ -100,12 +100,14 @@ function divide(records: BulletRecord[], evidence: TailorEvidence, now: Date) {
     }
     const cited = record.handles.map((handle) => evidence.passages.find((passage) => passage.handle === handle)!);
     const attributions = [...new Set(cited.flatMap((passage) => (passage.attribution.length > 0 ? passage.attribution : ["unspecified"])))];
+    const experience = evidence.experiences.find(({ id }) => id === cited[0].experience);
     bullets.push({
       bullet_id,
       text,
       requirement_ids,
       attribution: (attributions.length === 1 ? attributions[0] : "mixed") as ReadyBullet["attribution"],
-      experience_title: evidence.experiences.find((experience) => experience.id === cited[0].experience)?.title ?? null,
+      // Many jobs in a CV have a role and an employer but no title of their own.
+      experience_title: (experience?.title ?? [experience?.role, experience?.organization].filter(Boolean).join(", ")) || null,
       citations: cited.map((passage) => passage.citation),
       rounds: record.rounds,
     });

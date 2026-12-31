@@ -50,8 +50,8 @@ export function resumeTailorSettings(env: Env = process.env): ResumeTailorSettin
   };
 }
 
-/** Off unless `RESUME_TAILOR=on`, until the evaluation's decision rule passes. */
-export const RESUME_TAILOR_DEFAULT: "on" | "off" = "off";
+/** On since the owner's decision of 2026-12-31 (README, "Decision record"). `RESUME_TAILOR=off` turns it off. */
+export const RESUME_TAILOR_DEFAULT: "on" | "off" = "on";
 
 export function resumeTailorEnabled(env: Env = process.env) {
   return (env.RESUME_TAILOR?.trim().toLowerCase() || RESUME_TAILOR_DEFAULT) === "on";

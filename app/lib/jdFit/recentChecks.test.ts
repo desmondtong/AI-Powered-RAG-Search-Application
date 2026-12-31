@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import type { TailorResponse } from "../resumeTailor/contracts";
 import { validResponseFixture } from "./contracts.test";
 import {
   RECENT_CHECKS_KEY,
@@ -13,6 +14,7 @@ import {
   readRecentChecks,
   removeRecentCheck,
   restoreRecentCheck,
+  saveTailoring,
   type CheckStorage,
   type RecentCheck,
 } from "./recentChecks";
@@ -114,5 +116,48 @@ describe("recent fit checks", () => {
     assert.equal(findCheckOfInterview(storage, "third"), null);
     removeRecentCheck(storage, "a");
     assert.equal(findCheckOfInterview(storage, "first"), null);
+  });
+
+  const tailoring = (text = "Built the order API."): TailorResponse => ({
+    status: "tailored",
+    completion: "complete",
+    bullets: [{ bullet_id: "B1", text, requirement_ids: ["R1"], attribution: "individual", experience_title: "Shop", citations: [validResponseFixture().assessments.flatMap((item) => item.citations)[0]], rounds: 1 }],
+    left_out: [],
+    uncovered_requirement_ids: [],
+    stale_reference_count: 0,
+    rounds: [{ round: 1, drafted: 1, failed_checks: 0, objected: 0, disputed: 0, passed: 1 }],
+    diagnostics: { versions: { writer: "w", critic: "c", checks: "k" }, models: { writer: "m", critic: "m" }, counts: { model_calls: 2, usable_requirements: 1, passages: 1, failed_reviews: 0 }, tokens: { input: 1, output: 1 }, duration_ms: 1 },
+  });
+
+  it("keeps the latest bullets with their check, beside its interviews", () => {
+    const storage = memory();
+    for (const id of ["a", "b"]) addRecentCheck(storage, check(id));
+    linkInterview(storage, "a", "i1");
+    assert.equal(findRecentCheck(storage, "a")?.tailoring, undefined, "an old check opens without bullets");
+    saveTailoring(storage, "a", tailoring("First"));
+    saveTailoring(storage, "a", tailoring("Second"));
+    const saved = findRecentCheck(storage, "a");
+    assert.equal(saved?.tailoring?.bullets[0].text, "Second");
+    assert.deepEqual(saved?.interviewIds, ["i1"]);
+    assert.equal(findRecentCheck(storage, "b")?.tailoring, undefined);
+    assert.deepEqual(saveTailoring(storage, "gone", tailoring()).map(({ id }) => id), ["b", "a"]);
+    assert.deepEqual(saveTailoring(null, "a", tailoring()), []);
+  });
+
+  it("opens the report without bullets that cannot be read", () => {
+    const storage = memory();
+    addRecentCheck(storage, { ...check("a"), tailoring: { bullets: "?" } as unknown as TailorResponse });
+    const [read] = readRecentChecks(storage);
+    assert.deepEqual(read.report, validResponseFixture());
+    assert.equal("tailoring" in read, false);
+  });
+
+  it("drops the oldest checks when bullets do not fit, and never throws", () => {
+    const one = JSON.stringify([check("a")]).length;
+    const storage = memory(one * 2.2);
+    for (const id of ["a", "b"]) addRecentCheck(storage, check(id));
+    assert.deepEqual(saveTailoring(storage, "b", tailoring()).map(({ id }) => id), ["b"]);
+    assert.ok(findRecentCheck(storage, "b")?.tailoring);
+    assert.deepEqual(saveTailoring(storage, "b", tailoring("x".repeat(one * 3))).map(({ id }) => id), ["b"], "what was stored stays");
   });
 });
